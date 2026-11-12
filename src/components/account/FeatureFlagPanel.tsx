@@ -216,6 +216,8 @@ const REBRAND_FLAGS = [
   'atlas-affidavit-journey',
   'atlas-affidavit-stage',
   'atlas-survey-required',
+  'account-keycloak-change-password',
+  'account-password-change-outcome',
   'atlas-home-long-title',
   'atlas-sheet-title-serif',
   // Eric's Figma pass on the ring card, 2026-10-30 — on/off.
