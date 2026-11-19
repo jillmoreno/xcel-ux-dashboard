@@ -218,7 +218,6 @@ const REBRAND_FLAGS = [
   // The optional survey's four presentations, 2026-12-08 (Afsana).
   'atlas-survey-presentation',
   'account-keycloak-change-password',
-  'account-password-change-outcome',
   'atlas-home-long-title',
   'atlas-sheet-title-serif',
   // Eric's Figma pass on the ring card, 2026-10-30 — on/off.
