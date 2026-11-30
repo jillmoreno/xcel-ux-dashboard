@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AccountProvider } from '@/context/AccountContext'
 import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext'
 import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsPanelContext'
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
+import { CertificatePrintPage } from '@/pages/CertificatePrintPage'
 import { ARCHIVED_ITEMS } from '@/data/archivedItems'
 import { certificateStatus, prelicensingTranscriptsFor, transcriptsFor } from '@/data/transcriptFixtures'
 import { FIXTURE_TODAY } from '@/data/myCoursesFixtures'
@@ -198,9 +199,23 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
     expect(ga.querySelectorAll('td')[5].textContent).toBe('Address required')
     expect(within(ga).queryByTestId('transcript-add-address')).toBeNull()
+    // Where there is a certificate: a View Certificate link over the date as small text (2026-11-30), no button.
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
-    expect(fl.querySelectorAll('td')[5].textContent).toBe('Valid till 10/4/2028')
+    const view = within(fl).getByTestId('transcript-view-certificate')
+    expect(view.textContent).toBe('View Certificate')
+    expect(view.getAttribute('href')).toBe('/print/certificate/t-xcel-pl-fl-lh')
+    expect(view.getAttribute('target')).toBe('_blank')
+    expect(fl.querySelectorAll('td')[5].textContent).toBe('View CertificateValid till 10/4/2028')
     expect(within(fl).queryByRole('button', { name: /Download certificate/ })).toBeNull()
+    const oh = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
+    expect(oh.querySelectorAll('td')[5].textContent).toBe('View CertificateExpired 4/18/2026')
+  })
+
+  it('opens the certificate’s print view from the link without opening the sheet', () => {
+    renderSection()
+    const fl = rowFor('Life & Health Pre-License Course', 'Florida')
+    fireEvent.click(within(fl).getByTestId('transcript-view-certificate'))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('opens the sheet on click, with the facts, the status in a sentence, and the status’s actions', () => {
@@ -212,12 +227,14 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     const facts = within(dialog).getByTestId('certificate-sheet-facts').textContent
     for (const s of ['License line', 'Florida', 'Hours40', 'Final score92%', 'CertificateValid till 10/4/2028']) expect(facts).toContain(s)
     expect(within(dialog).getByTestId('certificate-sheet-status').textContent).toContain('valid 4 years from completion')
-    // Ready: Download Certificate, and the course link — moved into the sheet (2026-11-30: "Move into the sheet").
+    // Ready: Download Certificate as the one button, and the course as a text link — moved into the sheet (2026-11-30:
+    // "Move into the sheet"; "should only show a primary button").
     expect(within(dialog).getByRole('button', { name: 'Download Certificate' })).toBeTruthy()
-    expect(within(dialog).getByRole('button', { name: 'Open Course' })).toBeTruthy()
+    expect(within(dialog).getByTestId('certificate-sheet-course').getAttribute('href')).toBe('/courses/mc-xcel-lh-prelicense')
+    expect(within(dialog).getAllByRole('button').map((b) => b.textContent?.trim()).filter((t) => t !== 'Close')).toEqual(['Download Certificate'])
   })
 
-  it('offers each status its own action', () => {
+  it('offers each status its one action, or none', () => {
     const buttonsFor = (title: string, state: string) => {
       cleanup()
       renderSection()
@@ -225,11 +242,24 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
       const dialog = screen.getByRole('dialog')
       return within(dialog).getAllByRole('button').map((b) => b.textContent?.trim()).filter((t) => t !== 'Close')
     }
+    // Address required: no footer — the action is in the box (2026-11-30: "a similar message like the Purchase Extension").
     expect(buttonsFor('Life & Health Pre-License Course', 'Georgia')).toEqual(['Add Home Address'])
+    expect(screen.getByRole('dialog').querySelector('footer')).toBeNull()
+    expect(within(screen.getByTestId('certificate-action-box')).getByTestId('certificate-action').textContent).toBe('Add Home Address')
     expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual([])
     expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual([]) // voided
-    // Expired: still downloadable, and the retake — no course in the library for Ohio, so no second button.
-    expect(buttonsFor('Life & Health Pre-License Course', 'Ohio')).toEqual(['Download Certificate'])
+    // Expired — the Ohio HEALTH row (the Life row is Ready): still downloadable, and the retake in a neutral box — no course
+    // in the library for Ohio, so the box has no button.
+    cleanup()
+    renderSection()
+    fireEvent.click(bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!)
+    expect(within(screen.getByRole('dialog')).getAllByRole('button').map((b) => b.textContent?.trim()).filter((t) => t !== 'Close')).toEqual(['Download Certificate'])
+    const box = screen.getByTestId('certificate-action-box')
+    expect(box.getAttribute('data-tier')).toBe('expired')
+    expect(box.textContent).toContain('Certificate expired 4/18/2026')
+    expect(box.textContent).toContain('Retake the course to sit the exam')
+    expect(within(box).queryByTestId('certificate-action')).toBeNull()
+    expect(screen.queryByTestId('certificate-sheet-course')).toBeNull()
   })
 
   it('opens from the keyboard and closes on Escape', () => {
@@ -284,5 +314,66 @@ describe('the sheet with the certificate (2026-11-30) — the third choice', () 
     renderSection()
     fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
     expect(within(screen.getByRole('dialog')).queryByTestId('certificate-preview')).toBeNull()
+  })
+})
+
+describe('the certificate’s print view (/print/certificate/:id)', () => {
+  function renderPrint(id: string) {
+    window.history.replaceState({}, '', `/print/certificate/${id}`)
+    return render(
+      <MemoryRouter initialEntries={[`/print/certificate/${id}`]}>
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <Routes>
+              <Route path="/print/certificate/:id" element={<CertificatePrintPage />} />
+            </Routes>
+          </FeatureFlagProvider>
+        </AccountProvider>
+      </MemoryRouter>,
+    )
+  }
+
+  it('renders the row’s certificate, with the learner, program, state and valid-till', () => {
+    renderPrint('t-xcel-pl-fl-lh')
+    const preview = screen.getByTestId('certificate-preview')
+    for (const s of ['Certificate of Completion', 'Life & Health Pre-License Course', 'Florida', 'Valid till 10/4/2028']) expect(preview.textContent).toContain(s)
+  })
+
+  it('says so for a row with no certificate, and for an unknown id', () => {
+    renderPrint('t-xcel-pl-tx-pc')
+    expect(screen.getByTestId('certificate-print-none').textContent).toContain('no certificate to show')
+    cleanup()
+    renderPrint('nope')
+    expect(screen.getByTestId('certificate-print-none').textContent).toContain('No certificate was found')
+  })
+})
+
+describe('the action box (2026-11-30) — the course sheet’s deadline box, for a certificate', () => {
+  it('boxes Address required in amber with the address action inside, and says what the state needs', () => {
+    renderSection()
+    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Georgia'))
+    const dialog = screen.getByRole('dialog')
+    const box = within(dialog).getByTestId('certificate-action-box')
+    expect(box.getAttribute('data-tier')).toBe('soon')
+    expect(box.textContent).toContain('Home address required')
+    expect(box.textContent).toContain('Georgia releases your certificate once a home address is on file.')
+    expect(within(box).getByRole('button', { name: 'Add Home Address' })).toBeTruthy()
+    // No sentence under the facts when the box says it, and no footer.
+    expect(within(dialog).queryByTestId('certificate-sheet-status')).toBeNull()
+    expect(dialog.querySelector('footer')).toBeNull()
+  })
+
+  it('draws no box on Ready, Not required or Voided', () => {
+    for (const [title, state] of [
+      ['Life & Health Pre-License Course', 'Florida'],
+      ['Property & Casualty Pre-License Course', 'Texas'],
+      ['Property & Casualty Pre-License Course', 'Florida'],
+    ] as const) {
+      cleanup()
+      renderSection()
+      fireEvent.click(rowFor(title, state))
+      expect(within(screen.getByRole('dialog')).queryByTestId('certificate-action-box')).toBeNull()
+      expect(within(screen.getByRole('dialog')).getByTestId('certificate-sheet-status')).toBeTruthy()
+    }
   })
 })

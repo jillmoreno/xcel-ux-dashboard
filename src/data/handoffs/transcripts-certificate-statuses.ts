@@ -167,20 +167,22 @@ const feature: PrototypeFeature = {
         location:
           'CertificateSheetBody in src/components/account/TranscriptsPanelV2.tsx, opened by the row; the row’s hover, accent and focus ring are the ledger’s .cre-gift-table-row in src/styles/tokens.css; the sheet is src/components/ui/Sheet.tsx at 480. The design bar’s transcripts-row-sheet chooses it over the inline row.',
         summary:
-          'The whole row is the target, as an order is on My Purchases: pointer, a light wash and a 3px blue accent on hover, a focus ring and Enter or Space from the keyboard, and a trailing chevron column with no header. The Certificate cell shows the status only — "Valid till 10/4/2028", "Expired 4/18/2026", "Not required", "Address required", "Voided" — with the certificate glyph where a document exists. The sheet: Close top left, the program as the title, "Life & Health · Georgia · Completed 3/2/2026" under it, a rule, then the record’s six facts as label-and-value rows, the status in a sentence that names the state’s own rule ("Florida certificates are valid 4 years from completion, so this one is good until 10/4/2028"), and a footer with the status’s action and the course link. The program name is text on this row: the course link moved into the sheet so nothing in the row competes with the row’s click.',
+          'The whole row is the target, as an order is on My Purchases: pointer, a light wash and a 3px blue accent on hover, a focus ring and Enter or Space from the keyboard, and a trailing chevron column with no header. The Certificate cell carries a "View Certificate" link where a document exists — Ready and Expired — with the date as small text under it ("Valid till 10/4/2028", "Expired 4/18/2026"); the other statuses read as words: "Not required", "Address required", "Voided". The sheet: Close top left, the program as the title, "Life & Health · Georgia · Completed 3/2/2026" under it, a rule, then the record’s six facts as label-and-value rows, the status in a sentence that names the state’s own rule ("Florida certificates are valid 4 years from completion, so this one is good until 10/4/2028"), and a footer with the status’s action and the course link. The program name is text on this row: the course link moved into the sheet so nothing in the row competes with the row’s click.',
         variants: [
-          { name: 'Ready', when: 'The row’s certificate is Ready.', detail: 'Download Certificate, then Open Course where the course is in the library.', action: 'Download; open the course.' },
-          { name: 'Expired', when: 'The row’s certificate is Expired.', detail: 'Download Certificate — she can still keep it — then Retake the Course where the course is in the library; the sentence says the date and the state’s term.', action: 'Download; retake.' },
-          { name: 'Not required', when: 'An unregulated state.', detail: 'No primary action; the sentence says the state does not require one and the row is her record. Open Course where there is one.' },
-          { name: 'Address required', when: 'One of the five home-address states with no address on file.', detail: 'Add Home Address as the one action; the sentence says what the state releases the certificate against.', action: 'Add the address.' },
-          { name: 'Voided', when: 'The row is marked voided.', detail: '"This certificate has been voided." and no action — a draft; the PRD does not define Voided.' },
+          { name: 'Ready', when: 'The row’s certificate is Ready.', detail: 'Download Certificate as the one button; "Open the course ›" as a text link under the status where the course is in the library.', action: 'Download; open the course.' },
+          { name: 'Expired', when: 'The row’s certificate is Expired.', detail: 'A neutral box under the facts — the calendar mark, "Certificate expired 4/18/2026", the state’s term and "Retake the course to sit the exam", and Retake the Course as the box’s primary button where the course is in the library — then Download Certificate in the footer, since she can still keep it.', action: 'Download; retake.', why: 'The one thing standing between her and a valid certificate is the retake, and the course sheet already says a thing like that in a box with the action inside it; the two sheets should say it the same way.' },
+          { name: 'Not required', when: 'An unregulated state.', detail: 'No footer at all; the sentence says the state does not require one and the row is her record. The course link where there is one.' },
+          { name: 'Address required', when: 'One of the five home-address states with no address on file.', detail: 'An amber box under the facts — the triangle, "Home address required", "Georgia releases your certificate once a home address is on file.", and Add Home Address outlined in the tone inside it. No footer: the box carries the action.', action: 'Add the address.', why: 'An action standing between her and the certificate reads as a notice with its remedy, the course sheet’s pattern for a deadline and its extension; a footer button alone would not say why.' },
+          { name: 'Voided', when: 'The row is marked voided.', detail: '"This certificate has been voided." and no footer — a draft; the PRD does not define Voided.' },
         ],
         ctas: [
           { name: 'The row', does: 'Opens the sheet for that completion. Enter and Space do the same from the keyboard; Escape and the backdrop close it.' },
+          { name: 'View Certificate (Ready, Expired)', does: 'Opens the certificate’s print view in a new tab — /print/certificate/{rowId}, the transcript print route’s pattern: the certificate rendered from the record in a chromeless page that hands off to the browser’s Print and Save as PDF. A stand-in for the PDF until there is one. Stops its click, so the row’s sheet does not open with it.' },
           { name: 'Close', does: 'Closes the sheet and returns focus to the row.' },
           { name: 'Download Certificate (Ready, Expired)', does: 'Drawn, not wired — there is no certificate document in this repo; it logs to the console as the ledger’s Download Receipt does.' },
-          { name: 'Add Home Address (Address required)', does: 'Drawn, not wired — the address step has no route of its own; see the questions.' },
-          { name: 'Open Course / Retake the Course', does: 'Goes to /courses/{courseId} — the course’s own page — on a row whose course is in the library; absent otherwise. Reads Retake the Course on an Expired row.' },
+          { name: 'Add Home Address (in the Address required box)', does: 'Drawn, not wired — the address step has no route of its own; see the questions.' },
+          { name: 'Retake the Course (in the Expired box)', does: 'Goes to /courses/{courseId} where the course is in the library; the box has no button otherwise.' },
+          { name: 'Open the course ›', does: 'A text link under the status, to /courses/{courseId} — the course’s own page — on a row whose course is in the library; absent otherwise, and on an Expired row the box’s Retake the Course stands in for it. A link, not a button: the footer holds one primary button or nothing.' },
         ],
         statesMatrix: [
           { question: 'Why does the program name stop being a link on this row?', answer: 'Because the row is the click. On My Purchases nothing in the row competes with opening the receipt, and a link inside a clickable row is two targets in one place. The course link lives in the sheet instead (decided 2026-11-30).' },
@@ -221,9 +223,8 @@ const feature: PrototypeFeature = {
         {
           question: 'Which button does the sheet’s footer carry per status?',
           decision:
-            'Assumed, to confirm: Download Certificate on Ready and Expired; Add Home Address on Address required; none on Not required and Voided; and the course link as a second button — Open Course, or Retake the Course on an Expired row.',
-          status: 'Needs weigh-in',
-          owner: 'Jill',
+            'One primary button, or none (2026-11-30, Jillienne: "should only show a primary button. Download Certificate if that option is available"): Download Certificate on Ready and Expired; no footer otherwise. An action that stands between her and the certificate — the address, the retake — is said in a box under the facts with the action inside it, the course sheet’s deadline-box pattern (Jillienne, the same day: "a similar message like the Purchase Extension of the course sheet"). The course is a text link under the status, never a second button.',
+          status: 'Decided',
         },
         {
           question: 'Does the sheet show the certificate itself?',
@@ -324,7 +325,7 @@ const feature: PrototypeFeature = {
         'Confirm or replace every invented date, hour count and score on the seven demo rows (2026-11-25).',
         'Read "home address on file" from the learner, not the row, in a build (2026-11-25).',
         'Confirm the empty state’s copy (2026-11-25).',
-        'Confirm the sheet’s footer button per status, and whether the sheet should render the certificate once there is one (2026-11-30).',
+        'Decide whether the sheet renders the certificate above the facts, or stays facts only (2026-11-30).',
         'Wire Download Certificate to the certificate document when one exists; the certificates data carries the same TODO.',
       ],
     },

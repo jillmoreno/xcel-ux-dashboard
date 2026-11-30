@@ -55,6 +55,7 @@ import { AchievementsPage } from '@/pages/AchievementsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { PrintViewPage } from '@/pages/PrintViewPage'
 import { TranscriptPrintPage } from '@/pages/TranscriptPrintPage'
+import { CertificatePrintPage } from '@/pages/CertificatePrintPage'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useAccount, supportsMembership } from '@/context/AccountContext'
 import {
@@ -179,6 +180,9 @@ export default function App() {
       {/* The printed transcript (2026-11-02) — both of the Transcripts page's
           actions open it. Outside AppLayout for the same reason as above. */}
       <Route path="/print/transcript" element={<TranscriptPrintPage />} />
+      {/* The certificate's print view (2026-11-30) — what View Certificate on a transcript row opens. Outside AppLayout for
+          the same reason. */}
+      <Route path="/print/certificate/:id" element={<CertificatePrintPage />} />
       {/* Prototype gateway also sits outside AppLayout so it reads as a
           distinct landing surface (no platform header). `/` is the front
           door; each guided feature gets its own curated page list. */}
