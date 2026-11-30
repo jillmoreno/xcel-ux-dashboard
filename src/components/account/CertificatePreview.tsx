@@ -27,7 +27,7 @@ export function CertificatePreview({ row, learner, expired, until }: { row: Tran
         </span>
         <span style={PAPER_ISSUER}>
           XCEL Solutions
-          <span style={PAPER_ISSUER_SUB}>{until ? `Valid till ${formatTranscriptDate(until)}` : 'No expiry'}</span>
+          <span style={PAPER_ISSUER_SUB}>{until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration'}</span>
         </span>
       </div>
     </figure>

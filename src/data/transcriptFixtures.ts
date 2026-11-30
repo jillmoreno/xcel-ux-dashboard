@@ -94,6 +94,9 @@ export type TranscriptRecord = {
   /** The certificate has been voided. ⚠ THE PRD DOES NOT SAY WHAT VOIDS ONE;
    *  this is a demo switch for the cell treatment, nothing more. */
   voided?: boolean
+  /** ISO yyyy-mm-dd — the day it was voided, under the status on the row
+   *  (2026-11-30). ⚠ INVENTED on the demo row, listed on the handoff. */
+  voidedOn?: string
 }
 
 const PRELICENSE = 'Insurance Pre-Licensing'
@@ -310,6 +313,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     score: 81,
     homeAddressOnFile: true,
     voided: true, // → Voided (DRAFT — the PRD does not define the trigger)
+    voidedOn: '2026-03-15',
   },
   {
     id: 't-xcel-pl-tx-pc',

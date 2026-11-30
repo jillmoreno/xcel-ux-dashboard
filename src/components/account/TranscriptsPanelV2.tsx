@@ -293,7 +293,7 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
     ['Hours', String(hoursOf(row))],
     ['Completed', formatTranscriptDate(row.completedDate)],
     ['Final score', `${scoreOf(row)}%`],
-    ['Certificate', statusLabel(status, until)],
+    ['Certificate', status === 'voided' && row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : statusLabel(status, until)],
   ]
   const explanation =
     status === 'ready'
@@ -307,7 +307,9 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
           : status === 'address-required'
             ? `${row.state} releases the certificate against a home address, and there isn’t one on file yet. Add your address to release it.`
             : /* DRAFT — the PRD does not define what voids a certificate; see the handoff. */
-              'This certificate has been voided.'
+              row.voidedOn
+                ? `This certificate was voided on ${formatTranscriptDate(row.voidedOn)}.`
+                : 'This certificate has been voided.'
   return (
     <div className="cre-account-actions" style={{ display: 'contents' }}>
       <header style={SHEET_HEADER}>
@@ -445,13 +447,13 @@ function termWords(term: CertificateTerm): string {
 function statusLabel(status: ReturnType<typeof certificateStatus>, until: string | null): string {
   switch (status) {
     case 'ready':
-      return until ? `Valid till ${formatTranscriptDate(until)}` : 'No expiry'
+      return until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration'
     case 'expired':
       return `Expired ${until ? formatTranscriptDate(until) : ''}`.trim()
     case 'not-required':
       return 'Not required'
     case 'address-required':
-      return 'Address required'
+      return 'Action Required' // the cell's word (2026-11-30, Jillienne); the box in the sheet says which action
     case 'voided':
       return 'Voided'
   }
@@ -493,7 +495,18 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
         </span>
       )
     }
-    return <strong style={SEMI}>{statusLabel(status, until)}</strong>
+    /* THE REST ARE WORDS, NOT LINKS — in the cell's own weight, as the score beside them (2026-11-30, Jillienne: the
+       same font style, since "Not required" is not clickable); only the link above is SemiBold. */
+    /* VOIDED, with the day it was voided under it (2026-11-30, Jillienne: "add the Date Voided below the status"). */
+    if (status === 'voided' && row.voidedOn) {
+      return (
+        <span style={CELL_STACK}>
+          <span>Voided</span>
+          <span style={SUBTEXT}>{formatTranscriptDate(row.voidedOn)}</span>
+        </span>
+      )
+    }
+    return <span>{statusLabel(status, until)}</span>
   }
   const download = (
     <button
@@ -510,7 +523,7 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
       return (
         <>
           {download}
-          <span>{until ? <>Valid till <strong style={SEMI}>{formatTranscriptDate(until)}</strong></> : 'No expiry'}</span>
+          <span>{until ? <>Valid until <strong style={SEMI}>{formatTranscriptDate(until)}</strong></> : 'No Expiration'}</span>
         </>
       )
     case 'expired':
