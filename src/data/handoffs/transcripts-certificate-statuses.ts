@@ -26,7 +26,7 @@ const feature: PrototypeFeature = {
   devStatus: 'not-ready',
   surface: 'atlas',
   owner: 'Jill',
-  lastUpdated: '2026-11-25T15:12:43Z',
+  lastUpdated: '2026-11-30T16:00:00Z',
   accent: 'blue',
   icon: 'grid',
   brands: ['xcel'],
@@ -54,10 +54,11 @@ const feature: PrototypeFeature = {
   featureFlags: [
     { id: 'transcripts-certificate-statuses', label: 'Certificates & Transcripts — the PRD statuses', note: 'On (2026-11-25): the page documented here. Off: the 2026-11-19 page, untouched, at both addresses.' },
     { id: 'atlas-certificates-transcripts-body', label: 'Certificates page shows the transcripts', note: 'On since 2026-11-19: the Certificates & Transcripts row renders the transcript table as its body. Off restores the certificate cards, and this handoff’s page is then only under the profile dropdown’s Transcripts.' },
+    { id: 'atlas-account-nav-page-title', label: 'Profile pages: nav titled by the page', note: 'On (2026-11-30): under the profile dropdown’s address the left nav is headed by the page’s own name — "Certificates & Transcripts" — with no rule beside it and no title in the body. Off: "My Account" over the rows, a rule, and the title in the body. Every page the dropdown reaches shares this nav.' },
   ],
   devHandoff: {
     flagsNote:
-      'Two controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all. Neither is a product setting.',
+      'Three controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all; the third is the account pages’ nav, titled by the page. None is a product setting.',
     intro:
       'One page, reached two ways, with six changes against the PRD. The search, the year filters and Download Transcript are gone — the PRD lists search and export under "Later or elsewhere" — and the count stays, because with the filters gone it is the only thing that says how much history there is. The program name opens the course. Before the first completion the page says what will appear here and links to My Courses. The Certificate cell carries one of five statuses — Ready, Expired, Not required, Address required, Voided — derived from the state’s own rule and the fixture’s day, never stored. The expiry comes from the nineteen regulated states’ terms in the PRD, not a flat five months. And Chi’s sub-heading sits under the title where the "not official" disclaimer stood.',
     components: [],
@@ -70,7 +71,7 @@ const feature: PrototypeFeature = {
         location:
           'src/components/account/TranscriptsPanelV2.tsx, a copy of TranscriptsPanel.tsx (the 2026-11-19 page, never edited). The flag transcripts-certificate-statuses chooses between them at both call sites in src/components/layout/PlatformShell.tsx: CertificatesOrTranscripts (?section=certificates) and TranscriptsSection (?section=transcripts). The rows are prelicensingTranscriptsFor in src/data/transcriptFixtures.ts.',
         summary:
-          'Chi’s sub-heading under the shell’s "Certificates & Transcripts" title, then "Showing N Results", then the table: Program · License Line · State · Hours · Completed · Final Score · Certificate, sortable on every column but the last, newest completion first. Each column sizes to its widest content with 40px after it; Program wraps at 260; the Certificate cell wraps at 300 so its sentences cannot squeeze the program name. The rows are the learner’s pre-licensing history — the PRD is pre-licensing only; continuing education, prep review and livestream exam review are out of its scope and stay on the page before this one.',
+          'Chi’s sub-heading under the shell’s "Certificates & Transcripts" title, then "Showing N Results", then the table: Program · License Line · State · Hours · Completed · Final Score · Certificate, sortable on every column but the last, newest completion first. Each column sizes to its widest content with 24px after it; Program holds 240 and wraps; the Certificate cell holds at least 200 and wraps inside 300, so its sentences and the program names share the width rather than one crushing the other. The rows are the learner’s pre-licensing history — the PRD is pre-licensing only; continuing education, prep review and livestream exam review are out of its scope and stay on the page before this one.',
         variants: [
           { name: 'Default', when: 'The learner has at least one completion.', detail: 'The sub-heading, the count and the table. No search box, no filter pills, no Download Transcript, no disclaimer.', why: 'Three controls the PRD puts later or elsewhere were taking the top of a page whose job on 12 January is the table and the certificate.' },
           { name: 'Empty', when: 'No completions yet.', detail: '"Your certificates and transcript appear here" over "Finish a program and we’ll add it to this page, with the certificate you need for your state exam." and a Go to My Courses button. One emptiness only: the "no results" case went with the search and the filters.', why: 'A page with nothing on it needs to say what will be there and where to go to earn it; a second empty state for a search that no longer exists would be a message with no cause.' },
@@ -100,7 +101,7 @@ const feature: PrototypeFeature = {
             { role: 'Empty state', token: 'EmptyState: --color-surface-card on --color-border-subtle, the action on --color-action' },
           ],
           responsive: [
-            'The table is as wide as its columns and never wider than the page; Program holds 260 and the Certificate cell gives way first. Nothing below the desktop has been laid out for this page.',
+            'The table is as wide as its columns and never wider than the page at desktop widths; Program holds 240 and the Certificate cell at least 200. Nothing below the desktop has been laid out for this page.',
           ],
           sources: [
             'The final prototype is the source of truth: /dashboard-rebrand?demo=1&section=certificates.',
@@ -194,6 +195,12 @@ const feature: PrototypeFeature = {
           question: 'Where does the empty state’s My Courses link go?',
           decision:
             'The shell’s own My Courses page (?section=courses), not the product route /my-learning/courses the PRD names. The shell blocks /my-learning/* from inside the rebrand with a toast — the same dead end the My Courses card’s View Certificate hit — and a link to a toast is no link.',
+          status: 'Decided',
+        },
+        {
+          question: 'Under the profile dropdown, what heads the left nav?',
+          decision:
+            'The page’s own name — "Certificates & Transcripts", "Notifications", "Profile", "My Purchases" — as the page’s one title, with no rule between the nav and the body and no fill of the nav’s own; the body draws no title. Decided 2026-11-30 against the "My Account" heading with a rule: everything the dropdown reaches is one page with a list at its left, and the list’s heading should say where you are. On a copy of the nav, behind atlas-account-nav-page-title; the 2026-11-19 nav is untouched.',
           status: 'Decided',
         },
         {

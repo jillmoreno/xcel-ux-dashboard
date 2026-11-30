@@ -4980,6 +4980,23 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-account-nav-page-title',
+    /* THE PROFILE PAGES' NAV TITLED BY THE PAGE (2026-11-30, Jillienne: the
+       pages the profile dropdown reaches "should not be in the left nav with
+       the divider line … it inherits the title of the item selected").
+       `AtlasProfileNavV2`: the current page's name as the title over the four
+       rows, no rule, no fill of its own; the body draws no title of its own.
+       Off: `AtlasProfileNav`, the 2026-11-19 nav — "My Account" over the rows,
+       a rule down its right, the page's title in the body. Only reaches the
+       pages when `atlas-account-profile-nav` is on. */
+    group: 'Navigation',
+    label: 'Profile pages: nav titled by the page',
+    description:
+      'The account pages\u2019 left nav carries the current page\u2019s name as its title \u2014 \u201cCertificates & Transcripts\u201d, \u201cNotifications\u201d \u2014 with no divider rule beside it and no page title in the body. Off: \u201cMy Account\u201d over the rows, a rule, and the title in the body, as on 2026-11-19.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-header-my-courses',
     /* MY COURSES IN THE TOP NAV (2026-11-19, Eric's request): a second button beside Home that opens My Courses, both drawn
        as Figma "Atlas UX Design" 754:1964 — an icon before the label; Default white with a Primary 100 border in grey ink,

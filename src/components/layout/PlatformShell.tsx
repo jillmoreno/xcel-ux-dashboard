@@ -60,6 +60,7 @@ import { isAccountSection, type AccountSectionId } from '@/components/account/ac
 import { TranscriptsPanel } from '@/components/account/TranscriptsPanel'
 import { TranscriptsPanelV2 } from '@/components/account/TranscriptsPanelV2'
 import { AtlasProfileNav, PROFILE_NAV_ROWS } from '@/components/account/AtlasProfileNav'
+import { AtlasProfileNavV2 } from '@/components/account/AtlasProfileNavV2'
 import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
 import { GiftRecipientsPanel } from '@/components/account/purchases/GiftRecipientsPanel'
 import { PurchasesSection } from '@/components/account/purchases/PurchasesPanel'
@@ -2952,6 +2953,9 @@ function AccountSection({
      nav for now" on the rest) — read unconditionally (hook count). */
   const railHidden = useFeatureFlag('atlas-pages-quick-links').variant !== 'shown'
   const profileNav = useFeatureFlag('atlas-account-profile-nav').enabled
+  /* THE NAV TITLED BY THE PAGE (2026-11-30) — `AtlasProfileNavV2`, no rule, and the body's own title off, since the nav's
+     title is the page's. Read unconditionally (hook count). */
+  const navPageTitle = useFeatureFlag('atlas-account-nav-page-title').enabled
   /* THE PROFILE PAGES' OWN NAV (2026-11-19, Eric; Figma 754:2026) — `AtlasProfileNav` in the column the rail stood in, its
      "Profile:" title level with the crumb as the rail's top was. The same frame, so the page and its title sit where they
      did with the rail. */
@@ -2966,14 +2970,20 @@ function AccountSection({
          rule "always goes full browser depth"). Without it a short page — My Purchases' four orders — ended the column, and
          its rule, halfway down the window. */
       <div style={{ display: 'flex', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)' }}>
-        <AtlasProfileNav active={active} onSelect={onSelect} />
-        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: '32px 40px 140px' }}>
-          {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's
-              left edge, as admin's titles do. */}
-          {/* Named as its row in the nav names it (2026-11-19, Eric) — Transcripts reads "Certificates & Transcripts". */}
-          <h1 className="cre-compass-course-title" style={ACCOUNT_PAGE_TITLE}>
-            {PROFILE_NAV_ROWS.find((r) => r.id === active)?.label ?? SECTION_TITLES[active]}
-          </h1>
+        {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
+        {/* With the nav titled by the page (2026-11-30) the body starts level with that title — the nav's 32 — and draws
+            no title of its own. */}
+        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: navPageTitle ? '34px 40px 140px 24px' : '32px 40px 140px' }}>
+          {navPageTitle ? null : (
+            <>
+              {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's
+                  left edge, as admin's titles do. */}
+              {/* Named as its row in the nav names it (2026-11-19, Eric) — Transcripts reads "Certificates & Transcripts". */}
+              <h1 className="cre-compass-course-title" style={ACCOUNT_PAGE_TITLE}>
+                {PROFILE_NAV_ROWS.find((r) => r.id === active)?.label ?? SECTION_TITLES[active]}
+              </h1>
+            </>
+          )}
           {body}
         </div>
       </div>
