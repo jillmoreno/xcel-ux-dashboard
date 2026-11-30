@@ -98,9 +98,9 @@ describe('the page, reached both ways', () => {
   })
 })
 
-describe('the program opens the course (PRD §3a field 1) — the Inline row', () => {
+describe('the program opens the course (PRD §3a field 1)', () => {
   it('links a row with a course in the library to /courses/{id}, and leaves one without as text', () => {
-    renderSection(`section=certificates&${INLINE}`)
+    renderSection()
     const links = screen.getAllByTestId('transcript-program-link')
     expect(links.length).toBeGreaterThan(0)
     for (const a of links) expect(a.getAttribute('href')).toMatch(/^\/courses\/mc-xcel-/)
@@ -188,7 +188,8 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
       expect(r.getAttribute('aria-haspopup')).toBe('dialog')
       expect(r.lastElementChild!.querySelector('svg')).toBeTruthy() // the chevron
     }
-    expect(screen.queryAllByTestId('transcript-program-link').length).toBe(0)
+    // The program is a link on this row too (2026-11-30: "like the view certificate"), where the course is in the library.
+    expect(screen.getAllByTestId('transcript-program-link').length).toBe(1)
     expect(screen.getByText('Open details')).toBeTruthy()
   })
 
@@ -214,10 +215,12 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(oh.querySelectorAll('td')[5].textContent).toBe('View CertificateExpired 4/18/2026')
   })
 
-  it('opens the certificate’s print view from the link without opening the sheet', () => {
+  it('opens the certificate’s print view from the link without opening the sheet, and the program link likewise', () => {
     renderSection()
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
     fireEvent.click(within(fl).getByTestId('transcript-view-certificate'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(within(fl).getByTestId('transcript-program-link'))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

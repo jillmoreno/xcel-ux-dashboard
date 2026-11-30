@@ -207,12 +207,18 @@ export function TranscriptsPanelV2() {
                         : undefined
                     }
                   >
-                    {/* THE PROGRAM OPENS THE COURSE (PRD §3a field 1) on the Inline row. `/courses/:id` is the nearest
-                        route to "Learner Home" this prototype has — see the handoff. A row with no course in the library
-                        is text, not a dead link. On Sheet the name is text and the course link is the sheet's (2026-11-30). */}
+                    {/* THE PROGRAM OPENS THE COURSE (PRD §3a field 1). `/courses/:id` is the nearest route to "Learner Home"
+                        this prototype has — see the handoff. A row with no course in the library is text, not a dead link.
+                        On the Sheet row too, since 2026-11-30 (Jillienne: "The program should be a link like the view
+                        certificate"), in the link's blue; it stops its click so the sheet does not open with it. */}
                     <th scope="row" style={atlasFrame ? { ...ATLAS_TD, ...ATLAS_FIRST_CELL, ...ATLAS_NAME_CELL, ...fit(0) } : { ...BODY_CELL, ...TITLE_CELL, ...fit(0) }}>
-                      {row.courseId && !rowSheet ? (
-                        <Link to={`/courses/${row.courseId}`} style={PROGRAM_LINK} data-testid="transcript-program-link">
+                      {row.courseId ? (
+                        <Link
+                          to={`/courses/${row.courseId}`}
+                          style={PROGRAM_LINK}
+                          onClick={rowSheet ? (e) => e.stopPropagation() : undefined}
+                          data-testid="transcript-program-link"
+                        >
                           {row.title}
                         </Link>
                       ) : (
@@ -675,7 +681,7 @@ const VIEW_LINK: CSSProperties = {
   textDecoration: 'none',
   whiteSpace: 'nowrap',
 }
-const SUBTEXT: CSSProperties = { fontFamily: 'var(--font-body)', fontSize: 11, lineHeight: '16px', color: 'var(--color-text-secondary)' }
+const SUBTEXT: CSSProperties = { fontFamily: 'var(--font-body)', fontSize: 11, lineHeight: '16px', color: 'var(--color-text-primary)' } // black, as the row (2026-11-30)
 
 /* THE SHEET'S DRESS — the receipt sheet's (PurchasesLedgerPanel), by value, so the two read as one component. */
 const SHEET_HEADER: CSSProperties = { padding: '20px 24px 14px', display: 'flex', flexDirection: 'column', gap: 10 }
