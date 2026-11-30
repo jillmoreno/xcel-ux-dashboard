@@ -26,7 +26,7 @@ const feature: PrototypeFeature = {
   devStatus: 'not-ready',
   surface: 'atlas',
   owner: 'Jill',
-  lastUpdated: '2026-11-30T16:00:00Z',
+  lastUpdated: '2026-11-30T17:30:00Z',
   accent: 'blue',
   icon: 'grid',
   brands: ['xcel'],
@@ -54,11 +54,12 @@ const feature: PrototypeFeature = {
   featureFlags: [
     { id: 'transcripts-certificate-statuses', label: 'Certificates & Transcripts — the PRD statuses', note: 'On (2026-11-25): the page documented here. Off: the 2026-11-19 page, untouched, at both addresses.' },
     { id: 'atlas-certificates-transcripts-body', label: 'Certificates page shows the transcripts', note: 'On since 2026-11-19: the Certificates & Transcripts row renders the transcript table as its body. Off restores the certificate cards, and this handoff’s page is then only under the profile dropdown’s Transcripts.' },
+    { id: 'transcripts-row-sheet', label: 'Certificates & Transcripts — rows', note: 'A design-bar control (2026-11-30). Sheet, the default: a row opens a right-hand sheet as a My Purchases order does — the row is the target, the Certificate cell shows the status only, and the sheet carries the record’s facts, the status in a sentence, its action and the course link. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt. Inline: the row as of 2026-11-25 — the program a link, the actions in the cell. Kept so the three can be compared.' },
     { id: 'atlas-account-nav-page-title', label: 'Profile pages: nav titled by the page', note: 'On (2026-11-30): under the profile dropdown’s address the left nav is headed by the page’s own name — "Certificates & Transcripts" — with no rule beside it and no title in the body. Off: "My Account" over the rows, a rule, and the title in the body. Every page the dropdown reaches shares this nav.' },
   ],
   devHandoff: {
     flagsNote:
-      'Three controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all; the third is the account pages’ nav, titled by the page. None is a product setting.',
+      'Four controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all; the third, on the design bar, is whether a row opens a sheet or carries its actions inline; the fourth is the account pages’ nav, titled by the page. None is a product setting.',
     intro:
       'One page, reached two ways, with six changes against the PRD. The search, the year filters and Download Transcript are gone — the PRD lists search and export under "Later or elsewhere" — and the count stays, because with the filters gone it is the only thing that says how much history there is. The program name opens the course. Before the first completion the page says what will appear here and links to My Courses. The Certificate cell carries one of five statuses — Ready, Expired, Not required, Address required, Voided — derived from the state’s own rule and the fixture’s day, never stored. The expiry comes from the nineteen regulated states’ terms in the PRD, not a flat five months. And Chi’s sub-heading sits under the title where the "not official" disclaimer stood.',
     components: [],
@@ -158,9 +159,79 @@ const feature: PrototypeFeature = {
           ],
         },
       },
+      {
+        id: 'transcripts-row-sheet',
+        order: 3,
+        name: 'The row’s sheet — the My Purchases pattern',
+        tabLabel: 'Row sheet',
+        location:
+          'CertificateSheetBody in src/components/account/TranscriptsPanelV2.tsx, opened by the row; the row’s hover, accent and focus ring are the ledger’s .cre-gift-table-row in src/styles/tokens.css; the sheet is src/components/ui/Sheet.tsx at 480. The design bar’s transcripts-row-sheet chooses it over the inline row.',
+        summary:
+          'The whole row is the target, as an order is on My Purchases: pointer, a light wash and a 3px blue accent on hover, a focus ring and Enter or Space from the keyboard, and a trailing chevron column with no header. The Certificate cell shows the status only — "Valid till 10/4/2028", "Expired 4/18/2026", "Not required", "Address required", "Voided" — with the certificate glyph where a document exists. The sheet: Close top left, the program as the title, "Life & Health · Georgia · Completed 3/2/2026" under it, a rule, then the record’s six facts as label-and-value rows, the status in a sentence that names the state’s own rule ("Florida certificates are valid 4 years from completion, so this one is good until 10/4/2028"), and a footer with the status’s action and the course link. The program name is text on this row: the course link moved into the sheet so nothing in the row competes with the row’s click.',
+        variants: [
+          { name: 'Ready', when: 'The row’s certificate is Ready.', detail: 'Download Certificate, then Open Course where the course is in the library.', action: 'Download; open the course.' },
+          { name: 'Expired', when: 'The row’s certificate is Expired.', detail: 'Download Certificate — she can still keep it — then Retake the Course where the course is in the library; the sentence says the date and the state’s term.', action: 'Download; retake.' },
+          { name: 'Not required', when: 'An unregulated state.', detail: 'No primary action; the sentence says the state does not require one and the row is her record. Open Course where there is one.' },
+          { name: 'Address required', when: 'One of the five home-address states with no address on file.', detail: 'Add Home Address as the one action; the sentence says what the state releases the certificate against.', action: 'Add the address.' },
+          { name: 'Voided', when: 'The row is marked voided.', detail: '"This certificate has been voided." and no action — a draft; the PRD does not define Voided.' },
+        ],
+        ctas: [
+          { name: 'The row', does: 'Opens the sheet for that completion. Enter and Space do the same from the keyboard; Escape and the backdrop close it.' },
+          { name: 'Close', does: 'Closes the sheet and returns focus to the row.' },
+          { name: 'Download Certificate (Ready, Expired)', does: 'Drawn, not wired — there is no certificate document in this repo; it logs to the console as the ledger’s Download Receipt does.' },
+          { name: 'Add Home Address (Address required)', does: 'Drawn, not wired — the address step has no route of its own; see the questions.' },
+          { name: 'Open Course / Retake the Course', does: 'Goes to /courses/{courseId} — the course’s own page — on a row whose course is in the library; absent otherwise. Reads Retake the Course on an Expired row.' },
+        ],
+        statesMatrix: [
+          { question: 'Why does the program name stop being a link on this row?', answer: 'Because the row is the click. On My Purchases nothing in the row competes with opening the receipt, and a link inside a clickable row is two targets in one place. The course link lives in the sheet instead (decided 2026-11-30).' },
+          { question: 'Does every status open a sheet?', answer: 'Yes, as every order does. Not required and Voided open a sheet with the facts and the sentence and no primary action, so a learner can still read why.' },
+          { question: 'Is the certificate shown in the sheet?', answer: 'Two choices on the design bar, to decide: the plain sheet (facts and the sentence) and the sheet with a rendering of the certificate above them — a paper card drawn from the record: the eyebrow, the learner’s name, the program, the line, hours and state, the completion date and score, the issuer’s seal, and an Expired band across the top once it has lapsed. Only on Ready and Expired, the two that have a document. A preview, not the state’s form: it says what a certificate carries, not how XCEL’s looks.' },
+        ],
+        edgeCases: [
+          'A screen reader hears the chevron column as "Open details"; the row keeps its table role (no role="button"), so table navigation still works.',
+          'The sheet is portalled to the document body, so it carries the account pages’ action-colour class itself, as the receipt sheet does.',
+        ],
+        designSpec: {
+          tokens: [
+            { role: 'Row hover wash', token: '--color-neutral-75' },
+            { role: 'Row accent', token: '--color-primary-300, 3px inset at the row’s left' },
+            { role: 'Row focus ring', token: '--color-primary-500, 2px, inset' },
+            { role: 'Chevron', token: '--color-neutral-600 (ChevronRight, 14)' },
+            { role: 'Sheet title', token: '--font-heading · 22px over 28 · 600' },
+            { role: 'Sheet subtitle, fact labels', token: '--font-body · --color-text-secondary' },
+            { role: 'Fact values', token: '--font-body · 14px · 600 · --color-text-primary' },
+            { role: 'Footer', token: '--color-neutral-light; the buttons 52 tall at 16px' },
+          ],
+          responsive: ['The sheet is 480 wide from the right edge; inside the phone frame it takes the frame’s width as every sheet does.'],
+          sources: [
+            'The final prototype is the source of truth: /dashboard-rebrand?demo=1&section=transcripts — open any row.',
+            'src/components/account/TranscriptsPanelV2.tsx (CertificateSheetBody); the pattern it mirrors is src/components/account/purchases/PurchasesLedgerPanel.tsx.',
+          ],
+        },
+      },
     ],
     decisions: {
       items: [
+        {
+          question: 'Does a row open a sheet, as an order does on My Purchases?',
+          decision:
+            'Yes — explored on 2026-11-30 and the default on this branch, with the inline row kept on the design bar for comparison. The whole row is the target with the ledger’s hover, accent, focus ring and chevron; the Certificate cell shows the status only and the sheet carries every action (Jillienne: "Sheet carries every action, row = status only"); the program’s course link moved into the sheet so nothing in the row competes with the click (Jillienne: "Move into the sheet").',
+          status: 'Decided',
+        },
+        {
+          question: 'Which button does the sheet’s footer carry per status?',
+          decision:
+            'Assumed, to confirm: Download Certificate on Ready and Expired; Add Home Address on Address required; none on Not required and Voided; and the course link as a second button — Open Course, or Retake the Course on an Expired row.',
+          status: 'Needs weigh-in',
+          owner: 'Jill',
+        },
+        {
+          question: 'Does the sheet show the certificate itself?',
+          decision:
+            'Open — both are built, on the design bar’s row control: the plain sheet (the default) and the sheet with a rendering of the certificate above the facts, drawn from the record as the receipt sheet draws the receipt. The rendering is a preview of what a certificate carries, not the state’s form, which no one has drawn.',
+          status: 'Needs weigh-in',
+          owner: 'Jill',
+        },
         {
           question: 'A copy of the page, or a conditional inside it?',
           decision:
@@ -253,7 +324,8 @@ const feature: PrototypeFeature = {
         'Confirm or replace every invented date, hour count and score on the seven demo rows (2026-11-25).',
         'Read "home address on file" from the learner, not the row, in a build (2026-11-25).',
         'Confirm the empty state’s copy (2026-11-25).',
-        'Wire the certificate icon to the certificate document when one exists; the certificates data carries the same TODO.',
+        'Confirm the sheet’s footer button per status, and whether the sheet should render the certificate once there is one (2026-11-30).',
+        'Wire Download Certificate to the certificate document when one exists; the certificates data carries the same TODO.',
       ],
     },
     designerNotes: [],

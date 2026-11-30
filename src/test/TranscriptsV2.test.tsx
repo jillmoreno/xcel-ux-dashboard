@@ -37,6 +37,8 @@ function renderSection(query = 'section=certificates') {
 }
 
 const SUBHEADING = 'See how you did in every program you’ve completed, and download the certificates you need for your state exam or license.'
+/* The row's own actions (2026-11-25) — behind the design bar's row control since 2026-11-30, whose default is the sheet. */
+const INLINE = 'ff=transcripts-row-sheet:inline'
 const bodyRows = () => [...document.querySelectorAll<HTMLTableRowElement>('tbody tr')]
 const rowFor = (title: string, state: string) =>
   bodyRows().find((r) => r.querySelector('th')?.textContent === title && [...r.querySelectorAll('td')].some((td) => td.textContent === state))!
@@ -72,7 +74,8 @@ describe('the page, reached both ways', () => {
     expect(screen.getByText(`Showing ${total} Results`)).toBeTruthy()
     expect(bodyRows().length).toBe(total)
     const headers = [...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())
-    expect(headers).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate'])
+    // …plus the sheet row's unlabelled chevron column at the end (2026-11-30), read by a screen reader as "Open details".
+    expect(headers).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate', 'Open details'])
   })
 
   it('lists the pre-licensing history, not the CE one the original draws', () => {
@@ -94,9 +97,9 @@ describe('the page, reached both ways', () => {
   })
 })
 
-describe('the program opens the course (PRD §3a field 1)', () => {
+describe('the program opens the course (PRD §3a field 1) — the Inline row', () => {
   it('links a row with a course in the library to /courses/{id}, and leaves one without as text', () => {
-    renderSection()
+    renderSection(`section=certificates&${INLINE}`)
     const links = screen.getAllByTestId('transcript-program-link')
     expect(links.length).toBeGreaterThan(0)
     for (const a of links) expect(a.getAttribute('href')).toMatch(/^\/courses\/mc-xcel-/)
@@ -111,8 +114,8 @@ describe('the five certificate statuses (PRD §3b)', () => {
     expect([...statuses].sort()).toEqual(['address-required', 'expired', 'not-required', 'ready', 'voided'])
   })
 
-  it('draws each status in the Certificate cell', () => {
-    renderSection()
+  it('draws each status in the Certificate cell, with its action, on the Inline row', () => {
+    renderSection(`section=certificates&${INLINE}`)
     // Ready, with an expiry — Florida's four years from 10/4/2024.
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
     expect(fl.getAttribute('data-certificate-status')).toBe('ready')
@@ -168,5 +171,118 @@ describe('the archive', () => {
       expect(row.restoreNote).toContain('transcripts-certificate-statuses')
     }
     expect(ARCHIVED_ITEMS.find((r) => r.id === 'transcripts-not-official-disclaimer')!.what).toContain('Transcripts are not “official”')
+  })
+})
+
+describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () => {
+  it('is the default: the row is the target, with the ledger’s class, focus and chevron, and the program is text', () => {
+    renderSection()
+    const flag = FEATURE_FLAGS.find((f) => f.key === 'transcripts-row-sheet')!
+    expect(flag.surface).toBe('design')
+    expect(flag.defaultVariant).toBe('sheet')
+    const rows = bodyRows()
+    for (const r of rows) {
+      expect(r.className).toContain('cre-gift-table-row')
+      expect(r.getAttribute('tabindex')).toBe('0')
+      expect(r.getAttribute('aria-haspopup')).toBe('dialog')
+      expect(r.lastElementChild!.querySelector('svg')).toBeTruthy() // the chevron
+    }
+    expect(screen.queryAllByTestId('transcript-program-link').length).toBe(0)
+    expect(screen.getByText('Open details')).toBeTruthy()
+  })
+
+  it('shows the status only in the Certificate cell — no button, no sentence', () => {
+    renderSection()
+    const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
+    expect(tx.querySelectorAll('td')[5].textContent).toBe('Not required')
+    const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
+    expect(ga.querySelectorAll('td')[5].textContent).toBe('Address required')
+    expect(within(ga).queryByTestId('transcript-add-address')).toBeNull()
+    const fl = rowFor('Life & Health Pre-License Course', 'Florida')
+    expect(fl.querySelectorAll('td')[5].textContent).toBe('Valid till 10/4/2028')
+    expect(within(fl).queryByRole('button', { name: /Download certificate/ })).toBeNull()
+  })
+
+  it('opens the sheet on click, with the facts, the status in a sentence, and the status’s actions', () => {
+    renderSection()
+    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'Life & Health Pre-License Course' })).toBeTruthy()
+    expect(within(dialog).getByText('Life & Health · Florida · Completed 10/4/2024')).toBeTruthy()
+    const facts = within(dialog).getByTestId('certificate-sheet-facts').textContent
+    for (const s of ['License line', 'Florida', 'Hours40', 'Final score92%', 'CertificateValid till 10/4/2028']) expect(facts).toContain(s)
+    expect(within(dialog).getByTestId('certificate-sheet-status').textContent).toContain('valid 4 years from completion')
+    // Ready: Download Certificate, and the course link — moved into the sheet (2026-11-30: "Move into the sheet").
+    expect(within(dialog).getByRole('button', { name: 'Download Certificate' })).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: 'Open Course' })).toBeTruthy()
+  })
+
+  it('offers each status its own action', () => {
+    const buttonsFor = (title: string, state: string) => {
+      cleanup()
+      renderSection()
+      fireEvent.click(rowFor(title, state))
+      const dialog = screen.getByRole('dialog')
+      return within(dialog).getAllByRole('button').map((b) => b.textContent?.trim()).filter((t) => t !== 'Close')
+    }
+    expect(buttonsFor('Life & Health Pre-License Course', 'Georgia')).toEqual(['Add Home Address'])
+    expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual([])
+    expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual([]) // voided
+    // Expired: still downloadable, and the retake — no course in the library for Ohio, so no second button.
+    expect(buttonsFor('Life & Health Pre-License Course', 'Ohio')).toEqual(['Download Certificate'])
+  })
+
+  it('opens from the keyboard and closes on Escape', () => {
+    renderSection()
+    const row = rowFor('Life, Accident & Health Pre-License Course', 'New York')
+    fireEvent.keyDown(row, { key: 'Enter' })
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByTestId('certificate-sheet-status').textContent).toContain('don’t expire')
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('on Inline, draws no sheet, no chevron, and the row is not a target', () => {
+    renderSection(`section=certificates&${INLINE}`)
+    const row = rowFor('Life & Health Pre-License Course', 'Florida')
+    expect(row.className).not.toContain('cre-gift-table-row')
+    expect(row.getAttribute('tabindex')).toBeNull()
+    expect(screen.queryByText('Open details')).toBeNull()
+    fireEvent.click(row)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('the sheet with the certificate (2026-11-30) — the third choice', () => {
+  it('renders the certificate above the facts on a Ready row, and an Expired band on an Expired one', () => {
+    renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
+    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
+    let preview = within(screen.getByRole('dialog')).getByTestId('certificate-preview')
+    for (const s of ['Certificate of Completion', 'Life & Health Pre-License Course', 'Life & Health · 40 hours · Florida', 'Completed 10/4/2024', 'Valid till 10/4/2028'])
+      expect(preview.textContent).toContain(s)
+    expect(preview.textContent).not.toContain('Expired')
+    cleanup()
+    renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
+    fireEvent.click(bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!)
+    preview = within(screen.getByRole('dialog')).getByTestId('certificate-preview')
+    expect(preview.textContent).toContain('Expired 4/18/2026')
+  })
+
+  it('draws no certificate where there is none — Not required, Address required, Voided — and none on the plain sheet', () => {
+    renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
+    for (const [title, state] of [
+      ['Property & Casualty Pre-License Course', 'Texas'],
+      ['Life & Health Pre-License Course', 'Georgia'],
+      ['Property & Casualty Pre-License Course', 'Florida'],
+    ] as const) {
+      cleanup()
+      renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
+      fireEvent.click(rowFor(title, state))
+      expect(within(screen.getByRole('dialog')).queryByTestId('certificate-preview')).toBeNull()
+    }
+    cleanup()
+    renderSection()
+    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
+    expect(within(screen.getByRole('dialog')).queryByTestId('certificate-preview')).toBeNull()
   })
 })

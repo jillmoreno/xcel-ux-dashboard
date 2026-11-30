@@ -273,6 +273,7 @@ const REBRAND_FLAGS = [
   'atlas-certificates-transcripts-body',
   'transcripts-certificate-statuses', // 2026-11-25 — the Certificates & Transcripts page to the PRD, on a copy of the panel
   'atlas-account-nav-page-title', // 2026-11-30 — the profile pages' nav titled by the page, no rule, no title in the body
+  'transcripts-row-sheet', // 2026-11-30 — a transcript row opens a sheet, as a My Purchases order does; Inline for the row's own actions
   'atlas-rail-account-group',
   'atlas-header-my-courses',
   'atlas-account-profile-nav',

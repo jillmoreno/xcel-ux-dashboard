@@ -1,8 +1,13 @@
-import { useMemo, useState, type CSSProperties } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { ChevronDown, FileCertificateRegular } from '@/icons'
+import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ChevronDown, ChevronRight, FileCertificateRegular, X } from '@/icons'
+import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Sheet } from '@/components/ui/Sheet'
 import { useAccount } from '@/context/AccountContext'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
+import { profileFor } from '@/data/accountProfileFixtures'
+import { stateCertificateRule, type CertificateTerm } from '@/data/stateCertificateRules'
 import { useAtlasAccountPages } from './useAtlasAccountPages'
 import { ATLAS_FIRST_CELL, ATLAS_NAME_CELL, ATLAS_TABLE_CARD, ATLAS_TD, ATLAS_TH, ATLAS_THEAD } from './atlasAccountTableStyles'
 import {
@@ -49,6 +54,17 @@ import {
  *
  * The rows are the PRD's pre-licensing history (`prelicensingTranscriptsFor`),
  * a sibling of the CE list the original and the print route still read.
+ *
+ * THE ROW OPENS A SHEET (2026-11-30, Jillienne: "explore the concept of using a
+ * sheet view for this table. Look at the my purchases table, and mirror this
+ * table to follow the same hover ui/ux") — the design bar's
+ * `transcripts-row-sheet`. On Sheet, the My Purchases ledger's pattern
+ * (`PurchasesLedgerPanel`): the whole row is the target, with its hover wash,
+ * left accent, focus ring and trailing chevron; the row shows the status only;
+ * the sheet carries the record's facts, the status's explanation and its one
+ * action, and the course link — moved off the program name (her call: "Move
+ * into the sheet"), so nothing in the row competes with the row's click.
+ * Inline draws the row as it was, for comparison.
  */
 export function TranscriptsPanelV2() {
   const { brand } = useAccount()
@@ -59,6 +75,13 @@ export function TranscriptsPanelV2() {
      column titles sitting on the header's bottom line, and that line 1px rather than 2. */
   const atlasFrame = useAtlasAccountPages()
   const cell = atlasFrame ? ATLAS_TD : BODY_CELL
+  // The design bar's row control (2026-11-30) — see the file note.
+  const rowMode = useFeatureFlag('transcripts-row-sheet').variant
+  const rowSheet = rowMode !== 'inline'
+  // The sheet with a rendering of the certificate above the facts (2026-11-30, the third choice) — to compare.
+  const showCertificate = rowMode === 'certificate'
+  const [openId, setOpenId] = useState<string | null>(null)
+  const openRow = useMemo(() => rows0.find((r) => r.id === openId) ?? null, [rows0, openId])
 
   const rows = useMemo(() => {
     if (!sort.key) return rows0
@@ -149,16 +172,45 @@ export function TranscriptsPanelV2() {
                   <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...fit(COLUMNS.length) } : { ...HEADER_CELL, ...fit(COLUMNS.length) }}>
                     Certificate
                   </th>
+                  {/* The chevron column has no label — it is an affordance, and a header over it would imply something
+                      sortable (the ledger's own note). */}
+                  {rowSheet ? (
+                    <th scope="col" style={{ ...(atlasFrame ? ATLAS_TH : HEADER_CELL), paddingLeft: 0, paddingRight: LAST_CELL_PAD }}>
+                      <span className="cre-sr-only">Open details</span>
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} data-certificate-status={certificateStatus(row)}>
-                    {/* THE PROGRAM OPENS THE COURSE (PRD §3a field 1). `/courses/:id` is the nearest route to "Learner
-                        Home" this prototype has — see the handoff. A row with no course in the library is text, not a
-                        dead link. */}
+                {rows.map((row) => {
+                  const open = () => setOpenId(row.id)
+                  return (
+                  /* ON SHEET, THE ROW IS THE TARGET — the ledger's `.cre-gift-table-row` (its wash, accent and focus ring),
+                     focusable, Enter and Space open it. No `role="button"`: that would override the <tr>'s row role and
+                     break table navigation for a screen reader (the ledger's reasoning). */
+                  <tr
+                    key={row.id}
+                    data-certificate-status={certificateStatus(row)}
+                    className={rowSheet ? 'cre-gift-table-row' : undefined}
+                    tabIndex={rowSheet ? 0 : undefined}
+                    aria-haspopup={rowSheet ? 'dialog' : undefined}
+                    onClick={rowSheet ? open : undefined}
+                    onKeyDown={
+                      rowSheet
+                        ? (e: KeyboardEvent<HTMLTableRowElement>) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              open()
+                            }
+                          }
+                        : undefined
+                    }
+                  >
+                    {/* THE PROGRAM OPENS THE COURSE (PRD §3a field 1) on the Inline row. `/courses/:id` is the nearest
+                        route to "Learner Home" this prototype has — see the handoff. A row with no course in the library
+                        is text, not a dead link. On Sheet the name is text and the course link is the sheet's (2026-11-30). */}
                     <th scope="row" style={atlasFrame ? { ...ATLAS_TD, ...ATLAS_FIRST_CELL, ...ATLAS_NAME_CELL, ...fit(0) } : { ...BODY_CELL, ...TITLE_CELL, ...fit(0) }}>
-                      {row.courseId ? (
+                      {row.courseId && !rowSheet ? (
                         <Link to={`/courses/${row.courseId}`} style={PROGRAM_LINK} data-testid="transcript-program-link">
                           {row.title}
                         </Link>
@@ -177,17 +229,237 @@ export function TranscriptsPanelV2() {
                       <span style={SCORE_UNDER_LABEL}>{scoreOf(row)}%</span>
                     </td>
                     <td style={{ ...cell, ...fit(COLUMNS.length) }}>
-                      <CertificateCell row={row} />
+                      <CertificateCell row={row} statusOnly={rowSheet} />
                     </td>
+                    {rowSheet ? (
+                      <td style={{ ...cell, paddingLeft: 0, paddingRight: LAST_CELL_PAD, textAlign: 'right' }}>
+                        <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)' }} />
+                      </td>
+                    ) : null}
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>
         </div>
       )}
+
+      {/* The row's sheet (2026-11-30) — mounted whenever a row is chosen; `Sheet` owns Escape and the backdrop. */}
+      {rowSheet ? (
+        <Sheet open={openRow != null} onClose={() => setOpenId(null)} title={openRow?.title ?? 'Certificate'}>
+          {openRow && <CertificateSheetBody row={openRow} onClose={() => setOpenId(null)} showCertificate={showCertificate} />}
+        </Sheet>
+      ) : null}
     </div>
   )
+}
+
+/**
+ * THE ROW'S SHEET (2026-11-30) — the My Purchases receipt sheet's shape (`ReceiptSheetBody`): Close top left, the program
+ * as the title, one subtitle line of facts, a rule, the body, and a footer with the status's one primary action. The body
+ * is the record's facts as a list, then the status in a sentence — the state's own rule in words, since that is what
+ * decides the date. The course link lives here, not on the program name (Jillienne, 2026-11-30: "Move into the sheet").
+ *
+ * ⚠ ASSUMED, NOT DECIDED (the handoff's questions): the footer button per status — Download Certificate on Ready and
+ * Expired, Add Home Address on Address required, none on Not required and Voided; "Retake the course" on Expired as a
+ * second button to the course; and facts only, no rendering of the certificate, until a document exists. Download and Add
+ * Home Address are drawn, not wired — the ledger's Download Receipt is the same.
+ */
+function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: TranscriptRecord; onClose: () => void; showCertificate?: boolean }) {
+  const navigate = useNavigate()
+  const { brand, membership } = useAccount()
+  const learner = useMemo(() => profileFor(brand, membership === 'member').personal.name, [brand, membership])
+  const status = certificateStatus(row)
+  const until = certificateValidUntilFor(row)
+  const rule = stateCertificateRule(row.state)
+  const term = rule?.term ? termWords(rule.term) : null
+  const courseTo = row.courseId ? `/courses/${row.courseId}` : null
+  const facts: [string, string][] = [
+    ['License line', lineOf(row)],
+    ['State', row.state],
+    ['Hours', String(hoursOf(row))],
+    ['Completed', formatTranscriptDate(row.completedDate)],
+    ['Final score', `${scoreOf(row)}%`],
+    ['Certificate', statusLabel(status, until)],
+  ]
+  const explanation =
+    status === 'ready'
+      ? until
+        ? `Your certificate is ready. ${row.state} certificates are valid ${term} from completion, so this one is good until ${formatTranscriptDate(until)}.`
+        : `Your certificate is ready. ${row.state} certificates don’t expire.`
+      : status === 'expired'
+        ? `This certificate expired on ${until ? formatTranscriptDate(until) : 'its valid-until date'} — ${row.state} certificates are valid ${term} from completion. Retake the course to sit the exam. You can still download it for your records.`
+        : status === 'not-required'
+          ? `${row.state} doesn’t require a pre-licensing certificate — this row is your record of the completion.`
+          : status === 'address-required'
+            ? `${row.state} releases the certificate against a home address, and there isn’t one on file yet. Add your address to release it.`
+            : /* DRAFT — the PRD does not define what voids a certificate; see the handoff. */
+              'This certificate has been voided.'
+  return (
+    <div className="cre-account-actions" style={{ display: 'contents' }}>
+      <header style={SHEET_HEADER}>
+        <button type="button" aria-label={`Close details for ${row.title}`} onClick={onClose} className="cre-sheet-close" style={SHEET_CLOSE}>
+          <X size={14} aria-hidden />
+          Close
+        </button>
+        <h2 style={SHEET_TITLE}>{row.title}</h2>
+        <p style={SHEET_SUBTITLE}>
+          {lineOf(row)} · {row.state} · Completed {formatTranscriptDate(row.completedDate)}
+        </p>
+      </header>
+      <div aria-hidden style={{ height: 1, background: 'var(--color-border-subtle)' }} />
+      <div style={SHEET_BODY}>
+        {/* THE CERTIFICATE, RENDERED (2026-11-30, the design bar's third choice) — where there is one: Ready and Expired. A
+            preview drawn from the record, not a document: there is no certificate PDF in this repo. */}
+        {showCertificate && (status === 'ready' || status === 'expired') ? (
+          <CertificatePreview row={row} learner={learner} expired={status === 'expired'} until={until} />
+        ) : null}
+        <dl style={FACTS} data-testid="certificate-sheet-facts">
+          {facts.map(([term, value]) => (
+            <div key={term} style={FACT_ROW}>
+              <dt style={FACT_TERM}>{term}</dt>
+              <dd style={FACT_VALUE}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p style={EXPLANATION} data-testid="certificate-sheet-status">
+          {explanation}
+        </p>
+      </div>
+      <footer style={SHEET_FOOTER}>
+        {status === 'ready' || status === 'expired' ? (
+          <Button variant="primary" size="md" onClick={() => console.info('transcripts:download-certificate', row.id)} style={SHEET_BUTTON}>
+            Download Certificate
+          </Button>
+        ) : status === 'address-required' ? (
+          <Button variant="primary" size="md" onClick={() => console.info('transcripts:add-home-address', row.id)} style={SHEET_BUTTON}>
+            Add Home Address
+          </Button>
+        ) : null}
+        {courseTo ? (
+          <Button variant="secondary" size="md" onClick={() => navigate(courseTo)} style={SHEET_BUTTON}>
+            {status === 'expired' ? 'Retake the Course' : 'Open Course'}
+          </Button>
+        ) : null}
+      </footer>
+    </div>
+  )
+}
+
+/**
+ * A RENDERING OF THE CERTIFICATE (2026-11-30), as the receipt sheet renders the receipt — a paper card: the eyebrow, the
+ * learner's name, the program, the line and hours and state, the completion date, and the issuer's seal. An Expired
+ * certificate wears a band across its top. ⚠ A PREVIEW BUILT FROM THE RECORD — not the state's form, which no one has
+ * drawn; it says what a certificate carries, not how XCEL's looks.
+ */
+function CertificatePreview({ row, learner, expired, until }: { row: TranscriptRecord; learner: string; expired: boolean; until: string | null }) {
+  return (
+    <figure style={PAPER} data-testid="certificate-preview" aria-label={`Certificate of completion — ${row.title}`}>
+      {expired ? <div style={PAPER_BAND}>Expired {until ? formatTranscriptDate(until) : ''}</div> : null}
+      <p style={PAPER_EYEBROW}>Certificate of Completion</p>
+      <p style={PAPER_LINE}>This certifies that</p>
+      <p style={PAPER_NAME}>{learner}</p>
+      <p style={PAPER_LINE}>has successfully completed</p>
+      <p style={PAPER_PROGRAM}>{row.title}</p>
+      <p style={PAPER_META}>
+        {lineOf(row)} · {hoursOf(row)} hours · {row.state}
+      </p>
+      <p style={PAPER_META}>Completed {formatTranscriptDate(row.completedDate)} · Final score {scoreOf(row)}%</p>
+      <div style={PAPER_SEAL_ROW}>
+        <span style={PAPER_SEAL} aria-hidden>
+          <FileCertificateRegular size={18} aria-hidden />
+        </span>
+        <span style={PAPER_ISSUER}>
+          XCEL Solutions
+          <span style={PAPER_ISSUER_SUB}>{until ? `Valid till ${formatTranscriptDate(until)}` : 'No expiry'}</span>
+        </span>
+      </div>
+    </figure>
+  )
+}
+/* The paper: the lightest ground inside a double rule in the primary ramp, everything centred, the serif for the name. */
+const PAPER: CSSProperties = {
+  position: 'relative',
+  flex: 'none', // the sheet's body is a flex column that scrolls; without this the card shrank to fit and clipped its foot
+  margin: 0,
+  padding: '28px 24px 24px',
+  background: 'var(--color-neutral-50)',
+  border: '1px solid var(--color-primary-200)',
+  boxShadow: 'inset 0 0 0 4px var(--color-neutral-50), inset 0 0 0 5px var(--color-primary-100)',
+  borderRadius: 4,
+  textAlign: 'center',
+  overflow: 'hidden',
+}
+const PAPER_BAND: CSSProperties = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  padding: '4px 0',
+  background: 'var(--color-neutral-100)',
+  color: 'var(--color-neutral-800)',
+  fontFamily: 'var(--font-body)',
+  fontSize: 11,
+  lineHeight: '16px',
+  fontWeight: 700,
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
+}
+const PAPER_EYEBROW: CSSProperties = {
+  margin: '0 0 12px',
+  fontFamily: 'var(--font-body)',
+  fontSize: 11,
+  lineHeight: '16px',
+  fontWeight: 700,
+  letterSpacing: '0.16em',
+  textTransform: 'uppercase',
+  color: 'var(--color-primary-500)',
+}
+const PAPER_LINE: CSSProperties = { margin: 0, fontFamily: 'var(--font-body)', fontSize: 12, lineHeight: '18px', color: 'var(--color-text-secondary)' }
+const PAPER_NAME: CSSProperties = {
+  margin: '2px 0 6px',
+  fontFamily: 'var(--font-heading-serif)',
+  fontWeight: 400,
+  fontSize: 24,
+  lineHeight: '30px',
+  color: 'var(--color-text-primary)',
+}
+const PAPER_PROGRAM: CSSProperties = { margin: '2px 0 6px', fontFamily: 'var(--font-body)', fontSize: 15, lineHeight: '22px', fontWeight: 600, color: 'var(--color-text-primary)' }
+const PAPER_META: CSSProperties = { margin: 0, fontFamily: 'var(--font-body)', fontSize: 12, lineHeight: '18px', color: 'var(--color-text-secondary)' }
+const PAPER_SEAL_ROW: CSSProperties = { marginTop: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }
+const PAPER_SEAL: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 36,
+  height: 36,
+  borderRadius: '50%',
+  border: '1.5px solid var(--color-primary-300)',
+  color: 'var(--color-primary-500)',
+}
+const PAPER_ISSUER: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: '18px', fontWeight: 600, color: 'var(--color-text-primary)' }
+const PAPER_ISSUER_SUB: CSSProperties = { fontSize: 11, lineHeight: '16px', fontWeight: 400, color: 'var(--color-text-secondary)' }
+
+/** "4 years", "6 months", "180 days". */
+function termWords(term: CertificateTerm): string {
+  const unit = term.unit === 'years' ? 'year' : term.unit === 'months' ? 'month' : 'day'
+  return `${term.n} ${unit}${term.n === 1 ? '' : 's'}`
+}
+/** The status as the row and the sheet's fact list say it. */
+function statusLabel(status: ReturnType<typeof certificateStatus>, until: string | null): string {
+  switch (status) {
+    case 'ready':
+      return until ? `Valid till ${formatTranscriptDate(until)}` : 'No expiry'
+    case 'expired':
+      return `Expired ${until ? formatTranscriptDate(until) : ''}`.trim()
+    case 'not-required':
+      return 'Not required'
+    case 'address-required':
+      return 'Address required'
+    case 'voided':
+      return 'Voided'
+  }
 }
 
 /**
@@ -196,9 +468,20 @@ export function TranscriptsPanelV2() {
  * document in this repo (`certificatePdfUrl`'s own TODO(data)); the button is labelled so it reads as the action it will
  * be. Valid until sits inside the cell, after the icon, as Eric drew it (2026-11-19) — not §3a's separate column.
  */
-function CertificateCell({ row }: { row: TranscriptRecord }) {
+function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; statusOnly?: boolean }) {
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
+  /* STATUS ONLY, on the Sheet row (2026-11-30): the word and its date, the icon as a glyph where there is a document, no
+     control in the cell — the sheet carries the actions and the sentence, and nothing competes with the row's click. */
+  if (statusOnly) {
+    const glyph = status === 'ready' || status === 'expired' ? <FileCertificateRegular size={16} aria-hidden style={{ ...GLYPH, marginRight: 8 }} /> : null
+    return (
+      <span>
+        {glyph}
+        <strong style={SEMI}>{statusLabel(status, until)}</strong>
+      </span>
+    )
+  }
   const download = (
     <button
       type="button"
@@ -350,6 +633,53 @@ const TEXT_ACTION: CSSProperties = {
 }
 const SEMI: CSSProperties = { fontWeight: 600 }
 const SECONDARY: CSSProperties = { color: 'var(--color-text-secondary)' }
+/* The certificate glyph on a Sheet row: the icon's blue, set on the text line like the button was. */
+const GLYPH: CSSProperties = { display: 'inline-flex', verticalAlign: 'middle', position: 'relative', top: -2.5, color: 'var(--color-primary-500)' }
+
+/* THE SHEET'S DRESS — the receipt sheet's (PurchasesLedgerPanel), by value, so the two read as one component. */
+const SHEET_HEADER: CSSProperties = { padding: '20px 24px 14px', display: 'flex', flexDirection: 'column', gap: 10 }
+const SHEET_CLOSE: CSSProperties = {
+  alignSelf: 'flex-start',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  background: 'transparent',
+  border: 'none',
+  fontFamily: 'var(--font-body)',
+  fontSize: 14,
+  fontWeight: 600,
+  lineHeight: '20px',
+  cursor: 'pointer',
+  padding: 0,
+}
+const SHEET_TITLE: CSSProperties = {
+  margin: 0,
+  fontFamily: 'var(--font-heading)',
+  fontWeight: 600,
+  fontSize: 22,
+  lineHeight: '28px',
+  color: 'var(--color-text-primary)',
+}
+const SHEET_SUBTITLE: CSSProperties = { margin: 0, fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: '18px', color: 'var(--color-text-secondary)' }
+const SHEET_BODY: CSSProperties = { flex: 1, overflowY: 'auto', padding: '20px 24px 24px', display: 'flex', flexDirection: 'column', gap: 24 }
+const SHEET_FOOTER: CSSProperties = { padding: '20px 24px', background: 'var(--color-neutral-light)', display: 'flex', flexDirection: 'column', gap: 12 }
+const SHEET_BUTTON: CSSProperties = { width: '100%', height: 52, fontSize: 16 }
+/* The facts: one row each, the label at the left in the secondary ink, the value at the right — the shape the Course
+   Details sheet's facts had before its ruled row. */
+const FACTS: CSSProperties = { flex: 'none', margin: 0, display: 'flex', flexDirection: 'column' }
+const FACT_ROW: CSSProperties = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  gap: 16,
+  padding: '10px 0',
+  borderBottom: '1px solid var(--color-border-subtle)',
+  fontFamily: 'var(--font-body)',
+  fontSize: 14,
+  lineHeight: '20px',
+}
+const FACT_TERM: CSSProperties = { color: 'var(--color-text-secondary)' }
+const FACT_VALUE: CSSProperties = { margin: 0, fontWeight: 600, color: 'var(--color-text-primary)', textAlign: 'right' }
+const EXPLANATION: CSSProperties = { margin: 0, fontFamily: 'var(--font-body)', fontSize: 14, lineHeight: '22px', color: 'var(--color-text-primary)' }
 
 const tableWrapStyle: CSSProperties = {
   borderTopLeftRadius: 16,
