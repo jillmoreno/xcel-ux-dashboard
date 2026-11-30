@@ -8349,3 +8349,10 @@ button.cre-admin-side-row {
     transition: none !important;
   }
 }
+
+/* THE TRANSCRIPT TABLE'S LINKS — View Certificate and the program (TranscriptsPanelV2, 2026-11-30): on hover the ink goes
+   one step darker and nothing else moves (Jillienne: "should not turn bold, but should just turn a darker color so it
+   doesnt look like the font is getting bigger"). Not `.cre-link-action`, whose brightness filter on 600 text read as a
+   heavier face. */
+.cre-transcript-link { transition: color 120ms ease; }
+.cre-transcript-link:hover, .cre-transcript-link:focus-visible { color: var(--color-primary-700) !important; }

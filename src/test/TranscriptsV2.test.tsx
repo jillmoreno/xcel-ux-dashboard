@@ -132,12 +132,12 @@ describe('the five certificate statuses (PRD §3b)', () => {
     expect(ohHealth.textContent).toContain('Expired 4/18/2026')
     expect(ohHealth.textContent).toContain('Retake the course to sit the exam')
     expect(within(ohHealth).getByRole('button', { name: /Download certificate/ })).toBeTruthy()
-    // Not required — Texas is unregulated; valid-until blank.
+    // Not required — Texas is unregulated; the certificate of completion, which never lapses (2026-11-30).
     const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
     expect(tx.getAttribute('data-certificate-status')).toBe('not-required')
-    expect(tx.textContent).toContain('Not required')
-    expect(tx.textContent).not.toMatch(/Valid until|No Expiration/)
-    expect(within(tx).queryByRole('button', { name: /Download certificate/ })).toBeNull()
+    expect(tx.textContent).toContain('No Expiration')
+    expect(tx.textContent).not.toContain('Not required')
+    expect(within(tx).getByRole('button', { name: /Download certificate/ })).toBeTruthy()
     // Address required — Georgia, no home address on file.
     const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
     expect(ga.getAttribute('data-certificate-status')).toBe('address-required')
@@ -196,7 +196,8 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
   it('shows the status only in the Certificate cell — no button, no sentence', () => {
     renderSection()
     const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
-    expect(tx.querySelectorAll('td')[5].textContent).toBe('Not required')
+    expect(tx.querySelectorAll('td')[5].textContent).toBe('View CertificateNo Expiration') // an unregulated state's certificate of completion
+    expect(within(tx).getByTestId('transcript-view-certificate').getAttribute('href')).toBe('/print/certificate/t-xcel-pl-tx-pc')
     const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
     expect(ga.querySelectorAll('td')[5].textContent).toBe('Action Required')
     // Voided, with the day it was voided under it (2026-11-30).
@@ -252,7 +253,7 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(buttonsFor('Life & Health Pre-License Course', 'Georgia')).toEqual(['Add Home Address'])
     expect(screen.getByRole('dialog').querySelector('footer')).toBeNull()
     expect(within(screen.getByTestId('certificate-action-box')).getByTestId('certificate-action').textContent).toBe('Add Home Address')
-    expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual([])
+    expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual(['Download Certificate']) // the completion certificate
     expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual([]) // voided
     // Expired — the Ohio HEALTH row (the Life row is Ready): still downloadable, and the retake in a neutral box — no course
     // in the library for Ohio, so the box has no button.
@@ -304,10 +305,9 @@ describe('the sheet with the certificate (2026-11-30) — the third choice', () 
     expect(preview.textContent).toContain('Expired 4/18/2026')
   })
 
-  it('draws no certificate where there is none — Not required, Address required, Voided — and none on the plain sheet', () => {
+  it('draws no certificate where there is none — Address required, Voided — and none on the plain sheet', () => {
     renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
     for (const [title, state] of [
-      ['Property & Casualty Pre-License Course', 'Texas'],
       ['Life & Health Pre-License Course', 'Georgia'],
       ['Property & Casualty Pre-License Course', 'Florida'],
     ] as const) {
@@ -346,7 +346,7 @@ describe('the certificate’s print view (/print/certificate/:id)', () => {
   })
 
   it('says so for a row with no certificate, and for an unknown id', () => {
-    renderPrint('t-xcel-pl-tx-pc')
+    renderPrint('t-xcel-pl-ga-lh') // Address required: not released yet
     expect(screen.getByTestId('certificate-print-none').textContent).toContain('no certificate to show')
     cleanup()
     renderPrint('nope')

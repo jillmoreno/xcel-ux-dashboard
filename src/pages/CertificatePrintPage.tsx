@@ -13,8 +13,8 @@ import { certificateStatus, certificateValidUntilFor, prelicensingTranscriptsFor
  * browser's Print → Save as PDF. ⚠ A STAND-IN FOR THE DOCUMENT: there is no certificate PDF in this repo, and this is the
  * same rendering the row's sheet can show, at page size. It says what a certificate carries, not how XCEL's looks.
  *
- * Only a row whose certificate exists opens here — Ready or Expired. Any other id, or a row with no certificate, says so
- * rather than printing a document that does not exist.
+ * Only a row whose certificate exists opens here — Ready, Expired, or an unregulated state's certificate of completion.
+ * Any other id, or a row with no certificate, says so rather than printing a document that does not exist.
  */
 export function CertificatePrintPage() {
   const { id } = useParams<{ id: string }>()
@@ -22,7 +22,8 @@ export function CertificatePrintPage() {
   const learner = useMemo(() => profileFor(brand, membership === 'member').personal.name, [brand, membership])
   const row = useMemo(() => prelicensingTranscriptsFor(brand).find((r) => r.id === id) ?? null, [brand, id])
   const status = row ? certificateStatus(row) : null
-  const printable = row && (status === 'ready' || status === 'expired')
+  // Ready, Expired — and an unregulated state's certificate of completion, which never lapses (2026-11-30).
+  const printable = row && (status === 'ready' || status === 'expired' || status === 'not-required')
   return (
     <PrintDocumentShell
       filename={row ? `Certificate — ${row.title}.pdf` : 'Certificate.pdf'}

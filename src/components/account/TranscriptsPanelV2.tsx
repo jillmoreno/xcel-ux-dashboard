@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarExclamation, ChevronDown, ChevronRight, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
+import { CalendarExclamation, ChevronDown, ChevronRight, CircleXRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Sheet } from '@/components/ui/Sheet'
@@ -135,7 +135,9 @@ export function TranscriptsPanelV2() {
           <span style={countStyle}>{showingLabel(rows.length)}</span>
           {/* AS WIDE AS ITS COLUMNS (2026-11-19, Eric) — the card hugs the table, the table hugs its columns; never wider than
               the page. */}
-          <div style={{ ...(atlasFrame ? ATLAS_TABLE_CARD : tableWrapStyle), width: 'fit-content', maxWidth: '100%' }}>
+          {/* …and where the page is narrower than the columns' floors (a 1190 window beside the account nav), the card scrolls
+              sideways rather than running past its edge (2026-11-30). */}
+          <div style={{ ...(atlasFrame ? ATLAS_TABLE_CARD : tableWrapStyle), width: 'fit-content', maxWidth: '100%', overflowX: 'auto' }}>
             <table className={atlasFrame ? 'cre-atlas-table' : undefined} style={{ width: 'auto', borderCollapse: 'collapse', fontFamily: 'var(--font-body)' }}>
               <caption className="cre-visually-hidden">Completed programs and their certificates</caption>
               <thead style={atlasFrame ? ATLAS_THEAD : undefined}>
@@ -215,6 +217,7 @@ export function TranscriptsPanelV2() {
                       {row.courseId ? (
                         <Link
                           to={`/courses/${row.courseId}`}
+                          className="cre-transcript-link"
                           style={PROGRAM_LINK}
                           onClick={rowSheet ? (e) => e.stopPropagation() : undefined}
                           data-testid="transcript-program-link"
@@ -288,7 +291,7 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
   const term = rule?.term ? termWords(rule.term) : null
   const courseTo = row.courseId ? `/courses/${row.courseId}` : null
   const primary =
-    status === 'ready' || status === 'expired' ? (
+    status === 'ready' || status === 'expired' || status === 'not-required' ? (
       <Button variant="primary" size="md" onClick={() => console.info('transcripts:download-certificate', row.id)} style={SHEET_BUTTON}>
         Download Certificate
       </Button>
@@ -309,7 +312,7 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
       : status === 'expired'
         ? `This certificate expired on ${until ? formatTranscriptDate(until) : 'its valid-until date'} — ${row.state} certificates are valid ${term} from completion. Retake the course to sit the exam. You can still download it for your records.`
         : status === 'not-required'
-          ? `${row.state} doesn’t require a pre-licensing certificate — this row is your record of the completion.`
+          ? `Your certificate of completion is ready and doesn’t expire. ${row.state} doesn’t ask for one to license you, so keep it for your records.`
           : status === 'address-required'
             ? `${row.state} releases the certificate against a home address, and there isn’t one on file yet. Add your address to release it.`
             : /* DRAFT — the PRD does not define what voids a certificate; see the handoff. */
@@ -332,7 +335,7 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
       <div style={SHEET_BODY}>
         {/* THE CERTIFICATE, RENDERED (2026-11-30, the design bar's third choice) — where there is one: Ready and Expired. A
             preview drawn from the record, not a document: there is no certificate PDF in this repo. */}
-        {showCertificate && (status === 'ready' || status === 'expired') ? (
+        {showCertificate && (status === 'ready' || status === 'expired' || status === 'not-required') ? (
           <CertificatePreview row={row} learner={learner} expired={status === 'expired'} until={until} />
         ) : null}
         <dl style={FACTS} data-testid="certificate-sheet-facts">
@@ -457,7 +460,7 @@ function statusLabel(status: ReturnType<typeof certificateStatus>, until: string
     case 'expired':
       return `Expired ${until ? formatTranscriptDate(until) : ''}`.trim()
     case 'not-required':
-      return 'Not required'
+      return 'No Expiration' // the certificate of completion, which the state does not ask for and which never lapses (2026-11-30)
     case 'address-required':
       return 'Action Required' // the cell's word (2026-11-30, Jillienne); the box in the sheet says which action
     case 'voided':
@@ -482,14 +485,17 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
        link. smaller text."). The link opens the certificate's print view in a new tab — `/print/certificate/:id`, the
        transcript's own pattern, standing in for the PDF until there is one — and stops the click so the row's sheet does
        not open with it. The date, or "Expired …", as small text under it. */
-    if (status === 'ready' || status === 'expired') {
+    /* …and an UNREGULATED STATE's row links too (2026-11-30, Jillienne, with Texas selected: "this should still be a
+       clickable certificate link for the user to view it, Subtext = No Expiration"): the state does not ask for the
+       certificate, but the completion earned one and it never lapses. A divergence from PRD §3b's blank, on the handoff. */
+    if (status === 'ready' || status === 'expired' || status === 'not-required') {
       return (
         <span style={CELL_STACK}>
           <a
             href={`/print/certificate/${row.id}`}
             target="_blank"
             rel="noreferrer"
-            className="cre-link-action"
+            className="cre-transcript-link"
             style={VIEW_LINK}
             onClick={(e) => e.stopPropagation()}
             data-testid="transcript-view-certificate"
@@ -503,12 +509,25 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
     }
     /* THE REST ARE WORDS, NOT LINKS — in the cell's own weight, as the score beside them (2026-11-30, Jillienne: the
        same font style, since "Not required" is not clickable); only the link above is SemiBold. */
+    /* …each with its glyph before it (2026-11-30, Jillienne: "add an appropriate icon in front of these statuses") — the
+       triangle for an action owed, the circled x for a voided one — in the row's ink, the link's 14. */
     /* VOIDED, with the day it was voided under it (2026-11-30, Jillienne: "add the Date Voided below the status"). */
-    if (status === 'voided' && row.voidedOn) {
+    if (status === 'voided') {
       return (
         <span style={CELL_STACK}>
-          <span>Voided</span>
-          <span style={SUBTEXT}>{formatTranscriptDate(row.voidedOn)}</span>
+          <span style={STATUS_LINE}>
+            <CircleXRegular size={14} aria-hidden />
+            Voided
+          </span>
+          {row.voidedOn ? <span style={SUBTEXT}>{formatTranscriptDate(row.voidedOn)}</span> : null}
+        </span>
+      )
+    }
+    if (status === 'address-required') {
+      return (
+        <span style={STATUS_LINE}>
+          <TriangleExclamation size={14} aria-hidden />
+          {statusLabel(status, until)}
         </span>
       )
     }
@@ -543,12 +562,13 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
         </>
       )
     case 'not-required':
-      /* An unregulated state: no certificate, no valid-until. The row is her record. */
+      /* An unregulated state: the certificate of completion, which never lapses — the state does not ask for it, but she
+         has it (2026-11-30). "Not required · {state} doesn’t require one — this row is your record" before that day. */
       return (
-        <span>
-          <strong style={SEMI}>Not required</strong>
-          <span style={SECONDARY}> · {row.state} doesn’t require one — this row is your record</span>
-        </span>
+        <>
+          {download}
+          <span>No Expiration</span>
+        </>
       )
     case 'address-required':
       /* ⚠ THE ADDRESS STEP HAS NO ROUTE of its own in this prototype — it is collected in the affidavit flow after the
@@ -681,6 +701,8 @@ const VIEW_LINK: CSSProperties = {
   textDecoration: 'none',
   whiteSpace: 'nowrap',
 }
+/* A status word with its glyph before it. */
+const STATUS_LINE: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }
 const SUBTEXT: CSSProperties = { fontFamily: 'var(--font-body)', fontSize: 11, lineHeight: '16px', color: 'var(--color-text-primary)' } // black, as the row (2026-11-30)
 
 /* THE SHEET'S DRESS — the receipt sheet's (PurchasesLedgerPanel), by value, so the two read as one component. */
