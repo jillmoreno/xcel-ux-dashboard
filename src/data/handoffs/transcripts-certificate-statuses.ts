@@ -298,6 +298,13 @@ const feature: PrototypeFeature = {
           status: 'Decided',
         },
         {
+          question: 'Three targets on one row — the row, the program link, View Certificate: a mis-click risk?',
+          decision:
+            'Watched, not changed (2026-12-01). The audit’s tenth finding: the row opens the sheet, the program name opens the course and View Certificate opens the print view, and inline actions work best at one or two. The 2026-11-30 decision kept the program link on the row, so the three stay; on the phone the card carries the same three. To watch in testing: whether learners open the course when they meant the sheet. If they do, the first thing to drop is the program link on the row, since the sheet carries the course link too.',
+          status: 'Needs weigh-in',
+          owner: 'Jill',
+        },
+        {
           question: 'What does the page do on a phone?',
           decision:
             'A card list, status first (2026-12-01). The audit’s ninth finding, and the biggest gap: nothing below desktop was laid out, and the table scrolled sideways with the Certificate column last. Decided for one card per completion — the status line at the top, the program under it, the record in one line — opening the same sheet, over keeping the table and moving the Certificate column forward. It switches the way Home’s phone layout does, under 640 or on the design bar’s Mobile breakpoint, with no flag of its own.',
@@ -403,6 +410,7 @@ const feature: PrototypeFeature = {
         'Confirm the empty state’s copy (2026-11-25).',
         'Decide whether the sheet renders the certificate above the facts, or stays facts only (2026-11-30).',
         'At Ship, rename the classic account list’s "Transcripts" row and the shared section-title map’s "Certificates" to "Certificates & Transcripts", so the shipped versions say what Atlas says (2026-12-01).',
+        'Watch the row’s three targets in testing — the row, the program link, View Certificate — and drop the program link from the row first if learners open the course by mistake (2026-12-01).',
         'Point Download Certificate at the certificate document when one exists — today it opens the print view, and Save as PDF is the download; the certificates data carries the same TODO.',
       ],
     },
