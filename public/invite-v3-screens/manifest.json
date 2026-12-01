@@ -523,6 +523,54 @@
       ]
     },
     {
+      "id": "page-finish-setting-up-your-account-page",
+      "title": "Finish setting up your account (page)",
+      "kind": "page",
+      "flows": [
+        "Direct Email",
+        "QR Code",
+        "Not signed into XCEL (OCD)",
+        "Signed into XCEL (OCD)"
+      ],
+      "states": [
+        {
+          "file": "pages/finish-setting-up-your-account-page/01-empty-confirm-disabled.png",
+          "state": "Empty, Confirm disabled",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        },
+        {
+          "file": "pages/finish-setting-up-your-account-page/02-passwords-do-not-match.png",
+          "state": "Passwords do not match",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account"
+          ]
+        },
+        {
+          "file": "pages/finish-setting-up-your-account-page/03-filled-confirm-enabled.png",
+          "state": "Filled, Confirm enabled",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        }
+      ],
+      "capturedAt": "2026-12-01"
+    },
+    {
       "id": "page-start-learning",
       "title": "Start learning",
       "kind": "page",
