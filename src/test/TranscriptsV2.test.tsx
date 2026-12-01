@@ -230,6 +230,10 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
     fireEvent.click(within(fl).getByTestId('transcript-view-certificate'))
     expect(screen.queryByRole('dialog')).toBeNull()
+    // …and a green toast says where the certificate went (2026-12-01).
+    const toast = screen.getByRole('status')
+    expect(toast.textContent).toContain('Certificate opened in a new tab')
+    expect(toast.textContent).toContain('opens as a PDF in a new tab')
     fireEvent.click(within(fl).getByTestId('transcript-program-link'))
     expect(screen.queryByRole('dialog')).toBeNull()
   })

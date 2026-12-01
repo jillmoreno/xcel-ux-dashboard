@@ -186,7 +186,7 @@ const feature: PrototypeFeature = {
         ],
         ctas: [
           { name: 'The row', does: 'Opens the sheet for that completion. Enter and Space do the same from the keyboard; Escape and the backdrop close it.' },
-          { name: 'View Certificate (Ready, Expired)', does: 'Opens the certificate’s print view in a new tab — /print/certificate/{rowId}, the transcript print route’s pattern: the certificate rendered from the record in a chromeless page that hands off to the browser’s Print and Save as PDF. A stand-in for the PDF until there is one. Stops its click, so the row’s sheet does not open with it.' },
+          { name: 'View Certificate (Ready, Expired)', does: 'Opens the certificate’s print view in a new tab — /print/certificate/{rowId}, the transcript print route’s pattern: the certificate rendered from the record in a chromeless page that hands off to the browser’s Print and Save as PDF. A stand-in for the PDF until there is one. Stops its click, so the row’s sheet does not open with it, and raises a green success toast — “Certificate opened in a new tab” over “Your certificate opens as a PDF in a new tab. Save or print it from there.” (2026-12-01). The shell’s link guard lets /print/ paths through for it.' },
           { name: 'Close', does: 'Closes the sheet and returns focus to the row.' },
           { name: 'Download Certificate (Ready, Expired)', does: 'Drawn, not wired — there is no certificate document in this repo; it logs to the console as the ledger’s Download Receipt does.' },
           { name: 'Add Home Address (in the Address required box)', does: 'Drawn, not wired — the address step has no route of its own; see the questions.' },

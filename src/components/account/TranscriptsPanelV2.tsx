@@ -4,6 +4,7 @@ import { CalendarExclamation, ChevronDown, ChevronRight, CircleXRegular, FileCer
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Sheet } from '@/components/ui/Sheet'
+import { Toast } from '@/components/ui/Toast'
 import { useAccount } from '@/context/AccountContext'
 import { useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
 import { profileFor } from '@/data/accountProfileFixtures'
@@ -84,6 +85,10 @@ export function TranscriptsPanelV2() {
   // The sheet with a rendering of the certificate above the facts (2026-11-30, the third choice) — to compare.
   const showCertificate = rowMode === 'certificate'
   const [openId, setOpenId] = useState<string | null>(null)
+  /* THE CERTIFICATE OPENED IN A NEW TAB (2026-12-01, Jillienne, on the shell's red "You're in the Dashboard Rebrand"
+     toast catching the link: "Change this to a Certificate will open in a new tab as a pdf. also change the toaster to
+     green success"): the link opens, and a green toast says where it went. */
+  const [viewed, setViewed] = useState(false)
   const openRow = useMemo(() => rows0.find((r) => r.id === openId) ?? null, [rows0, openId])
 
   const rows = useMemo(() => {
@@ -263,7 +268,7 @@ export function TranscriptsPanelV2() {
                       <span style={SCORE_UNDER_LABEL}>{scoreOf(row)}%</span>
                     </td>
                     <td style={{ ...cell, ...fit(COLUMNS.length) }}>
-                      <CertificateCell row={row} statusOnly={rowSheet} />
+                      <CertificateCell row={row} statusOnly={rowSheet} onView={() => setViewed(true)} />
                     </td>
                     {rowSheet ? (
                       <td style={{ ...cell, paddingLeft: 0, paddingRight: LAST_CELL_PAD, textAlign: 'right' }}>
@@ -280,6 +285,9 @@ export function TranscriptsPanelV2() {
       )}
 
       {/* The row's sheet (2026-11-30) — mounted whenever a row is chosen; `Sheet` owns Escape and the backdrop. */}
+      <Toast open={viewed} onClose={() => setViewed(false)} tone="success" title="Certificate opened in a new tab">
+        Your certificate opens as a PDF in a new tab. Save or print it from there.
+      </Toast>
       {rowSheet ? (
         <Sheet open={openRow != null} onClose={() => setOpenId(null)} title={openRow?.title ?? 'Certificate'}>
           {openRow && (
@@ -541,7 +549,16 @@ function FileXmarkGlyph() {
  * document in this repo (`certificatePdfUrl`'s own TODO(data)); the button is labelled so it reads as the action it will
  * be. Valid until sits inside the cell, after the icon, as Eric drew it (2026-11-19) — not §3a's separate column.
  */
-function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; statusOnly?: boolean }) {
+function CertificateCell({
+  row,
+  statusOnly = false,
+  onView,
+}: {
+  row: TranscriptRecord
+  statusOnly?: boolean
+  /** The View Certificate link was followed — the panel shows its toast. */
+  onView?: () => void
+}) {
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
   /* STATUS ONLY, on the Sheet row (2026-11-30): the word and its date, the icon as a glyph where there is a document, no
@@ -564,7 +581,10 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
             rel="noreferrer"
             className="cre-transcript-link"
             style={VIEW_LINK}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation()
+              onView?.()
+            }}
             data-testid="transcript-view-certificate"
           >
             <FileCertificateRegular size={14} aria-hidden />
