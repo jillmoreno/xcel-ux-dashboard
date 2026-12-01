@@ -91,6 +91,7 @@ const feature: PrototypeFeature = {
           'Chi’s sub-heading under the shell’s "Certificates & Transcripts" title, then "Showing N Results", then the table: Program · License Line · State · Hours · Completed · Final Score · Certificate, sortable on every column but the last, newest completion first. Each column sizes to its widest content with 24px after it; Program holds 240 and wraps; the Certificate cell holds at least 200 and wraps inside 300, so its sentences and the program names share the width rather than one crushing the other. The rows are the learner’s pre-licensing history — the PRD is pre-licensing only; continuing education, prep review and livestream exam review are out of its scope and stay on the page before this one.',
         variants: [
           { name: 'Default', when: 'The learner has at least one completion.', detail: 'The sub-heading, the count and the table. No search box, no filter pills, no Download Transcript, no disclaimer.', why: 'Three controls the PRD puts later or elsewhere were taking the top of a page whose job on 12 January is the table and the certificate.' },
+          { name: 'Phone', when: 'The design bar’s Breakpoint at Mobile, or a live window no wider than 640.', detail: 'The table becomes a card list, one card per completion: the Certificate status at the top as the desktop cell draws it (the glyph, the status, the countdown, View Certificate under it), the program as the link, then one line — "Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs". The card is the target and opens the same sheet, which takes the phone’s width. The sub-heading, the count and Download Transcript stay above the list. Under the profile dropdown’s address the account nav’s crumb and title go across the top and its list goes — the three-bar menu carries the same pages — so the body has the width.', why: 'A learner at an exam site is on a phone, and the 925-wide table put the Certificate column — the one thing she came for — last in a sideways scroll. Status first on a card is the same priority the desktop cell makes, at a width where a table cannot make it.' },
           { name: 'Empty', when: 'No completions yet — or the design bar’s "Certificates & Transcripts — empty" toggle is on.', detail: 'My Courses’ no-courses card by value (2026-11-19): the Secondary 100 card at the page’s corners, 850 wide, the certificate glyph in a Primary 100 circle, the serif headline "Looks like you haven’t completed any courses yet, / your certificates and transcript will appear here." and Go to My Courses as Home’s primary button. The sub-heading stays above it; the count and the table do not draw. Copy is a draft. One emptiness only: the "no results" case went with the search and the filters.', why: 'A page with nothing on it needs to say what will be there and where to go to earn it; a second empty state for a search that no longer exists would be a message with no cause.' },
         ],
         ctas: [
@@ -294,6 +295,12 @@ const feature: PrototypeFeature = {
           question: 'Where does the empty state’s My Courses link go?',
           decision:
             'The shell’s own My Courses page (?section=courses), not the product route /my-learning/courses the PRD names. The shell blocks /my-learning/* from inside the rebrand with a toast — the same dead end the My Courses card’s View Certificate hit — and a link to a toast is no link.',
+          status: 'Decided',
+        },
+        {
+          question: 'What does the page do on a phone?',
+          decision:
+            'A card list, status first (2026-12-01). The audit’s ninth finding, and the biggest gap: nothing below desktop was laid out, and the table scrolled sideways with the Certificate column last. Decided for one card per completion — the status line at the top, the program under it, the record in one line — opening the same sheet, over keeping the table and moving the Certificate column forward. It switches the way Home’s phone layout does, under 640 or on the design bar’s Mobile breakpoint, with no flag of its own.',
           status: 'Decided',
         },
         {

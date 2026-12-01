@@ -13,6 +13,7 @@ import { stateCertificateRule, type CertificateTerm } from '@/data/stateCertific
 import { CertificatePreview } from './CertificatePreview'
 import { TranscriptsEmptyStateV2 } from './TranscriptsEmptyStateV2'
 import { useAtlasAccountPages } from './useAtlasAccountPages'
+import { usePhoneLayout } from '@/components/layout/usePhoneLayout'
 import { ATLAS_FIRST_CELL, ATLAS_NAME_CELL, ATLAS_TABLE_CARD, ATLAS_TD, ATLAS_TH, ATLAS_THEAD } from './atlasAccountTableStyles'
 import {
   certificateExpiryCue,
@@ -99,6 +100,11 @@ export function TranscriptsPanelV2() {
   const downloadLink = useFeatureFlag('transcripts-download-link').enabled
   /* THE CELL LEADS WITH THE STATUS (2026-12-01, the audit's third finding) — see `CertificateCell`. */
   const statusFirst = useFeatureFlag('transcripts-cell-status-first').enabled
+  /* THE PHONE GETS A CARD LIST (2026-12-01, Jillienne, on the audit's ninth finding — "The table renders at 924 px inside a
+     247 px frame, so the Certificate column is the last thing a learner scrolls to, and a learner at an exam site is on a
+     phone … A card list with status first on narrow widths is the fix": "yes option 1"). The same switch as Home's — the
+     design bar's Breakpoint at Mobile, or a live window no wider than 640 — and no flag of its own. */
+  const phone = usePhoneLayout()
   const openRow = useMemo(() => rows0.find((r) => r.id === openId) ?? null, [rows0, openId])
 
   const rows = useMemo(() => {
@@ -188,6 +194,16 @@ export function TranscriptsPanelV2() {
               the page. */}
           {/* …and where the page is narrower than the columns' floors (a 1190 window beside the account nav), the card scrolls
               sideways rather than running past its edge (2026-11-30). */}
+          {phone ? (
+            <PhoneCards
+              rows={rows}
+              statusFirst={statusFirst}
+              courseTo={homeTo}
+              onCourse={presetHomeFor}
+              onOpen={setOpenId}
+              onView={() => setOpened('certificate')}
+            />
+          ) : (
           <div style={{ ...(atlasFrame ? ATLAS_TABLE_CARD : tableWrapStyle), width: 'fit-content', maxWidth: '100%', overflowX: 'auto' }}>
             <table className={atlasFrame ? 'cre-atlas-table' : undefined} style={{ width: 'auto', borderCollapse: 'collapse', fontFamily: 'var(--font-body)' }}>
               <caption className="cre-visually-hidden">Completed programs and their certificates</caption>
@@ -300,6 +316,7 @@ export function TranscriptsPanelV2() {
               </tbody>
             </table>
           </div>
+          )}
         </div>
       )}
 
@@ -327,6 +344,76 @@ export function TranscriptsPanelV2() {
           )}
         </Sheet>
     </div>
+  )
+}
+
+/**
+ * THE PHONE'S CARD LIST (2026-12-01) — one card per completion, the status first: the Certificate cell as the desktop
+ * draws it (the status line with its glyph and countdown, the View Certificate link under it), the program as the link,
+ * then one line of the record — "Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs". The card is the target, as the row
+ * is on the desktop: tap, Enter or Space open the same sheet, which takes the phone's width as every sheet does. The
+ * program link and View Certificate stop their taps, as on the row. The sub-heading, the count and Download Transcript
+ * stay above the list; the empty state is the same card.
+ */
+function PhoneCards({
+  rows,
+  statusFirst,
+  courseTo,
+  onCourse,
+  onOpen,
+  onView,
+}: {
+  rows: readonly TranscriptRecord[]
+  statusFirst: boolean
+  courseTo: (courseId: string) => string
+  onCourse: (courseId: string) => void
+  onOpen: (id: string) => void
+  onView: () => void
+}) {
+  return (
+    <ul style={PHONE_LIST} data-testid="transcripts-phone-list">
+      {rows.map((row) => (
+        <li
+          key={row.id}
+          data-certificate-status={certificateStatus(row)}
+          className="cre-gift-table-row"
+          style={PHONE_CARD}
+          tabIndex={0}
+          aria-haspopup="dialog"
+          onClick={() => onOpen(row.id)}
+          onKeyDown={(e: KeyboardEvent<HTMLLIElement>) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              onOpen(row.id)
+            }
+          }}
+        >
+          <div style={PHONE_CARD_TOP}>
+            <CertificateCell row={row} statusFirst={statusFirst} onView={onView} />
+            <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)', flexShrink: 0, marginTop: 2 }} />
+          </div>
+          {row.courseId ? (
+            <Link
+              to={courseTo(row.courseId)}
+              className="cre-transcript-link"
+              style={{ ...PROGRAM_LINK, ...PHONE_PROGRAM }}
+              onClick={(e) => {
+                e.stopPropagation()
+                onCourse(row.courseId!)
+              }}
+              data-testid="transcript-program-link"
+            >
+              {row.title}
+            </Link>
+          ) : (
+            <span style={PHONE_PROGRAM}>{row.title}</span>
+          )}
+          <span style={PHONE_META}>
+            {lineOf(row)} · {row.state} · Completed {formatTranscriptDate(row.completedDate)} · {scoreOf(row)}% · {hoursOf(row)} hrs
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -814,6 +901,26 @@ const SUBHEADING: CSSProperties = {
   lineHeight: '28px',
   color: 'var(--color-text-primary)',
 }
+/* The phone's cards (2026-12-01): the table card's white and edge, one card per completion, 12 apart; the status at the top
+   with the chevron at its right, the program under it, the record's line in the secondary ink. */
+const PHONE_LIST: CSSProperties = { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }
+const PHONE_CARD: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  padding: '14px 16px',
+  background: 'var(--color-surface-card)',
+  border: '1px solid var(--color-border-subtle)',
+  borderRadius: 'var(--radius-md)',
+  cursor: 'pointer',
+  fontFamily: 'var(--font-body)',
+  fontSize: 13,
+  lineHeight: '18px',
+  color: 'var(--color-text-primary)',
+}
+const PHONE_CARD_TOP: CSSProperties = { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }
+const PHONE_PROGRAM: CSSProperties = { fontSize: 15, lineHeight: '20px' }
+const PHONE_META: CSSProperties = { fontSize: 12, lineHeight: '16px', color: 'var(--color-text-secondary)' }
 /* The count at the left, the download at the right, on one baseline. */
 const COUNT_ROW: CSSProperties = { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 24 }
 const countStyle: CSSProperties = {

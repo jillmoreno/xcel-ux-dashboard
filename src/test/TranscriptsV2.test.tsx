@@ -353,6 +353,29 @@ describe('the sheet with the certificate (2026-11-30) — the third choice', () 
   })
 })
 
+describe('the phone (2026-12-01) — a card list, status first', () => {
+  it('draws one card per completion under the count, the status at the top, and opens the same sheet', () => {
+    renderSection('section=certificates&ff=home-breakpoint:mobile')
+    expect(screen.queryByRole('table')).toBeNull()
+    const list = screen.getByTestId('transcripts-phone-list')
+    const cards = [...list.querySelectorAll('li')]
+    expect(cards.length).toBe(prelicensingTranscriptsFor('xcel').length)
+    expect(screen.getByText('Showing 8 Results')).toBeTruthy()
+    expect(screen.getByTestId('transcript-download-link')).toBeTruthy()
+    const oh = cards.find((c) => c.textContent?.includes('Life · Ohio'))!
+    expect(oh.getAttribute('data-certificate-status')).toBe('ready')
+    // The status first, then the program, then the record's line.
+    expect(oh.textContent?.startsWith('Valid until 6/2/2026 · 22 days leftView Certificate')).toBe(true)
+    expect(within(oh).getByTestId('transcript-program-link').textContent).toBe('Life & Health Pre-License Course')
+    expect(oh.textContent).toContain('Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs')
+    expect(oh.getAttribute('aria-haspopup')).toBe('dialog')
+    fireEvent.click(within(oh).getByTestId('transcript-view-certificate'))
+    expect(screen.queryByRole('dialog')).toBeNull() // the link stops its tap
+    fireEvent.click(oh)
+    expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Life & Health Pre-License Course' })).toBeTruthy()
+  })
+})
+
 describe('the pre-licensing transcript’s print view (/print/transcript/prelicensing)', () => {
   it('prints the learner, every pre-licensing row with the PRD’s columns, and each certificate’s status', () => {
     window.history.replaceState({}, '', '/print/transcript/prelicensing')

@@ -29,20 +29,25 @@ export function AtlasProfileNavV2({
   active,
   onSelect,
   onHome,
+  phone = false,
   style,
 }: {
   active: AccountSectionId
   onSelect: (id: AccountSectionId) => void
   /** Home — the crumb's first step (2026-12-01). */
   onHome?: () => void
+  /** ON A PHONE (2026-12-01, with the transcripts' card list): the crumb and the title across the top of the page, and no
+   *  list — the header's three-bar menu carries the same four pages, and a 256 column beside a 375 page left 51 for the
+   *  body. The column is static, full width, 16 in. */
+  phone?: boolean
   style?: CSSProperties
 }) {
   const current = PROFILE_NAV_ROWS.find((r) => r.id === active)
   const label = current?.label ?? 'My Account'
   return (
     /* The column stretches with the page; the title and the list pin under the header as the original's do. */
-    <aside className="cre-profile-nav" style={{ ...COLUMN, ...style }}>
-      <div style={PINNED}>
+    <aside className="cre-profile-nav" style={{ ...(phone ? PHONE_COLUMN : COLUMN), ...style }} data-phone={phone || undefined}>
+      <div style={phone ? PHONE_PINNED : PINNED}>
         {/* THE PATH CRUMB OVER THE TITLE (2026-12-01, Jillienne: "use the same style of breadcrumbs here in the profile
             section too") — the section header's own: "Home / Certificates & Transcripts", Home a link at 600, the page you
             are on in the secondary ink. AtlasSectionPageHeader's crumb row, by value. */}
@@ -56,9 +61,10 @@ export function AtlasProfileNavV2({
           </nav>
         ) : null}
         {/* The page's own title, in the account pages' title style (the body drew it, 2026-11-19); here it heads the list. */}
-        <h1 className="cre-compass-course-title" style={TITLE} data-testid="account-nav-title">
+        <h1 className="cre-compass-course-title" style={phone ? { ...TITLE, minHeight: 0 } : TITLE} data-testid="account-nav-title">
           {label}
         </h1>
+        {phone ? null : (
         <nav aria-label="My Account" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {PROFILE_NAV_ROWS.map(({ id, label, icon }) => (
             <button
@@ -74,6 +80,7 @@ export function AtlasProfileNavV2({
             </button>
           ))}
         </nav>
+        )}
       </div>
     </aside>
   )
@@ -86,6 +93,9 @@ const COLUMN: CSSProperties = {
   width: PROFILE_NAV_V2_W,
   flex: 'none',
 }
+/* The phone's column (2026-12-01): the page's width, static, the crumb and title 16 in with nothing under them. */
+const PHONE_COLUMN: CSSProperties = { boxSizing: 'border-box', width: '100%', flex: 'none' }
+const PHONE_PINNED: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 20, padding: '16px 0 0' }
 const PINNED: CSSProperties = {
   position: 'sticky',
   top: 'var(--atlas-header-bottom, 0px)',

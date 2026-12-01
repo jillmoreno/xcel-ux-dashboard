@@ -61,6 +61,7 @@ import { TranscriptsPanel } from '@/components/account/TranscriptsPanel'
 import { TranscriptsPanelV2 } from '@/components/account/TranscriptsPanelV2'
 import { AtlasProfileNav, PROFILE_NAV_ROWS } from '@/components/account/AtlasProfileNav'
 import { AtlasProfileNavV2 } from '@/components/account/AtlasProfileNavV2'
+import { usePhoneLayout } from './usePhoneLayout'
 import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
 import { GiftRecipientsPanel } from '@/components/account/purchases/GiftRecipientsPanel'
 import { PurchasesSection } from '@/components/account/purchases/PurchasesPanel'
@@ -2956,6 +2957,11 @@ function AccountSection({
   /* THE NAV TITLED BY THE PAGE (2026-11-30) — `AtlasProfileNavV2`, no rule, and the body's own title off, since the nav's
      title is the page's. Read unconditionally (hook count). */
   const navPageTitle = useFeatureFlag('atlas-account-nav-page-title').enabled
+  /* ON A PHONE, WITH THE TITLED NAV (2026-12-01, with the transcripts' card list): the nav's crumb and title go across the
+     top and its list goes — the header's three-bar menu lists the same pages — and the body takes the width under them,
+     16 in. The same switch as Home's phone layout. Read unconditionally (hook count). */
+  const phone = usePhoneLayout()
+  const phoneStack = navPageTitle && phone
   /* THE PROFILE PAGES' OWN NAV (2026-11-19, Eric; Figma 754:2026) — `AtlasProfileNav` in the column the rail stood in, its
      "Profile:" title level with the crumb as the rail's top was. The same frame, so the page and its title sit where they
      did with the rail. */
@@ -2972,13 +2978,13 @@ function AccountSection({
       /* With the nav titled by the page (2026-12-01) the frame still runs edge to edge — the body needs the width for the
          transcript table — and the NAV carries the alignment: its left inset is computed so its title starts where the
          section header puts My Courses' title (AtlasProfileNavV2's PINNED). */
-      <div style={{ display: 'flex', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)' }}>
-        {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} onHome={onHome} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
+      <div style={{ display: 'flex', flexDirection: phoneStack ? 'column' : 'row', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)' }}>
+        {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} onHome={onHome} phone={phoneStack} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
         {/* With the nav titled by the page (2026-11-30) the body starts level with that title — the nav's 32 — and draws
             no title of its own. */}
         {/* 16 on the right with the titled nav (2026-12-01; 40 before): the nav's inset follows the window and the transcript
             table needs the width it leaves. */}
-        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: navPageTitle ? '48px 16px 140px 24px' : '32px 40px 140px' }}>
+        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: phoneStack ? '20px 16px 80px' : navPageTitle ? '48px 16px 140px 24px' : '32px 40px 140px' }}>
           {navPageTitle ? null : (
             <>
               {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's

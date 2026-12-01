@@ -93,6 +93,20 @@ describe('the nav titled by the page', () => {
     expect(nav().style.background).toBe('')
   })
 
+  it('on a phone, puts the crumb and the title across the top and drops the list (the three-bar menu carries it)', () => {
+    renderSection('section=transcripts&ff=home-breakpoint:mobile')
+    const title = screen.getByTestId('account-nav-title')
+    expect(title.textContent).toBe('Certificates & Transcripts')
+    expect(screen.queryByRole('navigation', { name: 'My Account' })).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy()
+    const aside = title.closest('aside')!
+    expect(aside.getAttribute('data-phone')).toBe('true')
+    expect(aside.style.width).toBe('100%')
+    // The body — the card list — sits under it, not beside it.
+    expect(aside.parentElement!.style.flexDirection).toBe('column')
+    expect(screen.getByTestId('transcripts-phone-list')).toBeTruthy()
+  })
+
   it('off, draws the 2026-11-19 nav — "My Account", the rule, and the title in the body', () => {
     renderSection('section=transcripts&ff=atlas-account-nav-page-title:off')
     expect(screen.getByText('My Account')).toBeTruthy()
