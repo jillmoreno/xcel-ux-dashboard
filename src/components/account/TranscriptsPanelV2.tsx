@@ -466,8 +466,12 @@ function CertificateSheetBody({
  * THE ACTION BOX (2026-11-30) — the course sheet's deadline box (AtlasCourseCardFigmaV2's SheetExtensionBox), by value.
  * Address required: amber, the triangle, "Home address required", the state's line, Add Home Address outlined in the
  * tone (drawn, not wired — the address step has no route of its own). Expired: neutral, the calendar mark, the date,
- * the retake line, and Retake the Course as the primary where the course is in the library — the box's button is the
- * one thing left to do, as the course sheet's Purchase Extension is once access has gone.
+ * the retake line, and Retake the Course outlined in the tone where the course is in the library.
+ *
+ * ⚠ BOTH BOX BUTTONS ARE SECONDARY (2026-12-01, Jillienne, on the audit's seventh finding — the Expired sheet drew two
+ * primaries, the box's Retake the Course and the footer's Download Certificate, against her 2026-11-30 one-primary
+ * rule: "Change the retake the course button to a secondary style"). Download Certificate in the footer is the sheet's
+ * one primary; the box's action is outlined in its tone, as Add Home Address already was.
  */
 function CertificateActionBox({
   row,
@@ -500,7 +504,7 @@ function CertificateActionBox({
       </p>
       {expired ? (
         courseTo ? (
-          <Link to={courseTo} onClick={onCourse} className="cre-atlas-card-primary" style={{ ...BOX_BUTTON, ...BOX_BUTTON_PRIMARY }} data-testid="certificate-action">
+          <Link to={courseTo} onClick={onCourse} style={{ ...BOX_BUTTON, borderColor: tone.ink, color: tone.ink }} data-testid="certificate-action">
             Retake the Course
           </Link>
         ) : null
@@ -542,7 +546,6 @@ const BOX_BUTTON: CSSProperties = {
   textDecoration: 'none',
   cursor: 'pointer',
 }
-const BOX_BUTTON_PRIMARY: CSSProperties = { background: 'var(--color-primary-500)', borderColor: 'var(--color-primary-500)', color: 'var(--color-text-inverse, #fff)' }
 
 /** "4 years", "6 months", "180 days". */
 function termWords(term: CertificateTerm): string {

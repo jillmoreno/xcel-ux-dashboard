@@ -296,6 +296,9 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     const retake = within(box).getByTestId('certificate-action')
     expect(retake.textContent).toBe('Retake the Course')
     expect(retake.getAttribute('href')).toContain('atlasCourse=mc-xcel-lh-prelicense')
+    // Secondary, not primary (2026-12-01): outlined in the box's tone, so Download Certificate is the sheet's one primary.
+    expect(retake.className).not.toContain('cre-atlas-card-primary')
+    expect(retake.style.background).toBe('transparent')
     expect(screen.queryByTestId('certificate-sheet-course')).toBeNull()
   })
 
