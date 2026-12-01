@@ -258,11 +258,11 @@ section{padding-top:72px; scroll-margin-top:52px}
 .xc .lnk{display:inline-flex; align-items:center; gap:6px; font-size:13px; line-height:18px; font-weight:600; color:var(--link); text-decoration:none; white-space:nowrap}
 .xc .lnk:hover{color:var(--primary-700); text-decoration:underline; text-underline-offset:3px}
 .xc .g{width:14px; height:14px; flex:none; display:inline-block; vertical-align:middle}
-.xc .g12{width:12px; height:12px; flex:none; display:inline-block; vertical-align:middle; margin-left:4px; color:var(--table-head)}
+.xc .g12{width:12px; height:12px; flex:none; display:inline-block; vertical-align:middle; margin-left:4px; color:var(--text-secondary)}
 
 /* the table, at the widths the build gives it at 1440 */
 .tbl{border-collapse:collapse; min-width:993px; table-layout:auto; font-size:13px; line-height:19.5px; color:var(--text-primary)}
-.tbl th{font-size:11px; line-height:14px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--table-head); text-align:left; padding:12px 16px 12px 0; vertical-align:bottom; white-space:nowrap}
+.tbl th{font-size:11px; line-height:14px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text-primary); text-align:left; padding:12px 16px 12px 0; vertical-align:bottom; white-space:nowrap}
 .tbl th.first{padding-left:20px}
 .tbl th.r, .tbl td.r{text-align:right}
 .tbl td{padding:12px 16px 12px 0; border-top:1px solid var(--table-rule); vertical-align:middle; height:64px}
@@ -348,9 +348,9 @@ section{padding-top:72px; scroll-margin-top:52px}
 <div class="wrap">
 
 <header class="mast">
-  <p class="eyebrow">XCEL · Atlas account · <code>?section=transcripts</code> · <code>?section=certificates</code></p>
-  <h1>Certificates &amp; Transcript — the whole page, and the logic under it</h1>
-  <p class="lede">One page, reached from the account nav and the profile menu: the pre-licensing history, one row per completion, each with a certificate status worked out at render from the state's own rule and the day — never stored. A row opens a sheet that carries every action. There is a transcript to download, a certificate to view, an empty state, and a card list on the phone. This page walks every part and the rule behind it.</p>
+  <p class="eyebrow">XCEL · Atlas account</p>
+  <h1>Certificates &amp; Transcript</h1>
+  <p class="lede">This page lists every course you have finished. Each row says whether your certificate is good, and lets you open it. Tap a row to see the details and download it.</p>
 
   <div class="actions">
     <a class="btn primary" href="https://feat-transcripts-certificate-statuses--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&amp;section=transcripts&amp;version=jill-atlas-main">Open the build&nbsp;→</a>
@@ -359,19 +359,18 @@ section{padding-top:72px; scroll-margin-top:52px}
 
   <p class="meta">
     <span><b>Branch</b> feat/transcripts-certificate-statuses</span>
-    <span><b>Flag</b> transcripts-certificate-statuses · on, with four design-bar controls</span>
-    <span><b>Built from</b> TranscriptsPanelV2.tsx · transcriptFixtures.ts · stateCertificateRules.ts</span>
+    <span><b>Flag</b> transcripts-certificate-statuses · on</span>
     <span><b>Updated</b> 2026-12-01</span>
     <span><b>Jill</b></span>
   </p>
 </header>
 
 <nav class="jump" aria-label="Sections">
-  <a href="#changed">What changed</a>
+  <a href="#changed">The page</a>
   <a href="#why">Why</a>
-  <a href="#clicks">Where you can click</a>
-  <a href="#statuses">Every state</a>
-  <a href="#care">Handle with care</a>
+  <a href="#clicks">Where to click</a>
+  <a href="#statuses">Every status</a>
+  <a href="#care">Watch out</a>
   <a href="#open">Still open</a>
 </nav>
 
@@ -379,12 +378,12 @@ section{padding-top:72px; scroll-margin-top:52px}
 <section id="changed">
   <div class="sechead">
     <p class="eyebrow">01 · The page</p>
-    <h2>The page, drawn at its real size</h2>
-    <p class="note">The whole thing, as the eight demo rows put it on the fixture day, 11 May 2026. The title is the account nav's; the sub-heading is Chi's; the count and the Download Transcript link sit over the table; every row is a target that opens a sheet. Under it, the Certificate cell as the page drew it on 19 November, beside the two columns that replaced it.</p>
+    <h2>What the page looks like</h2>
+    <p class="note">The page with eight finished courses, on the demo day, 11 May 2026.</p>
   </div>
 
   <div class="canvas">
-    <div class="canvas-label"><span>TranscriptsPanelV2 · the account body at 1440 · newest first</span></div>
+    <div class="canvas-label"><span>The page at 1440 wide · newest first</span></div>
     <div class="xc">
       <div class="page">
         <p class="title">Certificates &amp; Transcript</p>
@@ -453,33 +452,14 @@ section{padding-top:72px; scroll-margin-top:52px}
     </div>
   </div>
 
-  <div class="canvas">
-    <div class="canvas-label"><span>the Certificate cell, 19 November · the Certificate Status and Certificate columns, now · the same three rows</span></div>
-    <div class="twoup xc">
-      <div class="spec">
-        <div class="spec-head"><span class="tag was">Was</span><span class="name">One cell — the link leads, the date is grey under it</span></div>
-        <div class="cell"><a class="oldlink" href="#clicks">View Certificate</a><span class="olddate">Valid until 6/2/2026</span></div>
-        <div class="cell"><a class="oldlink" href="#clicks">View Certificate</a><span class="olddate">Expired 4/18/2026</span></div>
-        <div class="cell"><a class="oldlink" href="#clicks">View Certificate</a><span class="olddate">No Expiration</span></div>
-        <p class="note" style="font-size:12.5px">Three situations, one shape. Texas read as New York, the expired one was the quietest row in the column, and a verb sat beside the rows that said "Voided" or "Action Required".</p>
-      </div>
-      <div class="spec">
-        <div class="spec-head"><span class="tag now">Now</span><span class="name">Two columns — the status and its date, then the document</span></div>
-        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 6/2/2026 · 22 days</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
-        <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">4/18/2026</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
-        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
-        <p class="note" style="font-size:12.5px">A scan down Certificate Status lands on the same kind of thing every time — a word and its glyph, in a colour where the colour means something — and the Certificate column says whether there is a document, with nothing where there is not.</p>
-      </div>
-    </div>
-  </div>
 </section>
 
 <!-- ====================================================================== -->
 <section id="why">
   <div class="sechead">
-    <p class="eyebrow">02 · The reasoning</p>
-    <h2>Every part of the page, and the failure it prevents</h2>
-    <p class="note">Thirteen decisions, from the data up. Each one is a sentence of what it is and a line naming what breaks without it.</p>
+    <p class="eyebrow">02 · Why</p>
+    <h2>Why it works this way</h2>
+    <p class="note">Thirteen choices. Each one says what it is, and what would go wrong without it.</p>
   </div>
 
   <div class="changes">
@@ -487,117 +467,117 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="change">
       <span class="n">01</span>
       <div>
-        <h3>The status is derived at render, never stored</h3>
-        <p class="note"><code>certificateStatus(row, today)</code> reads the row and the day and answers one of six: Voided, None Issued, an unregulated state, Address required, Expired, Ready — in that order of precedence. Nothing on the record says "expired"; the date does.</p>
-        <p class="prevents"><b>Prevents:</b> a stored status drifting out of date the moment a certificate lapses. Nothing has to run for the page to be right tomorrow.</p>
+        <h3>The status is worked out, not saved</h3>
+        <p class="note">The page looks at the finish date and the state's rule, and decides the status right then.</p>
+        <p class="prevents"><b>Without it:</b> a saved status goes stale the day a certificate expires.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">02</span>
       <div>
-        <h3>Each state's own term decides the expiry, not a flat five months</h3>
-        <p class="note">Nineteen regulated states, each with its term counted from completion, taken verbatim from PRD §3a into <code>stateCertificateRules.ts</code>. Three never expire. Ohio is 180 days counted exactly. The other thirty-one states are unregulated.</p>
-        <p class="prevents"><b>Prevents:</b> telling a learner her certificate is good when her regulator says it lapsed. Ohio's 180 days and six months differ by up to four days, and a regulator counting days will not round.</p>
+        <h3>Each state has its own expiry rule</h3>
+        <p class="note">Nineteen states set a time limit. Three never expire. Ohio is exactly 180 days.</p>
+        <p class="prevents"><b>Without it:</b> we tell someone their certificate is fine when their state says it isn't.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">03</span>
       <div>
-        <h3>The status and the document are two columns</h3>
-        <p class="note">Certificate Status carries the word, its glyph and the date or the action as small text. Certificate carries the View Certificate link where a document exists, "None Issued" as text where none was, and nothing where the certificate is owed or voided. The sheet's facts and the print split the same way.</p>
-        <p class="prevents"><b>Prevents:</b> an action and a state sharing one cell, so that a verb ("View Certificate") sits beside a noun ("Voided") and the column cannot be scanned.</p>
+        <h3>Status and certificate are two columns</h3>
+        <p class="note">One says how the certificate is doing. The other opens it.</p>
+        <p class="prevents"><b>Without it:</b> a button and a status share one box, and the column is hard to scan.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">04</span>
       <div>
-        <h3>The status word leads, with a glyph, and the colour means something</h3>
-        <p class="note">Valid and its circled check in the success green; Action Required and its triangle in the warning amber — the same ink as the sheet's amber box. Expired and Voided stay in the row's ink with their glyphs. The small text under every one stays in the row's ink.</p>
-        <p class="prevents"><b>Prevents:</b> the one row that needs something from her reading like the rows that do not. Both inks pass contrast on white where the ramps' lighter steps do not.</p>
+        <h3>Green means good, amber means do something</h3>
+        <p class="note">Valid is green. Action Required is amber. Everything else is plain.</p>
+        <p class="prevents"><b>Without it:</b> the one row that needs you looks like all the others.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">05</span>
       <div>
-        <h3>A countdown inside the last 30 days</h3>
-        <p class="note">The absolute date stays and a relative cue follows it only when the window is near: "Until 6/2/2026 · 22 days", "1 day", "Expires today". Thirty-one days out, the date alone. Never on a no-expiry state or an expired row.</p>
-        <p class="prevents"><b>Prevents:</b> a learner in Ohio or Indiana missing a short window because a date on its own does not say how close it is.</p>
+        <h3>A countdown in the last 30 days</h3>
+        <p class="note">"Until 6/2/2026 · 22 days". Only when the date is close.</p>
+        <p class="prevents"><b>Without it:</b> a short deadline slips past.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">06</span>
       <div>
-        <h3>An unregulated state reads Valid</h3>
-        <p class="note">Texas reads as New York: "Valid" over "No Expiration", the same green, the same link. The status keeps its own value in the code, so the sheet's sentence can still say the state does not ask for a certificate to license her.</p>
-        <p class="prevents"><b>Prevents:</b> "Not required" reading as a status of its own, when the certificate of completion is hers and as valid as any. What the state asks for is the sheet's to say, not the column's.</p>
+        <h3>States with no rule show Valid</h3>
+        <p class="note">Texas doesn't ask for a certificate, but you still earned one, and it never expires.</p>
+        <p class="prevents"><b>Without it:</b> "Not required" looks like something is wrong.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">07</span>
       <div>
-        <h3>A row opens a sheet, and the sheet carries every action</h3>
-        <p class="note">The My Purchases pattern: the whole row is the target, with the ledger's hover, focus ring and chevron. The sheet holds the facts, the status in a sentence, one primary button or none, and a box when something stands between her and the certificate — the address, the retake — with that step outlined inside it as a secondary.</p>
-        <p class="prevents"><b>Prevents:</b> actions crowding the row, and two primaries on the Expired sheet. The box's action is a step; the footer's is the document.</p>
+        <h3>Tap a row to open a panel</h3>
+        <p class="note">The panel has the details, one big button, and a box if you need to do something first.</p>
+        <p class="prevents"><b>Without it:</b> buttons crowd the row.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">08</span>
       <div>
-        <h3>Every program name is a link to its course</h3>
-        <p class="note">It opens Home with that course active — what a My Courses card does — not the course's own page. The sheet carries the same link as text. A row with no course would draw as plain text, never as a dead link.</p>
-        <p class="prevents"><b>Prevents:</b> a learner reading the page as an archive. The history is the way back into the work.</p>
+        <h3>The course name is a link</h3>
+        <p class="note">It opens that course on Home.</p>
+        <p class="prevents"><b>Without it:</b> the page feels like a dead archive.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">09</span>
       <div>
-        <h3>Download Transcript is a quiet link beside the count; the search, the filters and the export sheet are gone</h3>
-        <p class="note">The PRD lists search and export under "Later or elsewhere". The count stays, because with the filters gone it is the only thing that says how much history there is. The link opens a print view of the whole history with the PRD's columns, in a new tab, and hands off to Save as PDF. The export sheet, the print route and the four data helpers they read are untouched in the code — Archive row <code>transcripts-search-filters-export</code>.</p>
-        <p class="prevents"><b>Prevents:</b> the "Transcript" half of the page's name having no document behind it, and three controls owning the top of a page whose job is the table and the certificate.</p>
+        <h3>Download Transcript is a small link by the count</h3>
+        <p class="note">It opens the whole list as a page you can print or save.</p>
+        <p class="prevents"><b>Without it:</b> a page called Transcript with no transcript on it.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">10</span>
       <div>
-        <h3>Chi's sub-heading replaced the "not official" disclaimer</h3>
-        <p class="note">Removed, not reworded. The copy is kept verbatim in Archive row <code>transcripts-not-official-disclaimer</code>.</p>
-        <p class="prevents"><b>Prevents:</b> a line saying this page is no substitute for a signed certificate, sitting directly above the signed certificate.</p>
+        <h3>A short line under the title says what the page is for</h3>
+        <p class="note">Chi's words: see how you did, and download the certificates you need.</p>
+        <p class="prevents"><b>Without it:</b> the page starts with a warning instead of a welcome.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">11</span>
       <div>
-        <h3>One empty state, borrowed from My Courses</h3>
-        <p class="note">My Courses' own no-courses card by value — the same card, glyph circle, serif headline and primary button — with the certificate glyph and a button to the shell's My Courses page. The "no results" case went with the search that caused it.</p>
-        <p class="prevents"><b>Prevents:</b> a learner with nothing yet meeting a different shape on each page, and a second empty state for a search that no longer exists.</p>
+        <h3>The empty page borrows the My Courses card</h3>
+        <p class="note">No courses yet? The same card as My Courses, with a button to go there.</p>
+        <p class="prevents"><b>Without it:</b> two different "nothing here" screens.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">12</span>
       <div>
-        <h3>On a phone the table becomes a card list, status first</h3>
-        <p class="note">One card per completion: the status and the certificate on the top line, the program under it, the record in one line. The card opens the same sheet. It switches the way Home's phone layout does — under 640, or on the design bar's Mobile breakpoint — and the account nav stacks over it.</p>
-        <p class="prevents"><b>Prevents:</b> a nine-column table scrolling sideways with the certificate last, which is where the page was below desktop before.</p>
+        <h3>On a phone, cards instead of a table</h3>
+        <p class="note">Status at the top, the course under it, the details in one line.</p>
+        <p class="prevents"><b>Without it:</b> a wide table you have to scroll sideways.</p>
       </div>
     </div>
 
     <div class="change">
       <span class="n">13</span>
       <div>
-        <h3>One name, "Certificates &amp; Transcript", everywhere the page is named</h3>
-        <p class="note">The nav row, the title, the crumb, the Home Quick Links row, the phone menu and the rail all read it. Singular, because the page holds one transcript and the certificates on it, and the link under the count says "Download Transcript". The PRD's own title is the plural — an open question below.</p>
-        <p class="prevents"><b>Prevents:</b> a row that says one thing opening a page titled another. The shipped versions' two older strings are renamed at Ship, not on this branch.</p>
+        <h3>One name everywhere: Certificates &amp; Transcript</h3>
+        <p class="note">The menu, the title, the breadcrumb and the Home link all say the same thing.</p>
+        <p class="prevents"><b>Without it:</b> you click one name and land on another.</p>
       </div>
     </div>
 
@@ -607,40 +587,38 @@ section{padding-top:72px; scroll-margin-top:52px}
 <!-- ====================================================================== -->
 <section id="clicks">
   <div class="sechead">
-    <p class="eyebrow">03 · Interaction</p>
-    <h2>Where a learner can click</h2>
-    <p class="note">Every control on the page, the sheet, the phone card and the empty state. Three targets live on one row, which is one more than inline actions comfortably take — a watch item, not a change; see Still open.</p>
+    <p class="eyebrow">03 · Where to click</p>
+    <h2>Everything you can click</h2>
   </div>
 
   <table class="clicks">
     <thead><tr><th>Control</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td>The row</td><td>Opens the sheet for that completion. Enter and Space do the same from the keyboard; Escape, the Close button and the backdrop close it. The row keeps its table role, so table navigation still works.</td></tr>
-      <tr><td>The program name</td><td>Opens Home with that course active, the demo bar's Progress and Expires set to the nearest presets on the way. Stops its click, so the sheet does not open with it.</td></tr>
-      <tr><td>A column heading</td><td>Sorts on that column; pressing it again reverses the sort. Newest completion first by default. Certificate Status and Certificate are not sortable.</td></tr>
-      <tr><td>View Certificate</td><td>Opens <code>/print/certificate/{rowId}</code> — "Certificate of Completion", in the print shell — in a new tab and raises the green toast "Certificate opened in a new tab". Stops its click. Present on Ready, Expired and an unregulated state's row.</td></tr>
-      <tr><td>Download Transcript</td><td>Opens <code>/print/transcript/prelicensing</code> — "Pre-Licensing Transcript", every row with the PRD's columns plus Certificate Status and Certificate — in a new tab, with the toast "Transcript opened in a new tab". A quiet text link beside the count, in the View Certificate style, on by default on the design bar.</td></tr>
-      <tr><td>Download Certificate <span class="note">(the sheet's footer)</span></td><td>The same print view as View Certificate, opened the same way, with the same toast. The sheet's one primary on Ready, Expired and an unregulated state; no footer otherwise. Save as PDF is the download until a certificate document exists.</td></tr>
-      <tr><td>The course link <span class="note">(in the sheet)</span></td><td>The program's link again, as text under the sentence — never a second button.</td></tr>
-      <tr><td>Retake the Course <span class="note">(in the Expired box)</span></td><td>Opens Home with the course active. A secondary, outlined in the box's neutral ink, so Download Certificate stays the sheet's one primary.</td></tr>
-      <tr><td>Add Home Address <span class="dead">drawn, not wired</span></td><td>Does nothing today. Outlined in the amber box's ink. The address step has no route of its own — the affidavit flow that collects it is Afsana's, and this prototype opens it as a modal on Home.</td></tr>
-      <tr><td>The phone card</td><td>The row's three targets on a card: the card opens the sheet, the program opens the course, View Certificate opens the print view. A chevron at the top right says it opens.</td></tr>
-      <tr><td>Go to My Courses <span class="note">(empty state)</span></td><td>Opens the shell's own My Courses page, the rest of the query kept. Not the product route <code>/my-learning/courses</code> — the shell blocks that from inside the rebrand with a toast, and a link to a toast is no link.</td></tr>
+      <tr><td>The row</td><td>Opens the panel. Escape closes it.</td></tr>
+      <tr><td>The course name</td><td>Opens that course on Home.</td></tr>
+      <tr><td>A column heading</td><td>Sorts the list. Click again to flip it. Status and Certificate don't sort.</td></tr>
+      <tr><td>View Certificate</td><td>Opens the certificate in a new tab. A green message confirms it.</td></tr>
+      <tr><td>Download Transcript</td><td>Opens the whole list in a new tab, ready to print or save as a PDF.</td></tr>
+      <tr><td>Download Certificate <span class="note">(in the panel)</span></td><td>Same as View Certificate. Only there when a certificate exists.</td></tr>
+      <tr><td>Retake the Course <span class="note">(expired)</span></td><td>Opens the course on Home.</td></tr>
+      <tr><td>Add Home Address <span class="dead">drawn, not wired</span></td><td>Does nothing yet. There is no page for it.</td></tr>
+      <tr><td>The phone card</td><td>Same as the row.</td></tr>
+      <tr><td>Go to My Courses <span class="note">(empty page)</span></td><td>Opens My Courses.</td></tr>
     </tbody>
   </table>
 
   <div class="sub">
-    <h3>For a reviewer: the design bar</h3>
-    <p class="note">Four controls on this page's flag, so each decision can be seen against what it replaced. None of these is a learner's control, and Ship decides each one.</p>
+    <h3>For reviewers: the design bar</h3>
+    <p class="note">Switches so you can compare each choice with the one it replaced. Learners never see these.</p>
   </div>
   <table class="clicks three">
-    <thead><tr><th>Control</th><th>Positions</th><th>What it compares</th></tr></thead>
+    <thead><tr><th>Switch</th><th>Positions</th><th>What you see</th></tr></thead>
     <tbody>
-      <tr><td>Certificates &amp; Transcript — rows</td><td>Open a sheet · Sheet with the certificate</td><td>The plain sheet, which is the default, against the sheet with a paper rendering of the certificate above the facts — a preview of what a certificate carries, not the state's form.</td></tr>
-      <tr><td>Certificates &amp; Transcript — cell</td><td>Status and Certificate · One column, status first · One column, link first</td><td>The two columns, the default, against the two one-column cells they replaced: the status leading with the link under it, and the 19 November link over a grey date.</td></tr>
-      <tr><td>Certificates &amp; Transcript — Download Transcript</td><td>On · Off</td><td>The page with and without the link beside the count.</td></tr>
-      <tr><td>Certificates &amp; Transcript — empty</td><td>On · Off</td><td>Forces the empty state so it can be seen without emptying the data.</td></tr>
-      <tr><td>Mobile breakpoint <span class="note">(the shared control)</span></td><td>Desktop · Mobile</td><td>The table against the card list, with the account nav stacked over it.</td></tr>
+      <tr><td>Rows</td><td>Open a sheet · Sheet with the certificate</td><td>The plain panel, or the panel with a picture of the certificate on top.</td></tr>
+      <tr><td>Cell</td><td>Status and Certificate · One column, status first · One column, link first</td><td>Two columns, or the two older one-column versions.</td></tr>
+      <tr><td>Download Transcript</td><td>On · Off</td><td>With or without the link by the count.</td></tr>
+      <tr><td>Empty</td><td>On · Off</td><td>Shows the empty page.</td></tr>
+      <tr><td>Mobile breakpoint</td><td>Desktop · Mobile</td><td>The table, or the phone cards.</td></tr>
     </tbody>
   </table>
 </section>
@@ -648,41 +626,38 @@ section{padding-top:72px; scroll-margin-top:52px}
 <!-- ====================================================================== -->
 <section id="statuses">
   <div class="sechead">
-    <p class="eyebrow">04 · State coverage</p>
-    <h2>Every status, and how a row gets it</h2>
-    <p class="note">The logic first, because every drawing below is its output. Then the seven cell pairs, the sheet for each, the phone card and the empty state — all on screen at once in the build, as the demo rows put them.</p>
+    <p class="eyebrow">04 · Every status</p>
+    <h2>How the page decides</h2>
   </div>
 
   <div class="canvas">
-    <div class="canvas-label"><span>certificateStatus · certificateValidUntil · certificateExpiryCue · transcriptFixtures.ts and stateCertificateRules.ts</span></div>
+    <div class="canvas-label"><span>The rules</span></div>
     <div class="logic">
 
       <div class="rule">
-        <h4>How a row gets its status — in this order, the first match wins</h4>
+        <h4>Checked in this order. The first match wins.</h4>
         <ol>
-          <li><b>Voided</b> — the row is marked voided. Wins over everything.</li>
-          <li><b>None Issued</b> — the row says no certificate was issued.</li>
-          <li><b>An unregulated state</b> — the state is not one of the nineteen. Reads Valid, no expiry.</li>
-          <li><b>Action Required</b> — Arkansas, Colorado, Connecticut, Florida or Georgia, with no home address on file.</li>
-          <li><b>Expired</b> — today is after the valid-until day.</li>
-          <li><b>Valid</b> — everything else, with a date or without one.</li>
+          <li><b>Voided</b> — the row is marked voided.</li>
+          <li><b>None Issued</b> — no certificate was made.</li>
+          <li><b>Valid</b> — the state has no rule. No expiry.</li>
+          <li><b>Action Required</b> — the state needs a home address, and there isn't one.</li>
+          <li><b>Expired</b> — the date has passed.</li>
+          <li><b>Valid</b> — everything else.</li>
         </ol>
       </div>
 
       <div class="rule">
-        <h4>The valid-until day</h4>
-        <p>The state's term, counted from the completion date. Years and months land on the same day of the later month; a day the later month lacks clamps to its last day — 31 August plus six months is 28 February. Ohio's 180 days are days. Minnesota, New Jersey and New York have no term, so no day.</p>
-        <p style="margin-top:8px">Expired flips <b style="color:var(--ink)">the day after</b> the valid-until day, by calendar date. On the day itself the certificate is still Valid. The PRD's Pacific Time is the boundary, and a date with no clock cannot land on the wrong side of it.</p>
+        <h4>The expiry date</h4>
+        <p>The finish date plus the state's time limit. Expired starts the day after. On the date itself it is still Valid.</p>
       </div>
 
       <div class="rule">
         <h4>The countdown</h4>
-        <p>Whole calendar days from today to the valid-until day. Shown only when there are <span class="mono">30</span> or fewer: "· 22 days", "· 1 day", "· Expires today". Thirty-one days out, the date alone. Never on a no-expiry state, an unregulated state or an expired row. The 30 is an invented figure, listed with the rest for Product.</p>
-        <p style="margin-top:8px">"Today" is <span class="mono">FIXTURE_TODAY</span>, 11 May 2026 — the day every dated surface in the prototype reads, so the demo bar's day control moves them all together.</p>
+        <p>Shows when 30 days or fewer are left. In the demo, today is 11 May 2026.</p>
       </div>
 
       <div class="rule wide">
-        <h4>The nineteen regulated states — PRD §3a, verbatim</h4>
+        <h4>The nineteen states with a rule</h4>
         <div class="cols"><table class="terms">
           <tr><td>Arkansas</td><td>2 years · address</td></tr>
           <tr><td>California</td><td>3 years</td></tr>
@@ -704,77 +679,72 @@ section{padding-top:72px; scroll-margin-top:52px}
           <tr><td>West Virginia</td><td>6 months</td></tr>
           <tr><td>Wisconsin</td><td>1 year</td></tr>
         </table></div>
-        <p style="margin-top:10px">The five marked <span class="mono">address</span> release the certificate only against a home address on file. Any state not listed is unregulated.</p>
+        <p style="margin-top:10px"><span class="mono">address</span> means the state needs a home address on file first. Any state not listed has no rule.</p>
       </div>
 
     </div>
   </div>
 
   <div class="sub">
-    <h3>The seven cell pairs</h3>
-    <p class="note">Certificate Status at its 140, Certificate at its 138, as the row draws them. Two are drafts: the treatment is built and the trigger is not defined anywhere.</p>
+    <h3>The seven ways a row can look</h3>
   </div>
 
   <div class="canvas">
-    <div class="canvas-label"><span>StatusCell · CertificateLinkCell · TranscriptsPanelV2.tsx</span></div>
+    <div class="canvas-label"><span>Certificate Status · Certificate</span></div>
     <div class="statuses xc">
 
       <div class="status">
         <div class="spec-head"><span class="tag now">Valid</span></div>
         <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 6/2/2026 · 22 days</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
-        <p class="when">A regulated state, on or before the valid-until day. Ohio Life, completed 4 December: 180 days end on 2 June, 22 days from the fixture day, so the cue is on screen.</p>
-        <p class="why">The date is what a learner checks before booking an exam, so it is the status and it leads. The link sits beside the thing it opens.</p>
+        <p class="when">Good until the date. This one ends on 2 June, 22 days away, so the countdown shows.</p>
       </div>
 
       <div class="status">
         <div class="spec-head"><span class="tag now">Valid · no expiry</span></div>
         <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
-        <p class="when">Minnesota, New Jersey and New York. Valid for ever, whatever the dates on the row.</p>
+        <p class="when">Minnesota, New Jersey and New York. Never expires.</p>
       </div>
 
       <div class="status">
-        <div class="spec-head"><span class="tag now">Valid · unregulated state</span></div>
+        <div class="spec-head"><span class="tag now">Valid · state has no rule</span></div>
         <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
-        <p class="when">One of the thirty-one states outside the PRD's nineteen — Texas on the demo rows. Reads exactly as a no-expiry state; the sheet's sentence is where the difference is said. A deliberate divergence: §3b leaves the cell blank.</p>
-        <p class="why">The completion earned a certificate whether or not the state licenses against it, and it is as valid as New York's. "Not required" read as a status of its own, which it is not.</p>
+        <p class="when">Texas has no rule. You still earned the certificate, and it never expires. The panel says the state doesn't ask for it.</p>
       </div>
 
       <div class="status">
         <div class="spec-head"><span class="tag now">Expired</span></div>
         <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">4/18/2026</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
-        <p class="when">The day after the valid-until day. Ohio Health, completed 20 October: 180 days ended 18 April. The link stays, since the certificate is still hers to keep; the retake is said in the sheet.</p>
-        <p class="why">Expiry is the one recurring learner problem the research found, and under the old link-first cell it was the quietest status in the column.</p>
+        <p class="when">The date has passed. You can still open it. The panel says to retake the course.</p>
       </div>
 
       <div class="status">
         <div class="spec-head"><span class="tag now">Action Required</span></div>
         <div class="pair"><div><span class="stack"><span class="lead action"><svg class="g"><use href="#i-tri"/></svg>Action Required</span><span class="small">Add home address</span></span></div><div></div></div>
-        <p class="when">One of the five address states with no home address on file — Georgia on the demo rows. The Certificate column is empty: there is nothing to view until the address is in. The address itself is asked for in the sheet's amber box.</p>
-        <p class="why">Five states release the certificate only against a home address. The cell names the action and the sheet takes it; the amber is the one colour on the page that says something is owed.</p>
+        <p class="when">Georgia needs a home address first. No certificate until then. The panel asks for it.</p>
       </div>
 
       <div class="status">
         <div class="spec-head"><span class="tag open">Voided — draft</span></div>
         <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-x"/></svg>Voided</span><span class="small">3/15/2026</span></span></div><div></div></div>
-        <p class="when">The row is marked voided, with the day it was. No document, no footer in the sheet. The treatment is built; what voids a certificate is not defined anywhere, and is not invented here.</p>
+        <p class="when">Marked voided. No certificate. We don't know yet what causes this.</p>
       </div>
 
       <div class="status">
         <div class="spec-head"><span class="tag open">None Issued — draft</span></div>
         <div class="pair"><div><span class="dash">—</span></div><div><span class="lead"><svg class="g"><use href="#i-filex"/></svg>None Issued</span></div></div>
-        <p class="when">No certificate was issued for the completion, so the row has no certificate status — a dash — and the Certificate column says why. The trigger is undefined, and the glyph is hand-drawn until a file-xmark is vendored into the registry.</p>
+        <p class="when">No certificate was made, so there is no status. We don't know yet why this happens.</p>
       </div>
 
     </div>
   </div>
 
   <div class="sub">
-    <h3>The sheet, per status</h3>
-    <p class="note">One shape for every row: the program as the title, the line, state and completion under it, the facts, the status in a sentence, and — only where something stands between her and the certificate — a box with that step inside it. The Expired sheet is drawn; the table says how the others differ.</p>
+    <h3>The panel</h3>
+    <p class="note">Tap a row and this slides in. The details, a sentence about the certificate, a box if you need to do something, and one button.</p>
   </div>
 
   <div class="canvas">
-    <div class="canvas-label"><span>CertificateSheetBody · the row sheet at 480 · Ohio Health, Expired</span></div>
+    <div class="canvas-label"><span>The panel · Ohio Health, Expired</span></div>
     <div class="twoup xc" style="grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr)); align-items:start">
       <div class="sheet">
         <div class="hd">
@@ -801,14 +771,14 @@ section{padding-top:72px; scroll-margin-top:52px}
       </div>
       <div>
         <table class="clicks three sheetrows" style="max-width:none">
-          <thead><tr><th>Status</th><th>The sentence</th><th>Box and footer</th></tr></thead>
+          <thead><tr><th>Status</th><th>What it says</th><th>Box and button</th></tr></thead>
           <tbody>
-            <tr><td>Valid</td><td>"Your certificate is ready. Ohio certificates are valid 180 days from completion, so this one is good until 6/2/2026." — or "… don't expire." for a no-expiry state. The Certificate Status fact carries the countdown too.</td><td>No box. Download Certificate.</td></tr>
-            <tr><td>Unregulated state</td><td>"Your certificate of completion is ready and doesn't expire. Texas doesn't ask for one to license you, so keep it for your records."</td><td>No box. Download Certificate.</td></tr>
-            <tr><td>Expired</td><td>Said in the box, as drawn.</td><td>A neutral box with Retake the Course as a secondary. Download Certificate.</td></tr>
-            <tr><td>Action Required</td><td>"Georgia releases the certificate against a home address, and there isn't one on file yet. Add your address to release it."</td><td>An amber box — "Home address required", the state's line, Add Home Address outlined in amber. No footer.</td></tr>
-            <tr><td>Voided</td><td>"This certificate was voided on 3/15/2026." — a draft.</td><td>No box. No footer.</td></tr>
-            <tr><td>None Issued</td><td>"No certificate was issued for this completion." — a draft. The facts add a Certificate row reading "None Issued".</td><td>No box. No footer.</td></tr>
+            <tr><td>Valid</td><td>"Your certificate is ready. Ohio certificates are valid 180 days from completion, so this one is good until 6/2/2026."</td><td>No box. Download Certificate.</td></tr>
+            <tr><td>No rule</td><td>"Your certificate of completion is ready and doesn't expire. Texas doesn't ask for one to license you, so keep it for your records."</td><td>No box. Download Certificate.</td></tr>
+            <tr><td>Expired</td><td>In the box, as drawn.</td><td>A grey box with Retake the Course. Download Certificate.</td></tr>
+            <tr><td>Action Required</td><td>"Georgia releases the certificate against a home address, and there isn't one on file yet. Add your address to release it."</td><td>An amber box with Add Home Address. No button.</td></tr>
+            <tr><td>Voided</td><td>"This certificate was voided on 3/15/2026." (draft)</td><td>No box. No button.</td></tr>
+            <tr><td>None Issued</td><td>"No certificate was issued for this completion." (draft)</td><td>No box. No button.</td></tr>
           </tbody>
         </table>
       </div>
@@ -816,15 +786,14 @@ section{padding-top:72px; scroll-margin-top:52px}
   </div>
 
   <div class="sub">
-    <h3>The phone card, and the empty state</h3>
-    <p class="note">The two shapes the page takes when it is not the table.</p>
+    <h3>On a phone, and with nothing yet</h3>
   </div>
 
   <div class="canvas">
-    <div class="canvas-label"><span>PhoneCards at 343 · TranscriptsEmptyStateV2 at 850, My Courses' card by value</span></div>
+    <div class="canvas-label"><span>The phone card · the empty page</span></div>
     <div class="twoup xc" style="grid-template-columns:repeat(auto-fit,minmax(min(343px,100%),1fr)); align-items:start">
       <div class="spec">
-        <div class="spec-head"><span class="tag now">Phone · under 640</span></div>
+        <div class="spec-head"><span class="tag now">Phone</span></div>
         <div class="pcard">
           <div class="top">
             <span class="stack">
@@ -837,16 +806,16 @@ section{padding-top:72px; scroll-margin-top:52px}
           <a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a>
           <span class="pm">Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs</span>
         </div>
-        <p class="note" style="font-size:12.5px">Status first, the program under it, the record in one line. The account nav stacks over the list instead of sitting beside it.</p>
+        <p class="note" style="font-size:12.5px">One card per course. Tap it to open the panel.</p>
       </div>
       <div class="spec">
-        <div class="spec-head"><span class="tag now">Empty · no completions yet</span></div>
+        <div class="spec-head"><span class="tag now">Nothing finished yet</span></div>
         <div class="empty">
           <div class="circle"><svg style="width:28px;height:28px"><use href="#i-cert"/></svg></div>
           <p class="eh">Looks like you haven’t completed any courses yet, your certificates and transcript will appear here.</p>
           <span class="eb">Go to My Courses</span>
         </div>
-        <p class="note" style="font-size:12.5px">The headline is a draft in My Courses' cadence, handed to Chi. The demo rows never produce this state; the design bar's toggle forces it.</p>
+        <p class="note" style="font-size:12.5px">The words are a draft, with Chi.</p>
       </div>
     </div>
   </div>
@@ -855,43 +824,43 @@ section{padding-top:72px; scroll-margin-top:52px}
 <!-- ====================================================================== -->
 <section id="care">
   <div class="sechead">
-    <p class="eyebrow">05 · Before you build</p>
-    <h2>Handle with care</h2>
-    <p class="note">The things that will trip a build, each of which is right in the prototype for a reason that does not survive the move to real data.</p>
+    <p class="eyebrow">05 · Watch out</p>
+    <h2>Before you build it</h2>
+    <p class="note">Things that are fine in the demo but wrong in the real thing.</p>
   </div>
 
   <div class="care">
     <div>
-      <h3>The page does not know the clock</h3>
-      <p><code>certificateStatus</code> reads <code>FIXTURE_TODAY</code>, the day every dated surface in the prototype reads, so the demo bar's day control moves them together. <code>new Date()</code> would desynchronise this page from the course cards beside it. A build reads the real day — and must then expect every status on this page to change.</p>
+      <h3>The demo has a fixed "today"</h3>
+      <p>It is always 11 May 2026. The real page uses the real date, so every status will change.</p>
     </div>
     <div>
-      <h3>Ohio is 180 days, counted</h3>
-      <p>Not six months. They differ by up to four days. A month-term landing on a day the later month lacks clamps to that month's last day. Pinned in a test, with the no-expiry states, the day-after flip and the countdown's edges.</p>
+      <h3>Ohio is 180 days, not 6 months</h3>
+      <p>They differ by up to four days. The state counts days.</p>
     </div>
     <div>
-      <h3>"Home address on file" is not a transcript field</h3>
-      <p>It is a learner-level fact — the profile has an address or it does not. It is carried per row in the demo only so every status could be drawn at once. A build reads it from the learner.</p>
+      <h3>"Home address on file" belongs to the person</h3>
+      <p>Not to the row. The demo puts it on each row so every status could be shown at once.</p>
     </div>
     <div>
-      <h3>The print views stand in for the documents</h3>
-      <p>View Certificate and Download Certificate open a print page drawn from the record, and Download Transcript opens another; Save as PDF is the download. When a certificate document exists, both point at it. The certificates data carries the same TODO.</p>
+      <h3>The certificate is a printable page for now</h3>
+      <p>Not a real PDF. When there is one, both buttons should open it.</p>
     </div>
     <div>
-      <h3>Loading and failure are not designed</h3>
-      <p>The prototype reads a fixture synchronously. A build reading an API needs a loading row and an error row, and neither is drawn anywhere on this branch.</p>
+      <h3>Loading and error screens aren't designed</h3>
+      <p>The demo never waits and never fails. The real page will.</p>
+    </div>
+    <div>
+      <h3>All the demo numbers are made up</h3>
+      <p>Every date, score and hour count, and the 30-day countdown. The full list is in the handoff.</p>
     </div>
     <div>
       <h3>Every row links to one of two courses</h3>
-      <p>The demo rows point at the library's two pre-licensing courses, so an Ohio or Georgia row activates a Florida one. A build links each row to its own course.</p>
+      <p>The demo only has two. The real page links each row to its own course.</p>
     </div>
     <div>
-      <h3>Every figure on the demo rows is invented</h3>
-      <p>Every date, hour count and score on the eight pre-licensing rows, and the countdown's 30-day window with them. The hour counts in particular are guesses at each state's requirement. Listed in full in the handoff for Product to confirm.</p>
-    </div>
-    <div>
-      <h3>Four design-bar controls are decisions, not features</h3>
-      <p>Rows, cell, Download Transcript and empty each carry a default on this branch — the sheet, the two columns, the link on, the empty state off. Ship decides each one and retires the losing arm; a build carries one of each, not the switch.</p>
+      <h3>The design-bar switches are choices, not features</h3>
+      <p>Ship picks one position for each and the other goes away.</p>
     </div>
   </div>
 </section>
@@ -900,70 +869,69 @@ section{padding-top:72px; scroll-margin-top:52px}
 <section id="open">
   <div class="sechead">
     <p class="eyebrow">06 · Still open</p>
-    <h2>Ten questions, each with a name against it</h2>
-    <p class="note">Nothing below is a gap in the work. Each one is a decision nobody has made, written down rather than invented.</p>
+    <h2>Ten questions, and who decides</h2>
   </div>
 
   <div class="open-list">
 
     <div class="q">
-      <h3>What voids a certificate, and what should the cell say?</h3>
+      <h3>What makes a certificate Voided?</h3>
       <span class="owner">Jill</span>
-      <p>The PRD does not define Voided, and its proctor case removes the row from the page entirely — so Voided is not that. The treatment is built and the word is a draft.</p>
+      <p>The PRD doesn't say. The look is built; the word is a draft.</p>
     </div>
 
     <div class="q">
-      <h3>What leads to "None Issued"?</h3>
+      <h3>When is a certificate "None Issued"?</h3>
       <span class="owner">Jill</span>
-      <p>Added as a sixth status for a completion with no certificate behind it. The trigger is not defined anywhere — a failed final? a completion before the state approved the course? Needs a file-xmark glyph vendored into the icon registry too.</p>
+      <p>Nobody has said. It also needs a proper icon.</p>
     </div>
 
     <div class="q">
-      <h3>Does the sheet render the certificate above the facts?</h3>
+      <h3>Should the panel show a picture of the certificate?</h3>
       <span class="owner">Jill</span>
-      <p>Both are built, on the design bar's row control: the plain sheet, and the sheet with a paper card drawn from the record. The card is a preview of what a certificate carries, not the state's form, which nobody has drawn.</p>
+      <p>Both versions are built. Compare them on the design bar.</p>
     </div>
 
     <div class="q">
       <h3>Where does "Add your home address" go?</h3>
       <span class="owner">Jill, with Afsana</span>
-      <p>The address is collected in the affidavit flow after the exam. This prototype opens that flow as a modal on Home and has no route for the address step alone, so the control is drawn and not wired.</p>
+      <p>The address is collected in Afsana's flow. There is no page for just the address yet.</p>
     </div>
 
     <div class="q">
-      <h3>Is "Certificates &amp; Transcript" the name, against the PRD's plural?</h3>
+      <h3>Is the name "Certificates &amp; Transcript" right?</h3>
       <span class="owner">Product</span>
-      <p>The page reads the singular everywhere on this branch. The PRD's own title is "Certificates &amp; Transcripts". Confirm before the name reaches main, where the older versions' "Transcripts" row and "Certificates" title are renamed to match at Ship.</p>
+      <p>The PRD says "Transcripts". The page says "Transcript". Confirm before it ships.</p>
     </div>
 
     <div class="q">
-      <h3>Are the demo rows' figures real?</h3>
+      <h3>Are the demo numbers real?</h3>
       <span class="owner">Product</span>
-      <p>No. Every date, hour count and score is invented, and the countdown's 30-day window with them — listed row by row in the handoff. None of it should reach a customer unconfirmed.</p>
+      <p>No. Confirm or replace them before anyone real sees them.</p>
     </div>
 
     <div class="q">
-      <h3>Where does "home address on file" live?</h3>
+      <h3>Where does "home address on file" come from?</h3>
       <span class="owner">Engineering</span>
-      <p>A learner-level fact carried per row in the demo. A build reads it from the learner's profile, not the transcript record.</p>
+      <p>From the person's profile, not the row.</p>
     </div>
 
     <div class="q">
-      <h3>Is the empty state's copy final?</h3>
+      <h3>Are the empty page's words final?</h3>
       <span class="owner">Chi</span>
-      <p>A draft, handed back: "Looks like you haven’t completed any courses yet, your certificates and transcript will appear here." / "Go to My Courses".</p>
+      <p>They are a draft.</p>
     </div>
 
     <div class="q">
-      <h3>Three targets on one row — a mis-click risk?</h3>
+      <h3>Is three links on one row too many?</h3>
       <span class="owner">Jill — watch in testing</span>
-      <p>The row opens the sheet, the program opens the course, View Certificate opens the print view. Watched, not changed. If learners open the course when they meant the sheet, the first thing to drop is the program link on the row — the sheet carries the course link too.</p>
+      <p>The row, the course name and View Certificate. If people open the wrong thing, drop the course link first.</p>
     </div>
 
     <div class="q">
-      <h3>When does Download Certificate get a document?</h3>
+      <h3>When does Download Certificate get a real file?</h3>
       <span class="owner">Engineering</span>
-      <p>Today it opens the print view, and Save as PDF is the download. When a certificate document exists, View Certificate and Download Certificate both point at it.</p>
+      <p>For now it opens the printable page.</p>
     </div>
 
   </div>
@@ -973,7 +941,7 @@ section{padding-top:72px; scroll-margin-top:52px}
   <p class="meta" style="margin:0">
     <span>Branch notes · feat/transcripts-certificate-statuses</span>
     <span>Written 2026-12-01</span>
-    <span>The build is the source of truth; this page is a drawing of it on that date.</span>
+    <span>The build is the real thing. This page is a drawing of it on that date.</span>
   </p>
 </footer>
 
