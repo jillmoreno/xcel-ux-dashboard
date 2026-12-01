@@ -289,6 +289,12 @@ const feature: PrototypeFeature = {
           status: 'Decided',
         },
         {
+          question: 'What is the page called, and what is its id?',
+          decision:
+            'One label and one id in the build: "Certificates & Transcripts" — the PRD’s name, and what every Atlas surface already says (the header’s phone menu, the profile nav’s title, the crumb, the Quick Links row, the heading) — on one route, reachable from the nav row and the profile menu alike. Decided 2026-12-01 against the three names in the repo: the classic account list’s "Transcripts" at /account/transcripts (src/components/account/accountSections.ts, AccountNav.tsx) and the shared section-title map’s "Certificates" (SECTION_TITLES in src/components/layout/PlatformShell.tsx) are the shipped versions’ strings, renamed at Ship in the flag review rather than on this branch. In the prototype the two ids stay — ?section=certificates under the section header, ?section=transcripts under the account nav — because they carry two frames, not two pages; a build has one.',
+          status: 'Decided',
+        },
+        {
           question: 'Under the profile dropdown, what heads the left nav?',
           decision:
             'The page’s own name — "Certificates & Transcripts", "Notifications", "Profile", "My Purchases" — as the page’s one title, with no rule between the nav and the body and no fill of the nav’s own; the body draws no title. Decided 2026-11-30 against the "My Account" heading with a rule: everything the dropdown reaches is one page with a list at its left, and the list’s heading should say where you are. On a copy of the nav, behind atlas-account-nav-page-title; the 2026-11-19 nav is untouched.',
@@ -357,6 +363,7 @@ const feature: PrototypeFeature = {
         'Read "home address on file" from the learner, not the row, in a build (2026-11-25).',
         'Confirm the empty state’s copy (2026-11-25).',
         'Decide whether the sheet renders the certificate above the facts, or stays facts only (2026-11-30).',
+        'At Ship, rename the classic account list’s "Transcripts" row and the shared section-title map’s "Certificates" to "Certificates & Transcripts", so the shipped versions say what Atlas says (2026-12-01).',
         'Point Download Certificate at the certificate document when one exists — today it opens the print view, and Save as PDF is the download; the certificates data carries the same TODO.',
       ],
     },
