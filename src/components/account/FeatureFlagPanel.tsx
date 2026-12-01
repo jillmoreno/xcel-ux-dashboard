@@ -210,10 +210,6 @@ const REBRAND_FLAGS = [
   'affidavit-v2-pattern',
   'affidavit-v2-middle',
   'affidavit-v2-loa',
-  // The Terms and Conditions modal's phases (2026-11-30) — see TermsModalPhased.tsx.
-  'tc-modal-phase',
-  'tc-modal-address',
-  'tc-modal-confirm',
   'atlas-home-long-title',
   'atlas-sheet-title-serif',
   // Eric's Figma pass on the ring card, 2026-10-30 — on/off.

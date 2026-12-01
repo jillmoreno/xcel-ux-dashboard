@@ -54,7 +54,6 @@ import {
 } from '@/pages/endToEndDemo'
 import { AffidavitModal, type AffidavitKind } from '@/components/e2e/AffidavitModal'
 import { AffidavitModalV2 } from '@/components/e2e/AffidavitModalV2'
-import { TermsModalPhased } from '@/components/e2e/TermsModalPhased'
 import { useAccount } from '@/context/AccountContext'
 import { AngleDownRegular,
   AngleRightRegular,
@@ -883,12 +882,6 @@ export function AtlasHomeJillMain({
         : null
   // The Design bar's Affidavit V2 (2026-11-03, Afsana) — which modal opens.
   const AffidavitDialog = useFeatureFlag('atlas-affidavit-v2').enabled ? AffidavitModalV2 : AffidavitModal
-  /* The Design bar's T&C phase (2026-11-30, Jillienne's "XCEL T&C Modal —
-     Phases" doc): opens the phased Terms and Conditions modal over Home on
-     the phase it names, beside the affidavit controls, which it does not
-     read. Closing turns the control off, as closing the affidavit does. */
-  const tcPhaseFlag = useFeatureFlag('tc-modal-phase')
-  const tcPhase = tcPhaseFlag.enabled ? (tcPhaseFlag.variant ?? 'off') : 'off'
   // The Design bar's Link tiles (V3 only, 2026-10-09) — Stacked (default) or Inline.
   const stackedTiles = (useFeatureFlag('atlas-v3-link-tiles').variant ?? 'stacked') !== 'inline'
   // The Design bar's Quick Links side (2026-10-13) — Left (default) or Right.
@@ -1762,9 +1755,6 @@ export function AtlasHomeJillMain({
           The param alone means the pre-course one — that is the affidavit a
           learner signs on arriving, and it is what the flow has always
           opened. */}
-      {tcPhase !== 'off' ? (
-        <TermsModalPhased onClose={() => setVariant('tc-modal-phase', 'off')} />
-      ) : null}
       {affidavitKind ? (
         <AffidavitDialog
           kind={affidavitKind}
