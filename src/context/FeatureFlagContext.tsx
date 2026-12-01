@@ -3510,6 +3510,83 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
      REBRAND_FLAGS in FeatureFlagPanel.tsx, and in AffidavitModalV2.tsx read
      it again: `const languageFlag = useFeatureFlag('affidavit-v2-language').variant`
      and `language = languageProp ?? languageFlag ?? 'English'`. */
+  /* THE TERMS & CONDITIONS MODAL, IN PHASES — 2026-11-30, Jillienne's "XCEL
+     T&C Modal — Phases" doc. Three Design bar controls read by
+     `TermsModalPhased` and nothing else. The first opens the modal over Home
+     ON a phase, so a developer can see every phase the doc describes and
+     walk the sequence from there; the other two show only while it is open.
+     Default Off, as `affidavit-v2-moment` is: a modal over Home on every load
+     would sit on top of everyone else's work. The handoff's Live Preview
+     links pin each phase with `?ff=tc-modal-phase:<phase>`. The arms are
+     `TC_PHASES` in termsModalPhasedUtil.ts, in its order and words —
+     TermsModalPhased.test.tsx fails if the two part. */
+  {
+    key: 'tc-modal-phase',
+    surface: 'design',
+    group: 'Widgets',
+    label: 'T&C phase',
+    description:
+      'Opens the Terms and Conditions modal over Home on one of its phases — the sequence a learner moves through before the course opens. From any phase the modal can be walked forward. Off: Home as it lands.',
+    variants: [
+      { value: 'off', label: 'Off' },
+      { value: '0', label: '0 Opening', description: 'The shell while entitlement and the T&C version resolve. Held; click it to resolve.' },
+      { value: '1', label: '1 Review required', description: 'Only the document row is live. Nothing is red.' },
+      { value: '2', label: '2 Document opened', description: 'The green receipt, with the time, unlocks the attestation.' },
+      { value: '3', label: '3 Attest', description: 'Ticked: the identity block is revealed, untouched.' },
+      { value: '4', label: '4 Identify', description: 'The learner is in the name fields; the accuracy tick is live.' },
+      { value: '5', label: '5 Ready', description: 'Every requirement met; Confirm is primary; the helper says what will be recorded.' },
+      { value: '6', label: '6 Submitting', description: 'Every input locked, the close suppressed. Held.' },
+      { value: '7a', label: '7a Confirmed', description: 'The success state, held; walked to, it dismisses into the course after ~800ms.' },
+      { value: '7b', label: '7b Failed', description: 'The error banner at the top; nothing re-ticked; Confirm is Try again.' },
+      { value: 'abandoned', label: 'Abandoned', description: 'The confirm-to-leave the X opens at any phase before 6.' },
+    ],
+    defaultVariant: 'off',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'tc-modal-address',
+    /* THE HOME ADDRESS, AT THE SAME MOMENT (the doc's second section): eight
+       states print it on the certificate. With the terms — CO, CT, MN, OH,
+       FL: the address block is part of phase 4, under the names, pre-filled
+       from the profile and covered by the accuracy tick. Before you begin —
+       AR, GA: no document to open, so phases 1–3 do not exist; the modal
+       starts at 4 with the address alone, and Not now closes it without
+       blocking the course. The third case in the doc, the gate on My
+       Certificates, is not drawn here. */
+    surface: 'design',
+    hiddenWhen: { flag: 'tc-modal-phase', variants: ['off'] },
+    group: 'Widgets',
+    label: 'T&C address',
+    description:
+      'Where the home address is collected for the states that print it on the certificate. With the terms: the address block is part of phase 4, under the names (CO, CT, MN, OH, FL). Before you begin: no document, so the modal opens at phase 4 with the address alone, and Not now closes it (AR, GA). Off: the terms alone.',
+    variants: [
+      { value: 'off', label: 'Off' },
+      { value: 'with-terms', label: 'With the terms' },
+      { value: 'before-you-begin', label: 'Before you begin' },
+    ],
+    defaultVariant: 'off',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'tc-modal-confirm',
+    /* WHAT THE SERVER ANSWERS. There is none: Confirm waits ~1.2s and lands
+       on 7a or 7b as this says, so 7b can be reached by walking and not only
+       by the phase control. */
+    surface: 'design',
+    hiddenWhen: { flag: 'tc-modal-phase', variants: ['off'] },
+    group: 'Widgets',
+    label: 'T&C confirm result',
+    description: 'What pressing Confirm leads to, since the prototype has no server: Confirmed (7a) or Failed (7b).',
+    variants: [
+      { value: 'confirmed', label: 'Confirmed' },
+      { value: 'failed', label: 'Failed' },
+    ],
+    defaultVariant: 'confirmed',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
   {
     key: 'affidavit-v2-middle',
     /* UNDECIDED (2026-11-06, Afsana): is Middle Name part of the legal name
