@@ -275,7 +275,7 @@ const REBRAND_FLAGS = [
   'atlas-account-nav-page-title', // 2026-11-30 — the profile pages' nav titled by the page, no rule, no title in the body
   'atlas-header-nav-borderless', // 2026-12-01 — Home and My Courses in the header without their outline
   'atlas-phone-menu-desktop-items', // 2026-12-01 — the phone's three-bar menu lists the desktop's items
-  'transcripts-cell-status-first', // 2026-12-01 — the Certificate cell leads with its status; View Certificate under it
+  'transcripts-cell-columns', // 2026-12-01 — Status and Certificate as two columns; the one-column cells kept for comparison
   'transcripts-download-link', // 2026-12-01 — a quiet Download Transcript link beside the count, opening the pre-licensing print view
   'transcripts-empty-state', // 2026-12-01 — the Certificates & Transcripts page's empty state, My Courses' card by value, on the design bar
   'transcripts-row-sheet', // 2026-11-30 — a transcript row opens a sheet, as a My Purchases order does; Inline for the row's own actions

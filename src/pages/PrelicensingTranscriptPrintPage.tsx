@@ -2,7 +2,7 @@ import { useMemo, type CSSProperties } from 'react'
 import { PrintDocumentShell } from '@/components/layout/PrintDocumentShell'
 import { useAccount } from '@/context/AccountContext'
 import { profileFor } from '@/data/accountProfileFixtures'
-import { certificateStatusLabel, formatTranscriptDate, prelicensingTranscriptsFor } from '@/data/transcriptFixtures'
+import { certificateStatus, certificateStatusLabel, formatTranscriptDate, prelicensingTranscriptsFor } from '@/data/transcriptFixtures'
 
 /**
  * THE PRE-LICENSING TRANSCRIPT, PRINTED — `/print/transcript/prelicensing`, 2026-12-01. What "Download Transcript" under
@@ -72,6 +72,7 @@ export function PrelicensingTranscriptPrintPage() {
                 <td style={bodyCellStyle}>{formatTranscriptDate(row.completedDate)}</td>
                 <td style={{ ...bodyCellStyle, ...numericStyle }}>{row.score != null ? `${row.score}%` : '—'}</td>
                 <td style={bodyCellStyle}>{certificateStatusLabel(row)}</td>
+                <td style={bodyCellStyle}>{certificateWord(row)}</td>
               </tr>
             ))}
           </tbody>
@@ -81,7 +82,7 @@ export function PrelicensingTranscriptPrintPage() {
                 Total hours
               </th>
               <td style={{ ...footCellStyle, ...numericStyle }}>{totalHours}</td>
-              <td style={footCellStyle} colSpan={3} />
+              <td style={footCellStyle} colSpan={4} />
             </tr>
           </tfoot>
         </table>
@@ -90,8 +91,17 @@ export function PrelicensingTranscriptPrintPage() {
   )
 }
 
+/* The Certificate column in print (2026-12-01): a word for the link the screen draws — "Issued" where a document exists,
+   "None Issued" where none was, nothing where it is owed or voided. */
+function certificateWord(row: Parameters<typeof certificateStatus>[0]): string {
+  const status = certificateStatus(row)
+  if (status === 'ready' || status === 'expired' || status === 'not-required') return 'Issued'
+  if (status === 'none-issued') return 'None Issued'
+  return ''
+}
+
 /* The PRD's columns, as the page draws them. */
-const COLUMNS = ['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate'] as const
+const COLUMNS = ['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Status', 'Certificate'] as const
 const NUMERIC = new Set([3, 5])
 
 /* The transcript print's own styles, by value (`TranscriptPrintPage.tsx`, 2026-11-02). */

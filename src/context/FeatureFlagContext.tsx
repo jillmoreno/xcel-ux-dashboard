@@ -5002,20 +5002,29 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
-    key: 'transcripts-cell-status-first',
-    /* THE CERTIFICATE CELL LEADS WITH THE STATUS (2026-12-01, Jillienne, on the
-       audit's third finding — the column mixed a verb with five states, and
-       Ready had no status word at all: "option 1, build it behind a feature
-       flag and set it as the default"). Every cell opens with a word and a
-       glyph — Valid until / No Expiration, Expired, Not required, Action
-       Required, Voided, None Issued — and View Certificate sits under it as
-       the link where a document exists. Off: the 2026-11-30 cell, the link
-       over the date as small text. */
+    key: 'transcripts-cell-columns',
+    /* STATUS AND CERTIFICATE AS TWO COLUMNS (2026-12-01, Jillienne, on the
+       status-first cell: "I want to separate the status and the link.
+       Certificate column should be titled 'Status', this will include the
+       status, dates etc. … New Column next to that will be Certificate, and
+       the column will contain a 'View Certificate' link. If there is a none
+       issued, that will be in that column as text only"). Status: the word
+       and its glyph over the date or the action. Certificate: the link, or
+       "None Issued" as text, or nothing. The two earlier cells — one column
+       with the status first (the audit's third finding, earlier the same
+       day), and the 2026-11-30 cell with the link over the date — stay as the
+       other two choices for comparison. */
     group: 'Widgets',
-    label: 'Certificates & Transcripts — status first',
+    label: 'Certificates & Transcripts — cell',
     description:
-      'On: every Certificate cell leads with its status and a glyph — "Valid until 7/14/2026" or "No Expiration", "Expired 4/18/2026", "Not required", "Action Required" over "Add home address", "Voided" over its date, "None Issued" — with "View Certificate" as the link under it where a document exists. Off: the 2026-11-30 cell — the View Certificate link over the date as small text, and Ready with no status word.',
+      'Two columns (default): a Status column — "Valid" over "Until 6/2/2026 · 22 days left" or "No Expiration", "Expired" over its date, "Not required", "Action Required" over "Add home address", "Voided" over its date — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
     defaultEnabled: true,
+    defaultVariant: 'two-columns',
+    variants: [
+      { value: 'two-columns', label: 'Status and Certificate' },
+      { value: 'status-first', label: 'One column, status first' },
+      { value: 'link-first', label: 'One column, link first' },
+    ],
     surface: 'design',
     page: 'dashboard-rebrand',
   },
