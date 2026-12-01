@@ -122,9 +122,13 @@ const CRUMB_BUTTON: CSSProperties = {
 }
 const CRUMB_SLASH: CSSProperties = { margin: '0 6px', color: 'var(--color-text-secondary)' }
 const CRUMB_CURRENT: CSSProperties = { color: 'var(--color-text-secondary)', fontWeight: 400 }
-/* The account pages' title (PlatformShell's ACCOUNT_PAGE_TITLE): the serif H5, 32/34, 16 in on the rows' label line. */
+/* The account pages' title (PlatformShell's ACCOUNT_PAGE_TITLE): the serif H5, 32/34, 16 in on the rows' label line.
+   TWO LINES TALL WHATEVER IT SAYS (2026-12-01, Jillienne: "do not have this jump up and down based on the length of the
+   page selected, have it be fixed in this spot") — "Certificates & Transcripts" wraps to two, "Profile" takes one, and the
+   list under them moved by a line between pages; the box holds the longer height, so the list sits where it sits. */
 const TITLE: CSSProperties = {
   margin: '0 0 0 16px',
+  minHeight: 68,
   fontFamily: 'var(--font-heading-serif)',
   fontWeight: 400,
   fontSize: 'var(--type-atlas-h5-size, 32px)',

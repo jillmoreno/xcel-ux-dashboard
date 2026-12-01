@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AccountProvider } from '@/context/AccountContext'
@@ -59,5 +59,37 @@ describe('the header nav without an outline', () => {
     const pill = screen.getByRole('link', { name: 'Home' })
     expect(pill.className).toContain('cre-atlas-hdr-pill--nav')
     expect(pill.className).not.toContain('borderless')
+  })
+})
+
+describe('the phone menu lists the desktop’s items (2026-12-01)', () => {
+  const labels = () => [...document.querySelectorAll('.cre-quick-link-label')].map((l) => l.getAttribute('data-label'))
+
+  it('is on by default: Home, My Courses, then the profile menu’s four pages and Logout, in the desktop’s order', () => {
+    expect(FEATURE_FLAGS.find((f) => f.key === 'atlas-phone-menu-desktop-items')!.defaultEnabled).toBe(true)
+    renderConnected('&version=jill-atlas-main')
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(labels().map((l) => l?.replace(/ \(\d+\)$/, ''))).toEqual([
+      'Home',
+      'My Courses',
+      'Profile',
+      'Notifications',
+      'Certificates & Transcripts',
+      'My Purchases',
+      'Logout',
+    ])
+  })
+
+  it('off, draws the earlier menu — My Certificates and the three information pages', () => {
+    renderConnected('&version=jill-atlas-main&ff=atlas-phone-menu-desktop-items:off')
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(labels().map((l) => l?.replace(/ \(\d+\)$/, ''))).toEqual([
+      'Home',
+      'My Courses',
+      'My Certificates',
+      'Exam Information',
+      'Applying for a License',
+      'State Requirements',
+    ])
   })
 })

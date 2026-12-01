@@ -5079,6 +5079,21 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-phone-menu-desktop-items',
+    /* THE PHONE'S THREE-BAR MENU CARRIES THE DESKTOP'S ITEMS (2026-12-01,
+       Jillienne: "this needs to be updated to match the actual items in the
+       desktop view") — Home, My Courses, then the profile menu's four pages
+       (Profile, Notifications, Certificates & Transcripts, My Purchases) and
+       Logout, in the desktop's own order and labels. Off: the 2026-11-04 menu —
+       Home, My Courses, My Certificates and the three information pages. */
+    group: 'Navigation',
+    label: 'Phone menu: the desktop’s items',
+    description:
+      'The phone’s three-bar menu lists what the desktop header and profile menu list — Home, My Courses, Profile, Notifications, Certificates & Transcripts, My Purchases, Logout. Off: the earlier menu with My Certificates and the three information pages.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-header-nav-borderless',
     /* THE HEADER'S NAV PILLS WITHOUT THEIR OUTLINE (2026-12-01, Jillienne:
        "remove the outline for these buttons in the header") — Home and My

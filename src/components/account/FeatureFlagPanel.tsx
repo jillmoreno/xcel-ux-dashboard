@@ -278,6 +278,7 @@ const REBRAND_FLAGS = [
   'transcripts-certificate-statuses', // 2026-11-25 — the Certificates & Transcripts page to the PRD, on a copy of the panel
   'atlas-account-nav-page-title', // 2026-11-30 — the profile pages' nav titled by the page, no rule, no title in the body
   'atlas-header-nav-borderless', // 2026-12-01 — Home and My Courses in the header without their outline
+  'atlas-phone-menu-desktop-items', // 2026-12-01 — the phone's three-bar menu lists the desktop's items
   'transcripts-row-sheet', // 2026-11-30 — a transcript row opens a sheet, as a My Purchases order does; Inline for the row's own actions
   'atlas-rail-account-group',
   'atlas-header-my-courses',
