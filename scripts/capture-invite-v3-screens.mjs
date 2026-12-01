@@ -165,11 +165,17 @@ const EXCLUDED = new Set([
 ])
 const kept = (c) => !EXCLUDED.has(c.title)
 
+/* FINISH SETTING UP, THE WHOLE SCREEN — 2026-12-01, Afsana: "add the finish
+   setting up your account one, just like we have the start learning screen".
+   The card stays cropped under Components; this is the same three states as
+   a page, beside Start learning, so the two last steps read alike. */
+const FINISH_PAGE = 'Finish setting up your account (page)'
+
 /* PAGES THAT LOOK THE SAME FOR B2B2C AND B2C — kept once, not once per model
    (2026-11-23, Afsana: their two sets were the same pictures, and two
    identical sets labelled for two models would confuse the developers into
    looking for a difference). */
-const SAME_FOR_BOTH_MODELS = new Set(['Reset your password (page)', 'Start learning'])
+const SAME_FOR_BOTH_MODELS = new Set(['Reset your password (page)', 'Start learning', FINISH_PAGE])
 
 /* Cards drawn on a page rather than in a dialog, cropped to the card. */
 const CARD_TITLES = ['Select your state and line of authority', 'Finish setting up your account']
@@ -520,12 +526,17 @@ async function ending(w, { atlas, brief = false }) {
   const p = w.page
   await w.scrollTop()
   if (!atlas) {
-    await w.shot('Finish setting up your account', 'Empty, Confirm disabled')
+    /* Each state twice: the card, cropped, and the whole screen (FINISH_PAGE). */
+    const both = async (state) => {
+      await w.shot('Finish setting up your account', state)
+      await w.shot(FINISH_PAGE, state, { fullPage: true })
+    }
+    await both('Empty, Confirm disabled')
     await p.getByPlaceholder('Enter password...', { exact: true }).fill('Navarro#2026')
     await p.getByPlaceholder('Re-enter password...', { exact: true }).fill('Navarro#20')
-    if (!brief) await w.shot('Finish setting up your account', 'Passwords do not match')
+    if (!brief) await both('Passwords do not match')
     await p.getByPlaceholder('Re-enter password...', { exact: true }).fill('Navarro#2026')
-    await w.shot('Finish setting up your account', 'Filled, Confirm enabled')
+    await both('Filled, Confirm enabled')
     await w.click('Confirm', { wait: 300 })
   } else {
     await w.shot('Start learning', 'Ready to start the course')
