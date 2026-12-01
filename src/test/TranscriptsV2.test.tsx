@@ -197,10 +197,11 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
   it('shows the status only in the Certificate cell — no button, no sentence', () => {
     renderSection()
     const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
-    expect(tx.querySelectorAll('td')[5].textContent).toBe('View CertificateNo Expiration') // an unregulated state's certificate of completion
+    // Status first (2026-12-01): the word and its glyph lead, the link under it; Texas reads Not required, not New York's No Expiration.
+    expect(tx.querySelectorAll('td')[5].textContent).toBe('Not requiredNo ExpirationView Certificate') // an unregulated state's certificate of completion
     expect(within(tx).getByTestId('transcript-view-certificate').getAttribute('href')).toBe('/print/certificate/t-xcel-pl-tx-pc')
     const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
-    expect(ga.querySelectorAll('td')[5].textContent).toBe('Action Required')
+    expect(ga.querySelectorAll('td')[5].textContent).toBe('Action RequiredAdd home address')
     // Voided, with the day it was voided under it (2026-11-30).
     const voided = rowFor('Property & Casualty Pre-License Course', 'Florida')
     expect(voided.querySelectorAll('td')[5].textContent).toBe('Voided3/15/2026')
@@ -217,10 +218,18 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(view.textContent).toBe('View Certificate')
     expect(view.getAttribute('href')).toBe('/print/certificate/t-xcel-pl-fl-lh')
     expect(view.getAttribute('target')).toBe('_blank')
-    expect(fl.querySelectorAll('td')[5].textContent).toBe('View CertificateValid until 10/4/2028')
+    expect(fl.querySelectorAll('td')[5].textContent).toBe('Valid until 10/4/2028View Certificate')
     expect(within(fl).queryByRole('button', { name: /Download certificate/ })).toBeNull()
     const oh = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
-    expect(oh.querySelectorAll('td')[5].textContent).toBe('View CertificateExpired 4/18/2026')
+    expect(oh.querySelectorAll('td')[5].textContent).toBe('Expired 4/18/2026View Certificate')
+    expect(oh.querySelectorAll('td')[5].querySelector('svg')).toBeTruthy() // Expired has its glyph now (the audit's fourth finding)
+  })
+
+  it('with the status-first control off, draws the 2026-11-30 cell — the link over the date, no status word on Ready', () => {
+    renderSection('section=certificates&ff=transcripts-cell-status-first:off')
+    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('View CertificateValid until 10/4/2028')
+    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('View CertificateNo Expiration')
+    expect(rowFor('Life & Health Pre-License Course', 'Georgia').querySelectorAll('td')[5].textContent).toBe('Action Required')
   })
 
   it('opens the certificate’s print view from the link without opening the sheet, and the program link likewise', () => {
@@ -355,7 +364,7 @@ describe('the pre-licensing transcript’s print view (/print/transcript/prelice
     expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate'])
     expect(table.querySelectorAll('tbody tr').length).toBe(prelicensingTranscriptsFor('xcel').length)
     const text = table.textContent ?? ''
-    for (const s of ['Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'Voided 3/15/2026', 'None Issued', 'No Expiration']) expect(text).toContain(s)
+    for (const s of ['Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'Voided 3/15/2026', 'None Issued', 'No Expiration', 'Not required']) expect(text).toContain(s)
     // Newest first, as the page sorts by default.
     expect(table.querySelector('tbody tr td:nth-of-type(4)')?.textContent).toBe('3/2/2026')
   })

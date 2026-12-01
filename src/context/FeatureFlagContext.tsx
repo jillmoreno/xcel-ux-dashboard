@@ -5002,6 +5002,24 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'transcripts-cell-status-first',
+    /* THE CERTIFICATE CELL LEADS WITH THE STATUS (2026-12-01, Jillienne, on the
+       audit's third finding — the column mixed a verb with five states, and
+       Ready had no status word at all: "option 1, build it behind a feature
+       flag and set it as the default"). Every cell opens with a word and a
+       glyph — Valid until / No Expiration, Expired, Not required, Action
+       Required, Voided, None Issued — and View Certificate sits under it as
+       the link where a document exists. Off: the 2026-11-30 cell, the link
+       over the date as small text. */
+    group: 'Widgets',
+    label: 'Certificates & Transcripts — status first',
+    description:
+      'On: every Certificate cell leads with its status and a glyph — "Valid until 7/14/2026" or "No Expiration", "Expired 4/18/2026", "Not required", "Action Required" over "Add home address", "Voided" over its date, "None Issued" — with "View Certificate" as the link under it where a document exists. Off: the 2026-11-30 cell — the View Certificate link over the date as small text, and Ready with no status word.',
+    defaultEnabled: true,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'transcripts-download-link',
     /* DOWNLOAD TRANSCRIPT, AS A QUIET LINK (2026-12-01, Jillienne, on the
        audit's second finding — the page's name promised a transcript it no

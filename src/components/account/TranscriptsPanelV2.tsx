@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarExclamation, ChevronDown, ChevronRight, CircleXRegular, DownloadRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
+import { CalendarExclamation, ChevronDown, ChevronRight, CircleCheckRegular, CircleInfoRegular, CircleXRegular, DownloadRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
@@ -96,6 +96,8 @@ export function TranscriptsPanelV2() {
      page's name has a document behind it again. Not the 2026-11-19 button with its export sheet (Archive row
      transcripts-search-filters-export); on the design bar, on by default. */
   const downloadLink = useFeatureFlag('transcripts-download-link').enabled
+  /* THE CELL LEADS WITH THE STATUS (2026-12-01, the audit's third finding) — see `CertificateCell`. */
+  const statusFirst = useFeatureFlag('transcripts-cell-status-first').enabled
   const openRow = useMemo(() => rows0.find((r) => r.id === openId) ?? null, [rows0, openId])
 
   const rows = useMemo(() => {
@@ -286,7 +288,7 @@ export function TranscriptsPanelV2() {
                       <span style={SCORE_UNDER_LABEL}>{scoreOf(row)}%</span>
                     </td>
                     <td style={{ ...cell, ...fit(COLUMNS.length) }}>
-                      <CertificateCell row={row} onView={() => setOpened('certificate')} />
+                      <CertificateCell row={row} statusFirst={statusFirst} onView={() => setOpened('certificate')} />
                     </td>
                     <td style={{ ...cell, paddingLeft: 0, paddingRight: LAST_CELL_PAD, textAlign: 'right' }}>
                       <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)' }} />
@@ -592,14 +594,97 @@ function FileXmarkGlyph() {
  */
 function CertificateCell({
   row,
+  statusFirst = false,
   onView,
 }: {
   row: TranscriptRecord
+  /** The status leads and the link sits under it (2026-12-01); off, the 2026-11-30 cell with the link over the date. */
+  statusFirst?: boolean
   /** The View Certificate link was followed — the panel shows its toast. */
   onView?: () => void
 }) {
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
+  const viewLink = (style: CSSProperties) => (
+    <a
+      href={`/print/certificate/${row.id}`}
+      target="_blank"
+      rel="noreferrer"
+      className="cre-transcript-link"
+      style={style}
+      onClick={(e) => {
+        e.stopPropagation()
+        onView?.()
+      }}
+      data-testid="transcript-view-certificate"
+    >
+      {style === VIEW_LINK ? <FileCertificateRegular size={14} aria-hidden /> : null}
+      View Certificate
+    </a>
+  )
+  /* STATUS FIRST (2026-12-01, Jillienne, on the audit's third finding — "the Certificate column mixes an action with five
+     states … Lead every cell with the status word and put View Certificate under it as the link"; her call: "option 1,
+     build it behind a feature flag and set it as the default"). Every cell opens with a word and a glyph in the row's
+     ink; the link, where a document exists, is the small line under it. Her words kept: Action Required, Voided, None
+     Issued (not the audit's "Address needed" / "Not issued"), with the date or the action as the subtext. This answers
+     the audit's fourth, fifth and sixth findings at once: Expired gets a glyph and the lead line; Not required reads
+     differently from a no-expiry state; Action Required says what the action is. */
+  if (statusFirst) {
+    const lead = (Glyph: typeof CircleCheckRegular, text: string) => (
+      <span style={STATUS_LINE}>
+        <Glyph size={14} aria-hidden />
+        {text}
+      </span>
+    )
+    switch (status) {
+      case 'ready':
+        return (
+          <span style={CELL_STACK}>
+            {lead(CircleCheckRegular, until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration')}
+            {viewLink(LINK_UNDER)}
+          </span>
+        )
+      case 'expired':
+        return (
+          <span style={CELL_STACK}>
+            {lead(CalendarExclamation, `Expired ${until ? formatTranscriptDate(until) : ''}`.trim())}
+            {viewLink(LINK_UNDER)}
+          </span>
+        )
+      case 'not-required':
+        /* The unregulated state: the word first, so Texas no longer reads as New York (the audit's fifth finding); the
+           certificate of completion under it, which never lapses (2026-11-30: "Subtext = No Expiration"). */
+        return (
+          <span style={CELL_STACK}>
+            {lead(CircleInfoRegular, 'Not required')}
+            <span style={SUBTEXT}>No Expiration</span>
+            {viewLink(LINK_UNDER)}
+          </span>
+        )
+      case 'address-required':
+        /* The action named under the word (the audit's sixth finding): the sheet asks for the address. */
+        return (
+          <span style={CELL_STACK}>
+            {lead(TriangleExclamation, 'Action Required')}
+            <span style={SUBTEXT}>Add home address</span>
+          </span>
+        )
+      case 'voided':
+        return (
+          <span style={CELL_STACK}>
+            {lead(CircleXRegular, 'Voided')}
+            {row.voidedOn ? <span style={SUBTEXT}>{formatTranscriptDate(row.voidedOn)}</span> : null}
+          </span>
+        )
+      case 'none-issued':
+        return (
+          <span style={STATUS_LINE}>
+            <FileXmarkGlyph />
+            None Issued
+          </span>
+        )
+    }
+  }
     /* VIEW CERTIFICATE, where there is one (2026-11-30, Jillienne: "This should be a View Certificate link style.
        clicking it will open up the pdf view of the certificate. The Valid until line will be a subtext underneath the
        link. smaller text."). The link opens the certificate's print view in a new tab — `/print/certificate/:id`, the
@@ -611,21 +696,7 @@ function CertificateCell({
     if (status === 'ready' || status === 'expired' || status === 'not-required') {
       return (
         <span style={CELL_STACK}>
-          <a
-            href={`/print/certificate/${row.id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="cre-transcript-link"
-            style={VIEW_LINK}
-            onClick={(e) => {
-              e.stopPropagation()
-              onView?.()
-            }}
-            data-testid="transcript-view-certificate"
-          >
-            <FileCertificateRegular size={14} aria-hidden />
-            View Certificate
-          </a>
+          {viewLink(VIEW_LINK)}
           <span style={SUBTEXT}>{statusLabel(status, until)}</span>
         </span>
       )
@@ -761,6 +832,9 @@ const VIEW_LINK: CSSProperties = {
 }
 /* A status word with its glyph before it. */
 const STATUS_LINE: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }
+/* The link under the status (2026-12-01): the View Certificate link at the subtext's size, no glyph — the status line
+   carries the cell's one glyph. */
+const LINK_UNDER: CSSProperties = { ...VIEW_LINK, fontSize: 12, lineHeight: '16px' }
 const SUBTEXT: CSSProperties = { fontFamily: 'var(--font-body)', fontSize: 11, lineHeight: '16px', color: 'var(--color-text-primary)' } // black, as the row (2026-11-30)
 
 /* THE SHEET'S DRESS — the receipt sheet's (PurchasesLedgerPanel), by value, so the two read as one component. */

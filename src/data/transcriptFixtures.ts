@@ -450,7 +450,7 @@ export function certificateStatusLabel(row: TranscriptRecord, today: Date = FIXT
     case 'ready':
       return until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration'
     case 'not-required':
-      return 'No Expiration'
+      return 'Not required'
     case 'expired':
       return until ? `Expired ${formatTranscriptDate(until)}` : 'Expired'
     case 'address-required':
