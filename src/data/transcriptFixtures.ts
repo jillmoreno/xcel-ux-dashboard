@@ -97,6 +97,10 @@ export type TranscriptRecord = {
   /** ISO yyyy-mm-dd — the day it was voided, under the status on the row
    *  (2026-11-30). ⚠ INVENTED on the demo row, listed on the handoff. */
   voidedOn?: string
+  /** `false`: no certificate was issued for this completion — "None Issued"
+   *  (2026-12-01). ⚠ WHAT LEADS HERE IS NOT DEFINED; a demo switch for the
+   *  cell treatment, an open question on the handoff. Absent counts as issued. */
+  certificateIssued?: boolean
 }
 
 const PRELICENSE = 'Insurance Pre-Licensing'
@@ -274,10 +278,11 @@ const _XCEL_TRANSCRIPT: readonly TranscriptRecord[] = [
  * above — so `TranscriptsPanelV2` reads this list and the 2026-11-19 page and
  * the print route keep reading `_XCEL_TRANSCRIPT`, untouched.
  *
- * Seven rows, every certificate status at least once: Ready with an expiry
+ * Eight rows, every certificate status at least once: Ready with an expiry
  * (Florida, four years), Ready with none (New York), Expired (Ohio Health, 180
  * days gone), Not required (Texas, unregulated), Address required (Georgia, no
- * home address on file) and Voided (Florida P&C, the demo switch). The Ohio
+ * home address on file), Voided (Florida P&C, the demo switch) and None Issued
+ * (Indiana, the other demo switch). The Ohio
  * pair is PRD §3a field 3 — one course, two licence lines, two rows, two
  * completion dates.
  *
@@ -369,6 +374,19 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     score: 84, // → Expired 4/18/2026 (180 days)
   },
   {
+    id: 't-xcel-pl-in-lh',
+    courseId: 'mc-xcel-lh-prelicense',
+    title: 'Life & Health Pre-License Course',
+    profession: PRELICENSE,
+    licenseLine: PL_FL_LH,
+    state: 'Indiana',
+    hours: 40,
+    enrolledDate: '2025-05-05',
+    completedDate: '2025-06-20',
+    score: 79,
+    certificateIssued: false, // → None Issued (2026-12-01; the trigger is undefined — see the handoff)
+  },
+  {
     id: 't-xcel-pl-fl-lh',
     courseId: 'mc-xcel-lh-prelicense',
     title: 'Life & Health Pre-License Course',
@@ -400,16 +418,18 @@ export function prelicensingTranscriptsFor(brand: Brand): TranscriptRecord[] {
  *   not-required      an unregulated state: no certificate; the row is the record
  *   address-required  one of the five home-address states, and no address on file
  *   voided            ⚠ the PRD does not define this; a demo switch on the row
+ *   none-issued       ⚠ nor this — no certificate was issued; a demo switch on the row (2026-12-01)
  *
  * `today` defaults to `FIXTURE_TODAY` — never `new Date()`, or the Demo bar's
  * day control would move the course cards and leave this page behind. The PRD's
  * "Pacific Time" is the day boundary; a calendar-date comparison cannot land
  * on the wrong side of it.
  */
-export type CertificateStatus = 'ready' | 'expired' | 'not-required' | 'address-required' | 'voided'
+export type CertificateStatus = 'ready' | 'expired' | 'not-required' | 'address-required' | 'voided' | 'none-issued'
 
 export function certificateStatus(row: TranscriptRecord, today: Date = FIXTURE_TODAY): CertificateStatus {
   if (row.voided) return 'voided'
+  if (row.certificateIssued === false) return 'none-issued'
   if (!stateCertificateRule(row.state)) return 'not-required'
   if (HOME_ADDRESS_STATES.has(row.state) && row.homeAddressOnFile === false) return 'address-required'
   const until = certificateValidUntil(row.state, row.completedDate)

@@ -5079,6 +5079,20 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-header-nav-borderless',
+    /* THE HEADER'S NAV PILLS WITHOUT THEIR OUTLINE (2026-12-01, Jillienne:
+       "remove the outline for these buttons in the header") — Home and My
+       Courses keep their icon, label, hover tint and current fill, and lose the
+       1px border Figma 754:1964 gave them at rest. Off: the border, as on
+       2026-11-19. */
+    group: 'Navigation',
+    label: 'Top nav: pills without an outline',
+    description:
+      'Home and My Courses in the Atlas header draw without their 1px outline at rest and on hover; the icon, label, hover tint and the current page\u2019s fill stay. Off: the outlined pills of 2026-11-19.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-account-nav-page-title',
     /* THE PROFILE PAGES' NAV TITLED BY THE PAGE (2026-11-30, Jillienne: the
        pages the profile dropdown reaches "should not be in the left nav with

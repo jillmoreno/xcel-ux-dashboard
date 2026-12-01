@@ -5,8 +5,10 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Sheet } from '@/components/ui/Sheet'
 import { useAccount } from '@/context/AccountContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
+import { useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
 import { profileFor } from '@/data/accountProfileFixtures'
+import { ATLAS_HOME_COURSE_PARAM, atlasCoursesFor, atlasHomeStateFor } from '@/data/atlasCourseCards'
+import { EXPIRY_FLAG_KEY } from '@/data/courseFixtures'
 import { stateCertificateRule, type CertificateTerm } from '@/data/stateCertificateRules'
 import { CertificatePreview } from './CertificatePreview'
 import { useAtlasAccountPages } from './useAtlasAccountPages'
@@ -110,6 +112,25 @@ export function TranscriptsPanelV2() {
     next.delete('coursePage')
     return `?${next.toString()}`
   }, [params])
+  /* THE PROGRAM ACTIVATES THE COURSE ON HOME (2026-12-01, Jillienne: "clicking on this will activate the course in the
+     Atlas home") — what a My Courses card does: Home opens on `?atlasCourse=` with that course, and the demo bar's Progress
+     and Expires are set to the card's nearest presets on the way (`atlasHomeStateFor`), as the card's own open does in
+     PlatformShell. That answers the PRD's "Learner Home": it is Home with the course active. */
+  const { setVariant } = useFeatureFlags()
+  const homeTo = (courseId: string) => {
+    const next = new URLSearchParams(params)
+    next.delete('section')
+    next.delete('coursePage')
+    next.set(ATLAS_HOME_COURSE_PARAM, courseId)
+    return `?${next.toString()}`
+  }
+  const presetHomeFor = (courseId: string) => {
+    const card = atlasCoursesFor(brand).find((c) => c.id === courseId)
+    if (!card) return
+    const { progress, expiry } = atlasHomeStateFor(card)
+    setVariant('atlas-v3-progress', progress)
+    setVariant(EXPIRY_FLAG_KEY, expiry)
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -216,10 +237,13 @@ export function TranscriptsPanelV2() {
                     <th scope="row" style={atlasFrame ? { ...ATLAS_TD, ...ATLAS_FIRST_CELL, ...ATLAS_NAME_CELL, ...fit(0) } : { ...BODY_CELL, ...TITLE_CELL, ...fit(0) }}>
                       {row.courseId ? (
                         <Link
-                          to={`/courses/${row.courseId}`}
+                          to={homeTo(row.courseId)}
                           className="cre-transcript-link"
                           style={PROGRAM_LINK}
-                          onClick={rowSheet ? (e) => e.stopPropagation() : undefined}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            presetHomeFor(row.courseId!)
+                          }}
                           data-testid="transcript-program-link"
                         >
                           {row.title}
@@ -258,7 +282,15 @@ export function TranscriptsPanelV2() {
       {/* The row's sheet (2026-11-30) — mounted whenever a row is chosen; `Sheet` owns Escape and the backdrop. */}
       {rowSheet ? (
         <Sheet open={openRow != null} onClose={() => setOpenId(null)} title={openRow?.title ?? 'Certificate'}>
-          {openRow && <CertificateSheetBody row={openRow} onClose={() => setOpenId(null)} showCertificate={showCertificate} />}
+          {openRow && (
+            <CertificateSheetBody
+              row={openRow}
+              onClose={() => setOpenId(null)}
+              showCertificate={showCertificate}
+              courseTo={openRow.courseId ? homeTo(openRow.courseId) : null}
+              onCourse={openRow.courseId ? () => presetHomeFor(openRow.courseId!) : undefined}
+            />
+          )}
         </Sheet>
       ) : null}
     </div>
@@ -282,14 +314,27 @@ export function TranscriptsPanelV2() {
  * Expired (neutral: retake the course). Download and Add Home Address are drawn, not wired — the ledger's Download Receipt
  * is the same.
  */
-function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: TranscriptRecord; onClose: () => void; showCertificate?: boolean }) {
+function CertificateSheetBody({
+  row,
+  onClose,
+  showCertificate = false,
+  courseTo,
+  onCourse,
+}: {
+  row: TranscriptRecord
+  onClose: () => void
+  showCertificate?: boolean
+  /** Home with this course active — the panel builds it; `null` when the row has no course. */
+  courseTo: string | null
+  /** Sets the demo bar's presets for that course on the way, as the card's open does. */
+  onCourse?: () => void
+}) {
   const { brand, membership } = useAccount()
   const learner = useMemo(() => profileFor(brand, membership === 'member').personal.name, [brand, membership])
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
   const rule = stateCertificateRule(row.state)
   const term = rule?.term ? termWords(rule.term) : null
-  const courseTo = row.courseId ? `/courses/${row.courseId}` : null
   const primary =
     status === 'ready' || status === 'expired' || status === 'not-required' ? (
       <Button variant="primary" size="md" onClick={() => console.info('transcripts:download-certificate', row.id)} style={SHEET_BUTTON}>
@@ -315,7 +360,10 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
           ? `Your certificate of completion is ready and doesn’t expire. ${row.state} doesn’t ask for one to license you, so keep it for your records.`
           : status === 'address-required'
             ? `${row.state} releases the certificate against a home address, and there isn’t one on file yet. Add your address to release it.`
-            : /* DRAFT — the PRD does not define what voids a certificate; see the handoff. */
+            : status === 'none-issued'
+              ? /* DRAFT (2026-12-01) — what leads to no certificate is undefined; see the handoff. */
+                'No certificate was issued for this completion.'
+              : /* DRAFT — the PRD does not define what voids a certificate; see the handoff. */
               row.voidedOn
                 ? `This certificate was voided on ${formatTranscriptDate(row.voidedOn)}.`
                 : 'This certificate has been voided.'
@@ -347,7 +395,7 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
           ))}
         </dl>
         {status === 'address-required' || status === 'expired' ? (
-          <CertificateActionBox row={row} status={status} until={until} term={term} courseTo={courseTo} />
+          <CertificateActionBox row={row} status={status} until={until} term={term} courseTo={courseTo} onCourse={onCourse} />
         ) : (
           <p style={EXPLANATION} data-testid="certificate-sheet-status">
             {explanation}
@@ -356,7 +404,7 @@ function CertificateSheetBody({ row, onClose, showCertificate = false }: { row: 
         {/* The course, as a text link (the program's link, moved in here — 2026-11-30) — not a second button. On an Expired
             row the box's Retake the Course is the link. */}
         {courseTo && status !== 'expired' ? (
-          <Link to={courseTo} className="cre-link-action" style={COURSE_LINK} data-testid="certificate-sheet-course">
+          <Link to={courseTo} onClick={onCourse} className="cre-transcript-link" style={COURSE_LINK} data-testid="certificate-sheet-course">
             Open the course
             <ChevronRight size={12} aria-hidden />
           </Link>
@@ -380,12 +428,14 @@ function CertificateActionBox({
   until,
   term,
   courseTo,
+  onCourse,
 }: {
   row: TranscriptRecord
   status: 'address-required' | 'expired'
   until: string | null
   term: string | null
   courseTo: string | null
+  onCourse?: () => void
 }) {
   const expired = status === 'expired'
   const tone = expired ? BOX_ENDED : BOX_SOON
@@ -403,7 +453,7 @@ function CertificateActionBox({
       </p>
       {expired ? (
         courseTo ? (
-          <Link to={courseTo} className="cre-atlas-card-primary" style={{ ...BOX_BUTTON, ...BOX_BUTTON_PRIMARY }} data-testid="certificate-action">
+          <Link to={courseTo} onClick={onCourse} className="cre-atlas-card-primary" style={{ ...BOX_BUTTON, ...BOX_BUTTON_PRIMARY }} data-testid="certificate-action">
             Retake the Course
           </Link>
         ) : null
@@ -465,7 +515,24 @@ function statusLabel(status: ReturnType<typeof certificateStatus>, until: string
       return 'Action Required' // the cell's word (2026-11-30, Jillienne); the box in the sheet says which action
     case 'voided':
       return 'Voided'
+    case 'none-issued':
+      return 'None Issued'
   }
+}
+
+/**
+ * A DOCUMENT WITH AN X IN IT (2026-12-01) — the None Issued glyph, drawn here at the registry's 14 in the row's ink: the
+ * file outline with its folded corner and an x across the page. ⚠ HAND-DRAWN, not a Font Awesome glyph: the registry has
+ * no file-xmark; when one is vendored (FA 7 Pro Light, `file-xmark`), swap this for it.
+ */
+function FileXmarkGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" width={14} height={14} aria-hidden focusable="false" style={{ display: 'inline-block', flex: 'none', overflow: 'visible' }}>
+      <path d="M4 1.5h5l3.5 3.5v9a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1v-11.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M9 1.5v3.5h3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M6.2 8.2l3.6 3.6M9.8 8.2l-3.6 3.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  )
 }
 
 /**
@@ -531,6 +598,16 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
         </span>
       )
     }
+    /* NONE ISSUED (2026-12-01, Jillienne: "the status in the certificate color that is None Issued (same styling as Action
+       Required), add a document icon with an x in it") — the word in the row's ink with a document-and-x glyph before it. */
+    if (status === 'none-issued') {
+      return (
+        <span style={STATUS_LINE}>
+          <FileXmarkGlyph />
+          {statusLabel(status, until)}
+        </span>
+      )
+    }
     return <span>{statusLabel(status, until)}</span>
   }
   const download = (
@@ -588,6 +665,14 @@ function CertificateCell({ row, statusOnly = false }: { row: TranscriptRecord; s
       return (
         <span style={SECONDARY}>
           <strong style={{ ...SEMI, color: 'var(--color-text-primary)' }}>Voided</strong>
+        </span>
+      )
+    case 'none-issued':
+      /* DRAFT, likewise (2026-12-01): no certificate was issued; what leads here is undefined. */
+      return (
+        <span style={STATUS_LINE}>
+          <FileXmarkGlyph />
+          None Issued
         </span>
       )
   }

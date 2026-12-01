@@ -131,6 +131,12 @@
   border-color: transparent;
   color: var(--atlas-hdr-navy);
 }
+/* NO OUTLINE (2026-12-01, Jillienne: "remove the outline for these buttons in the header") — `navOutline={false}`: the
+   pill's 1px border goes at rest and on hover; the hover tint, the current fill and the inks are unchanged. */
+.cre-atlas-hdr .cre-atlas-hdr-pill--nav.cre-atlas-hdr-pill--borderless,
+.cre-atlas-hdr .cre-atlas-hdr-pill--nav.cre-atlas-hdr-pill--borderless:hover {
+  border-color: transparent;
+}
 /* Figma's optical nudges: the icon sits on 2 below it, the label on 3 below it in a 20 box. */
 .cre-atlas-hdr .cre-atlas-hdr-pill-icon {
   display: inline-flex;

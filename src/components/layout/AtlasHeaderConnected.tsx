@@ -50,6 +50,8 @@ export function AtlasHeaderConnected({
      feat/atlas-admin's build — either switch turns it on. */
   const modeSwitch = useFeatureFlag('atlas-header-mode-switch').enabled
   const myCoursesNav = useFeatureFlag('atlas-header-my-courses').enabled
+  // The nav pills without their outline (2026-12-01) — `atlas-header-nav-borderless`.
+  const navBorderless = useFeatureFlag('atlas-header-nav-borderless').enabled
   const atlasAdmin = useFeatureFlag('atlas-admin').enabled
   /* The profile menu's links in Quick Links' hover, with the account pages'
      Quick Links layout (2026-11-03). */
@@ -127,6 +129,7 @@ export function AtlasHeaderConnected({
           : undefined
       }
       outlinedNav={myCoursesNav}
+      navOutline={!navBorderless}
       phoneLinks={phoneLinks}
       onHelp={onHelp}
       quickLinksMenu={quickLinksMenu}

@@ -37,7 +37,7 @@ const feature: PrototypeFeature = {
   pages: [
     {
       label: 'Certificates & Transcripts — from the nav row',
-      note: 'The page a developer builds from: the sub-heading, the count, the seven pre-licensing rows with every certificate status on screen at once. Every program is a link to its course; the library’s two pre-licensing courses stand in for the seven rows.',
+      note: 'The page a developer builds from: the sub-heading, the count, the eight pre-licensing rows with every certificate status on screen at once. Every program is a link to its course; the library’s two pre-licensing courses stand in for the seven rows.',
       to: '/dashboard-rebrand?demo=1&section=certificates',
     },
     {
@@ -55,11 +55,12 @@ const feature: PrototypeFeature = {
     { id: 'transcripts-certificate-statuses', label: 'Certificates & Transcripts — the PRD statuses', note: 'On (2026-11-25): the page documented here. Off: the 2026-11-19 page, untouched, at both addresses.' },
     { id: 'atlas-certificates-transcripts-body', label: 'Certificates page shows the transcripts', note: 'On since 2026-11-19: the Certificates & Transcripts row renders the transcript table as its body. Off restores the certificate cards, and this handoff’s page is then only under the profile dropdown’s Transcripts.' },
     { id: 'transcripts-row-sheet', label: 'Certificates & Transcripts — rows', note: 'A design-bar control (2026-11-30). Sheet, the default: a row opens a right-hand sheet as a My Purchases order does — the row is the target, the Certificate cell shows the status only, and the sheet carries the record’s facts, the status in a sentence, its action and the course link. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt. Inline: the row as of 2026-11-25 — the program a link, the actions in the cell. Kept so the three can be compared.' },
+    { id: 'atlas-header-nav-borderless', label: 'Top nav: pills without an outline', note: 'On (2026-12-01): Home and My Courses in the header draw without their 1px outline; icon, label, hover tint and the current page’s fill stay. Off: the outlined pills of 2026-11-19. A header change made while this page was in review, kept on its own control.' },
     { id: 'atlas-account-nav-page-title', label: 'Profile pages: nav titled by the page', note: 'On (2026-11-30): under the profile dropdown’s address the left nav is headed by the page’s own name — "Certificates & Transcripts" — with no rule beside it and no title in the body. Off: "My Account" over the rows, a rule, and the title in the body. Every page the dropdown reaches shares this nav.' },
   ],
   devHandoff: {
     flagsNote:
-      'Four controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all; the third, on the design bar, is whether a row opens a sheet or carries its actions inline; the fourth is the account pages’ nav, titled by the page. None is a product setting.',
+      'Five controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all; the third, on the design bar, is whether a row opens a sheet or carries its actions inline; the fourth is the account pages’ nav, titled by the page; the fifth is the header’s nav pills without their outline. None is a product setting.',
     intro:
       'One page, reached two ways, with six changes against the PRD. The search, the year filters and Download Transcript are gone — the PRD lists search and export under "Later or elsewhere" — and the count stays, because with the filters gone it is the only thing that says how much history there is. The program name opens the course. Before the first completion the page says what will appear here and links to My Courses. The Certificate cell carries one of five statuses — Ready, Expired, Not required, Address required, Voided — derived from the state’s own rule and the fixture’s day, never stored. The expiry comes from the nineteen regulated states’ terms in the PRD, not a flat five months. And Chi’s sub-heading sits under the title where the "not official" disclaimer stood.',
     components: [],
@@ -78,7 +79,7 @@ const feature: PrototypeFeature = {
           { name: 'Empty', when: 'No completions yet.', detail: '"Your certificates and transcript appear here" over "Finish a program and we’ll add it to this page, with the certificate you need for your state exam." and a Go to My Courses button. One emptiness only: the "no results" case went with the search and the filters.', why: 'A page with nothing on it needs to say what will be there and where to go to earn it; a second empty state for a search that no longer exists would be a message with no cause.' },
         ],
         ctas: [
-          { name: 'The program name', does: 'A link to /courses/{courseId} — the course’s own page, the nearest thing this prototype has to the PRD’s "Learner Home" (see the questions). Every row links (2026-12-01): the demo rows point at the library’s two pre-licensing courses, so an Ohio or Georgia row opens a Florida course — a build links each row to its own. A row with no course would draw as text, never as a dead link.' },
+          { name: 'The program name', does: 'Opens Home with that course active — what a My Courses card does: Home on ?atlasCourse= with the course’s title, cover, date and progress, and the demo bar’s Progress and Expires set to the nearest presets on the way (decided 2026-12-01: "clicking on this will activate the course in the Atlas home"; the course’s own page before that). Every row links: the demo rows point at the library’s two pre-licensing courses, so an Ohio or Georgia row activates a Florida course — a build links each row to its own. A row with no course would draw as text, never as a dead link.' },
           { name: 'A column heading', does: 'Sorts the table on that column; pressing it again reverses the sort. Certificate is not sortable.' },
           { name: 'Go to My Courses (empty state only)', does: 'Opens the shell’s own My Courses page (?section=courses), the rest of the query kept. Not the product route /my-learning/courses: the shell blocks that from inside the rebrand with a toast, which is the dead end View Certificate hit on the My Courses card.' },
         ],
@@ -167,13 +168,14 @@ const feature: PrototypeFeature = {
         location:
           'CertificateSheetBody in src/components/account/TranscriptsPanelV2.tsx, opened by the row; the row’s hover, accent and focus ring are the ledger’s .cre-gift-table-row in src/styles/tokens.css; the sheet is src/components/ui/Sheet.tsx at 480. The design bar’s transcripts-row-sheet chooses it over the inline row.',
         summary:
-          'The whole row is the target, as an order is on My Purchases: pointer, a light wash and a 3px blue accent on hover, a focus ring and Enter or Space from the keyboard, and a trailing chevron column with no header. The Certificate cell carries a "View Certificate" link where a document exists — Ready, Expired, and an unregulated state’s certificate of completion — with the date as small text under it ("Valid until 10/4/2028", "Expired 4/18/2026", "No Expiration"); the other statuses read as words: "Action Required" (the address), and "Voided" with the day it was voided as small text under it. The sheet: Close top left, the program as the title, "Life & Health · Georgia · Completed 3/2/2026" under it, a rule, then the record’s six facts as label-and-value rows, the status in a sentence that names the state’s own rule ("Florida certificates are valid 4 years from completion, so this one is good until 10/4/2028"), and a footer with the status’s action and the course link. The program is a link in the same blue as View Certificate, and stops its click like that link does; the sheet carries the course link as well.',
+          'The whole row is the target, as an order is on My Purchases: pointer, a light wash and a 3px blue accent on hover, a focus ring and Enter or Space from the keyboard, and a trailing chevron column with no header. The Certificate cell carries a "View Certificate" link where a document exists — Ready, Expired, and an unregulated state’s certificate of completion — with the date as small text under it ("Valid until 10/4/2028", "Expired 4/18/2026", "No Expiration"); the other statuses read as words with a glyph before them: "Action Required" (the address, the triangle), "Voided" (the circled x) with the day it was voided as small text under it, and "None Issued" (a document with an x) where no certificate was issued. The sheet: Close top left, the program as the title, "Life & Health · Georgia · Completed 3/2/2026" under it, a rule, then the record’s six facts as label-and-value rows, the status in a sentence that names the state’s own rule ("Florida certificates are valid 4 years from completion, so this one is good until 10/4/2028"), and a footer with the status’s action and the course link. The program is a link in the same blue as View Certificate, and stops its click like that link does; the sheet carries the course link as well.',
         variants: [
           { name: 'Ready', when: 'The row’s certificate is Ready.', detail: 'Download Certificate as the one button; "Open the course ›" as a text link under the status where the course is in the library.', action: 'Download; open the course.' },
           { name: 'Expired', when: 'The row’s certificate is Expired.', detail: 'A neutral box under the facts — the calendar mark, "Certificate expired 4/18/2026", the state’s term and "Retake the course to sit the exam", and Retake the Course as the box’s primary button where the course is in the library — then Download Certificate in the footer, since she can still keep it.', action: 'Download; retake.', why: 'The one thing standing between her and a valid certificate is the retake, and the course sheet already says a thing like that in a box with the action inside it; the two sheets should say it the same way.' },
           { name: 'Not required', when: 'An unregulated state.', detail: 'Download Certificate — her certificate of completion, which never lapses; the sentence says the state does not ask for one to license her, so keep it for her records. The course link where there is one.' },
           { name: 'Address required', when: 'One of the five home-address states with no address on file.', detail: 'An amber box under the facts — the triangle, "Home address required", "Georgia releases your certificate once a home address is on file.", and Add Home Address outlined in the tone inside it. No footer: the box carries the action.', action: 'Add the address.', why: 'An action standing between her and the certificate reads as a notice with its remedy, the course sheet’s pattern for a deadline and its extension; a footer button alone would not say why.' },
           { name: 'Voided', when: 'The row is marked voided.', detail: '"This certificate was voided on 3/15/2026." and no footer — a draft; the PRD does not define Voided. The fact list reads "Voided 3/15/2026".' },
+          { name: 'None Issued', when: 'The row is marked as having no certificate issued.', detail: '"No certificate was issued for this completion." and no footer — a draft; what leads here is not defined. The row reads "None Issued" with a document-and-x glyph, as Action Required is drawn.' },
         ],
         ctas: [
           { name: 'The row', does: 'Opens the sheet for that completion. Enter and Space do the same from the keyboard; Escape and the backdrop close it.' },
@@ -181,8 +183,8 @@ const feature: PrototypeFeature = {
           { name: 'Close', does: 'Closes the sheet and returns focus to the row.' },
           { name: 'Download Certificate (Ready, Expired)', does: 'Drawn, not wired — there is no certificate document in this repo; it logs to the console as the ledger’s Download Receipt does.' },
           { name: 'Add Home Address (in the Address required box)', does: 'Drawn, not wired — the address step has no route of its own; see the questions.' },
-          { name: 'Retake the Course (in the Expired box)', does: 'Goes to /courses/{courseId} where the course is in the library; the box has no button otherwise.' },
-          { name: 'Open the course ›', does: 'A text link under the status, to /courses/{courseId} — the course’s own page — on a row whose course is in the library; absent otherwise, and on an Expired row the box’s Retake the Course stands in for it. A link, not a button: the footer holds one primary button or nothing.' },
+          { name: 'Retake the Course (in the Expired box)', does: 'Opens Home with the course active, as the program name does; the box has no button on a row with no course.' },
+          { name: 'Open the course ›', does: 'A text link under the status that opens Home with the course active, as the program name does; absent on a row with no course, and on an Expired row the box’s Retake the Course stands in for it. A link, not a button: the footer holds one primary button or nothing.' },
         ],
         statesMatrix: [
           { question: 'Is the program a link on a row that opens a sheet?', answer: 'Yes, since 2026-11-30 — in the same blue and weight as View Certificate, where the course is in the library, stopping its click so the sheet does not open with it. For a few hours it was text, on the thought that a link inside a clickable row is two targets in one place; the decision went the other way, and the sheet carries the course link as well.' },
@@ -202,7 +204,7 @@ const feature: PrototypeFeature = {
             { role: 'Every other word in the row', token: '--color-text-primary — the account tables’ shared cell ink since 2026-11-30; the admin slate before. My Purchases and Notifications took it too.' },
             { role: 'The program, where it links', token: '--color-primary-500, 600 — the same as View Certificate' },
             { role: 'A link on hover', token: '--color-primary-700 — one step darker, the weight and size unchanged' },
-            { role: 'Action Required, Voided — their glyphs', token: 'TriangleExclamation and CircleXRegular at 14, in the row’s ink' },
+            { role: 'Action Required, Voided, None Issued — their glyphs', token: 'TriangleExclamation, CircleXRegular and a hand-drawn document-with-an-x at 14, in the row’s ink' },
             { role: 'Sheet title', token: '--font-heading · 22px over 28 · 600' },
             { role: 'Sheet subtitle, fact labels', token: '--font-body · --color-text-secondary' },
             { role: 'Fact values', token: '--font-body · 14px · 600 · --color-text-primary' },
@@ -286,6 +288,13 @@ const feature: PrototypeFeature = {
           status: 'Decided',
         },
         {
+          question: 'What leads to "None Issued", and what should the row and sheet say?',
+          decision:
+            'Open. Added 2026-12-01 as a sixth status for a completion with no certificate behind it — the row reads "None Issued" with a document-and-x glyph, drawn as Action Required is; the sheet says "No certificate was issued for this completion." and offers nothing. The trigger is not defined anywhere (a failed final? a completion before the state approved the course?) and is not invented here. The glyph is hand-drawn until a file-xmark is vendored into the icon registry.',
+          status: 'Needs weigh-in',
+          owner: 'Jill',
+        },
+        {
           question: 'What voids a certificate, and what should the cell say?',
           decision:
             'Open. The PRD does not define Voided; its proctor case (§3c) removes the row from the page entirely, so Voided is not that. The cell treatment is built and reads "Voided" as a draft; the trigger and the wording are not invented. Empty beats invented.',
@@ -295,9 +304,8 @@ const feature: PrototypeFeature = {
         {
           question: 'The program opens "Learner Home" — which route is that?',
           decision:
-            'Open. This prototype has no route called Learner Home; /courses/:id (the course’s own page) is the nearest thing that exists, and the link is built against it. Whether Learner Home is the Atlas Home with the course active (?section=dashboard with the course chosen, as the My Courses card does) or the course page is for Jill to decide.',
-          status: 'Needs weigh-in',
-          owner: 'Jill',
+            'Home with the course active (2026-12-01, Jillienne: "clicking on this will activate the course in the Atlas home") — the same open a My Courses card makes: Home on ?atlasCourse= with that course, the demo bar’s Progress and Expires set to the nearest presets on the way. The course’s own page (/courses/:id) was the link for a week; it is not the PRD’s Learner Home.',
+          status: 'Decided',
         },
         {
           question: 'Where does "Add your home address" go?',
@@ -309,7 +317,7 @@ const feature: PrototypeFeature = {
         {
           question: 'Are the demo rows’ figures real?',
           decision:
-            'No — every date, hour count and score on the seven pre-licensing rows is invented, and listed here for Product to confirm before any of it reaches a customer. Georgia Life & Health: enrolled 1/12/2026, completed 3/2/2026, 40 hours, 86%. Florida Property & Casualty (voided): 11/3/2025, 2/10/2026, 40 hours, 81%, voided 3/15/2026. Texas Property & Casualty: 12/2/2025, 1/24/2026, 20 hours, 90%. Ohio Life: 12/1/2025, 1/15/2026, 20 hours, 88%. New York Life, Accident & Health: 9/29/2025, 11/12/2025, 40 hours, 95%. Ohio Health: 9/2/2025, 10/20/2025, 20 hours, 84%. Florida Life & Health: 8/19/2024, 10/4/2024, 40 hours, 92%. The hour counts in particular are guesses at each state’s pre-licensing requirement. And every row links to one of the library’s two pre-licensing courses (Life & Health, Property & Casualty) in place of its own.',
+            'No — every date, hour count and score on the eight pre-licensing rows is invented, and listed here for Product to confirm before any of it reaches a customer. Georgia Life & Health: enrolled 1/12/2026, completed 3/2/2026, 40 hours, 86%. Florida Property & Casualty (voided): 11/3/2025, 2/10/2026, 40 hours, 81%, voided 3/15/2026. Texas Property & Casualty: 12/2/2025, 1/24/2026, 20 hours, 90%. Ohio Life: 12/1/2025, 1/15/2026, 20 hours, 88%. New York Life, Accident & Health: 9/29/2025, 11/12/2025, 40 hours, 95%. Ohio Health: 9/2/2025, 10/20/2025, 20 hours, 84%. Florida Life & Health: 8/19/2024, 10/4/2024, 40 hours, 92%. Indiana Life & Health (none issued): 5/5/2025, 6/20/2025, 40 hours, 79%. The hour counts in particular are guesses at each state’s pre-licensing requirement. And every row links to one of the library’s two pre-licensing courses (Life & Health, Property & Casualty) in place of its own.',
           status: 'Needs weigh-in',
           owner: 'Product',
         },
@@ -330,7 +338,7 @@ const feature: PrototypeFeature = {
       ],
       openItems: [
         'Define what voids a certificate and what the Voided cell says (2026-11-25).',
-        'Decide what "Learner Home" is for the program link — the course page it links to now, or Home with the course active (2026-11-25).',
+        'Define what leads to None Issued, and vendor a file-xmark glyph for it (2026-12-01).',
         'Give the address step a route, or decide the affidavit modal is it, and wire "Add your home address" (2026-11-25).',
         'Confirm or replace every invented date, hour count and score on the seven demo rows (2026-11-25).',
         'Read "home address on file" from the learner, not the row, in a build (2026-11-25).',

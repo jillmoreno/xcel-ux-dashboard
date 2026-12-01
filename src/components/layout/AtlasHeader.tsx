@@ -69,6 +69,7 @@ export function AtlasHeader({
   onHelp,
   extraNav = [],
   outlinedNav = false,
+  navOutline = true,
   modeMenu,
   quickLinksMenu = false,
   phoneLinks,
@@ -98,6 +99,10 @@ export function AtlasHeader({
   /** The main nav buttons as Figma 754:1964 draws them (2026-11-19, Eric) — an icon before each label, and Default / Hover /
    *  Active states (`.cre-atlas-hdr-pill--nav`, atlasHeader.css). Absent, every pill is the transparent one. */
   outlinedNav?: boolean
+  /** With `outlinedNav`, whether the pills keep their 1px border at rest (Figma 754:1964's). `false` draws them without it
+   *  (2026-12-01, Jillienne: "remove the outline for these buttons in the header") — the icon, the label, the hover tint
+   *  and the current fill stay. */
+  navOutline?: boolean
   /** Learner / Admin mode — see `AtlasHeaderMode`. */
   modeMenu?: AtlasHeaderMode
   /** The profile menu's links in Quick Links' hover — no fill; the ink to
@@ -109,7 +114,7 @@ export function AtlasHeader({
   phoneLinks?: { label: string; icon?: ReactNode; count?: number | null; onSelect: () => void }[]
 }) {
   const trail = quickLinksMenu ? <AngleRightRegular size={13} aria-hidden /> : undefined
-  const navPill = outlinedNav ? 'cre-atlas-hdr-pill cre-atlas-hdr-pill--nav' : 'cre-atlas-hdr-pill'
+  const navPill = outlinedNav ? `cre-atlas-hdr-pill cre-atlas-hdr-pill--nav${navOutline ? '' : ' cre-atlas-hdr-pill--borderless'}` : 'cre-atlas-hdr-pill'
   /* With `outlinedNav` each button carries its 12 FA Regular icon before the label (Figma 754:1964) — house for Home, book
      for My Courses (Quick Links' icon for the same page); a label with no icon here gets none. */
   const navLabel = (label: string) =>
