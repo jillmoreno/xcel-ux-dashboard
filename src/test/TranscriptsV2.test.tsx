@@ -211,11 +211,14 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(view.getAttribute('target')).toBe('_blank')
     const ohLife = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Life' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
     expect(statusOf(ohLife).textContent).toBe('ValidUntil 6/2/2026 · 22 days')
-    // No expiry: "Valid" over "No Expiration"; Not required reads its own word (2026-12-01), the same subtext, the same link.
+    // No expiry: "Valid" over "No Expiration"; an unregulated state reads the same (2026-12-01, "Not required should not
+    // be a status - change to Valid"), in the same green, with the same link.
     const ny = rowFor('Life, Accident & Health Pre-License Course', 'New York')
     expect(statusOf(ny).textContent).toBe('ValidNo Expiration')
     const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
-    expect(statusOf(tx).textContent).toBe('Not requiredNo Expiration')
+    expect(statusOf(tx).textContent).toBe('ValidNo Expiration')
+    expect(statusOf(tx).textContent).not.toContain('Not required')
+    expect((statusOf(tx).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-success-600)')
     expect(within(certOf(tx)).getByTestId('transcript-view-certificate').getAttribute('href')).toBe('/print/certificate/t-xcel-pl-tx-pc')
     // Expired: the word over its date, the glyph, and still the link (hers to keep).
     const oh = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
@@ -255,7 +258,7 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     renderSection('section=certificates&ff=transcripts-cell-columns:status-first')
     expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).toContain('Certificate')
     expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).not.toContain('Status')
-    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('Not requiredNo ExpirationView Certificate')
+    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('No ExpirationView Certificate')
     expect(rowFor('Life & Health Pre-License Course', 'Georgia').querySelectorAll('td')[5].textContent).toBe('Action RequiredAdd home address')
     expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('Valid until 10/4/2028View Certificate')
     cleanup()
@@ -423,7 +426,8 @@ describe('the pre-licensing transcript’s print view (/print/transcript/prelice
     expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Status', 'Certificate'])
     expect(table.querySelectorAll('tbody tr').length).toBe(prelicensingTranscriptsFor('xcel').length)
     const text = table.textContent ?? ''
-    for (const s of ['Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'Voided 3/15/2026', 'None Issued', 'No Expiration', 'Not required', 'Issued']) expect(text).toContain(s)
+    for (const s of ['Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'Voided 3/15/2026', 'None Issued', 'No Expiration', 'Issued']) expect(text).toContain(s)
+    expect(text).not.toContain('Not required')
     // Newest first, as the page sorts by default.
     expect(table.querySelector('tbody tr td:nth-of-type(4)')?.textContent).toBe('3/2/2026')
   })
@@ -475,7 +479,7 @@ describe('the action box (2026-11-30) — the course sheet’s deadline box, for
     expect(dialog.querySelector('footer')).toBeNull()
   })
 
-  it('draws no box on Ready, Not required or Voided', () => {
+  it('draws no box on Ready, an unregulated state or Voided', () => {
     for (const [title, state] of [
       ['Life & Health Pre-License Course', 'Florida'],
       ['Property & Casualty Pre-License Course', 'Texas'],

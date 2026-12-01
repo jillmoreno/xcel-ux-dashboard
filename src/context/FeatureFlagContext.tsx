@@ -5017,7 +5017,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Certificates & Transcripts — cell',
     description:
-      'Two columns (default): a Status column — "Valid" over "Until 6/2/2026 · 22 days" or "No Expiration", "Expired" over its date, "Not required", "Action Required" over "Add home address", "Voided" over its date — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
+      'Two columns (default): a Status column — "Valid" over "Until 6/2/2026 · 22 days" or "No Expiration" (an unregulated state reads Valid too), "Expired" over its date, "Action Required" over "Add home address", "Voided" over its date — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
     defaultEnabled: true,
     defaultVariant: 'two-columns',
     variants: [
@@ -5166,7 +5166,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Navigation',
     label: 'Certificates & Transcripts — the PRD statuses',
     description:
-      'The Certificates & Transcripts page to the PRD: the pre-licensing history with a certificate status on every row (Ready, Expired, Not required, Address required, Voided), the program linking to its course, Chi\u2019s sub-heading, and no search, filters or Download Transcript. Off draws the 2026-11-19 page.',
+      'The Certificates & Transcripts page to the PRD: the pre-licensing history with a certificate status on every row (Valid, Expired, Action Required, Voided, None Issued — an unregulated state reads Valid), the program linking to its course, Chi\u2019s sub-heading, and no search, filters or Download Transcript. Off draws the 2026-11-19 page.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },

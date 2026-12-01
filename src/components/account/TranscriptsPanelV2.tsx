@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarExclamation, ChevronDown, ChevronRight, CircleCheckRegular, CircleInfoRegular, CircleXRegular, DownloadRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
+import { CalendarExclamation, ChevronDown, ChevronRight, CircleCheckRegular, CircleXRegular, DownloadRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
@@ -775,7 +775,11 @@ function StatusCell({ row }: { row: TranscriptRecord }) {
     case 'expired':
       return stack(lead(CalendarExclamation, 'Expired'), until ? formatTranscriptDate(until) : null)
     case 'not-required':
-      return stack(lead(CircleInfoRegular, 'Not required'), 'No Expiration')
+      /* THE UNREGULATED STATE READS VALID (2026-12-01, Jillienne, with Texas selected: "Not required should not be a
+         status - change to Valid"): the same green word and check as a no-expiry state, over "No Expiration" — the
+         certificate of completion is hers and never lapses, whether or not the state licenses against it. The status
+         stays its own value underneath, since the sheet's sentence still says the state does not ask for one. */
+      return stack(lead(CircleCheckRegular, 'Valid', VALID_INK), 'No Expiration')
     case 'address-required':
       /* AMBER (2026-12-01, Jillienne: "make this an amber Color - accessible. there should be one already used for the
          Warning messages"): the sheet's amber box's own ink, Warning 700 — the warning tone's 500 is the toast's icon on a
@@ -837,8 +841,8 @@ function CertificateCell({
      build it behind a feature flag and set it as the default"). Every cell opens with a word and a glyph in the row's
      ink; the link, where a document exists, is the small line under it. Her words kept: Action Required, Voided, None
      Issued (not the audit's "Address needed" / "Not issued"), with the date or the action as the subtext. This answers
-     the audit's fourth, fifth and sixth findings at once: Expired gets a glyph and the lead line; Not required reads
-     differently from a no-expiry state; Action Required says what the action is. */
+     the audit's fourth and sixth findings at once: Expired gets a glyph and the lead line; Action Required says what
+     the action is. (The fifth — Not required reading differently from a no-expiry state — was reversed the same day.) */
   if (statusFirst) {
     const lead = (Glyph: typeof CircleCheckRegular, text: string) => (
       <span style={STATUS_LINE}>
@@ -864,12 +868,11 @@ function CertificateCell({
           </span>
         )
       case 'not-required':
-        /* The unregulated state: the word first, so Texas no longer reads as New York (the audit's fifth finding); the
-           certificate of completion under it, which never lapses (2026-11-30: "Subtext = No Expiration"). */
+        /* The unregulated state reads as a no-expiry state does (2026-12-01, Jillienne: "Not required should not be a
+           status - change to Valid"); for a morning it led with "Not required" so Texas read differently from New York. */
         return (
           <span style={CELL_STACK}>
-            {lead(CircleInfoRegular, 'Not required')}
-            <span style={SUBTEXT}>No Expiration</span>
+            {lead(CircleCheckRegular, 'No Expiration')}
             {viewLink(LINK_UNDER)}
           </span>
         )
