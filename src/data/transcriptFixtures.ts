@@ -459,14 +459,15 @@ export function certificateDaysLeft(row: TranscriptRecord, today: Date = FIXTURE
 }
 
 /**
- * THE RELATIVE CUE beside the absolute date — "22 days left", "1 day left", "Expires today" — only inside the window;
- * `null` otherwise, so a certificate with months to run says only its date.
+ * THE RELATIVE CUE beside the absolute date — "22 days", "1 day", "Expires today" — only inside the window; `null`
+ * otherwise, so a certificate with months to run says only its date. The count alone, no "left" (2026-12-01, Jillienne:
+ * "just have 22 days, remove the 'left'").
  */
 export function certificateExpiryCue(row: TranscriptRecord, today: Date = FIXTURE_TODAY): string | null {
   const days = certificateDaysLeft(row, today)
   if (days == null || days > EXPIRY_CUE_DAYS) return null
   if (days <= 0) return 'Expires today'
-  return `${days} day${days === 1 ? '' : 's'} left`
+  return `${days} day${days === 1 ? '' : 's'}`
 }
 
 /**

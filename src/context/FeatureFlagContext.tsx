@@ -5017,7 +5017,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Certificates & Transcripts — cell',
     description:
-      'Two columns (default): a Status column — "Valid" over "Until 6/2/2026 · 22 days left" or "No Expiration", "Expired" over its date, "Not required", "Action Required" over "Add home address", "Voided" over its date — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
+      'Two columns (default): a Status column — "Valid" over "Until 6/2/2026 · 22 days" or "No Expiration", "Expired" over its date, "Not required", "Action Required" over "Add home address", "Voided" over its date — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
     defaultEnabled: true,
     defaultVariant: 'two-columns',
     variants: [

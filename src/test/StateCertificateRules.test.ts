@@ -109,10 +109,10 @@ describe('the countdown (2026-12-01)', () => {
   })
   it('shows the cue inside the window only — thirty days, not thirty-one — with the singular and the last day', () => {
     expect(EXPIRY_CUE_DAYS).toBe(30)
-    expect(certificateExpiryCue(r, new Date(2026, 4, 11))).toBe('22 days left')
-    expect(certificateExpiryCue(r, new Date(2026, 4, 3))).toBe('30 days left')
+    expect(certificateExpiryCue(r, new Date(2026, 4, 11))).toBe('22 days')
+    expect(certificateExpiryCue(r, new Date(2026, 4, 3))).toBe('30 days')
     expect(certificateExpiryCue(r, new Date(2026, 4, 2))).toBeNull() // 31 days: the date alone
-    expect(certificateExpiryCue(r, new Date(2026, 5, 1))).toBe('1 day left')
+    expect(certificateExpiryCue(r, new Date(2026, 5, 1))).toBe('1 day')
     expect(certificateExpiryCue(r, new Date(2026, 5, 2))).toBe('Expires today')
     expect(certificateExpiryCue(r, new Date(2026, 5, 3))).toBeNull()
   })

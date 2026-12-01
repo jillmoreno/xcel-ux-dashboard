@@ -658,6 +658,8 @@ const BOX_HEAD: CSSProperties = { margin: 0, display: 'inline-flex', alignItems:
 const BOX_LINE: CSSProperties = { margin: '0 0 6px', fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: '20px', color: 'var(--color-text-primary)' }
 /* The Action Required word and glyph in the table and the one-column cell, the amber box's ink (2026-12-01). */
 const ACTION_INK = 'var(--color-warning-700)'
+/* The Valid word and glyph, the success ramp's 600 — 6.5:1 on white (2026-12-01). */
+const VALID_INK = 'var(--color-success-600)'
 const BOX_SOON = { ink: ACTION_INK, box: { background: 'var(--color-warning-100)', borderColor: 'var(--color-warning-300)' } }
 const BOX_ENDED = { ink: 'var(--color-neutral-800)', box: { background: 'var(--color-neutral-100)', borderColor: 'var(--color-neutral-200)' } }
 /* The box's button: the card's own at its natural width (35 tall, 9 corners, 13.5 Bold), outlined in the tone — or primary
@@ -767,7 +769,9 @@ function StatusCell({ row }: { row: TranscriptRecord }) {
   )
   switch (status) {
     case 'ready':
-      return stack(lead(CircleCheckRegular, 'Valid'), until ? withCue(`Until ${formatTranscriptDate(until)}`, row) : 'No Expiration')
+      /* GREEN (2026-12-01, Jillienne: "make valid a green success color"): Success 600, which passes contrast on white
+         where the ramp's 500 sits at the line. The word and the glyph; the date stays in the row's ink. */
+      return stack(lead(CircleCheckRegular, 'Valid', VALID_INK), until ? withCue(`Until ${formatTranscriptDate(until)}`, row) : 'No Expiration')
     case 'expired':
       return stack(lead(CalendarExclamation, 'Expired'), until ? formatTranscriptDate(until) : null)
     case 'not-required':

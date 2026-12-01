@@ -203,12 +203,14 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
     expect(statusOf(fl).textContent).toBe('ValidUntil 10/4/2028')
     expect(statusOf(fl).querySelector('svg')).toBeTruthy()
+    // Green (2026-12-01): the word and its glyph in the success ink; the date stays in the row's.
+    expect((statusOf(fl).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-success-600)')
     const view = within(certOf(fl)).getByTestId('transcript-view-certificate')
     expect(view.textContent).toBe('View Certificate')
     expect(view.getAttribute('href')).toBe('/print/certificate/t-xcel-pl-fl-lh')
     expect(view.getAttribute('target')).toBe('_blank')
     const ohLife = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Life' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
-    expect(statusOf(ohLife).textContent).toBe('ValidUntil 6/2/2026 · 22 days left')
+    expect(statusOf(ohLife).textContent).toBe('ValidUntil 6/2/2026 · 22 days')
     // No expiry: "Valid" over "No Expiration"; Not required reads its own word (2026-12-01), the same subtext, the same link.
     const ny = rowFor('Life, Accident & Health Pre-License Course', 'New York')
     expect(statusOf(ny).textContent).toBe('ValidNo Expiration')
@@ -241,7 +243,7 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     // The sheet's facts split the same way: a Status row, and a Certificate row only where none was issued.
     fireEvent.click(ohLife)
     const facts = within(screen.getByRole('dialog')).getByTestId('certificate-sheet-facts').textContent
-    expect(facts).toContain('StatusValid until 6/2/2026 · 22 days left')
+    expect(facts).toContain('StatusValid until 6/2/2026 · 22 days')
     expect(facts).not.toContain('Certificate')
     cleanup()
     renderSection()
@@ -390,7 +392,7 @@ describe('the phone (2026-12-01) — a card list, status first', () => {
     const oh = cards.find((c) => c.textContent?.includes('Life · Ohio'))!
     expect(oh.getAttribute('data-certificate-status')).toBe('ready')
     // The status first, then the program, then the record's line.
-    expect(oh.textContent?.startsWith('ValidUntil 6/2/2026 · 22 days leftView Certificate')).toBe(true)
+    expect(oh.textContent?.startsWith('ValidUntil 6/2/2026 · 22 daysView Certificate')).toBe(true)
     expect(within(oh).getByTestId('transcript-program-link').textContent).toBe('Life & Health Pre-License Course')
     expect(oh.textContent).toContain('Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs')
     expect(oh.getAttribute('aria-haspopup')).toBe('dialog')
