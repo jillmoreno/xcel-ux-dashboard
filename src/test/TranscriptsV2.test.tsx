@@ -383,8 +383,8 @@ describe('the sheet with the certificate (2026-11-30) — the third choice', () 
   })
 })
 
-describe('the phone (2026-12-01) — a card list, status first', () => {
-  it('draws one card per completion under the count, the status at the top, and opens the same sheet', () => {
+describe('the phone (2026-12-01) — a card list in the table’s order', () => {
+  it('draws one card per completion under the count — program, record, then the status with the link last — and opens the same sheet', () => {
     renderSection('section=certificates&ff=home-breakpoint:mobile')
     expect(screen.queryByRole('table')).toBeNull()
     const list = screen.getByTestId('transcripts-phone-list')
@@ -394,10 +394,11 @@ describe('the phone (2026-12-01) — a card list, status first', () => {
     expect(screen.getByTestId('transcript-download-link')).toBeTruthy()
     const oh = cards.find((c) => c.textContent?.includes('Life · Ohio'))!
     expect(oh.getAttribute('data-certificate-status')).toBe('ready')
-    // The status first, then the program, then the record's line.
-    expect(oh.textContent?.startsWith('ValidUntil 6/2/2026 · 22 daysView Certificate')).toBe(true)
+    // The program first, then the record on two lines, then the status, with the link last (2026-12-01, the afternoon).
+    expect(oh.textContent).toBe('Life & Health Pre-License CourseLife · Ohio · 20 hrsCompleted 12/4/2025 · 88%Valid· Until 6/2/2026 · 22 daysView Certificate')
     expect(within(oh).getByTestId('transcript-program-link').textContent).toBe('Life & Health Pre-License Course')
-    expect(oh.textContent).toContain('Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs')
+    const none = cards.find((c) => c.getAttribute('data-certificate-status') === 'none-issued')!
+    expect(none.textContent?.endsWith('—None Issued')).toBe(true)
     expect(oh.getAttribute('aria-haspopup')).toBe('dialog')
     fireEvent.click(within(oh).getByTestId('transcript-view-certificate'))
     expect(screen.queryByRole('dialog')).toBeNull() // the link stops its tap

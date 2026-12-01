@@ -377,12 +377,14 @@ export function TranscriptsPanelV2() {
 }
 
 /**
- * THE PHONE'S CARD LIST (2026-12-01) — one card per completion, the status first: the Certificate cell as the desktop
- * draws it (the status line with its glyph and countdown, the View Certificate link under it), the program as the link,
- * then one line of the record — "Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs". The card is the target, as the row
- * is on the desktop: tap, Enter or Space open the same sheet, which takes the phone's width as every sheet does. The
- * program link and View Certificate stop their taps, as on the row. The sub-heading, the count and Download Transcript
- * stay above the list; the empty state is the same card.
+ * THE PHONE'S CARD LIST (2026-12-01) — one card per completion, in the table's own order (Jillienne, the same afternoon:
+ * "Program at the top, License Line, State, Hours, Next line should be Completed mm.dd.yyyy and score, next line is
+ * status, and link should be bottom right of card"): the program as the link with the chevron beside it, then "Life ·
+ * Ohio · 20 hrs", then "Completed 12/4/2025 · 88%", then the status with its date on one line, then
+ * View Certificate (or None Issued) on the next, at the card's bottom right. For a morning the status led the card. The card is the
+ * target, as the row is on the desktop: tap, Enter or Space open the same sheet, which takes the phone's width as every
+ * sheet does. The program link and View Certificate stop their taps, as on the row. The sub-heading, the count and
+ * Download Transcript stay above the list; the empty state is the same card.
  */
 function PhoneCards({
   rows,
@@ -420,36 +422,44 @@ function PhoneCards({
           }}
         >
           <div style={PHONE_CARD_TOP}>
+            {row.courseId ? (
+              <Link
+                to={courseTo(row.courseId)}
+                className="cre-transcript-link"
+                style={{ ...PROGRAM_LINK, ...PHONE_PROGRAM }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onCourse(row.courseId!)
+                }}
+                data-testid="transcript-program-link"
+              >
+                {row.title}
+              </Link>
+            ) : (
+              <span style={PHONE_PROGRAM}>{row.title}</span>
+            )}
+            <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)', flexShrink: 0, marginTop: 3 }} />
+          </div>
+          <span style={PHONE_META}>
+            {lineOf(row)} · {row.state} · {hoursOf(row)} hrs
+          </span>
+          <span style={PHONE_META}>
+            Completed {formatTranscriptDate(row.completedDate)} · {scoreOf(row)}%
+          </span>
+          <div style={PHONE_CARD_FOOT}>
             {twoColumns ? (
-              /* The two columns as two lines: the status, then the certificate's link or word (2026-12-01). */
-              <span style={CELL_STACK}>
-                <StatusCell row={row} />
-                <CertificateLinkCell row={row} onView={onView} />
-              </span>
+              /* The two columns as the card's last two lines: the status and its date on one line, then the link (or
+                 None Issued) on the next, at the card's bottom right. */
+              <>
+                <StatusCell row={row} inline />
+                <span style={PHONE_CARD_LINK}>
+                  <CertificateLinkCell row={row} onView={onView} />
+                </span>
+              </>
             ) : (
               <CertificateCell row={row} statusFirst={statusFirst} onView={onView} />
             )}
-            <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)', flexShrink: 0, marginTop: 2 }} />
           </div>
-          {row.courseId ? (
-            <Link
-              to={courseTo(row.courseId)}
-              className="cre-transcript-link"
-              style={{ ...PROGRAM_LINK, ...PHONE_PROGRAM }}
-              onClick={(e) => {
-                e.stopPropagation()
-                onCourse(row.courseId!)
-              }}
-              data-testid="transcript-program-link"
-            >
-              {row.title}
-            </Link>
-          ) : (
-            <span style={PHONE_PROGRAM}>{row.title}</span>
-          )}
-          <span style={PHONE_META}>
-            {lineOf(row)} · {row.state} · Completed {formatTranscriptDate(row.completedDate)} · {scoreOf(row)}% · {hoursOf(row)} hrs
-          </span>
         </li>
       ))}
     </ul>
@@ -753,7 +763,7 @@ function ViewCertificateLink({ row, style, onView }: { row: TranscriptRecord; st
  * required" over "No Expiration"; "Action Required" over "Add home address"; "Voided" over the day it was voided. A row
  * with no certificate issued has no status of its own beyond the record — a dash, and the Certificate column says why.
  */
-function StatusCell({ row }: { row: TranscriptRecord }) {
+function StatusCell({ row, inline }: { row: TranscriptRecord; inline?: boolean }) {
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
   const lead = (Glyph: typeof CircleCheckRegular, text: string, ink?: string) => (
@@ -762,12 +772,20 @@ function StatusCell({ row }: { row: TranscriptRecord }) {
       {text}
     </span>
   )
-  const stack = (line: ReactNode, sub: string | null) => (
-    <span style={CELL_STACK}>
-      {line}
-      {sub ? <span style={SUBTEXT}>{sub}</span> : null}
-    </span>
-  )
+  /* The word over its small text in the table; on the phone card the two share one line — "Valid · Until 6/2/2026 ·
+     22 days" (2026-12-01, Jillienne: "have the Valid and date line all in one line") — in the row's ink and size. */
+  const stack = (line: ReactNode, sub: string | null) =>
+    inline ? (
+      <span style={{ ...STATUS_LINE, whiteSpace: 'normal' }}>
+        {line}
+        {sub ? <span style={INLINE_SUB}>· {sub}</span> : null}
+      </span>
+    ) : (
+      <span style={CELL_STACK}>
+        {line}
+        {sub ? <span style={SUBTEXT}>{sub}</span> : null}
+      </span>
+    )
   switch (status) {
     case 'ready':
       /* GREEN (2026-12-01, Jillienne: "make valid a green success color"): Success 600, which passes contrast on white
@@ -1045,6 +1063,9 @@ const PHONE_CARD: CSSProperties = {
   color: 'var(--color-text-primary)',
 }
 const PHONE_CARD_TOP: CSSProperties = { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }
+const PHONE_CARD_FOOT: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 6, marginTop: 4 }
+const PHONE_CARD_LINK: CSSProperties = { display: 'flex', justifyContent: 'flex-end', minHeight: 0 }
+const INLINE_SUB: CSSProperties = { color: 'var(--color-text-primary)', fontWeight: 400 }
 const PHONE_PROGRAM: CSSProperties = { fontSize: 15, lineHeight: '20px' }
 const PHONE_META: CSSProperties = { fontSize: 12, lineHeight: '16px', color: 'var(--color-text-secondary)' }
 /* The count at the left, the download at the right, on one baseline. */

@@ -91,7 +91,7 @@ const feature: PrototypeFeature = {
           'Chi’s sub-heading under the shell’s "Certificates & Transcript" title, then "Showing N Results", then the table: Program · License Line · State · Hours · Completed · Final Score · Certificate, sortable on every column but the last, newest completion first. Each column sizes to its widest content with 24px after it; Program holds 240 and wraps; the Certificate cell holds at least 200 and wraps inside 300, so its sentences and the program names share the width rather than one crushing the other. The rows are the learner’s pre-licensing history — the PRD is pre-licensing only; continuing education, prep review and livestream exam review are out of its scope and stay on the page before this one.',
         variants: [
           { name: 'Default', when: 'The learner has at least one completion.', detail: 'The sub-heading, the count and the table. No search box, no filter pills, no Download Transcript, no disclaimer.', why: 'Three controls the PRD puts later or elsewhere were taking the top of a page whose job on 12 January is the table and the certificate.' },
-          { name: 'Phone', when: 'The design bar’s Breakpoint at Mobile, or a live window no wider than 640.', detail: 'The table becomes a card list, one card per completion: the Certificate status at the top as the desktop cell draws it (the glyph, the status, the countdown, View Certificate under it), the program as the link, then one line — "Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs". The card is the target and opens the same sheet, which takes the phone’s width. The sub-heading, the count and Download Transcript stay above the list. Under the profile dropdown’s address the account nav’s crumb and title go across the top and its list goes — the three-bar menu carries the same pages — so the body has the width.', why: 'A learner at an exam site is on a phone, and the 925-wide table put the Certificate column — the one thing she came for — last in a sideways scroll. Status first on a card is the same priority the desktop cell makes, at a width where a table cannot make it.' },
+          { name: 'Phone', when: 'The design bar’s Breakpoint at Mobile, or a live window no wider than 640.', detail: 'The table becomes a card list, one card per completion, in the table’s own order: the program as the link with the chevron beside it, then "Life · Ohio · 20 hrs", then "Completed 12/4/2025 · 88%", then the status and its date on one line — "Valid · Until 6/2/2026 · 22 days" — then View Certificate (or None Issued) on the next line, at the card’s bottom right. The card is the target and opens the same sheet, which takes the phone’s width. The sub-heading, the count and Download Transcript stay above the list. Under the profile dropdown’s address the account nav’s crumb and title go across the top and its list goes — the three-bar menu carries the same pages — so the body has the width.', why: 'A learner at an exam site is on a phone, and the 925-wide table put the Certificate column — the one thing she came for — last in a sideways scroll. The card reads in the table’s order, so the two layouts say the same thing in the same sequence, and the one action sits where a thumb ends: bottom right.' },
           { name: 'Empty', when: 'No completions yet — or the design bar’s "Certificates & Transcript — empty" toggle is on.', detail: 'My Courses’ no-courses card by value (2026-11-19): the Secondary 100 card at the page’s corners, 850 wide, the certificate glyph in a Primary 100 circle, the serif headline "Looks like you haven’t completed any courses yet, / your certificates and transcript will appear here." and Go to My Courses as Home’s primary button. The sub-heading stays above it; the count and the table do not draw. Copy is a draft. One emptiness only: the "no results" case went with the search and the filters.', why: 'A page with nothing on it needs to say what will be there and where to go to earn it; a second empty state for a search that no longer exists would be a message with no cause.' },
         ],
         ctas: [
@@ -172,7 +172,7 @@ const feature: PrototypeFeature = {
             { role: 'None Issued — the Certificate column', token: 'the cell’s own ink, regular weight, the document-and-x glyph at 14' },
             { role: 'The dash for a status-less row', token: '--color-text-secondary' },
           ],
-          responsive: ['Status sizes to its longest line, Certificate to the link; the table ends on the link with the first cell’s 20. On the phone the two are two lines at the top of the card.'],
+          responsive: ['Status sizes to its longest line, Certificate to the link; the table ends on the link with the first cell’s 20. On the phone the status and its date share one line, and the link is the card’s last line, at its bottom right.'],
           sources: [
             'The final prototype is the source of truth: /dashboard-rebrand?demo=1&section=certificates — every status on screen at once.',
             'The Certificates and Transcripts PRD (Chi Wang), §3b.',
@@ -202,7 +202,7 @@ const feature: PrototypeFeature = {
           { name: 'View Certificate (Ready, Expired)', does: 'Opens the certificate’s print view in a new tab — /print/certificate/{rowId}, the transcript print route’s pattern: the certificate rendered from the record in a chromeless page that hands off to the browser’s Print and Save as PDF. A stand-in for the PDF until there is one. Stops its click, so the row’s sheet does not open with it, and raises a green success toast — “Certificate opened in a new tab” over “Your certificate opens as a PDF in a new tab. Save or print it from there.” (2026-12-01). The shell’s link guard lets /print/ paths through for it.' },
           { name: 'Close', does: 'Closes the sheet and returns focus to the row.' },
           { name: 'Download Certificate (Ready, Expired, an unregulated state)', does: 'Opens the certificate’s print view in a new tab — the same /print/certificate/{rowId} as View Certificate, window.open with noopener — and raises the same green toast (2026-12-01, Jillienne: "have Download Certificate do the same"). The print page’s Save as PDF is the download until there is a certificate document.' },
-          { name: 'Add Home Address (in the Address required box)', does: 'Drawn, not wired — the address step has no route of its own; see the questions.' },
+          { name: 'Add Home Address (in the Address required box)', does: 'Opens the Add Address modal (2026-12-01, Jillienne: "This should trigger the Add Address Modal") — the modal built with the Terms and Conditions work on feat/tc-modal-phases. Drawn, not wired on this branch until that modal is on it.' },
           { name: 'Retake the Course (in the Expired box)', does: 'Opens Home with the course active, as the program name does; the box has no button on a row with no course. Secondary — outlined in the box’s tone — so the footer’s Download Certificate stays the sheet’s one primary (2026-12-01).' },
           { name: 'Open the course ›', does: 'A text link under the status that opens Home with the course active, as the program name does; absent on a row with no course, and on an Expired row the box’s Retake the Course stands in for it. A link, not a button: the footer holds one primary button or nothing.' },
         ],
@@ -261,9 +261,9 @@ const feature: PrototypeFeature = {
         {
           question: 'Does the sheet show the certificate itself?',
           decision:
-            'Open — both are built, on the design bar’s row control: the plain sheet (the default) and the sheet with a rendering of the certificate above the facts, drawn from the record as the receipt sheet draws the receipt. The rendering is a preview of what a certificate carries, not the state’s form, which no one has drawn.',
+            'Open — both are built, on the design bar’s row control: the plain sheet (the default) and the sheet with a rendering of the certificate above the facts, drawn from the record as the receipt sheet draws the receipt. The rendering is a preview of what a certificate carries, not the state’s form, which no one has drawn. With Chi since 2026-12-01.',
           status: 'Needs weigh-in',
-          owner: 'Jill',
+          owner: 'Chi',
         },
         {
           question: 'A copy of the page, or a conditional inside it?',
@@ -310,14 +310,14 @@ const feature: PrototypeFeature = {
         {
           question: 'Three targets on one row — the row, the program link, View Certificate: a mis-click risk?',
           decision:
-            'Watched, not changed (2026-12-01). The audit’s tenth finding: the row opens the sheet, the program name opens the course and View Certificate opens the print view, and inline actions work best at one or two. The 2026-11-30 decision kept the program link on the row, so the three stay; on the phone the card carries the same three. To watch in testing: whether learners open the course when they meant the sheet. If they do, the first thing to drop is the program link on the row, since the sheet carries the course link too.',
+            'Watched, not changed (2026-12-01). The audit’s tenth finding: the row opens the sheet, the program name opens the course and View Certificate opens the print view, and inline actions work best at one or two. The 2026-11-30 decision kept the program link on the row, so the three stay; on the phone the card carries the same three. UX’s position (2026-12-01, Jillienne: "UX does not feel like the link to the course is needed in this table - we can add in the sheet view if needed"): drop the program link from the table and let the sheet carry it. For Product to decide; the table keeps the link until then.',
           status: 'Needs weigh-in',
-          owner: 'Jill',
+          owner: 'Chi',
         },
         {
           question: 'What does the page do on a phone?',
           decision:
-            'A card list, status first (2026-12-01). The audit’s ninth finding, and the biggest gap: nothing below desktop was laid out, and the table scrolled sideways with the Certificate column last. Decided for one card per completion — the status line at the top, the program under it, the record in one line — opening the same sheet, over keeping the table and moving the Certificate column forward. It switches the way Home’s phone layout does, under 640 or on the design bar’s Mobile breakpoint, with no flag of its own.',
+            'A card list (2026-12-01). The audit’s ninth finding, and the biggest gap: nothing below desktop was laid out, and the table scrolled sideways with the Certificate column last. Decided for one card per completion, opening the same sheet, over keeping the table and moving the Certificate column forward. The card led with the status for a morning; by the afternoon it reads in the table’s order (Jillienne: "Program at the top, License Line, State, Hours, Next line should be Completed mm.dd.yyyy and score, next line is status, and link should be bottom right of card"). It switches the way Home’s phone layout does, under 640 or on the design bar’s Mobile breakpoint, with no flag of its own.',
           status: 'Decided',
         },
         {
@@ -371,16 +371,15 @@ const feature: PrototypeFeature = {
         {
           question: 'What leads to "None Issued", and what should the row and sheet say?',
           decision:
-            'Open. Added 2026-12-01 as a sixth status for a completion with no certificate behind it — the row reads "None Issued" with a document-and-x glyph, drawn as Action Required is; the sheet says "No certificate was issued for this completion." and offers nothing. The trigger is not defined anywhere (a failed final? a completion before the state approved the course?) and is not invented here. The glyph is hand-drawn until a file-xmark is vendored into the icon registry.',
-          status: 'Needs weigh-in',
-          owner: 'Jill',
+            'Answered by the PRD (2026-12-01, Jillienne): by state and license line, some courses issue no certificate because the state does not require one. The row reads "None Issued" with a document-and-x glyph; the sheet says "No certificate was issued for this completion." and offers nothing. The glyph is hand-drawn until a file-xmark is vendored into the icon registry. Note the overlap with the unregulated-state row, which reads Valid with a certificate of completion: which states and lines fall on which side is the data’s to say, not the page’s.',
+          status: 'Decided',
         },
         {
           question: 'What voids a certificate, and what should the cell say?',
           decision:
-            'Open. The PRD does not define Voided; its proctor case (§3c) removes the row from the page entirely, so Voided is not that. The cell treatment is built and reads "Voided" as a draft; the trigger and the wording are not invented. Empty beats invented.',
+            'Open. The PRD does not define Voided; its proctor case (§3c) removes the row from the page entirely, so Voided is not that. The cell treatment is built and reads "Voided" as a draft; the trigger and the wording are not invented. Empty beats invented. With Chi since 2026-12-01.',
           status: 'Needs weigh-in',
-          owner: 'Jill',
+          owner: 'Chi',
         },
         {
           question: 'The program opens "Learner Home" — which route is that?',
@@ -391,9 +390,8 @@ const feature: PrototypeFeature = {
         {
           question: 'Where does "Add your home address" go?',
           decision:
-            'Open. The address is collected in the affidavit flow after the exam, which Afsana owns; this prototype opens that flow as a modal on Home (?affidavit=1) and has no route for the address step on its own. The control is drawn and not wired until there is one.',
-          status: 'Needs weigh-in',
-          owner: 'Jill, with Afsana',
+            'The Add Address modal (2026-12-01, Jillienne: "This should trigger the Add Address Modal") — the one built with the Terms and Conditions work on feat/tc-modal-phases, where the home address is collected inside phase 4 or on its own Before you begin. Until that modal is on this branch the control is drawn and not wired. Earlier (2026-11-25) the thought was the affidavit flow after the exam, which Afsana owns and which this prototype opens as a modal on Home (?affidavit=1).',
+          status: 'Decided',
         },
         {
           question: 'Are the demo rows’ figures real?',
@@ -401,6 +399,12 @@ const feature: PrototypeFeature = {
             'No — every date, hour count and score on the eight pre-licensing rows is invented, and listed here for Product to confirm before any of it reaches a customer. Georgia Life & Health: enrolled 1/12/2026, completed 3/2/2026, 40 hours, 86%. Florida Property & Casualty (voided): 11/3/2025, 2/10/2026, 40 hours, 81%, voided 3/15/2026. Texas Property & Casualty: 12/2/2025, 1/24/2026, 20 hours, 90%. Ohio Life: 10/20/2025, 12/4/2025, 20 hours, 88% (moved from 1/15/2026 on 2026-12-01 so its 180 days end inside the countdown’s window on the fixture day). The countdown’s 30-day window is invented too. New York Life, Accident & Health: 9/29/2025, 11/12/2025, 40 hours, 95%. Ohio Health: 9/2/2025, 10/20/2025, 20 hours, 84%. Florida Life & Health: 8/19/2024, 10/4/2024, 40 hours, 92%. Indiana Life & Health (none issued): 5/5/2025, 6/20/2025, 40 hours, 79%. The hour counts in particular are guesses at each state’s pre-licensing requirement. And every row links to one of the library’s two pre-licensing courses (Life & Health, Property & Casualty) in place of its own.',
           status: 'Needs weigh-in',
           owner: 'Product',
+        },
+        {
+          question: 'Does the sheet’s "Open the course" link show when course access has ended?',
+          decision:
+            'No — once course access has ended the link goes (2026-12-01, Jillienne: "this link should only be available if the user still has course access … If course access has ended, the link should go"). Today the sheet offers it on every row that has a course, because the transcript record carries no access date; a build reads the access date from the enrolment and hides the link past it.',
+          status: 'Decided',
         },
         {
           question: 'Where does "home address on file" live?',
@@ -419,15 +423,16 @@ const feature: PrototypeFeature = {
       ],
       openItems: [
         'Define what voids a certificate and what the Voided cell says (2026-11-25).',
-        'Define what leads to None Issued, and vendor a file-xmark glyph for it (2026-12-01).',
-        'Give the address step a route, or decide the affidavit modal is it, and wire "Add your home address" (2026-11-25).',
+        'Vendor a file-xmark glyph for None Issued (2026-12-01).',
+        'Wire Add Home Address to the Add Address modal once the Terms and Conditions branch’s modal is on this branch (2026-12-01).',
         'Confirm or replace every invented date, hour count and score on the seven demo rows (2026-11-25).',
         'Read "home address on file" from the learner, not the row, in a build (2026-11-25).',
         'Confirm the empty state’s copy (2026-11-25).',
+        'Hide the sheet’s "Open the course" link once course access has ended — the record needs the enrolment’s access date for that (2026-12-01).',
         'Decide whether the sheet renders the certificate above the facts, or stays facts only (2026-11-30).',
-        'At Ship, rename the classic account list’s "Transcripts" row and the shared section-title map’s "Certificates" to "Certificates & Transcript", so the shipped versions say what Atlas says (2026-12-01). The PRD’s own title is the plural; confirm the singular with Product before the name reaches main.',
-        'Watch the row’s three targets in testing — the row, the program link, View Certificate — and drop the program link from the row first if learners open the course by mistake (2026-12-01).',
-        'Point Download Certificate at the certificate document when one exists — today it opens the print view, and Save as PDF is the download; the certificates data carries the same TODO.',
+        'At Ship, rename the classic account list’s "Transcripts" row and the shared section-title map’s "Certificates" to "Certificates & Transcript", so the shipped versions say what Atlas says (2026-12-01). The singular is the name (Jillienne, 2026-12-01).',
+        'Decide with Chi whether the program stays a link in the table — UX’s view is that it does not need to be, and the sheet can carry it (2026-12-01).',
+        'When the certificate is available, is it a PDF that opens in a new tab? (Chi, 2026-12-01.) Today View Certificate and Download Certificate open the print view in a new tab, and Save as PDF is the download; the certificates data carries the same TODO.',
       ],
     },
     designerNotes: [],
