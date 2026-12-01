@@ -111,9 +111,10 @@ describe('My Courses on the Atlas baseline', () => {
   /* `getAllBy`, not `getBy`: the Atlas arm reads the LIBRARY by default
      (`atlas-courses-from-library`), and the XCEL fixtures hold several
      in-progress courses — one button each. */
-  it('draws the Atlas card when the flag says atlas — with its button', () => {
+  it('draws the Atlas card when the flag says atlas — with its Details link', () => {
+    // The PRD card has no button of its own (decided 2026-11-23, the control retired 2026-11-25); "Details →" is its mark.
     renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-card-style:atlas`)
-    expect(screen.getAllByRole('button', { name: 'Resume Course' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Details' }).length).toBeGreaterThan(0)
   })
 
   /* Both arms off: the Atlas card drawing the design's own three cards, which
@@ -336,17 +337,21 @@ describe('atlasCoursesFor — the library as Atlas cards', () => {
     for (const c of archived) expect(ids.has(c.id)).toBe(false)
   })
 
-  /* Every card draws one date row inside a four-row subgrid, so the row cannot
-     vanish for a course with no expiry — the LABEL changes instead. */
+  /* Every card draws one date row, so the row cannot vanish — the LABEL says
+     which of the PRD's shapes it is. Until 2026-11-23 a record with no expiry
+     read "Enrolled:"; the PRD (section 3, 2026-11-16) has no such line, so
+     every XCEL record carries an access date now. The five shapes themselves
+     are pinned in AtlasCourseCardPrdFields.test.tsx. */
   it('labels the date row by what the course actually has', () => {
     const cards = atlasCoursesFor('xcel')
     const records = new Map(myCoursesFor('xcel').map((c) => [c.id, c]))
     for (const card of cards) {
       const record = records.get(card.id)!
       expect(card.availableDate).not.toBe('')
+      expect(record.expiresAt).toBeTruthy()
       if (record.myStatus === 'completed') expect(card.completed).toBe(true)
-      else if (record.expiresAt) expect(card.dateLabel).toBeUndefined()
-      else expect(card.dateLabel).toBe('Enrolled:')
+      // Live and completed alike say when access ends (2026-11-24); only an expired course says "Expired:".
+      expect(['Access Ends:', 'Expired:']).toContain(card.dateLabel)
     }
   })
 

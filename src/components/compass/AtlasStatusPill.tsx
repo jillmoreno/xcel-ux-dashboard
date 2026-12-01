@@ -42,13 +42,37 @@ const STRONG: Record<AtlasCourseStatus, string> = {
 }
 export const statusStrongFill = (status: AtlasCourseStatus) => STRONG[status]
 
-export function AtlasStatusPill({ status }: { status: AtlasCourseStatus }) {
-  const { label, fill, Icon } = PILLS[status]
+export function AtlasStatusPill({
+  status,
+  fill: fillOverride,
+  ink,
+  label: labelOverride,
+  iconNudge = 1,
+  fontSize = 10,
+}: {
+  status: AtlasCourseStatus
+  /** A different fill for this one pill (2026-11-23, Jillienne: the PRD card's Expired pill in charcoal). ADDITIVE — a
+   *  caller that passes nothing gets the catalog above, unchanged, so the 2026-11-18 card is not touched by it. */
+  fill?: string
+  /** The label and icon colour to go with it; Neutral 800 when absent. */
+  ink?: string
+  /** A different label for this one pill (2026-11-23, Jillienne: the PRD card's Due Soon reads "Access Ends N days").
+   *  Additive like `fill` — absent, the catalog's label. */
+  label?: string
+  /** How far the icon sits below centre — 1 as drawn (2026-11-12, Eric); the PRD card passes 0 (2026-11-24, Jillienne:
+   *  "these 2 things should be centered vertically"). Additive: absent, the 1. */
+  iconNudge?: number
+  /** The label's size — 10 as drawn; the PRD card passes 11, the body's floor (2026-11-24, the type audit). The pill grows
+   *  with it: the line is size + 3, the icon size. Additive: absent, the 10. */
+  fontSize?: number
+}) {
+  const { label: catalogLabel, fill, Icon } = PILLS[status]
+  const label = labelOverride ?? catalogLabel
   return (
-    <span style={{ ...PILL, background: fill }}>
-      {/* 1 lower than centred (2026-11-12, Eric). */}
-      <Icon aria-hidden style={{ width: 10, height: 10, flex: 'none', position: 'relative', top: 1 }} />
-      {label}
+    <span style={{ ...PILL, fontSize, lineHeight: `${fontSize + 3}px`, background: fillOverride ?? fill, ...(ink ? { color: ink } : null) }}>
+      {/* 1 lower than centred (2026-11-12, Eric) — unless the caller says otherwise. */}
+      <Icon aria-hidden style={{ width: fontSize, height: fontSize, flex: 'none', position: 'relative', top: iconNudge }} />
+      <span style={{ lineHeight: `${fontSize}px` }}>{label}</span>
     </span>
   )
 }
