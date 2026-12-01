@@ -21,8 +21,13 @@ import type { AccountSectionId } from './accountSections'
    placed more in line where the My Courses Title shows"). The section pages centre a 1172 column and put their title 33
    in from the window's half-margin — measured: 123 at a 1352 window, 44 at 1100 where the column is pinned left — so the
    nav's left inset is that distance less the title's own 16, never under 28. The column is that inset plus 256 for the
-   list; the frame behind it still runs edge to edge, so the body keeps the rest of the width for the transcript table. */
-const NAV_INSET = 'max(28px, calc((100vw - 1172px) / 2 + 17px))'
+   list; the frame behind it still runs edge to edge, so the body keeps the rest of the width for the transcript table.
+   ⚠ MEASURED FROM THE LAYOUT, NOT THE WINDOW (2026-12-01, Jillienne: "why is it shifted weirdly to the right"): inside the
+   Hub's device frame the window is wider than the page, and a `vw` inset put the title a hundred pixels right of My
+   Courses'. The account layout is a size container (PlatformShell), so `cqw` reads its width — the frame's, or the
+   window's when there is none — and the two titles line up in both. The constant is 24 (17 under `vw`): measured
+   against My Courses' title at 1780, framed and unframed, since the layout's width is the window's less its scrollbar. */
+const NAV_INSET = 'max(28px, calc((100cqw - 1172px) / 2 + 24px))'
 export const PROFILE_NAV_V2_W = `calc(${NAV_INSET} + 256px)`
 
 export function AtlasProfileNavV2({

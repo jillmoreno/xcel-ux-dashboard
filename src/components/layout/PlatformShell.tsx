@@ -2977,8 +2977,10 @@ function AccountSection({
          its rule, halfway down the window. */
       /* With the nav titled by the page (2026-12-01) the frame still runs edge to edge — the body needs the width for the
          transcript table — and the NAV carries the alignment: its left inset is computed so its title starts where the
-         section header puts My Courses' title (AtlasProfileNavV2's PINNED). */
-      <div style={{ display: 'flex', flexDirection: phoneStack ? 'column' : 'row', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)' }}>
+         section header puts My Courses' title (AtlasProfileNavV2's PINNED).
+         A size container, so that inset reads this layout's width rather than the window's (2026-12-01) — inside the
+         Hub's device frame the two differ, and the title sat right of My Courses'. */
+      <div style={{ display: 'flex', flexDirection: phoneStack ? 'column' : 'row', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)', containerType: 'inline-size' }}>
         {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} onHome={onHome} phone={phoneStack} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
         {/* With the nav titled by the page (2026-11-30) the body starts level with that title — the nav's 32 — and draws
             no title of its own. */}

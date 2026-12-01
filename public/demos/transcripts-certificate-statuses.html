@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Certificates &amp; Transcript — branch notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@700&family=Lato:wght@600&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS — the notes page's own chrome. Warm paper, the product's San Juan
+   as the one accent. The SPECIMENS below do not use these: they carry the XCEL
+   brand's real values, pinned, so a cell on this page is the cell in the build.
+   See .xc. Same tokens as demos/my-courses-card.html, on purpose — every notes
+   page should look like the last one.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --open:#8a3a2a; --open-soft:#f6e6e1;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --open:#d79a86; --open-soft:#2a1b16;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --open:#d79a86; --open-soft:#2a1b16;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+h4{font-family:'Open Sans',sans-serif; font-size:13px; font-weight:700; letter-spacing:.02em; margin:0 0 10px}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--faint); margin:0;
+}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted)}
+
+/* --- masthead ----------------------------------------------------------- */
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:22ch}
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.btn{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:'Open Sans',sans-serif; font-size:14px; font-weight:600;
+  text-decoration:none; padding:11px 20px; border-radius:3px;
+  border:1px solid var(--accent); color:var(--accent-ink); background:transparent;
+}
+.btn.primary{background:var(--accent); color:var(--paper); border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+button.btn{cursor:pointer; line-height:normal}
+.btn.done{border-color:var(--now); color:var(--now)}
+.meta{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint);
+}
+.meta b{color:var(--muted); font-weight:500}
+
+/* --- nav ---------------------------------------------------------------- */
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);
+}
+.jump a{
+  font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none;
+  color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent;
+}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+.sub{margin:44px 0 18px; display:flex; flex-direction:column; gap:6px; max-width:72ch}
+.sub h3{font-size:22px}
+
+/* --- the specimen canvas ------------------------------------------------ */
+.canvas{
+  background:var(--panel-2); border:1px solid var(--rule); border-radius:3px;
+  padding:34px; overflow-x:auto;
+}
+.canvas + .canvas{margin-top:22px}
+.canvas-label{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:22px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+.twoup{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:34px}
+.spec{display:flex; flex-direction:column; gap:14px}
+.spec-head{display:flex; align-items:center; gap:10px}
+.tag{
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 8px; border-radius:2px;
+}
+.tag.was{background:var(--was-soft); color:var(--was)}
+.tag.now{background:var(--now-soft); color:var(--now)}
+.tag.open{background:var(--open-soft); color:var(--open)}
+.spec-head .name{font-size:13px; font-weight:700}
+
+/* --- change list -------------------------------------------------------- */
+.changes{display:flex; flex-direction:column; border-top:1px solid var(--rule)}
+.change{
+  display:grid; grid-template-columns:36px 1fr; gap:0 18px;
+  padding:22px 0; border-bottom:1px solid var(--rule);
+  max-width:92ch;
+}
+.change .n{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--faint);
+  padding-top:4px;
+}
+.change h3{margin:0 0 7px; font-size:19px}
+.change .prevents{
+  margin-top:9px; padding-left:15px; border-left:2px solid var(--rule-strong);
+  font-size:14px; line-height:1.6; color:var(--muted);
+}
+.change .prevents b{color:var(--ink); font-weight:700}
+
+/* --- click list --------------------------------------------------------- */
+.clicks{width:100%; border-collapse:collapse; max-width:96ch}
+.clicks th{
+  text-align:left; font-family:'IBM Plex Mono',monospace; font-size:10.5px;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:500;
+  padding:0 20px 10px 0; border-bottom:1px solid var(--rule-strong);
+}
+.clicks td{
+  padding:16px 20px 16px 0; border-bottom:1px solid var(--rule);
+  vertical-align:top; font-size:14.5px; line-height:1.58;
+}
+.clicks td:first-child{font-weight:700; width:27%}
+.clicks td:nth-child(2){color:var(--muted)}
+.clicks.three td:first-child{width:22%}
+.clicks.three td:nth-child(2){width:26%; color:var(--ink); font-weight:400}
+.clicks.three td:nth-child(3){color:var(--muted)}
+.clicks.sheetrows td:first-child{width:17%}
+.clicks.sheetrows td:nth-child(2){width:53%}
+.dead{
+  display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--open);
+  background:var(--open-soft); padding:2px 7px; border-radius:2px; margin-left:8px;
+  vertical-align:2px;
+}
+
+/* --- status grid -------------------------------------------------------- */
+.statuses{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:30px 26px}
+.status{display:flex; flex-direction:column; gap:12px}
+.status .when{font-size:13.5px; line-height:1.58; color:var(--muted)}
+.status .why{
+  font-size:13px; line-height:1.58; color:var(--muted);
+  padding-left:13px; border-left:2px solid var(--rule-strong);
+}
+
+/* --- the logic cards ---------------------------------------------------- */
+.logic{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:26px}
+.rule{
+  background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:20px 22px;
+  font-size:13.5px; line-height:1.6; color:var(--muted);
+}
+.rule h4{color:var(--ink)}
+.rule ol{margin:0; padding-left:20px}
+.rule li{margin:4px 0}
+.rule li b{color:var(--ink); font-weight:600}
+.rule .mono{font-size:12px; color:var(--ink)}
+.rule.wide{grid-column:1 / -1}
+.rule.wide .cols{columns:2; column-gap:40px}
+@media (min-width:900px){.rule.wide .cols{columns:3}}
+.terms{width:100%; border-collapse:collapse; font-size:12.5px; line-height:1.5}
+.terms tr{break-inside:avoid}
+@media (max-width:640px){.clicks.three td:first-child,.clicks.three td:nth-child(2),.clicks.sheetrows td{width:auto}}
+.terms td{padding:3px 10px 3px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+.terms td:first-child{color:var(--ink); white-space:nowrap}
+.terms td:last-child{font-family:'IBM Plex Mono',monospace; font-size:11.5px; white-space:nowrap}
+
+/* --- care / open -------------------------------------------------------- */
+.care{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:0 42px; max-width:104ch}
+.care > div{padding:20px 0; border-bottom:1px solid var(--rule)}
+.care h3{font-size:17px; margin:0 0 7px}
+.care p{font-size:14px; line-height:1.62; color:var(--muted)}
+
+.open-list{display:flex; flex-direction:column; border-top:1px solid var(--rule); max-width:100ch}
+.q{display:grid; grid-template-columns:1fr auto; gap:6px 24px; padding:20px 0; border-bottom:1px solid var(--rule)}
+.q h3{font-size:17px; margin:0; grid-column:1}
+.q .owner{
+  grid-column:2; grid-row:1; align-self:center;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); white-space:nowrap;
+}
+.q p{grid-column:1 / -1; font-size:14px; line-height:1.62; color:var(--muted); max-width:82ch}
+
+/* =========================================================================
+   THE XCEL SPECIMEN SCOPE — the real brand values, pinned, so a cell drawn
+   here is the cell in the build. Taken from src/styles/tokens.css under
+   [data-brand='xcel']; the link ink and the table rule are the values the
+   build computes on the Atlas chrome.
+   ====================================================================== */
+.xc{
+  --primary-100:#e9eef2; --primary-300:#9db3c2; --primary-500:#2d5872; --primary-700:#1d3849;
+  --secondary-100:#fff8e3;
+  --neutral-50:#ffffff; --neutral-75:#f5f5f5; --neutral-100:#ececec;
+  --neutral-200:#d9d9d9; --neutral-600:#818181; --neutral-800:#404040;
+  --warning-100:#fdf0d4; --warning-300:#fbd27e; --warning-400:#fac353; --warning-700:#956c18;
+  --success-600:#006d2c;
+  --error-400:#d53333;
+  --text-primary:#3a3a3a; --text-secondary:#666666;
+  --link:#3d5a73; --table-rule:#e2e8f0; --table-head:#64748b; --page-heading:#1f1d18;
+  --font-body:'Open Sans',system-ui,sans-serif;
+  color:var(--text-primary); font-family:var(--font-body); font-size:13px; line-height:1.5;
+}
+
+/* the page's head, as the account body draws it */
+.page{background:var(--neutral-50); padding:28px 28px 24px; width:1049px; max-width:100%}
+.page .title{font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; line-height:34px; color:var(--page-heading); letter-spacing:-.01em; margin:0 0 14px}
+.page .subhead{font-size:16px; line-height:28px; color:var(--text-primary); margin:0 0 12px; max-width:76ch}
+.page .countrow{display:flex; align-items:baseline; justify-content:space-between; gap:24px; margin:0 0 10px}
+.page .count{font-size:14px; line-height:22px; color:var(--text-secondary)}
+
+/* the link style — View Certificate, Download Transcript, the program */
+.xc .lnk{display:inline-flex; align-items:center; gap:6px; font-size:13px; line-height:18px; font-weight:600; color:var(--link); text-decoration:none; white-space:nowrap}
+.xc .lnk:hover{color:var(--primary-700); text-decoration:underline; text-underline-offset:3px}
+.xc .g{width:14px; height:14px; flex:none; display:inline-block; vertical-align:middle}
+.xc .g12{width:12px; height:12px; flex:none; display:inline-block; vertical-align:middle; margin-left:4px; color:var(--table-head)}
+
+/* the table, at the widths the build gives it at 1440 */
+.tbl{border-collapse:collapse; min-width:993px; table-layout:auto; font-size:13px; line-height:19.5px; color:var(--text-primary)}
+.tbl th{font-size:11px; line-height:14px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--table-head); text-align:left; padding:12px 16px 12px 0; vertical-align:bottom; white-space:nowrap}
+.tbl th.first{padding-left:20px}
+.tbl th.r, .tbl td.r{text-align:right}
+.tbl td{padding:12px 16px 12px 0; border-top:1px solid var(--table-rule); vertical-align:middle; height:64px}
+.tbl td.first{padding-left:20px}
+.tbl td.cert{padding-right:20px; white-space:nowrap}
+.tbl td.chev{padding-right:20px; width:34px}
+.tbl tr.row:hover td{background:var(--neutral-75)}
+.tbl .chevron{width:14px; height:14px; color:var(--link)}
+
+/* a status cell's contents, and the pair it makes with the Certificate cell */
+.stack{display:inline-flex; flex-direction:column; align-items:flex-start; gap:2px}
+.lead{display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-size:13px; line-height:19.5px; color:var(--text-primary)}
+.lead.valid{color:var(--success-600)}
+.lead.action{color:var(--warning-700)}
+.small{font-size:11px; line-height:16px; color:var(--text-primary); white-space:nowrap}
+.dash{color:var(--text-secondary)}
+.pair{display:grid; grid-template-columns:156px 138px; width:max-content; max-width:100%; background:var(--neutral-50); border:1px solid var(--neutral-200)}
+.pair > div{padding:12px 16px 12px 16px; min-height:64px; display:flex; align-items:center}
+.pair > div + div{padding-right:20px; white-space:nowrap}
+.pair .cap{display:none}
+
+/* the sheet, at its 480 */
+.sheet{width:100%; max-width:480px; background:var(--neutral-50); border:1px solid var(--neutral-200); box-shadow:0 12px 36px rgb(0 0 0 / .12)}
+.sheet .hd{padding:20px 24px 16px; border-bottom:1px solid var(--neutral-200)}
+.sheet .close{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:14px}
+.sheet h5{font-family:'Lato','Open Sans',sans-serif; font-weight:600; font-size:22px; line-height:28px; margin:0 0 4px; color:var(--text-primary)}
+.sheet .meta-line{font-size:14px; line-height:20px; color:var(--text-secondary)}
+.sheet .bd{padding:20px 24px}
+.sheet dl{margin:0 0 18px; display:flex; flex-direction:column}
+.sheet dl > div{display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--neutral-200); font-size:14px; line-height:20px}
+.sheet dt{color:var(--text-secondary)}
+.sheet dd{margin:0; font-weight:600; color:var(--text-primary); text-align:right}
+.sheet .say{font-size:14px; line-height:22px; color:var(--text-primary); margin:0 0 18px}
+.sheet .box{border:1px solid var(--neutral-200); background:var(--neutral-100); border-radius:9px; padding:14px 16px; margin-bottom:20px}
+.sheet .box.amber{background:var(--warning-100); border-color:var(--warning-300)}
+.sheet .box .bh{display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; font-weight:700; color:var(--neutral-800); margin:0 0 4px}
+.sheet .box.amber .bh{color:var(--warning-700)}
+.sheet .box .bl{font-size:13px; line-height:20px; margin:0 0 10px}
+.sheet .box .ob{display:inline-flex; align-items:center; font-size:13.5px; font-weight:700; padding:9px 16px; border:1px solid var(--neutral-800); color:var(--neutral-800); border-radius:8px; background:transparent}
+.sheet .box.amber .ob{border-color:var(--warning-700); color:var(--warning-700)}
+.sheet .ft{padding:0 24px 24px}
+.sheet .pb{display:flex; align-items:center; justify-content:center; width:100%; height:48px; background:var(--link); color:#fff; font-size:16px; font-weight:600; border-radius:8px}
+
+/* the phone card, at 343 */
+.pcard{width:343px; background:var(--neutral-50); border:1px solid var(--neutral-200); padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.pcard .top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.pcard .pm{font-size:12px; line-height:16px; color:var(--text-secondary)}
+
+/* the empty state, at the card's 850 scaled to the canvas */
+.empty{width:100%; max-width:850px; background:var(--secondary-100); padding:40px; display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center}
+.empty .circle{width:64px; height:64px; border-radius:50%; background:var(--primary-100); display:flex; align-items:center; justify-content:center; color:var(--primary-500)}
+.empty .eh{font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:22px; line-height:30px; color:var(--text-primary); max-width:36ch}
+.empty .eb{display:inline-flex; align-items:center; height:44px; padding:0 22px; background:var(--link); color:#fff; font-weight:600; font-size:14px; border-radius:8px}
+
+/* the old cell, for the Was column */
+.cell{width:300px; background:var(--neutral-50); border:1px solid var(--neutral-200); padding:14px 16px; display:flex; flex-direction:column; gap:3px}
+.cell .oldlink{font-size:13px; font-weight:600; color:var(--link); text-decoration:none}
+.cell .olddate{font-size:11px; color:var(--text-secondary)}
+
+@media print{
+  .jump{position:static; backdrop-filter:none}
+  .canvas{break-inside:avoid}
+  .btn{border-color:#999; color:#000}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.2 8.2l2 2 3.6-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.2" y="3.4" width="11.6" height="10.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.2 6.6h11.6M5.2 2.2v2.4M10.8 2.2v2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8 8.6v2.2M8 12.2v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 16 16"><path d="M8 2.6l6 10.8H2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.6v3.2M8 11.6v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-filex" viewBox="0 0 16 16"><path d="M3.4 2.4h5.2l3.8 3.8v7.4H3.4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.4 2.4v4h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.6 9.4l3 3M8.6 9.4l-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 16 16"><path d="M3.4 2.4h5.2l3.8 3.8v7.4H3.4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.4 2.4v4h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="7.2" cy="10.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6.3 11.7l-.5 2.2 1.4-.7 1.4.7-.5-2.2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.4v8M4.8 7.4L8 10.6l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.8 11.4v1.4a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 12 12"><path d="M6 2.5v7M3.5 7l2.5 2.5L8.5 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL · Atlas account · <code>?section=transcripts</code> · <code>?section=certificates</code></p>
+  <h1>Certificates &amp; Transcript — the whole page, and the logic under it</h1>
+  <p class="lede">One page, reached from the account nav and the profile menu: the pre-licensing history, one row per completion, each with a certificate status worked out at render from the state's own rule and the day — never stored. A row opens a sheet that carries every action. There is a transcript to download, a certificate to view, an empty state, and a card list on the phone. This page walks every part and the rule behind it.</p>
+
+  <div class="actions">
+    <a class="btn primary" href="https://feat-transcripts-certificate-statuses--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&amp;section=transcripts&amp;version=jill-atlas-main">Open the build&nbsp;→</a>
+    <button class="btn" type="button" id="share" aria-live="polite">Copy link to these notes</button>
+  </div>
+
+  <p class="meta">
+    <span><b>Branch</b> feat/transcripts-certificate-statuses</span>
+    <span><b>Flag</b> transcripts-certificate-statuses · on, with four design-bar controls</span>
+    <span><b>Built from</b> TranscriptsPanelV2.tsx · transcriptFixtures.ts · stateCertificateRules.ts</span>
+    <span><b>Updated</b> 2026-12-01</span>
+    <span><b>Jill</b></span>
+  </p>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#changed">What changed</a>
+  <a href="#why">Why</a>
+  <a href="#clicks">Where you can click</a>
+  <a href="#statuses">Every state</a>
+  <a href="#care">Handle with care</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<!-- ====================================================================== -->
+<section id="changed">
+  <div class="sechead">
+    <p class="eyebrow">01 · The page</p>
+    <h2>The page, drawn at its real size</h2>
+    <p class="note">The whole thing, as the eight demo rows put it on the fixture day, 11 May 2026. The title is the account nav's; the sub-heading is Chi's; the count and the Download Transcript link sit over the table; every row is a target that opens a sheet. Under it, the Certificate cell as the page drew it on 19 November, beside the two columns that replaced it.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>TranscriptsPanelV2 · the account body at 1440 · newest first</span></div>
+    <div class="xc">
+      <div class="page">
+        <p class="title">Certificates &amp; Transcript</p>
+        <p class="subhead">See how you did in every program you’ve completed, and download the certificates you need for your state exam or license.</p>
+        <div class="countrow">
+          <span class="count">Showing 8 Results</span>
+          <a class="lnk" href="#clicks"><svg class="g"><use href="#i-down"/></svg>Download Transcript</a>
+        </div>
+        <table class="tbl">
+          <colgroup><col style="width:200px"><col style="width:153px"><col style="width:74px"><col style="width:67px"><col style="width:94px"><col style="width:94px"><col style="width:140px"><col style="width:138px"><col style="width:34px"></colgroup>
+          <thead><tr>
+            <th class="first">Program<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>License Line<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>State<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th class="r">Hours<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>Completed<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th class="r">Final Score<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>Certificate Status</th>
+            <th>Certificate</th>
+            <th><span style="position:absolute;left:-9999px">Open details</span></th>
+          </tr></thead>
+          <tbody>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life &amp; Health</td><td>Georgia</td><td class="r">40</td><td>3/2/2026</td><td class="r">86%</td>
+              <td><span class="stack"><span class="lead action"><svg class="g"><use href="#i-tri"/></svg>Action Required</span><span class="small">Add home address</span></span></td>
+              <td class="cert"></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Property &amp; Casualty Pre-License Course</a></td><td>Property &amp; Casualty</td><td>Florida</td><td class="r">40</td><td>2/10/2026</td><td class="r">81%</td>
+              <td><span class="stack"><span class="lead"><svg class="g"><use href="#i-x"/></svg>Voided</span><span class="small">3/15/2026</span></span></td>
+              <td class="cert"></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Property &amp; Casualty Pre-License Course</a></td><td>Property &amp; Casualty</td><td>Texas</td><td class="r">20</td><td>1/24/2026</td><td class="r">90%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life</td><td>Ohio</td><td class="r">20</td><td>12/4/2025</td><td class="r">88%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 6/2/2026 · 22 days</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life, Accident &amp; Health Pre-License Course</a></td><td>Life, Accident &amp; Health</td><td>New York</td><td class="r">40</td><td>11/12/2025</td><td class="r">95%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Health</td><td>Ohio</td><td class="r">20</td><td>10/20/2025</td><td class="r">84%</td>
+              <td><span class="stack"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">4/18/2026</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life &amp; Health</td><td>Indiana</td><td class="r">40</td><td>6/20/2025</td><td class="r">79%</td>
+              <td><span class="dash" aria-label="No status">—</span></td>
+              <td class="cert"><span class="lead"><svg class="g"><use href="#i-filex"/></svg>None Issued</span></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life &amp; Health</td><td>Florida</td><td class="r">40</td><td>10/4/2024</td><td class="r">92%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 10/4/2028</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>the Certificate cell, 19 November · the Certificate Status and Certificate columns, now · the same three rows</span></div>
+    <div class="twoup xc">
+      <div class="spec">
+        <div class="spec-head"><span class="tag was">Was</span><span class="name">One cell — the link leads, the date is grey under it</span></div>
+        <div class="cell"><a class="oldlink" href="#clicks">View Certificate</a><span class="olddate">Valid until 6/2/2026</span></div>
+        <div class="cell"><a class="oldlink" href="#clicks">View Certificate</a><span class="olddate">Expired 4/18/2026</span></div>
+        <div class="cell"><a class="oldlink" href="#clicks">View Certificate</a><span class="olddate">No Expiration</span></div>
+        <p class="note" style="font-size:12.5px">Three situations, one shape. Texas read as New York, the expired one was the quietest row in the column, and a verb sat beside the rows that said "Voided" or "Action Required".</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Now</span><span class="name">Two columns — the status and its date, then the document</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 6/2/2026 · 22 days</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">4/18/2026</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="note" style="font-size:12.5px">A scan down Certificate Status lands on the same kind of thing every time — a word and its glyph, in a colour where the colour means something — and the Certificate column says whether there is a document, with nothing where there is not.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="why">
+  <div class="sechead">
+    <p class="eyebrow">02 · The reasoning</p>
+    <h2>Every part of the page, and the failure it prevents</h2>
+    <p class="note">Thirteen decisions, from the data up. Each one is a sentence of what it is and a line naming what breaks without it.</p>
+  </div>
+
+  <div class="changes">
+
+    <div class="change">
+      <span class="n">01</span>
+      <div>
+        <h3>The status is derived at render, never stored</h3>
+        <p class="note"><code>certificateStatus(row, today)</code> reads the row and the day and answers one of six: Voided, None Issued, an unregulated state, Address required, Expired, Ready — in that order of precedence. Nothing on the record says "expired"; the date does.</p>
+        <p class="prevents"><b>Prevents:</b> a stored status drifting out of date the moment a certificate lapses. Nothing has to run for the page to be right tomorrow.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">02</span>
+      <div>
+        <h3>Each state's own term decides the expiry, not a flat five months</h3>
+        <p class="note">Nineteen regulated states, each with its term counted from completion, taken verbatim from PRD §3a into <code>stateCertificateRules.ts</code>. Three never expire. Ohio is 180 days counted exactly. The other thirty-one states are unregulated.</p>
+        <p class="prevents"><b>Prevents:</b> telling a learner her certificate is good when her regulator says it lapsed. Ohio's 180 days and six months differ by up to four days, and a regulator counting days will not round.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">03</span>
+      <div>
+        <h3>The status and the document are two columns</h3>
+        <p class="note">Certificate Status carries the word, its glyph and the date or the action as small text. Certificate carries the View Certificate link where a document exists, "None Issued" as text where none was, and nothing where the certificate is owed or voided. The sheet's facts and the print split the same way.</p>
+        <p class="prevents"><b>Prevents:</b> an action and a state sharing one cell, so that a verb ("View Certificate") sits beside a noun ("Voided") and the column cannot be scanned.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">04</span>
+      <div>
+        <h3>The status word leads, with a glyph, and the colour means something</h3>
+        <p class="note">Valid and its circled check in the success green; Action Required and its triangle in the warning amber — the same ink as the sheet's amber box. Expired and Voided stay in the row's ink with their glyphs. The small text under every one stays in the row's ink.</p>
+        <p class="prevents"><b>Prevents:</b> the one row that needs something from her reading like the rows that do not. Both inks pass contrast on white where the ramps' lighter steps do not.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">05</span>
+      <div>
+        <h3>A countdown inside the last 30 days</h3>
+        <p class="note">The absolute date stays and a relative cue follows it only when the window is near: "Until 6/2/2026 · 22 days", "1 day", "Expires today". Thirty-one days out, the date alone. Never on a no-expiry state or an expired row.</p>
+        <p class="prevents"><b>Prevents:</b> a learner in Ohio or Indiana missing a short window because a date on its own does not say how close it is.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">06</span>
+      <div>
+        <h3>An unregulated state reads Valid</h3>
+        <p class="note">Texas reads as New York: "Valid" over "No Expiration", the same green, the same link. The status keeps its own value in the code, so the sheet's sentence can still say the state does not ask for a certificate to license her.</p>
+        <p class="prevents"><b>Prevents:</b> "Not required" reading as a status of its own, when the certificate of completion is hers and as valid as any. What the state asks for is the sheet's to say, not the column's.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">07</span>
+      <div>
+        <h3>A row opens a sheet, and the sheet carries every action</h3>
+        <p class="note">The My Purchases pattern: the whole row is the target, with the ledger's hover, focus ring and chevron. The sheet holds the facts, the status in a sentence, one primary button or none, and a box when something stands between her and the certificate — the address, the retake — with that step outlined inside it as a secondary.</p>
+        <p class="prevents"><b>Prevents:</b> actions crowding the row, and two primaries on the Expired sheet. The box's action is a step; the footer's is the document.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">08</span>
+      <div>
+        <h3>Every program name is a link to its course</h3>
+        <p class="note">It opens Home with that course active — what a My Courses card does — not the course's own page. The sheet carries the same link as text. A row with no course would draw as plain text, never as a dead link.</p>
+        <p class="prevents"><b>Prevents:</b> a learner reading the page as an archive. The history is the way back into the work.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">09</span>
+      <div>
+        <h3>Download Transcript is a quiet link beside the count; the search, the filters and the export sheet are gone</h3>
+        <p class="note">The PRD lists search and export under "Later or elsewhere". The count stays, because with the filters gone it is the only thing that says how much history there is. The link opens a print view of the whole history with the PRD's columns, in a new tab, and hands off to Save as PDF. The export sheet, the print route and the four data helpers they read are untouched in the code — Archive row <code>transcripts-search-filters-export</code>.</p>
+        <p class="prevents"><b>Prevents:</b> the "Transcript" half of the page's name having no document behind it, and three controls owning the top of a page whose job is the table and the certificate.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">10</span>
+      <div>
+        <h3>Chi's sub-heading replaced the "not official" disclaimer</h3>
+        <p class="note">Removed, not reworded. The copy is kept verbatim in Archive row <code>transcripts-not-official-disclaimer</code>.</p>
+        <p class="prevents"><b>Prevents:</b> a line saying this page is no substitute for a signed certificate, sitting directly above the signed certificate.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">11</span>
+      <div>
+        <h3>One empty state, borrowed from My Courses</h3>
+        <p class="note">My Courses' own no-courses card by value — the same card, glyph circle, serif headline and primary button — with the certificate glyph and a button to the shell's My Courses page. The "no results" case went with the search that caused it.</p>
+        <p class="prevents"><b>Prevents:</b> a learner with nothing yet meeting a different shape on each page, and a second empty state for a search that no longer exists.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">12</span>
+      <div>
+        <h3>On a phone the table becomes a card list, status first</h3>
+        <p class="note">One card per completion: the status and the certificate on the top line, the program under it, the record in one line. The card opens the same sheet. It switches the way Home's phone layout does — under 640, or on the design bar's Mobile breakpoint — and the account nav stacks over it.</p>
+        <p class="prevents"><b>Prevents:</b> a nine-column table scrolling sideways with the certificate last, which is where the page was below desktop before.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <span class="n">13</span>
+      <div>
+        <h3>One name, "Certificates &amp; Transcript", everywhere the page is named</h3>
+        <p class="note">The nav row, the title, the crumb, the Home Quick Links row, the phone menu and the rail all read it. Singular, because the page holds one transcript and the certificates on it, and the link under the count says "Download Transcript". The PRD's own title is the plural — an open question below.</p>
+        <p class="prevents"><b>Prevents:</b> a row that says one thing opening a page titled another. The shipped versions' two older strings are renamed at Ship, not on this branch.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="clicks">
+  <div class="sechead">
+    <p class="eyebrow">03 · Interaction</p>
+    <h2>Where a learner can click</h2>
+    <p class="note">Every control on the page, the sheet, the phone card and the empty state. Three targets live on one row, which is one more than inline actions comfortably take — a watch item, not a change; see Still open.</p>
+  </div>
+
+  <table class="clicks">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>The row</td><td>Opens the sheet for that completion. Enter and Space do the same from the keyboard; Escape, the Close button and the backdrop close it. The row keeps its table role, so table navigation still works.</td></tr>
+      <tr><td>The program name</td><td>Opens Home with that course active, the demo bar's Progress and Expires set to the nearest presets on the way. Stops its click, so the sheet does not open with it.</td></tr>
+      <tr><td>A column heading</td><td>Sorts on that column; pressing it again reverses the sort. Newest completion first by default. Certificate Status and Certificate are not sortable.</td></tr>
+      <tr><td>View Certificate</td><td>Opens <code>/print/certificate/{rowId}</code> — "Certificate of Completion", in the print shell — in a new tab and raises the green toast "Certificate opened in a new tab". Stops its click. Present on Ready, Expired and an unregulated state's row.</td></tr>
+      <tr><td>Download Transcript</td><td>Opens <code>/print/transcript/prelicensing</code> — "Pre-Licensing Transcript", every row with the PRD's columns plus Certificate Status and Certificate — in a new tab, with the toast "Transcript opened in a new tab". A quiet text link beside the count, in the View Certificate style, on by default on the design bar.</td></tr>
+      <tr><td>Download Certificate <span class="note">(the sheet's footer)</span></td><td>The same print view as View Certificate, opened the same way, with the same toast. The sheet's one primary on Ready, Expired and an unregulated state; no footer otherwise. Save as PDF is the download until a certificate document exists.</td></tr>
+      <tr><td>The course link <span class="note">(in the sheet)</span></td><td>The program's link again, as text under the sentence — never a second button.</td></tr>
+      <tr><td>Retake the Course <span class="note">(in the Expired box)</span></td><td>Opens Home with the course active. A secondary, outlined in the box's neutral ink, so Download Certificate stays the sheet's one primary.</td></tr>
+      <tr><td>Add Home Address <span class="dead">drawn, not wired</span></td><td>Does nothing today. Outlined in the amber box's ink. The address step has no route of its own — the affidavit flow that collects it is Afsana's, and this prototype opens it as a modal on Home.</td></tr>
+      <tr><td>The phone card</td><td>The row's three targets on a card: the card opens the sheet, the program opens the course, View Certificate opens the print view. A chevron at the top right says it opens.</td></tr>
+      <tr><td>Go to My Courses <span class="note">(empty state)</span></td><td>Opens the shell's own My Courses page, the rest of the query kept. Not the product route <code>/my-learning/courses</code> — the shell blocks that from inside the rebrand with a toast, and a link to a toast is no link.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub">
+    <h3>For a reviewer: the design bar</h3>
+    <p class="note">Four controls on this page's flag, so each decision can be seen against what it replaced. None of these is a learner's control, and Ship decides each one.</p>
+  </div>
+  <table class="clicks three">
+    <thead><tr><th>Control</th><th>Positions</th><th>What it compares</th></tr></thead>
+    <tbody>
+      <tr><td>Certificates &amp; Transcript — rows</td><td>Open a sheet · Sheet with the certificate</td><td>The plain sheet, which is the default, against the sheet with a paper rendering of the certificate above the facts — a preview of what a certificate carries, not the state's form.</td></tr>
+      <tr><td>Certificates &amp; Transcript — cell</td><td>Status and Certificate · One column, status first · One column, link first</td><td>The two columns, the default, against the two one-column cells they replaced: the status leading with the link under it, and the 19 November link over a grey date.</td></tr>
+      <tr><td>Certificates &amp; Transcript — Download Transcript</td><td>On · Off</td><td>The page with and without the link beside the count.</td></tr>
+      <tr><td>Certificates &amp; Transcript — empty</td><td>On · Off</td><td>Forces the empty state so it can be seen without emptying the data.</td></tr>
+      <tr><td>Mobile breakpoint <span class="note">(the shared control)</span></td><td>Desktop · Mobile</td><td>The table against the card list, with the account nav stacked over it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ====================================================================== -->
+<section id="statuses">
+  <div class="sechead">
+    <p class="eyebrow">04 · State coverage</p>
+    <h2>Every status, and how a row gets it</h2>
+    <p class="note">The logic first, because every drawing below is its output. Then the seven cell pairs, the sheet for each, the phone card and the empty state — all on screen at once in the build, as the demo rows put them.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>certificateStatus · certificateValidUntil · certificateExpiryCue · transcriptFixtures.ts and stateCertificateRules.ts</span></div>
+    <div class="logic">
+
+      <div class="rule">
+        <h4>How a row gets its status — in this order, the first match wins</h4>
+        <ol>
+          <li><b>Voided</b> — the row is marked voided. Wins over everything.</li>
+          <li><b>None Issued</b> — the row says no certificate was issued.</li>
+          <li><b>An unregulated state</b> — the state is not one of the nineteen. Reads Valid, no expiry.</li>
+          <li><b>Action Required</b> — Arkansas, Colorado, Connecticut, Florida or Georgia, with no home address on file.</li>
+          <li><b>Expired</b> — today is after the valid-until day.</li>
+          <li><b>Valid</b> — everything else, with a date or without one.</li>
+        </ol>
+      </div>
+
+      <div class="rule">
+        <h4>The valid-until day</h4>
+        <p>The state's term, counted from the completion date. Years and months land on the same day of the later month; a day the later month lacks clamps to its last day — 31 August plus six months is 28 February. Ohio's 180 days are days. Minnesota, New Jersey and New York have no term, so no day.</p>
+        <p style="margin-top:8px">Expired flips <b style="color:var(--ink)">the day after</b> the valid-until day, by calendar date. On the day itself the certificate is still Valid. The PRD's Pacific Time is the boundary, and a date with no clock cannot land on the wrong side of it.</p>
+      </div>
+
+      <div class="rule">
+        <h4>The countdown</h4>
+        <p>Whole calendar days from today to the valid-until day. Shown only when there are <span class="mono">30</span> or fewer: "· 22 days", "· 1 day", "· Expires today". Thirty-one days out, the date alone. Never on a no-expiry state, an unregulated state or an expired row. The 30 is an invented figure, listed with the rest for Product.</p>
+        <p style="margin-top:8px">"Today" is <span class="mono">FIXTURE_TODAY</span>, 11 May 2026 — the day every dated surface in the prototype reads, so the demo bar's day control moves them all together.</p>
+      </div>
+
+      <div class="rule wide">
+        <h4>The nineteen regulated states — PRD §3a, verbatim</h4>
+        <div class="cols"><table class="terms">
+          <tr><td>Arkansas</td><td>2 years · address</td></tr>
+          <tr><td>California</td><td>3 years</td></tr>
+          <tr><td>Colorado</td><td>1 year · address</td></tr>
+          <tr><td>Connecticut</td><td>1 year · address</td></tr>
+          <tr><td>Florida</td><td>4 years · address</td></tr>
+          <tr><td>Georgia</td><td>1 year · address</td></tr>
+          <tr><td>Illinois</td><td>1 year</td></tr>
+          <tr><td>Indiana</td><td>6 months</td></tr>
+          <tr><td>Kentucky</td><td>1 year</td></tr>
+          <tr><td>Michigan</td><td>1 year</td></tr>
+          <tr><td>Minnesota</td><td>no expiry</td></tr>
+          <tr><td>Mississippi</td><td>1 year</td></tr>
+          <tr><td>Nevada</td><td>2 years</td></tr>
+          <tr><td>New Jersey</td><td>no expiry</td></tr>
+          <tr><td>New York</td><td>no expiry</td></tr>
+          <tr><td>Ohio</td><td>180 days</td></tr>
+          <tr><td>Oregon</td><td>1 year</td></tr>
+          <tr><td>West Virginia</td><td>6 months</td></tr>
+          <tr><td>Wisconsin</td><td>1 year</td></tr>
+        </table></div>
+        <p style="margin-top:10px">The five marked <span class="mono">address</span> release the certificate only against a home address on file. Any state not listed is unregulated.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The seven cell pairs</h3>
+    <p class="note">Certificate Status at its 140, Certificate at its 138, as the row draws them. Two are drafts: the treatment is built and the trigger is not defined anywhere.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>StatusCell · CertificateLinkCell · TranscriptsPanelV2.tsx</span></div>
+    <div class="statuses xc">
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Valid</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 6/2/2026 · 22 days</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">A regulated state, on or before the valid-until day. Ohio Life, completed 4 December: 180 days end on 2 June, 22 days from the fixture day, so the cue is on screen.</p>
+        <p class="why">The date is what a learner checks before booking an exam, so it is the status and it leads. The link sits beside the thing it opens.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Valid · no expiry</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">Minnesota, New Jersey and New York. Valid for ever, whatever the dates on the row.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Valid · unregulated state</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">One of the thirty-one states outside the PRD's nineteen — Texas on the demo rows. Reads exactly as a no-expiry state; the sheet's sentence is where the difference is said. A deliberate divergence: §3b leaves the cell blank.</p>
+        <p class="why">The completion earned a certificate whether or not the state licenses against it, and it is as valid as New York's. "Not required" read as a status of its own, which it is not.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Expired</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">4/18/2026</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">The day after the valid-until day. Ohio Health, completed 20 October: 180 days ended 18 April. The link stays, since the certificate is still hers to keep; the retake is said in the sheet.</p>
+        <p class="why">Expiry is the one recurring learner problem the research found, and under the old link-first cell it was the quietest status in the column.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Action Required</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead action"><svg class="g"><use href="#i-tri"/></svg>Action Required</span><span class="small">Add home address</span></span></div><div></div></div>
+        <p class="when">One of the five address states with no home address on file — Georgia on the demo rows. The Certificate column is empty: there is nothing to view until the address is in. The address itself is asked for in the sheet's amber box.</p>
+        <p class="why">Five states release the certificate only against a home address. The cell names the action and the sheet takes it; the amber is the one colour on the page that says something is owed.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag open">Voided — draft</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-x"/></svg>Voided</span><span class="small">3/15/2026</span></span></div><div></div></div>
+        <p class="when">The row is marked voided, with the day it was. No document, no footer in the sheet. The treatment is built; what voids a certificate is not defined anywhere, and is not invented here.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag open">None Issued — draft</span></div>
+        <div class="pair"><div><span class="dash">—</span></div><div><span class="lead"><svg class="g"><use href="#i-filex"/></svg>None Issued</span></div></div>
+        <p class="when">No certificate was issued for the completion, so the row has no certificate status — a dash — and the Certificate column says why. The trigger is undefined, and the glyph is hand-drawn until a file-xmark is vendored into the registry.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The sheet, per status</h3>
+    <p class="note">One shape for every row: the program as the title, the line, state and completion under it, the facts, the status in a sentence, and — only where something stands between her and the certificate — a box with that step inside it. The Expired sheet is drawn; the table says how the others differ.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>CertificateSheetBody · the row sheet at 480 · Ohio Health, Expired</span></div>
+    <div class="twoup xc" style="grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr)); align-items:start">
+      <div class="sheet">
+        <div class="hd">
+          <div class="close"><svg class="g" style="width:12px;height:12px"><use href="#i-close"/></svg>Close</div>
+          <h5>Life &amp; Health Pre-License Course</h5>
+          <p class="meta-line">Health · Ohio · Completed 10/20/2025</p>
+        </div>
+        <div class="bd">
+          <dl>
+            <div><dt>License line</dt><dd>Health</dd></div>
+            <div><dt>State</dt><dd>Ohio</dd></div>
+            <div><dt>Hours</dt><dd>20</dd></div>
+            <div><dt>Completed</dt><dd>10/20/2025</dd></div>
+            <div><dt>Final score</dt><dd>84%</dd></div>
+            <div><dt>Certificate Status</dt><dd>Expired 4/18/2026</dd></div>
+          </dl>
+          <div class="box">
+            <p class="bh"><svg class="g"><use href="#i-cal"/></svg>Certificate expired 4/18/2026</p>
+            <p class="bl">Ohio certificates are valid 180 days from completion. Retake the course to sit the exam; you can still download this one for your records.</p>
+            <span class="ob">Retake the Course</span>
+          </div>
+        </div>
+        <div class="ft"><span class="pb">Download Certificate</span></div>
+      </div>
+      <div>
+        <table class="clicks three sheetrows" style="max-width:none">
+          <thead><tr><th>Status</th><th>The sentence</th><th>Box and footer</th></tr></thead>
+          <tbody>
+            <tr><td>Valid</td><td>"Your certificate is ready. Ohio certificates are valid 180 days from completion, so this one is good until 6/2/2026." — or "… don't expire." for a no-expiry state. The Certificate Status fact carries the countdown too.</td><td>No box. Download Certificate.</td></tr>
+            <tr><td>Unregulated state</td><td>"Your certificate of completion is ready and doesn't expire. Texas doesn't ask for one to license you, so keep it for your records."</td><td>No box. Download Certificate.</td></tr>
+            <tr><td>Expired</td><td>Said in the box, as drawn.</td><td>A neutral box with Retake the Course as a secondary. Download Certificate.</td></tr>
+            <tr><td>Action Required</td><td>"Georgia releases the certificate against a home address, and there isn't one on file yet. Add your address to release it."</td><td>An amber box — "Home address required", the state's line, Add Home Address outlined in amber. No footer.</td></tr>
+            <tr><td>Voided</td><td>"This certificate was voided on 3/15/2026." — a draft.</td><td>No box. No footer.</td></tr>
+            <tr><td>None Issued</td><td>"No certificate was issued for this completion." — a draft. The facts add a Certificate row reading "None Issued".</td><td>No box. No footer.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The phone card, and the empty state</h3>
+    <p class="note">The two shapes the page takes when it is not the table.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>PhoneCards at 343 · TranscriptsEmptyStateV2 at 850, My Courses' card by value</span></div>
+    <div class="twoup xc" style="grid-template-columns:repeat(auto-fit,minmax(min(343px,100%),1fr)); align-items:start">
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Phone · under 640</span></div>
+        <div class="pcard">
+          <div class="top">
+            <span class="stack">
+              <span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span>
+              <span class="small">Until 6/2/2026 · 22 days</span>
+              <a class="lnk" href="#clicks" style="margin-top:4px"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a>
+            </span>
+            <svg class="g" style="color:var(--link)"><use href="#i-chev"/></svg>
+          </div>
+          <a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a>
+          <span class="pm">Life · Ohio · Completed 12/4/2025 · 88% · 20 hrs</span>
+        </div>
+        <p class="note" style="font-size:12.5px">Status first, the program under it, the record in one line. The account nav stacks over the list instead of sitting beside it.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Empty · no completions yet</span></div>
+        <div class="empty">
+          <div class="circle"><svg style="width:28px;height:28px"><use href="#i-cert"/></svg></div>
+          <p class="eh">Looks like you haven’t completed any courses yet, your certificates and transcript will appear here.</p>
+          <span class="eb">Go to My Courses</span>
+        </div>
+        <p class="note" style="font-size:12.5px">The headline is a draft in My Courses' cadence, handed to Chi. The demo rows never produce this state; the design bar's toggle forces it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="care">
+  <div class="sechead">
+    <p class="eyebrow">05 · Before you build</p>
+    <h2>Handle with care</h2>
+    <p class="note">The things that will trip a build, each of which is right in the prototype for a reason that does not survive the move to real data.</p>
+  </div>
+
+  <div class="care">
+    <div>
+      <h3>The page does not know the clock</h3>
+      <p><code>certificateStatus</code> reads <code>FIXTURE_TODAY</code>, the day every dated surface in the prototype reads, so the demo bar's day control moves them together. <code>new Date()</code> would desynchronise this page from the course cards beside it. A build reads the real day — and must then expect every status on this page to change.</p>
+    </div>
+    <div>
+      <h3>Ohio is 180 days, counted</h3>
+      <p>Not six months. They differ by up to four days. A month-term landing on a day the later month lacks clamps to that month's last day. Pinned in a test, with the no-expiry states, the day-after flip and the countdown's edges.</p>
+    </div>
+    <div>
+      <h3>"Home address on file" is not a transcript field</h3>
+      <p>It is a learner-level fact — the profile has an address or it does not. It is carried per row in the demo only so every status could be drawn at once. A build reads it from the learner.</p>
+    </div>
+    <div>
+      <h3>The print views stand in for the documents</h3>
+      <p>View Certificate and Download Certificate open a print page drawn from the record, and Download Transcript opens another; Save as PDF is the download. When a certificate document exists, both point at it. The certificates data carries the same TODO.</p>
+    </div>
+    <div>
+      <h3>Loading and failure are not designed</h3>
+      <p>The prototype reads a fixture synchronously. A build reading an API needs a loading row and an error row, and neither is drawn anywhere on this branch.</p>
+    </div>
+    <div>
+      <h3>Every row links to one of two courses</h3>
+      <p>The demo rows point at the library's two pre-licensing courses, so an Ohio or Georgia row activates a Florida one. A build links each row to its own course.</p>
+    </div>
+    <div>
+      <h3>Every figure on the demo rows is invented</h3>
+      <p>Every date, hour count and score on the eight pre-licensing rows, and the countdown's 30-day window with them. The hour counts in particular are guesses at each state's requirement. Listed in full in the handoff for Product to confirm.</p>
+    </div>
+    <div>
+      <h3>Four design-bar controls are decisions, not features</h3>
+      <p>Rows, cell, Download Transcript and empty each carry a default on this branch — the sheet, the two columns, the link on, the empty state off. Ship decides each one and retires the losing arm; a build carries one of each, not the switch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="open">
+  <div class="sechead">
+    <p class="eyebrow">06 · Still open</p>
+    <h2>Ten questions, each with a name against it</h2>
+    <p class="note">Nothing below is a gap in the work. Each one is a decision nobody has made, written down rather than invented.</p>
+  </div>
+
+  <div class="open-list">
+
+    <div class="q">
+      <h3>What voids a certificate, and what should the cell say?</h3>
+      <span class="owner">Jill</span>
+      <p>The PRD does not define Voided, and its proctor case removes the row from the page entirely — so Voided is not that. The treatment is built and the word is a draft.</p>
+    </div>
+
+    <div class="q">
+      <h3>What leads to "None Issued"?</h3>
+      <span class="owner">Jill</span>
+      <p>Added as a sixth status for a completion with no certificate behind it. The trigger is not defined anywhere — a failed final? a completion before the state approved the course? Needs a file-xmark glyph vendored into the icon registry too.</p>
+    </div>
+
+    <div class="q">
+      <h3>Does the sheet render the certificate above the facts?</h3>
+      <span class="owner">Jill</span>
+      <p>Both are built, on the design bar's row control: the plain sheet, and the sheet with a paper card drawn from the record. The card is a preview of what a certificate carries, not the state's form, which nobody has drawn.</p>
+    </div>
+
+    <div class="q">
+      <h3>Where does "Add your home address" go?</h3>
+      <span class="owner">Jill, with Afsana</span>
+      <p>The address is collected in the affidavit flow after the exam. This prototype opens that flow as a modal on Home and has no route for the address step alone, so the control is drawn and not wired.</p>
+    </div>
+
+    <div class="q">
+      <h3>Is "Certificates &amp; Transcript" the name, against the PRD's plural?</h3>
+      <span class="owner">Product</span>
+      <p>The page reads the singular everywhere on this branch. The PRD's own title is "Certificates &amp; Transcripts". Confirm before the name reaches main, where the older versions' "Transcripts" row and "Certificates" title are renamed to match at Ship.</p>
+    </div>
+
+    <div class="q">
+      <h3>Are the demo rows' figures real?</h3>
+      <span class="owner">Product</span>
+      <p>No. Every date, hour count and score is invented, and the countdown's 30-day window with them — listed row by row in the handoff. None of it should reach a customer unconfirmed.</p>
+    </div>
+
+    <div class="q">
+      <h3>Where does "home address on file" live?</h3>
+      <span class="owner">Engineering</span>
+      <p>A learner-level fact carried per row in the demo. A build reads it from the learner's profile, not the transcript record.</p>
+    </div>
+
+    <div class="q">
+      <h3>Is the empty state's copy final?</h3>
+      <span class="owner">Chi</span>
+      <p>A draft, handed back: "Looks like you haven’t completed any courses yet, your certificates and transcript will appear here." / "Go to My Courses".</p>
+    </div>
+
+    <div class="q">
+      <h3>Three targets on one row — a mis-click risk?</h3>
+      <span class="owner">Jill — watch in testing</span>
+      <p>The row opens the sheet, the program opens the course, View Certificate opens the print view. Watched, not changed. If learners open the course when they meant the sheet, the first thing to drop is the program link on the row — the sheet carries the course link too.</p>
+    </div>
+
+    <div class="q">
+      <h3>When does Download Certificate get a document?</h3>
+      <span class="owner">Engineering</span>
+      <p>Today it opens the print view, and Save as PDF is the download. When a certificate document exists, View Certificate and Download Certificate both point at it.</p>
+    </div>
+
+  </div>
+</section>
+
+<footer style="margin-top:72px; padding-top:20px; border-top:1px solid var(--rule)">
+  <p class="meta" style="margin:0">
+    <span>Branch notes · feat/transcripts-certificate-statuses</span>
+    <span>Written 2026-12-01</span>
+    <span>The build is the source of truth; this page is a drawing of it on that date.</span>
+  </p>
+</footer>
+
+</div>
+
+<script>
+/* The share link: this page's own URL — on the branch build, the link a reviewer pastes to send someone here. Copies
+   to the clipboard; falls back to the device's share sheet, then to a prompt the reader can copy from. */
+(function () {
+  var b = document.getElementById('share'); if (!b) return;
+  var label = b.textContent, url = location.href.split('#')[0], t;
+  function said(text, ok) { b.textContent = text; b.classList.toggle('done', !!ok); clearTimeout(t); t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 2200); }
+  b.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { said('Link copied', true); }, function () { fallback(); });
+    } else { fallback(); }
+  });
+  function fallback() {
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    window.prompt('Copy this link', url);
+  }
+})();
+</script>
+</body>
+</html>
