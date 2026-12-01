@@ -284,13 +284,17 @@ const _XCEL_TRANSCRIPT: readonly TranscriptRecord[] = [
  * ⚠ EVERY DATE, HOUR COUNT AND SCORE BELOW IS INVENTED. They are listed, row
  * by row, on the dev handoff for Product to confirm; nothing here should
  * reach a customer before that. The titles follow the library's own
- * ("Life & Health Pre-License Course"); only the Florida Life & Health row
- * has a course in the library to link to (`mc-xcel-lh-prelicense`).
+ * ("Life & Health Pre-License Course"), and EVERY ROW LINKS TO A COURSE
+ * (2026-12-01, Jillienne: "make every program a link") — the library's two
+ * pre-licensing courses, Life & Health and Property & Casualty, standing in
+ * for each state's own; so the Ohio and Georgia rows open a Florida course.
+ * A build links each row to its own.
  */
 const PL_FL_LH = 'Life & Health'
 const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
   {
     id: 't-xcel-pl-ga-lh',
+    courseId: 'mc-xcel-lh-prelicense',
     title: 'Life & Health Pre-License Course',
     profession: PRELICENSE,
     licenseLine: PL_FL_LH,
@@ -303,6 +307,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
   },
   {
     id: 't-xcel-pl-fl-pc',
+    courseId: 'mc-xcel-pc-prelicense-lapsed',
     title: 'Property & Casualty Pre-License Course',
     profession: PRELICENSE,
     licenseLine: 'Property & Casualty',
@@ -317,6 +322,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
   },
   {
     id: 't-xcel-pl-tx-pc',
+    courseId: 'mc-xcel-pc-prelicense-lapsed',
     title: 'Property & Casualty Pre-License Course',
     profession: PRELICENSE,
     licenseLine: 'Property & Casualty',
@@ -328,6 +334,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
   },
   {
     id: 't-xcel-pl-oh-life',
+    courseId: 'mc-xcel-lh-prelicense',
     title: 'Life & Health Pre-License Course',
     profession: PRELICENSE,
     licenseLine: 'Life',
@@ -339,6 +346,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
   },
   {
     id: 't-xcel-pl-ny-lah',
+    courseId: 'mc-xcel-lh-prelicense',
     title: 'Life, Accident & Health Pre-License Course',
     profession: PRELICENSE,
     licenseLine: 'Life, Accident & Health',
@@ -350,6 +358,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
   },
   {
     id: 't-xcel-pl-oh-health',
+    courseId: 'mc-xcel-lh-prelicense',
     title: 'Life & Health Pre-License Course',
     profession: PRELICENSE,
     licenseLine: 'Health',

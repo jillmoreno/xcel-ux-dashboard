@@ -8354,5 +8354,7 @@ button.cre-admin-side-row {
    one step darker and nothing else moves (Jillienne: "should not turn bold, but should just turn a darker color so it
    doesnt look like the font is getting bigger"). Not `.cre-link-action`, whose brightness filter on 600 text read as a
    heavier face. */
-.cre-transcript-link { transition: color 120ms ease; }
-.cre-transcript-link:hover, .cre-transcript-link:focus-visible { color: var(--color-primary-700) !important; }
+.cre-transcript-link { transition: color 120ms ease; text-underline-offset: 3px; }
+/* …and an underline (2026-12-01, Jillienne: "link style buttons should include an underline when hovered over"), 3 under
+   the baseline so it does not cut the descenders; still no change of weight. */
+.cre-transcript-link:hover, .cre-transcript-link:focus-visible { color: var(--color-primary-700) !important; text-decoration: underline !important; }

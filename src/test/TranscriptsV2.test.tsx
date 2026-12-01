@@ -99,13 +99,12 @@ describe('the page, reached both ways', () => {
 })
 
 describe('the program opens the course (PRD §3a field 1)', () => {
-  it('links a row with a course in the library to /courses/{id}, and leaves one without as text', () => {
+  it('links every row to its course at /courses/{id} — the library’s two pre-licensing courses stand in (2026-12-01)', () => {
     renderSection()
     const links = screen.getAllByTestId('transcript-program-link')
-    expect(links.length).toBeGreaterThan(0)
-    for (const a of links) expect(a.getAttribute('href')).toMatch(/^\/courses\/mc-xcel-/)
-    const texas = rowFor('Property & Casualty Pre-License Course', 'Texas')
-    expect(within(texas).queryByTestId('transcript-program-link')).toBeNull()
+    expect(links.length).toBe(prelicensingTranscriptsFor('xcel').length)
+    for (const a of links) expect(a.getAttribute('href')).toMatch(/^\/courses\/mc-xcel-(lh|pc)-prelicense/)
+    for (const r of prelicensingTranscriptsFor('xcel')) expect(r.courseId).toBeTruthy()
   })
 })
 
@@ -188,8 +187,8 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
       expect(r.getAttribute('aria-haspopup')).toBe('dialog')
       expect(r.lastElementChild!.querySelector('svg')).toBeTruthy() // the chevron
     }
-    // The program is a link on this row too (2026-11-30: "like the view certificate"), where the course is in the library.
-    expect(screen.getAllByTestId('transcript-program-link').length).toBe(1)
+    // The program is a link on this row too (2026-11-30: "like the view certificate") — every row, since 2026-12-01.
+    expect(screen.getAllByTestId('transcript-program-link').length).toBe(rows.length)
     expect(screen.getByText('Open details')).toBeTruthy()
   })
 
@@ -255,8 +254,8 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(within(screen.getByTestId('certificate-action-box')).getByTestId('certificate-action').textContent).toBe('Add Home Address')
     expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual(['Download Certificate']) // the completion certificate
     expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual([]) // voided
-    // Expired — the Ohio HEALTH row (the Life row is Ready): still downloadable, and the retake in a neutral box — no course
-    // in the library for Ohio, so the box has no button.
+    // Expired — the Ohio HEALTH row (the Life row is Ready): still downloadable, and the retake in a neutral box, whose
+    // Retake the Course is the row's course link (every row links since 2026-12-01); no second course link under the status.
     cleanup()
     renderSection()
     fireEvent.click(bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!)
@@ -265,7 +264,9 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(box.getAttribute('data-tier')).toBe('expired')
     expect(box.textContent).toContain('Certificate expired 4/18/2026')
     expect(box.textContent).toContain('Retake the course to sit the exam')
-    expect(within(box).queryByTestId('certificate-action')).toBeNull()
+    const retake = within(box).getByTestId('certificate-action')
+    expect(retake.textContent).toBe('Retake the Course')
+    expect(retake.getAttribute('href')).toBe('/courses/mc-xcel-lh-prelicense')
     expect(screen.queryByTestId('certificate-sheet-course')).toBeNull()
   })
 
