@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarExclamation, ChevronDown, ChevronRight, CircleXRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
+import { CalendarExclamation, ChevronDown, ChevronRight, CircleXRegular, DownloadRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
@@ -90,7 +90,12 @@ export function TranscriptsPanelV2() {
   /* THE CERTIFICATE OPENED IN A NEW TAB (2026-12-01, Jillienne, on the shell's red "You're in the Dashboard Rebrand"
      toast catching the link: "Change this to a Certificate will open in a new tab as a pdf. also change the toaster to
      green success"): the link opens, and a green toast says where it went. */
-  const [viewed, setViewed] = useState(false)
+  const [opened, setOpened] = useState<'certificate' | 'transcript' | null>(null)
+  /* DOWNLOAD TRANSCRIPT, QUIETLY (2026-12-01, Jillienne, on the audit's second finding: "option 1, build it") — a text link
+     beside the count, opening the pre-licensing transcript's print view in a new tab, so the "Transcripts" half of the
+     page's name has a document behind it again. Not the 2026-11-19 button with its export sheet (Archive row
+     transcripts-search-filters-export); on the design bar, on by default. */
+  const downloadLink = useFeatureFlag('transcripts-download-link').enabled
   const openRow = useMemo(() => rows0.find((r) => r.id === openId) ?? null, [rows0, openId])
 
   const rows = useMemo(() => {
@@ -156,7 +161,26 @@ export function TranscriptsPanelV2() {
       ) : (
         /* THE COUNT AND THE TABLE AS ONE BLOCK, as wide as the table (2026-11-19). */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: 'fit-content', maxWidth: '100%' }}>
-          <span style={countStyle}>{showingLabel(rows.length)}</span>
+          {/* THE COUNT, AND THE QUIET DOWNLOAD BESIDE IT (2026-12-01) — the link at the row's right edge, in the View
+              Certificate style with the download glyph; it opens the print view in a new tab past the shell's link guard,
+              which lets /print/ through. */}
+          <div style={COUNT_ROW}>
+            <span style={countStyle}>{showingLabel(rows.length)}</span>
+            {downloadLink ? (
+              <a
+                href="/print/transcript/prelicensing"
+                target="_blank"
+                rel="noreferrer"
+                className="cre-transcript-link"
+                style={VIEW_LINK}
+                onClick={() => setOpened('transcript')}
+                data-testid="transcript-download-link"
+              >
+                <DownloadRegular size={14} aria-hidden />
+                Download Transcript
+              </a>
+            ) : null}
+          </div>
           {/* AS WIDE AS ITS COLUMNS (2026-11-19, Eric) — the card hugs the table, the table hugs its columns; never wider than
               the page. */}
           {/* …and where the page is narrower than the columns' floors (a 1190 window beside the account nav), the card scrolls
@@ -262,7 +286,7 @@ export function TranscriptsPanelV2() {
                       <span style={SCORE_UNDER_LABEL}>{scoreOf(row)}%</span>
                     </td>
                     <td style={{ ...cell, ...fit(COLUMNS.length) }}>
-                      <CertificateCell row={row} onView={() => setViewed(true)} />
+                      <CertificateCell row={row} onView={() => setOpened('certificate')} />
                     </td>
                     <td style={{ ...cell, paddingLeft: 0, paddingRight: LAST_CELL_PAD, textAlign: 'right' }}>
                       <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)' }} />
@@ -277,8 +301,15 @@ export function TranscriptsPanelV2() {
       )}
 
       {/* The row's sheet (2026-11-30) — mounted whenever a row is chosen; `Sheet` owns Escape and the backdrop. */}
-      <Toast open={viewed} onClose={() => setViewed(false)} tone="success" title="Certificate opened in a new tab">
-        Your certificate opens as a PDF in a new tab. Save or print it from there.
+      <Toast
+        open={opened != null}
+        onClose={() => setOpened(null)}
+        tone="success"
+        title={opened === 'transcript' ? 'Transcript opened in a new tab' : 'Certificate opened in a new tab'}
+      >
+        {opened === 'transcript'
+          ? 'Your transcript opens as a PDF in a new tab. Save or print it from there.'
+          : 'Your certificate opens as a PDF in a new tab. Save or print it from there.'}
       </Toast>
       <Sheet open={openRow != null} onClose={() => setOpenId(null)} title={openRow?.title ?? 'Certificate'}>
           {openRow && (
@@ -288,7 +319,7 @@ export function TranscriptsPanelV2() {
               showCertificate={showCertificate}
               courseTo={openRow.courseId ? homeTo(openRow.courseId) : null}
               onCourse={openRow.courseId ? () => presetHomeFor(openRow.courseId!) : undefined}
-              onView={() => setViewed(true)}
+              onView={() => setOpened('certificate')}
             />
           )}
         </Sheet>
@@ -701,6 +732,8 @@ const SUBHEADING: CSSProperties = {
   lineHeight: '28px',
   color: 'var(--color-text-primary)',
 }
+/* The count at the left, the download at the right, on one baseline. */
+const COUNT_ROW: CSSProperties = { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 24 }
 const countStyle: CSSProperties = {
   fontFamily: 'var(--font-body)',
   fontSize: 14,

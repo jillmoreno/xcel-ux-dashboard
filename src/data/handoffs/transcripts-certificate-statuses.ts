@@ -52,6 +52,11 @@ const feature: PrototypeFeature = {
       to: '/dashboard-rebrand?demo=1&section=transcripts',
     },
     {
+      label: 'The pre-licensing transcript, printed',
+      note: 'What Download Transcript opens (2026-12-01): the whole history with the PRD’s columns and each certificate’s status, in the print shell — a new tab that hands off to the browser’s Print and Save as PDF. The document behind the page’s name.',
+      to: '/print/transcript/prelicensing',
+    },
+    {
       label: 'The page before the PRD — the control turned off',
       note: 'The 2026-11-19 page: the disclaimer, the search, the year filters, Download Transcript, the continuing-education rows, and a certificate cell with the invented five-month expiry. Kept so the two can be read side by side.',
       to: '/dashboard-rebrand?demo=1&section=certificates&ff=transcripts-certificate-statuses:off',
@@ -61,6 +66,7 @@ const feature: PrototypeFeature = {
     { id: 'transcripts-certificate-statuses', label: 'Certificates & Transcripts — the PRD statuses', note: 'On (2026-11-25): the page documented here. Off: the 2026-11-19 page, untouched, at both addresses.' },
     { id: 'atlas-certificates-transcripts-body', label: 'Certificates page shows the transcripts', note: 'On since 2026-11-19: the Certificates & Transcripts row renders the transcript table as its body. Off restores the certificate cards, and this handoff’s page is then only under the profile dropdown’s Transcripts.' },
     { id: 'transcripts-row-sheet', label: 'Certificates & Transcripts — rows', note: 'A design-bar control (2026-11-30). Sheet, the default: a row opens a right-hand sheet as a My Purchases order does — the row is the target, the Certificate cell shows the status only, and the sheet carries the record’s facts, the status in a sentence, its action and the course link. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt. A third choice, Inline — the 2026-11-25 row with the actions in the cell and no sheet — was retired on 2026-12-01; Archive row transcripts-row-inline-actions.' },
+    { id: 'transcripts-download-link', label: 'Certificates & Transcripts — Download Transcript', note: 'A design-bar control (2026-12-01), on by default: a quiet "Download Transcript" link beside the count, in the View Certificate style, opening the pre-licensing transcript’s print view in a new tab with the green toast. Off: the count alone, as the page stood from 2026-11-25. Not the 2026-11-19 button with its export sheet and filters.' },
     { id: 'transcripts-empty-state', label: 'Certificates & Transcripts — empty', note: 'A design-bar control (2026-12-01), off by default: on, the page draws its empty state in place of the count and the table, as a learner with no completions sees it. The page shows the empty state on its own when the list is empty; the toggle is for reviewing it without emptying the demo rows.' },
     { id: 'atlas-header-nav-borderless', label: 'Top nav: pills without an outline', note: 'On (2026-12-01): Home and My Courses in the header draw without their 1px outline; icon, label, hover tint and the current page’s fill stay. Off: the outlined pills of 2026-11-19. A header change made while this page was in review, kept on its own control.' },
     { id: 'atlas-phone-menu-desktop-items', label: 'Phone menu: the desktop’s items', note: 'On (2026-12-01): the phone’s three-bar menu lists what the desktop lists — Home, My Courses, Profile, Notifications, Certificates & Transcripts, My Purchases, Logout. Off: the earlier menu with My Certificates and the three information pages. A header change made while this page was in review, kept on its own control.' },
@@ -68,7 +74,7 @@ const feature: PrototypeFeature = {
   ],
   devHandoff: {
     flagsNote:
-      'Seven controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all; the third and fourth are on the design bar — whether the row’s sheet renders the certificate above the facts, and a preview of the empty state; the fifth is the account pages’ nav, titled by the page; the last two are the header’s — its nav pills without their outline, and the phone menu listing the desktop’s items. None is a product setting.',
+      'Eight controls. The first picks this page or the one before it; the second is the earlier decision that made the Certificates row a transcript table at all; the third, fourth and fifth are on the design bar — whether the row’s sheet renders the certificate above the facts, the quiet Download Transcript link, and a preview of the empty state; the account pages’ nav, titled by the page; the last two are the header’s — its nav pills without their outline, and the phone menu listing the desktop’s items. None is a product setting.',
     intro:
       'One page, reached two ways, with six changes against the PRD. The search, the year filters and Download Transcript are gone — the PRD lists search and export under "Later or elsewhere" — and the count stays, because with the filters gone it is the only thing that says how much history there is. The program name opens the course. Before the first completion the page says what will appear here and links to My Courses. The Certificate cell carries one of five statuses — Ready, Expired, Not required, Address required, Voided — derived from the state’s own rule and the fixture’s day, never stored. The expiry comes from the nineteen regulated states’ terms in the PRD, not a flat five months. And Chi’s sub-heading sits under the title where the "not official" disclaimer stood.',
     components: [],
@@ -286,6 +292,12 @@ const feature: PrototypeFeature = {
           question: 'Where does the empty state’s My Courses link go?',
           decision:
             'The shell’s own My Courses page (?section=courses), not the product route /my-learning/courses the PRD names. The shell blocks /my-learning/* from inside the rebrand with a toast — the same dead end the My Courses card’s View Certificate hit — and a link to a toast is no link.',
+          status: 'Decided',
+        },
+        {
+          question: 'Is there a transcript to download?',
+          decision:
+            'Yes, quietly (2026-12-01). The audit’s second finding: with Download Transcript gone to the PRD’s "later", the "Transcripts" half of the page’s name had no document behind it, while every product that uses the word treats it as a file. Decided for a text link beside the count — "Download Transcript", in the View Certificate style — opening a print view of the pre-licensing history with the PRD’s columns and each certificate’s status, over renaming the page "Certificates & Course History" (which would have undone the name decision above and left Chi’s PRD). Not the 2026-11-19 button with its export sheet and filters; those stay later. On the design bar, on by default, so the page can be seen without it.',
           status: 'Decided',
         },
         {

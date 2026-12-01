@@ -438,6 +438,30 @@ export function certificateStatus(row: TranscriptRecord, today: Date = FIXTURE_T
 }
 
 /** The row's valid-until day, ISO — `null` for no expiry or an unregulated state. */
+/**
+ * THE STATUS AS THE CELL READS IT (2026-12-01) — the words the Certificates & Transcripts row shows, for a surface that
+ * prints them without the row's link and glyphs: the pre-licensing transcript print. The row's own `statusLabel` in
+ * `TranscriptsPanelV2.tsx` says the same words; keep the two together.
+ */
+export function certificateStatusLabel(row: TranscriptRecord, today: Date = FIXTURE_TODAY): string {
+  const status = certificateStatus(row, today)
+  const until = certificateValidUntilFor(row)
+  switch (status) {
+    case 'ready':
+      return until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration'
+    case 'not-required':
+      return 'No Expiration'
+    case 'expired':
+      return until ? `Expired ${formatTranscriptDate(until)}` : 'Expired'
+    case 'address-required':
+      return 'Action Required'
+    case 'voided':
+      return row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : 'Voided'
+    case 'none-issued':
+      return 'None Issued'
+  }
+}
+
 export function certificateValidUntilFor(row: TranscriptRecord): string | null {
   return certificateValidUntil(row.state, row.completedDate)
 }

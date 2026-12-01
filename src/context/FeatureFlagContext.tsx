@@ -5002,6 +5002,24 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'transcripts-download-link',
+    /* DOWNLOAD TRANSCRIPT, AS A QUIET LINK (2026-12-01, Jillienne, on the
+       audit's second finding — the page's name promised a transcript it no
+       longer handed over: "option 1, build it … have the link be hidden behind
+       a toggle, with it ON on default"). A text link beside the count, in the
+       View Certificate style, opening the pre-licensing transcript's print view
+       in a new tab with the green toast. Not the 2026-11-19 Download
+       Transcript button with its export sheet and filters — those stay with
+       the PRD's "later". Off: the count alone. */
+    group: 'Widgets',
+    label: 'Certificates & Transcripts — Download Transcript',
+    description:
+      'On: a quiet "Download Transcript" link beside the count, in the View Certificate style, opening the pre-licensing transcript’s print view in a new tab — the whole history with the PRD’s columns and each certificate’s status — with the green toast. Off: the count alone, as the page stood from 2026-11-25.',
+    defaultEnabled: true,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'transcripts-empty-state',
     /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.
        Reference the empty state from Erics My Courses page and follow similar

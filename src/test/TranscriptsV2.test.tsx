@@ -7,6 +7,7 @@ import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsP
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
 import { CertificatePrintPage } from '@/pages/CertificatePrintPage'
+import { PrelicensingTranscriptPrintPage } from '@/pages/PrelicensingTranscriptPrintPage'
 import { ARCHIVED_ITEMS } from '@/data/archivedItems'
 import { certificateStatus, prelicensingTranscriptsFor, transcriptsFor } from '@/data/transcriptFixtures'
 import { FIXTURE_TODAY } from '@/data/myCoursesFixtures'
@@ -159,6 +160,23 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     // The program is a link on this row too (2026-11-30: "like the view certificate") — every row, since 2026-12-01.
     expect(screen.getAllByTestId('transcript-program-link').length).toBe(rows.length)
     expect(screen.getByText('Open details')).toBeTruthy()
+  })
+
+  it('offers Download Transcript beside the count — a link to the pre-licensing print view, with its toast — on by default', () => {
+    renderSection()
+    // The flag's default (2026-12-01: "ON on default").
+    expect(FEATURE_FLAGS.find((f) => f.key === 'transcripts-download-link')?.defaultEnabled).toBe(true)
+    const link = screen.getByTestId('transcript-download-link')
+    expect(link.textContent).toBe('Download Transcript')
+    expect(link.getAttribute('href')).toBe('/print/transcript/prelicensing')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.className).toContain('cre-transcript-link')
+    fireEvent.click(link)
+    expect(screen.getByRole('status').textContent).toContain('Transcript opened in a new tab')
+    cleanup()
+    renderSection('section=certificates&ff=transcripts-download-link:off')
+    expect(screen.queryByTestId('transcript-download-link')).toBeNull()
+    expect(screen.getByText('Showing 8 Results')).toBeTruthy()
   })
 
   it('draws My Courses’ empty-state card on the design bar’s toggle, with Go to My Courses in the shell', () => {
@@ -314,6 +332,32 @@ describe('the sheet with the certificate (2026-11-30) — the third choice', () 
     renderSection()
     fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
     expect(within(screen.getByRole('dialog')).queryByTestId('certificate-preview')).toBeNull()
+  })
+})
+
+describe('the pre-licensing transcript’s print view (/print/transcript/prelicensing)', () => {
+  it('prints the learner, every pre-licensing row with the PRD’s columns, and each certificate’s status', () => {
+    window.history.replaceState({}, '', '/print/transcript/prelicensing')
+    render(
+      <MemoryRouter initialEntries={['/print/transcript/prelicensing']}>
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <Routes>
+              <Route path="/print/transcript/prelicensing" element={<PrelicensingTranscriptPrintPage />} />
+            </Routes>
+          </FeatureFlagProvider>
+        </AccountProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('heading', { name: 'Pre-Licensing Transcript' })).toBeTruthy()
+    expect(screen.getByTestId('prelicensing-transcript-meta').textContent).toContain('Programs8')
+    const table = screen.getByTestId('prelicensing-transcript-table')
+    expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate'])
+    expect(table.querySelectorAll('tbody tr').length).toBe(prelicensingTranscriptsFor('xcel').length)
+    const text = table.textContent ?? ''
+    for (const s of ['Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'Voided 3/15/2026', 'None Issued', 'No Expiration']) expect(text).toContain(s)
+    // Newest first, as the page sorts by default.
+    expect(table.querySelector('tbody tr td:nth-of-type(4)')?.textContent).toBe('3/2/2026')
   })
 })
 
