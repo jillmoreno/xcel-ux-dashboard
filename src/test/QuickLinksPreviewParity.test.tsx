@@ -22,7 +22,7 @@ const HOME_ROWS = [
   // Home back at the top (2026-11-12, Eric: "add a button above My Courses for Home").
   'Home',
   'My Courses',
-  'Certificates & Transcripts',
+  'Certificates & Transcript',
   // Exam Information and Applying for a License off the rail since 2026-11-18 (Eric).
   'State Licensing Requirements',
   // Account last (2026-11-19, Eric) — `atlas-rail-account-group`. Its children are collapsed off an account page, so

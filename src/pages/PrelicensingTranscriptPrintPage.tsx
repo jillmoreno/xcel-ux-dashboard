@@ -6,7 +6,7 @@ import { certificateStatus, certificateStatusLabel, formatTranscriptDate, prelic
 
 /**
  * THE PRE-LICENSING TRANSCRIPT, PRINTED — `/print/transcript/prelicensing`, 2026-12-01. What "Download Transcript" under
- * the count on the Certificates & Transcripts page opens (Jillienne, on the audit's second finding — the page's name
+ * the count on the Certificates & Transcript page opens (Jillienne, on the audit's second finding — the page's name
  * promised a transcript it no longer handed over: "option 1, build it"). A SIBLING of `TranscriptPrintPage`, which prints
  * the continuing-education list for the 2026-11-19 page and is untouched: this one prints what the PRD page shows — the
  * pre-licensing rows with the PRD's columns, the certificate's status as the cell reads it on screen — in the same print
@@ -101,7 +101,7 @@ function certificateWord(row: Parameters<typeof certificateStatus>[0]): string {
 }
 
 /* The PRD's columns, as the page draws them. */
-const COLUMNS = ['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Status', 'Certificate'] as const
+const COLUMNS = ['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate Status', 'Certificate'] as const
 const NUMERIC = new Set([3, 5])
 
 /* The transcript print's own styles, by value (`TranscriptPrintPage.tsx`, 2026-11-02). */

@@ -23,7 +23,7 @@ import { ATLAS_RAIL_GROUPS } from './dashboardRail'
  *   not in the Figma frame — it was added after, and its page is blank. Readiness, My Courses and Rubi
  *   Insights are not in the design; their sections still resolve from
  *   `?section=`, the same way every flag-hidden row does.
- * - **"Certificates & Transcripts"** is the design's label for the existing
+ * - **"Certificates & Transcript"** is the design's label for the existing
  *   `certificates` section — a relabel, not a new section.
  * - **No collapse control**, so the shell pins this rail open (including while
  *   the Compass launcher is open — see `PlatformShell`).

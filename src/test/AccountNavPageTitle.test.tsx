@@ -52,14 +52,14 @@ describe('the nav titled by the page', () => {
     renderSection('section=transcripts')
     const title = screen.getByTestId('account-nav-title')
     expect(title.tagName).toBe('H1')
-    expect(title.textContent).toBe('Certificates & Transcripts')
+    expect(title.textContent).toBe('Certificates & Transcript')
     expect(nav().contains(title)).toBe(true)
     expect(title.style.minHeight).toBe('68px') // two lines of 34, so the list does not move between pages (2026-12-01)
-    expect(screen.getAllByRole('heading', { level: 1, name: 'Certificates & Transcripts' }).length).toBe(1)
+    expect(screen.getAllByRole('heading', { level: 1, name: 'Certificates & Transcript' }).length).toBe(1)
     expect(screen.queryByText('My Account')).toBeNull()
     // The section pages' path crumb over the title (2026-12-01): Home, then the page you are on.
     const crumb = within(nav()).getByRole('navigation', { name: 'Breadcrumb' })
-    expect(crumb.textContent?.replace(/\s+/g, '')).toBe('Home/Certificates&Transcripts')
+    expect(crumb.textContent?.replace(/\s+/g, '')).toBe('Home/Certificates&Transcript')
     expect(within(crumb).getByRole('button', { name: 'Home' })).toBeTruthy()
   })
 
@@ -81,10 +81,10 @@ describe('the nav titled by the page', () => {
     expect(within(list).getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Profile',
       'Notifications',
-      'Certificates & Transcripts',
+      'Certificates & Transcript',
       'My Purchases',
     ])
-    expect(within(list).getByRole('button', { name: 'Certificates & Transcripts' }).getAttribute('aria-current')).toBe('page')
+    expect(within(list).getByRole('button', { name: 'Certificates & Transcript' }).getAttribute('aria-current')).toBe('page')
   })
 
   it('draws no rule and no fill of its own', () => {
@@ -96,7 +96,7 @@ describe('the nav titled by the page', () => {
   it('on a phone, puts the crumb and the title across the top and drops the list (the three-bar menu carries it)', () => {
     renderSection('section=transcripts&ff=home-breakpoint:mobile')
     const title = screen.getByTestId('account-nav-title')
-    expect(title.textContent).toBe('Certificates & Transcripts')
+    expect(title.textContent).toBe('Certificates & Transcript')
     expect(screen.queryByRole('navigation', { name: 'My Account' })).toBeNull()
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy()
     const aside = title.closest('aside')!
@@ -112,7 +112,7 @@ describe('the nav titled by the page', () => {
     expect(screen.getByText('My Account')).toBeTruthy()
     expect(nav().style.borderRight).toContain('1px solid')
     expect(screen.queryByTestId('account-nav-title')).toBeNull()
-    const h1 = screen.getByRole('heading', { level: 1, name: 'Certificates & Transcripts' })
+    const h1 = screen.getByRole('heading', { level: 1, name: 'Certificates & Transcript' })
     expect(nav().contains(h1)).toBe(false)
   })
 })

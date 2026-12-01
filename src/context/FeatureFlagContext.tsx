@@ -4767,7 +4767,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Navigation',
     label: 'Quick Links on Home and the learning pages',
     description:
-      'Whether Home, My Courses, Certificates & Transcripts and the account pages (Profile, Notifications, Transcripts, My Purchases) carry the Quick Links rail. Hidden (default, 2026-11-02): no rail, cards full width. Shown: the rail returns and the pages re-centre at their October width. \u26a0 Hidden also removes the only route between the two pages that does not go through Home. Eric\u2019s WIP and White keep their rail either way.',
+      'Whether Home, My Courses, Certificates & Transcript and the account pages (Profile, Notifications, Transcripts, My Purchases) carry the Quick Links rail. Hidden (default, 2026-11-02): no rail, cards full width. Shown: the rail returns and the pages re-centre at their October width. \u26a0 Hidden also removes the only route between the two pages that does not go through Home. Eric\u2019s WIP and White keep their rail either way.',
     defaultEnabled: true,
     // SHOWN on Eric's feat/quick-links (2026-11-03) — the rail beside the
     // cards, level with the crumb, as his breakpoints row. Hidden is
@@ -4970,7 +4970,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   {
     key: 'atlas-account-profile-nav',
     /* THE PROFILE PAGES' LEFT NAV (2026-11-19, Eric's request; Figma "Atlas UX Design" 754:2026) — `AtlasProfileNav`, a
-       "My Account" title (the file's "Profile:") over Profile, Notifications, Certificates & Transcripts and My Purchases, in the column the Quick
+       "My Account" title (the file's "Profile:") over Profile, Notifications, Certificates & Transcript and My Purchases, in the column the Quick
        Links rail stood in on the account pages. Off, those pages are as `atlas-pages-quick-links` leaves them. */
     group: 'Navigation',
     label: 'Profile pages: left nav',
@@ -4989,7 +4989,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        above the facts. ⚠ THE INLINE ROW IS RETIRED (2026-12-01, Jillienne: "remove this option") — the 2026-11-25 row
        with the actions in the Certificate cell; Archive row `transcripts-row-inline-actions`. */
     group: 'Widgets',
-    label: 'Certificates & Transcripts — rows',
+    label: 'Certificates & Transcript — rows',
     description:
       'Sheet (default): a transcript row opens a right-hand sheet, as a My Purchases order does \u2014 the row is the target, with the ledger\u2019s hover and chevron; the certificate\u2019s action and the course link live in the sheet. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt.',
     defaultEnabled: true,
@@ -5015,7 +5015,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        day), and the 2026-11-30 cell with the link over the date — stay as the
        other two choices for comparison. */
     group: 'Widgets',
-    label: 'Certificates & Transcripts — cell',
+    label: 'Certificates & Transcript — cell',
     description:
       'Two columns (default): a Status column — "Valid" over "Until 6/2/2026 · 22 days" or "No Expiration" (an unregulated state reads Valid too), "Expired" over its date, "Action Required" over "Add home address", "Voided" over its date — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
     defaultEnabled: true,
@@ -5039,7 +5039,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        Transcript button with its export sheet and filters — those stay with
        the PRD's "later". Off: the count alone. */
     group: 'Widgets',
-    label: 'Certificates & Transcripts — Download Transcript',
+    label: 'Certificates & Transcript — Download Transcript',
     description:
       'On: a quiet "Download Transcript" link beside the count, in the View Certificate style, opening the pre-licensing transcript’s print view in a new tab — the whole history with the PRD’s columns and each certificate’s status — with the green toast. Off: the count alone, as the page stood from 2026-11-25.',
     defaultEnabled: true,
@@ -5057,9 +5057,9 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        the demo rows. Off: the rows; the empty state still draws itself when
        the list is empty. */
     group: 'Widgets',
-    label: 'Certificates & Transcripts — empty',
+    label: 'Certificates & Transcript — empty',
     description:
-      'On: the Certificates & Transcripts page as a learner with no completions sees it — My Courses’ empty-state card with the certificate glyph, a two-line headline and Go to My Courses, in place of the count and the table. Off: the demo rows. A review control; the page shows the empty state on its own when the list is empty.',
+      'On: the Certificates & Transcript page as a learner with no completions sees it — My Courses’ empty-state card with the certificate glyph, a two-line headline and Go to My Courses, in place of the count and the table. Off: the demo rows. A review control; the page shows the empty state on its own when the list is empty.',
     defaultEnabled: false,
     surface: 'design',
     page: 'dashboard-rebrand',
@@ -5069,13 +5069,13 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     /* THE PHONE'S THREE-BAR MENU CARRIES THE DESKTOP'S ITEMS (2026-12-01,
        Jillienne: "this needs to be updated to match the actual items in the
        desktop view") — Home, My Courses, then the profile menu's four pages
-       (Profile, Notifications, Certificates & Transcripts, My Purchases) and
+       (Profile, Notifications, Certificates & Transcript, My Purchases) and
        Logout, in the desktop's own order and labels. Off: the 2026-11-04 menu —
        Home, My Courses, My Certificates and the three information pages. */
     group: 'Navigation',
     label: 'Phone menu: the desktop’s items',
     description:
-      'The phone’s three-bar menu lists what the desktop header and profile menu list — Home, My Courses, Profile, Notifications, Certificates & Transcripts, My Purchases, Logout. Off: the earlier menu with My Certificates and the three information pages.',
+      'The phone’s three-bar menu lists what the desktop header and profile menu list — Home, My Courses, Profile, Notifications, Certificates & Transcript, My Purchases, Logout. Off: the earlier menu with My Certificates and the three information pages.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -5106,7 +5106,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Navigation',
     label: 'Profile pages: nav titled by the page',
     description:
-      'The account pages\u2019 left nav carries the current page\u2019s name as its title \u2014 \u201cCertificates & Transcripts\u201d, \u201cNotifications\u201d \u2014 with no divider rule beside it and no page title in the body. Off: \u201cMy Account\u201d over the rows, a rule, and the title in the body, as on 2026-11-19.',
+      'The account pages\u2019 left nav carries the current page\u2019s name as its title \u2014 \u201cCertificates & Transcript\u201d, \u201cNotifications\u201d \u2014 with no divider rule beside it and no page title in the body. Off: \u201cMy Account\u201d over the rows, a rule, and the title in the body, as on 2026-11-19.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -5142,14 +5142,14 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     key: 'atlas-certificates-transcripts-body',
     /* CERTIFICATES AND TRANSCRIPTS SHOWS THE TRANSCRIPTS (2026-11-19, Eric's
        request): the page keeps its name — the shell title still reads
-       "Certificates & Transcripts" — but its body is the account area's
+       "Certificates & Transcript" — but its body is the account area's
        `TranscriptsPanel`, the course-history table, in place of the
        certificate cards. Off restores the cards. `CertificatesSection` is
        untouched; the choice is made at its call site in `PlatformShell`. */
     group: 'Navigation',
     label: 'Certificates page shows the transcripts',
     description:
-      'The Certificates & Transcripts page keeps its title but renders the Transcripts course-history table (the account area\u2019s Transcripts panel) as its body. Off, it shows the certificate cards as before.',
+      'The Certificates & Transcript page keeps its title but renders the Transcripts course-history table (the account area\u2019s Transcripts panel) as its body. Off, it shows the certificate cards as before.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -5164,9 +5164,9 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        draws. Chosen at BOTH call sites in `PlatformShell` — the nav row's
        `?section=certificates` and the profile dropdown's `?section=transcripts`. */
     group: 'Navigation',
-    label: 'Certificates & Transcripts — the PRD statuses',
+    label: 'Certificates & Transcript — the PRD statuses',
     description:
-      'The Certificates & Transcripts page to the PRD: the pre-licensing history with a certificate status on every row (Valid, Expired, Action Required, Voided, None Issued — an unregulated state reads Valid), the program linking to its course, Chi\u2019s sub-heading, and no search, filters or Download Transcript. Off draws the 2026-11-19 page.',
+      'The Certificates & Transcript page to the PRD: the pre-licensing history with a certificate status on every row (Valid, Expired, Action Required, Voided, None Issued — an unregulated state reads Valid), the program linking to its course, Chi\u2019s sub-heading, and no search, filters or Download Transcript. Off draws the 2026-11-19 page.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },

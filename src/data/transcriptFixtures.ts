@@ -471,7 +471,7 @@ export function certificateExpiryCue(row: TranscriptRecord, today: Date = FIXTUR
 }
 
 /**
- * THE STATUS AS THE CELL READS IT (2026-12-01) — the words the Certificates & Transcripts row shows, for a surface that
+ * THE STATUS AS THE CELL READS IT (2026-12-01) — the words the Certificates & Transcript row shows, for a surface that
  * prints them without the row's link and glyphs: the pre-licensing transcript print. The row's own `statusLabel` in
  * `TranscriptsPanelV2.tsx` says the same words; keep the two together.
  */

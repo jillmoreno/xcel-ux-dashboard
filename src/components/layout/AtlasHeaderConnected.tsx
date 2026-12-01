@@ -124,7 +124,7 @@ export function AtlasHeaderConnected({
         myCoursesLink,
         { label: 'Profile', icon: <User size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'profile'))) },
         { label: 'Notifications', icon: <Bell size={18} />, count: unread, onSelect: () => navigate(shell((n) => n.set('section', 'notifications'))) },
-        { label: 'Certificates & Transcripts', icon: <FileText size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
+        { label: 'Certificates & Transcript', icon: <FileText size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
         { label: 'My Purchases', icon: <Receipt size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'purchases'))) },
         { label: 'Logout', icon: <LogOut size={18} />, onSelect: () => {} },
       ]

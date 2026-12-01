@@ -1541,7 +1541,7 @@ function PlatformShellBody() {
               // "Certificates and Transcripts" since 2026-11-18 (Eric), to match its Quick Links row; written with an
               // ampersand since 2026-11-19 (Eric), here and on the Quick Links row alike — the heading and the path's
               // last crumb both read it.
-              title={active === 'certificates' ? 'Certificates & Transcripts' : SECTION_TITLES[active]}
+              title={active === 'certificates' ? 'Certificates & Transcript' : SECTION_TITLES[active]}
               onBack={() => handleSelect('dashboard')}
               /* THE MY ACCOUNT PAGES' PATH — "Home / My Account / Profile" on every width (2026-11-10, Eric; until then the
                  phone's alone, and through Profile: "Home / Profile / Transcripts"). My Account opens its first page, Profile. */
@@ -2989,7 +2989,7 @@ function AccountSection({
             <>
               {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's
                   left edge, as admin's titles do. */}
-              {/* Named as its row in the nav names it (2026-11-19, Eric) — Transcripts reads "Certificates & Transcripts". */}
+              {/* Named as its row in the nav names it (2026-11-19, Eric) — Transcripts reads "Certificates & Transcript". */}
               <h1 className="cre-compass-course-title" style={ACCOUNT_PAGE_TITLE}>
                 {PROFILE_NAV_ROWS.find((r) => r.id === active)?.label ?? SECTION_TITLES[active]}
               </h1>
@@ -3088,14 +3088,14 @@ const WIP_QUICK_LINKS_LIFTED: CSSProperties = { ...WIP_QUICK_LINKS, marginTop: -
    count and filter rail, and status tabs (2026-10-13, Eric's request), and
    takes Quick Links as a right rail at My Courses' width — the shell drops
    its left rail there (`wipCertificates`). The other versions keep all. */
-/* Certificates & Transcripts keeps its title (the shell's `<h1>`) but can
+/* Certificates & Transcript keeps its title (the shell's `<h1>`) but can
    render the Transcripts course-history table as its body —
    `atlas-certificates-transcripts-body`, on by default on this branch
    (2026-11-19, Eric). The flag is read here rather than inside
    `CertificatesSection` so that component is untouched.
 
    The page keeps ITS OWN left rail — the Quick Links card Certificates draws
-   (Home · My Courses · Certificates & Transcripts · State Licensing
+   (Home · My Courses · Certificates & Transcript · State Licensing
    Requirements), under the same conditions — and the table sits in the
    account pages' frame (`AccountSection`): the same max width, the same left
    column and gap, the same `.cre-atlas-account-body` scope. So the table is

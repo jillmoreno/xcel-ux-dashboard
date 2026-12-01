@@ -332,7 +332,7 @@ export function AtlasHeader({
                     Notifications
                   </AtlasHeaderMenuItem>
                   <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={<FileText size={18} />}>
-                    {/* "Certificates & Transcripts" since 2026-11-19 (Eric), the Quick Links row's name for the same table. */}
+                    {/* "Certificates & Transcript" since 2026-11-19 (Eric), the Quick Links row's name for the same table. */}
                     Certificates &amp; Transcripts
                   </AtlasHeaderMenuItem>
                   <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={<Receipt size={18} />}>

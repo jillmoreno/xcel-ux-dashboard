@@ -74,7 +74,7 @@ describe('the phone menu lists the desktop’s items (2026-12-01)', () => {
       'My Courses',
       'Profile',
       'Notifications',
-      'Certificates & Transcripts',
+      'Certificates & Transcript',
       'My Purchases',
       'Logout',
     ])

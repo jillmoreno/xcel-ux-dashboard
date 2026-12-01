@@ -10,12 +10,12 @@ import type { AccountSectionId } from './accountSections'
  *
  * What changes, against the reference screen (the account area's Notifications page: the page's name over the list, the
  * body beside it on the same ground):
- *   · THE TITLE IS THE PAGE'S — "Certificates & Transcripts", "Notifications" — the row that is current, not "My Account".
+ *   · THE TITLE IS THE PAGE'S — "Certificates & Transcript", "Notifications" — the row that is current, not "My Account".
  *     It is the page's <h1>; the body no longer draws one of its own.
  *   · NO RULE between the nav and the body, and no fill of the nav's own: one page on one ground, the list at its left.
  *   · The rows are the original's — `PROFILE_NAV_ROWS`, admin's `.cre-admin-side-row` — in the dropdown's order and labels.
  *
- * A little wider than the original's 248: "Certificates & Transcripts" at the serif H5 step wraps to two lines here.
+ * A little wider than the original's 248: "Certificates & Transcript" at the serif H5 step wraps to two lines here.
  */
 /* THE TITLE SITS WHERE MY COURSES' DOES (2026-12-01, Jillienne: the nav "should not be so far to the left, it should be
    placed more in line where the My Courses Title shows"). The section pages centre a 1172 column and put their title 33
@@ -49,7 +49,7 @@ export function AtlasProfileNavV2({
     <aside className="cre-profile-nav" style={{ ...(phone ? PHONE_COLUMN : COLUMN), ...style }} data-phone={phone || undefined}>
       <div style={phone ? PHONE_PINNED : PINNED}>
         {/* THE PATH CRUMB OVER THE TITLE (2026-12-01, Jillienne: "use the same style of breadcrumbs here in the profile
-            section too") — the section header's own: "Home / Certificates & Transcripts", Home a link at 600, the page you
+            section too") — the section header's own: "Home / Certificates & Transcript", Home a link at 600, the page you
             are on in the secondary ink. AtlasSectionPageHeader's crumb row, by value. */}
         {onHome ? (
           <nav aria-label="Breadcrumb" style={CRUMB_ROW}>
@@ -134,7 +134,7 @@ const CRUMB_SLASH: CSSProperties = { margin: '0 6px', color: 'var(--color-text-s
 const CRUMB_CURRENT: CSSProperties = { color: 'var(--color-text-secondary)', fontWeight: 400 }
 /* The account pages' title (PlatformShell's ACCOUNT_PAGE_TITLE): the serif H5, 32/34, 16 in on the rows' label line.
    TWO LINES TALL WHATEVER IT SAYS (2026-12-01, Jillienne: "do not have this jump up and down based on the length of the
-   page selected, have it be fixed in this spot") — "Certificates & Transcripts" wraps to two, "Profile" takes one, and the
+   page selected, have it be fixed in this spot") — "Certificates & Transcript" wraps to two, "Profile" takes one, and the
    list under them moved by a line between pages; the box holds the longer height, so the list sits where it sits. */
 const TITLE: CSSProperties = {
   margin: '0 0 0 16px',

@@ -14,7 +14,7 @@ import { FileCertificateRegular } from '@/icons'
  * Courses' leaves for xcelsolutions.com. And the copy is a DRAFT in Eric's cadence, handed back on the handoff with the
  * rest.
  *
- * Shown when the list is empty, and on the design bar's "Certificates & Transcripts — empty" toggle so it can be
+ * Shown when the list is empty, and on the design bar's "Certificates & Transcript — empty" toggle so it can be
  * reviewed without emptying the demo rows.
  */
 export function TranscriptsEmptyStateV2({ to }: { to: string }) {

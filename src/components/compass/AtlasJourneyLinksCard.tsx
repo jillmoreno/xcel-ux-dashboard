@@ -163,9 +163,9 @@ export function AtlasJourneyLinksCard({ onOpenStep, onOpenRequirements, style, w
         <SideLink icon={<BookRegular size={13} aria-hidden />} label="My Courses" count={coursesCount} active={here('courses')} onClick={() => go('courses', undefined, linksOff && !learningPagesLive)} />
         {/* 15% larger in WIP's card (2026-10-13, Eric's request): 15, not 13 —
             the wide certificate glyph read small beside the book.
-            "Certificates & Transcripts" since 2026-11-19 ("Certificates and Transcripts" from 2026-11-18,
+            "Certificates & Transcript" since 2026-11-19 ("Certificates and Transcripts" from 2026-11-18,
             "My Certificates" before; Eric). */}
-        <SideLink icon={<FileCertificateRegular size={withoutCoursePages ? 15 : 13} aria-hidden />} label="Certificates & Transcripts" active={here('certificates')} onClick={() => go('certificates', undefined, linksOff && !learningPagesLive)} />
+        <SideLink icon={<FileCertificateRegular size={withoutCoursePages ? 15 : 13} aria-hidden />} label="Certificates & Transcript" active={here('certificates')} onClick={() => go('certificates', undefined, linksOff && !learningPagesLive)} />
         {withoutCoursePages ? null : (
         <>
         <SideLink icon={<NotebookRegular size={13} aria-hidden />} label="Flashcards" active={here('course', 'flashcards')} onClick={() => go('course', { coursePage: 'flashcards' })} />
@@ -226,7 +226,7 @@ export function AtlasJourneyLinksCard({ onOpenStep, onOpenRequirements, style, w
 const ACCOUNT_CHILDREN: readonly { id: AccountSectionId; label: string }[] = [
   { id: 'profile', label: 'Profile' },
   { id: 'notifications', label: 'Notifications' },
-  { id: 'transcripts', label: 'Certificates & Transcripts' },
+  { id: 'transcripts', label: 'Certificates & Transcript' },
   { id: 'purchases', label: 'My Purchases' },
 ]
 const ACCOUNT_CHILD_INDENT = 18 + 8
@@ -402,7 +402,7 @@ function SideRow({ icon, label, count, active = false, onClick, expanded, contro
 
 /** THE QUICK LINKS RAIL'S WIDTH, ONE NUMBER FOR EVERY PAGE (2026-11-18, Eric: "allow the left links rail to expand
  *  horizontally enough to fit … adjust the left rail width on all pages not just the homepage"). The card is fit-content
- *  and measured 279.5 once "Certificates & Transcripts" and "State Licensing Requirements" came in — so Home's column,
+ *  and measured 279.5 once "Certificates & Transcript" and "State Licensing Requirements" came in — so Home's column,
  *  My Courses', Certificates' and the account pages' all take 280, and the card no longer spills 8 past its column.
  *  It was 234 (2026-10-14, sized to "Applying for a License"). */
 export const QUICK_LINKS_W = 280

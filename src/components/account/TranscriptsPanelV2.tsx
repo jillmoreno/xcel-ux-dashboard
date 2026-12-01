@@ -247,7 +247,8 @@ export function TranscriptsPanelV2() {
                   {twoColumns ? (
                     <>
                       <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...STATUS_COLUMN } : { ...HEADER_CELL, ...STATUS_COLUMN }}>
-                        Status
+                        {/* "Certificate Status" (2026-12-01, Jillienne, on the "Status" header) — the status is the certificate's, not the row's. */}
+                        Certificate Status
                       </th>
                       <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...LINK_COLUMN } : { ...HEADER_CELL, ...LINK_COLUMN }}>
                         Certificate
@@ -523,7 +524,7 @@ function CertificateSheetBody({
     ['Hours', String(hoursOf(row))],
     ['Completed', formatTranscriptDate(row.completedDate)],
     ['Final score', `${scoreOf(row)}%`],
-    [twoColumns ? 'Status' : 'Certificate', status === 'voided' && row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : withCue(statusLabel(status, until), row)],
+    [twoColumns ? 'Certificate Status' : 'Certificate', status === 'voided' && row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : withCue(statusLabel(status, until), row)],
     ...(twoColumns && status === 'none-issued' ? ([['Certificate', 'None Issued']] as [string, string][]) : []),
   ]
   const explanation =
