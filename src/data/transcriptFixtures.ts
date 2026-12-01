@@ -345,9 +345,11 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     licenseLine: 'Life',
     state: 'Ohio',
     hours: 20,
-    enrolledDate: '2025-12-01',
-    completedDate: '2026-01-15',
-    score: 88, // → Ready, valid till 7/14/2026 (180 days)
+    enrolledDate: '2025-10-20',
+    // Moved from 1/15/2026 on 2026-12-01 so the 180 days end inside the countdown's window on the fixture day: valid till
+    // 6/2/2026, "22 days left" on 5/11/2026 (the audit's eighth finding — short windows need a countdown).
+    completedDate: '2025-12-04',
+    score: 88, // → Ready, valid till 6/2/2026 (180 days), 22 days left
   },
   {
     id: 't-xcel-pl-ny-lah',
@@ -439,6 +441,35 @@ export function certificateStatus(row: TranscriptRecord, today: Date = FIXTURE_T
 
 /** The row's valid-until day, ISO — `null` for no expiry or an unregulated state. */
 /**
+ * THE COUNTDOWN'S WINDOW (2026-12-01, the audit's eighth finding — "Short windows need a countdown. Ohio is 180 days and
+ * Indiana six months … keep the absolute date and add a relative cue when the window is near"): the cue shows when the
+ * certificate is valid for this many days or fewer. ⚠ AN INVENTED FIGURE, on the handoff with the rest.
+ */
+export const EXPIRY_CUE_DAYS = 30
+
+/** Whole days from `today` to the valid-until day, for a Ready certificate with one; `null` otherwise. */
+export function certificateDaysLeft(row: TranscriptRecord, today: Date = FIXTURE_TODAY): number | null {
+  if (certificateStatus(row, today) !== 'ready') return null
+  const until = certificateValidUntilFor(row)
+  if (!until) return null
+  const [y, m, d] = until.split('-').map(Number)
+  const end = Date.UTC(y, m - 1, d)
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((end - start) / 86_400_000)
+}
+
+/**
+ * THE RELATIVE CUE beside the absolute date — "22 days left", "1 day left", "Expires today" — only inside the window;
+ * `null` otherwise, so a certificate with months to run says only its date.
+ */
+export function certificateExpiryCue(row: TranscriptRecord, today: Date = FIXTURE_TODAY): string | null {
+  const days = certificateDaysLeft(row, today)
+  if (days == null || days > EXPIRY_CUE_DAYS) return null
+  if (days <= 0) return 'Expires today'
+  return `${days} day${days === 1 ? '' : 's'} left`
+}
+
+/**
  * THE STATUS AS THE CELL READS IT (2026-12-01) — the words the Certificates & Transcripts row shows, for a surface that
  * prints them without the row's link and glyphs: the pre-licensing transcript print. The row's own `statusLabel` in
  * `TranscriptsPanelV2.tsx` says the same words; keep the two together.
@@ -447,8 +478,11 @@ export function certificateStatusLabel(row: TranscriptRecord, today: Date = FIXT
   const status = certificateStatus(row, today)
   const until = certificateValidUntilFor(row)
   switch (status) {
-    case 'ready':
-      return until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration'
+    case 'ready': {
+      if (!until) return 'No Expiration'
+      const cue = certificateExpiryCue(row, today)
+      return `Valid until ${formatTranscriptDate(until)}${cue ? ` · ${cue}` : ''}`
+    }
     case 'not-required':
       return 'Not required'
     case 'expired':

@@ -6,7 +6,7 @@ import {
   isRegulatedState,
   stateCertificateRule,
 } from '@/data/stateCertificateRules'
-import { certificateStatus, type TranscriptRecord } from '@/data/transcriptFixtures'
+import { EXPIRY_CUE_DAYS, certificateDaysLeft, certificateExpiryCue, certificateStatus, type TranscriptRecord } from '@/data/transcriptFixtures'
 
 /**
  * THE STATES' CERTIFICATE RULES (PRD §3a, Chi Wang) — the three edge cases the
@@ -95,5 +95,25 @@ describe('the status over time', () => {
 
   it('puts Voided first, whatever else is true', () => {
     expect(certificateStatus(row('Texas', '2015-01-01', { voided: true }), new Date(2040, 0, 1))).toBe('voided')
+  })
+})
+
+describe('the countdown (2026-12-01)', () => {
+  const r = row('Ohio', '2025-12-04') // valid till 2026-06-02
+  it('counts whole days to the valid-until day, and only for a Ready certificate with one', () => {
+    expect(certificateDaysLeft(r, new Date(2026, 4, 11))).toBe(22)
+    expect(certificateDaysLeft(r, new Date(2026, 5, 2))).toBe(0)
+    expect(certificateDaysLeft(r, new Date(2026, 5, 3))).toBeNull() // expired
+    expect(certificateDaysLeft(row('New York', '2025-12-04'), new Date(2026, 4, 11))).toBeNull() // never expires
+    expect(certificateDaysLeft(row('Texas', '2025-12-04'), new Date(2026, 4, 11))).toBeNull() // not required
+  })
+  it('shows the cue inside the window only — thirty days, not thirty-one — with the singular and the last day', () => {
+    expect(EXPIRY_CUE_DAYS).toBe(30)
+    expect(certificateExpiryCue(r, new Date(2026, 4, 11))).toBe('22 days left')
+    expect(certificateExpiryCue(r, new Date(2026, 4, 3))).toBe('30 days left')
+    expect(certificateExpiryCue(r, new Date(2026, 4, 2))).toBeNull() // 31 days: the date alone
+    expect(certificateExpiryCue(r, new Date(2026, 5, 1))).toBe('1 day left')
+    expect(certificateExpiryCue(r, new Date(2026, 5, 2))).toBe('Expires today')
+    expect(certificateExpiryCue(r, new Date(2026, 5, 3))).toBeNull()
   })
 })

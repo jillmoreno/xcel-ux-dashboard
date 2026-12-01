@@ -126,8 +126,8 @@ describe('the five certificate statuses (PRD §3b)', () => {
   it('derives from the fixture day, not the wall clock', () => {
     const ohLife = prelicensingTranscriptsFor('xcel').find((r) => r.id === 't-xcel-pl-oh-life')!
     expect(certificateStatus(ohLife, FIXTURE_TODAY)).toBe('ready')
-    // Pushed past 7/14/2026 it expires; the default argument is FIXTURE_TODAY.
-    expect(certificateStatus(ohLife, new Date(2026, 6, 15))).toBe('expired')
+    // Pushed past 6/2/2026 it expires; the default argument is FIXTURE_TODAY.
+    expect(certificateStatus(ohLife, new Date(2026, 5, 3))).toBe('expired')
     expect(certificateStatus(ohLife)).toBe(certificateStatus(ohLife, FIXTURE_TODAY))
   })
 })
@@ -223,6 +223,12 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     const oh = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
     expect(oh.querySelectorAll('td')[5].textContent).toBe('Expired 4/18/2026View Certificate')
     expect(oh.querySelectorAll('td')[5].querySelector('svg')).toBeTruthy() // Expired has its glyph now (the audit's fourth finding)
+    // The countdown (2026-12-01): Ohio Life's 180 days end 22 days after the fixture day, so the cue shows; Florida's four
+    // years do not, so its line is the date alone (asserted above).
+    const ohLife = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Life' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
+    expect(ohLife.querySelectorAll('td')[5].textContent).toBe('Valid until 6/2/2026 · 22 days leftView Certificate')
+    fireEvent.click(ohLife)
+    expect(within(screen.getByRole('dialog')).getByTestId('certificate-sheet-facts').textContent).toContain('CertificateValid until 6/2/2026 · 22 days left')
   })
 
   it('with the status-first control off, draws the 2026-11-30 cell — the link over the date, no status word on Ready', () => {

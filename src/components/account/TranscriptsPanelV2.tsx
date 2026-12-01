@@ -15,6 +15,7 @@ import { TranscriptsEmptyStateV2 } from './TranscriptsEmptyStateV2'
 import { useAtlasAccountPages } from './useAtlasAccountPages'
 import { ATLAS_FIRST_CELL, ATLAS_NAME_CELL, ATLAS_TABLE_CARD, ATLAS_TD, ATLAS_TH, ATLAS_THEAD } from './atlasAccountTableStyles'
 import {
+  certificateExpiryCue,
   certificateStatus,
   certificateValidUntilFor,
   formatTranscriptDate,
@@ -394,7 +395,7 @@ function CertificateSheetBody({
     ['Hours', String(hoursOf(row))],
     ['Completed', formatTranscriptDate(row.completedDate)],
     ['Final score', `${scoreOf(row)}%`],
-    ['Certificate', status === 'voided' && row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : statusLabel(status, until)],
+    ['Certificate', status === 'voided' && row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : withCue(statusLabel(status, until), row)],
   ]
   const explanation =
     status === 'ready'
@@ -552,6 +553,11 @@ function termWords(term: CertificateTerm): string {
   const unit = term.unit === 'years' ? 'year' : term.unit === 'months' ? 'month' : 'day'
   return `${term.n} ${unit}${term.n === 1 ? '' : 's'}`
 }
+/** The label with the countdown's cue after it, inside the window; the label alone otherwise. */
+function withCue(label: string, row: TranscriptRecord): string {
+  const cue = certificateExpiryCue(row)
+  return cue ? `${label} · ${cue}` : label
+}
 /** The status as the row and the sheet's fact list say it. */
 function statusLabel(status: ReturnType<typeof certificateStatus>, until: string | null): string {
   switch (status) {
@@ -643,7 +649,9 @@ function CertificateCell({
       case 'ready':
         return (
           <span style={CELL_STACK}>
-            {lead(CircleCheckRegular, until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration')}
+            {/* THE COUNTDOWN (2026-12-01, the audit's eighth finding): the absolute date, and "· 22 days left" beside it only
+                inside the last EXPIRY_CUE_DAYS — Ohio's 180 days and Indiana's six months are the windows that need it. */}
+            {lead(CircleCheckRegular, withCue(until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration', row))}
             {viewLink(LINK_UNDER)}
           </span>
         )
