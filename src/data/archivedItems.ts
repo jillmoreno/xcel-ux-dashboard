@@ -141,6 +141,19 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
       'Turn `transcripts-certificate-statuses` off (`src/context/FeatureFlagContext.tsx`) to draw `src/components/account/TranscriptsPanel.tsx` again, search, filters and Download Transcript included. To carry one of them onto the PRD page, lift its block from that file into `src/components/account/TranscriptsPanelV2.tsx`; the data helpers it needs are still exported from `src/data/transcriptFixtures.ts`.',
   },
   {
+    id: 'transcripts-row-inline-actions',
+    name: 'Certificates & Transcripts — the inline row (the actions in the Certificate cell)',
+    what: 'The 2026-11-25 transcript row on the PRD page: no sheet, the row not a target, and the Certificate cell carrying the actions — the certificate icon as a Download button beside "Valid until 7/14/2026", "Expired 4/18/2026 · Retake the course to sit the exam", "Add your home address to release the certificate" as a text action, "Voided" alone. From 2026-11-30 the design bar’s "Certificates & Transcripts — rows" control offered it as a third choice, "Actions in the row", beside the sheet and the sheet with the certificate.',
+    location:
+      'Whole in git: `git show 105dd2bb:src/components/account/TranscriptsPanelV2.tsx` — the `rowSheet` conditionals on the row and the `statusOnly` branch of `CertificateCell` (its `download` button and the `switch` after it), with the styles `RECORD_BUTTON`, `TEXT_ACTION`, `SEMI` and `SECONDARY`. The flag’s third variant, `inline` ("Actions in the row"), in `src/context/FeatureFlagContext.tsx` at the same commit; the two tests under `INLINE` in `src/test/TranscriptsV2.test.tsx`.',
+    flag: 'transcripts-row-sheet, variant inline — the variant is gone; the flag stays with sheet and certificate.',
+    dateRemoved: '2026-12-01',
+    reason:
+      'Jillienne, on the design bar’s "Actions in the row" button: "remove this option". The sheet had been the default since 2026-11-30 and every decision since — the status-only cell, the one primary button, the View Certificate link over its date, the action boxes — was made on the sheet; the inline row was a comparison that no longer had anything to be compared against.',
+    restoreNote:
+      'Put the `inline` variant ("Actions in the row") back on `transcripts-row-sheet` in `src/context/FeatureFlagContext.tsx`, then in `src/components/account/TranscriptsPanelV2.tsx` restore `rowSheet` and the conditionals it drove on the row, the chevron column and the `Sheet`, and give `CertificateCell` back its `statusOnly` prop with the `download` button and the status `switch` from `git show 105dd2bb:src/components/account/TranscriptsPanelV2.tsx`. ⚠ That cell predates View Certificate, the toast and None Issued: its Ready and Expired arms draw the download button, not the link, and it has no `none-issued` case — add one or the switch falls through to nothing. The two `INLINE` tests in `src/test/TranscriptsV2.test.tsx` at the same commit pin the rest.',
+  },
+  {
     id: 'transcripts-not-official-disclaimer',
     name: 'Certificates & Transcripts — the "not official" disclaimer',
     what: 'The paragraph that led the 2026-11-19 page, verbatim: "Transcripts are not \u201cofficial\u201d and shouldn\u2019t be used in place of signed course completion certificates. If you have completed courses that are not showing, try printing them individually to see if you need to submit any required documents, affidavits, etc." (Figma 2009:28298; "official" in SemiBold.) Chi\u2019s sub-heading stands in its place: "See how you did in every program you\u2019ve completed, and download the certificates you need for your state exam or license."',

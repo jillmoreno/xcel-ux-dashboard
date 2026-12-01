@@ -84,7 +84,6 @@ export function TranscriptsPanelV2() {
   /* THE EMPTY STATE ON A TOGGLE (2026-12-01, Jillienne) — the design bar shows the page as a new learner sees it, without
      emptying the demo rows. */
   const forceEmpty = useFeatureFlag('transcripts-empty-state').enabled
-  const rowSheet = rowMode !== 'inline'
   // The sheet with a rendering of the certificate above the facts (2026-11-30, the third choice) — to compare.
   const showCertificate = rowMode === 'certificate'
   const [openId, setOpenId] = useState<string | null>(null)
@@ -202,37 +201,33 @@ export function TranscriptsPanelV2() {
                   </th>
                   {/* The chevron column has no label — it is an affordance, and a header over it would imply something
                       sortable (the ledger's own note). */}
-                  {rowSheet ? (
-                    <th scope="col" style={{ ...(atlasFrame ? ATLAS_TH : HEADER_CELL), paddingLeft: 0, paddingRight: LAST_CELL_PAD }}>
-                      <span className="cre-sr-only">Open details</span>
-                    </th>
-                  ) : null}
+                  <th scope="col" style={{ ...(atlasFrame ? ATLAS_TH : HEADER_CELL), paddingLeft: 0, paddingRight: LAST_CELL_PAD }}>
+                    <span className="cre-sr-only">Open details</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => {
                   const open = () => setOpenId(row.id)
                   return (
-                  /* ON SHEET, THE ROW IS THE TARGET — the ledger's `.cre-gift-table-row` (its wash, accent and focus ring),
-                     focusable, Enter and Space open it. No `role="button"`: that would override the <tr>'s row role and
-                     break table navigation for a screen reader (the ledger's reasoning). */
+                  /* THE ROW IS THE TARGET — the ledger's `.cre-gift-table-row` (its wash, accent and focus ring), focusable,
+                     Enter and Space open it. No `role="button"`: that would override the <tr>'s row role and break table
+                     navigation for a screen reader (the ledger's reasoning). The inline row — the actions in the cell, no
+                     sheet — was the design bar's third choice until 2026-12-01 (Jillienne: "remove this option"); Archive
+                     row `transcripts-row-inline-actions`. */
                   <tr
                     key={row.id}
                     data-certificate-status={certificateStatus(row)}
-                    className={rowSheet ? 'cre-gift-table-row' : undefined}
-                    tabIndex={rowSheet ? 0 : undefined}
-                    aria-haspopup={rowSheet ? 'dialog' : undefined}
-                    onClick={rowSheet ? open : undefined}
-                    onKeyDown={
-                      rowSheet
-                        ? (e: KeyboardEvent<HTMLTableRowElement>) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault()
-                              open()
-                            }
-                          }
-                        : undefined
-                    }
+                    className="cre-gift-table-row"
+                    tabIndex={0}
+                    aria-haspopup="dialog"
+                    onClick={open}
+                    onKeyDown={(e: KeyboardEvent<HTMLTableRowElement>) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        open()
+                      }
+                    }}
                   >
                     {/* THE PROGRAM OPENS THE COURSE (PRD §3a field 1). `/courses/:id` is the nearest route to "Learner Home"
                         this prototype has — see the handoff. A row with no course in the library is text, not a dead link.
@@ -267,13 +262,11 @@ export function TranscriptsPanelV2() {
                       <span style={SCORE_UNDER_LABEL}>{scoreOf(row)}%</span>
                     </td>
                     <td style={{ ...cell, ...fit(COLUMNS.length) }}>
-                      <CertificateCell row={row} statusOnly={rowSheet} onView={() => setViewed(true)} />
+                      <CertificateCell row={row} onView={() => setViewed(true)} />
                     </td>
-                    {rowSheet ? (
-                      <td style={{ ...cell, paddingLeft: 0, paddingRight: LAST_CELL_PAD, textAlign: 'right' }}>
-                        <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)' }} />
-                      </td>
-                    ) : null}
+                    <td style={{ ...cell, paddingLeft: 0, paddingRight: LAST_CELL_PAD, textAlign: 'right' }}>
+                      <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)' }} />
+                    </td>
                   </tr>
                   )
                 })}
@@ -287,8 +280,7 @@ export function TranscriptsPanelV2() {
       <Toast open={viewed} onClose={() => setViewed(false)} tone="success" title="Certificate opened in a new tab">
         Your certificate opens as a PDF in a new tab. Save or print it from there.
       </Toast>
-      {rowSheet ? (
-        <Sheet open={openRow != null} onClose={() => setOpenId(null)} title={openRow?.title ?? 'Certificate'}>
+      <Sheet open={openRow != null} onClose={() => setOpenId(null)} title={openRow?.title ?? 'Certificate'}>
           {openRow && (
             <CertificateSheetBody
               row={openRow}
@@ -300,7 +292,6 @@ export function TranscriptsPanelV2() {
             />
           )}
         </Sheet>
-      ) : null}
     </div>
   )
 }
@@ -559,26 +550,25 @@ function FileXmarkGlyph() {
 }
 
 /**
- * THE CERTIFICATE CELL, BY STATUS (PRD §3b). The icon is the download — the certificate PDF itself — where there is one
- * to download: Ready, and Expired too (she can still keep it for her records). ⚠ NOT WIRED: there is no certificate
- * document in this repo (`certificatePdfUrl`'s own TODO(data)); the button is labelled so it reads as the action it will
- * be. Valid until sits inside the cell, after the icon, as Eric drew it (2026-11-19) — not §3a's separate column.
+ * THE CERTIFICATE CELL, BY STATUS (PRD §3b) — the status only (2026-11-30, Jillienne: "Sheet carries every action, row =
+ * status only"): the word and its date, the icon as a glyph where there is a document, no control in the cell beyond the
+ * View Certificate link — the sheet carries the actions and the sentence, and nothing competes with the row's click.
+ * Valid until sits inside the cell under the link, not in §3a's separate column.
+ *
+ * The 2026-11-25 cell — the download icon as a button, "Valid until" beside it, "Add your home address" as a text action,
+ * " · Retake the course to sit the exam" after Expired — was the design bar's Inline choice until 2026-12-01 (Jillienne:
+ * "remove this option"); Archive row `transcripts-row-inline-actions` says where it is.
  */
 function CertificateCell({
   row,
-  statusOnly = false,
   onView,
 }: {
   row: TranscriptRecord
-  statusOnly?: boolean
   /** The View Certificate link was followed — the panel shows its toast. */
   onView?: () => void
 }) {
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
-  /* STATUS ONLY, on the Sheet row (2026-11-30): the word and its date, the icon as a glyph where there is a document, no
-     control in the cell — the sheet carries the actions and the sentence, and nothing competes with the row's click. */
-  if (statusOnly) {
     /* VIEW CERTIFICATE, where there is one (2026-11-30, Jillienne: "This should be a View Certificate link style.
        clicking it will open up the pdf view of the certificate. The Valid until line will be a subtext underneath the
        link. smaller text."). The link opens the certificate's print view in a new tab — `/print/certificate/:id`, the
@@ -644,73 +634,6 @@ function CertificateCell({
       )
     }
     return <span>{statusLabel(status, until)}</span>
-  }
-  const download = (
-    <button
-      type="button"
-      aria-label={`Download certificate — ${row.title}`}
-      title="Download certificate"
-      style={{ ...RECORD_BUTTON, marginRight: 8, position: 'relative', top: -2.5 }}
-    >
-      <FileCertificateRegular size={16} aria-hidden />
-    </button>
-  )
-  switch (status) {
-    case 'ready':
-      return (
-        <>
-          {download}
-          <span>{until ? <>Valid until <strong style={SEMI}>{formatTranscriptDate(until)}</strong></> : 'No Expiration'}</span>
-        </>
-      )
-    case 'expired':
-      return (
-        <>
-          {download}
-          <span>
-            <strong style={SEMI}>Expired {until ? formatTranscriptDate(until) : ''}</strong>
-            <span style={SECONDARY}> · Retake the course to sit the exam</span>
-          </span>
-        </>
-      )
-    case 'not-required':
-      /* An unregulated state: the certificate of completion, which never lapses — the state does not ask for it, but she
-         has it (2026-11-30). "Not required · {state} doesn’t require one — this row is your record" before that day. */
-      return (
-        <>
-          {download}
-          <span>No Expiration</span>
-        </>
-      )
-    case 'address-required':
-      /* ⚠ THE ADDRESS STEP HAS NO ROUTE of its own in this prototype — it is collected in the affidavit flow after the
-         exam (Afsana's; `affidavitForms.ts`), which Home opens as a modal on `?affidavit=1`. Drawn as a button that
-         opens nothing until that route exists; an open question on the handoff. */
-      return (
-        <span>
-          <button type="button" style={TEXT_ACTION} data-testid="transcript-add-address">
-            Add your home address
-          </button>
-          <span style={SECONDARY}> to release the certificate</span>
-        </span>
-      )
-    case 'voided':
-      /* DRAFT COPY — the PRD does not define what voids a certificate (§3c's proctor case removes the row entirely, so it
-         is not that). The treatment only; the trigger and the wording are an open question on the handoff, Jill's. */
-      return (
-        <span style={SECONDARY}>
-          <strong style={{ ...SEMI, color: 'var(--color-text-primary)' }}>Voided</strong>
-        </span>
-      )
-    case 'none-issued':
-      /* DRAFT, likewise (2026-12-01): no certificate was issued; what leads here is undefined. */
-      return (
-        <span style={STATUS_LINE}>
-          <FileXmarkGlyph />
-          None Issued
-        </span>
-      )
-  }
 }
 
 /** The licence line (PRD §3a field 3), falling back to the profession the CE rows carry. */
@@ -787,24 +710,6 @@ const countStyle: CSSProperties = {
 /* The program as a link: the name's own SemiBold, in the page-button blue so it reads as something to press, no underline
    — the row keeps the 2026-11-19 row's shape. */
 const PROGRAM_LINK: CSSProperties = { color: 'var(--color-primary-500)', textDecoration: 'none', fontWeight: 600 }
-const RECORD_BUTTON: CSSProperties = {
-  display: 'inline-flex',
-  verticalAlign: 'middle',
-  padding: 0,
-  border: 'none',
-  background: 'none',
-  cursor: 'pointer',
-  color: 'var(--color-primary-500)',
-}
-const TEXT_ACTION: CSSProperties = {
-  ...RECORD_BUTTON,
-  display: 'inline',
-  font: 'inherit',
-  fontWeight: 600,
-  verticalAlign: 'baseline',
-}
-const SEMI: CSSProperties = { fontWeight: 600 }
-const SECONDARY: CSSProperties = { color: 'var(--color-text-secondary)' }
 /* The Sheet row's certificate cell: the link over its date, 2 apart. The link in Home's text links' type — Exam
    Information, Applying for a License: 13/18 SemiBold in the page-button blue — with the certificate glyph before it; the
    date at 11/16 in the secondary ink. */

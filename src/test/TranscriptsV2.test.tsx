@@ -38,8 +38,6 @@ function renderSection(query = 'section=certificates') {
 }
 
 const SUBHEADING = 'See how you did in every program you’ve completed, and download the certificates you need for your state exam or license.'
-/* The row's own actions (2026-11-25) — behind the design bar's row control since 2026-11-30, whose default is the sheet. */
-const INLINE = 'ff=transcripts-row-sheet:inline'
 const bodyRows = () => [...document.querySelectorAll<HTMLTableRowElement>('tbody tr')]
 const rowFor = (title: string, state: string) =>
   bodyRows().find((r) => r.querySelector('th')?.textContent === title && [...r.querySelectorAll('td')].some((td) => td.textContent === state))!
@@ -116,39 +114,6 @@ describe('the five certificate statuses (PRD §3b)', () => {
   it('covers every status at least once in the demo rows', () => {
     const statuses = new Set(prelicensingTranscriptsFor('xcel').map((r) => certificateStatus(r)))
     expect([...statuses].sort()).toEqual(['address-required', 'expired', 'none-issued', 'not-required', 'ready', 'voided'])
-  })
-
-  it('draws each status in the Certificate cell, with its action, on the Inline row', () => {
-    renderSection(`section=certificates&${INLINE}`)
-    // Ready, with an expiry — Florida's four years from 10/4/2024.
-    const fl = rowFor('Life & Health Pre-License Course', 'Florida')
-    expect(fl.getAttribute('data-certificate-status')).toBe('ready')
-    expect(fl.textContent).toContain('Valid until 10/4/2028')
-    expect(within(fl).getByRole('button', { name: /Download certificate/ })).toBeTruthy()
-    // Ready, no expiry — New York.
-    const ny = rowFor('Life, Accident & Health Pre-License Course', 'New York')
-    expect(ny.getAttribute('data-certificate-status')).toBe('ready')
-    expect(ny.textContent).toContain('No Expiration')
-    // Expired — Ohio Health, 180 days from 10/20/2025 is 4/18/2026, before the fixture's 5/11/2026. Still downloadable.
-    const ohHealth = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
-    expect(ohHealth.getAttribute('data-certificate-status')).toBe('expired')
-    expect(ohHealth.textContent).toContain('Expired 4/18/2026')
-    expect(ohHealth.textContent).toContain('Retake the course to sit the exam')
-    expect(within(ohHealth).getByRole('button', { name: /Download certificate/ })).toBeTruthy()
-    // Not required — Texas is unregulated; the certificate of completion, which never lapses (2026-11-30).
-    const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
-    expect(tx.getAttribute('data-certificate-status')).toBe('not-required')
-    expect(tx.textContent).toContain('No Expiration')
-    expect(tx.textContent).not.toContain('Not required')
-    expect(within(tx).getByRole('button', { name: /Download certificate/ })).toBeTruthy()
-    // Address required — Georgia, no home address on file.
-    const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
-    expect(ga.getAttribute('data-certificate-status')).toBe('address-required')
-    expect(within(ga).getByTestId('transcript-add-address').textContent).toBe('Add your home address')
-    // Voided — the demo switch; the treatment only.
-    const voided = rowFor('Property & Casualty Pre-License Course', 'Florida')
-    expect(voided.getAttribute('data-certificate-status')).toBe('voided')
-    expect(voided.textContent).toContain('Voided')
   })
 
   it('is the Ohio pair — one course, two licence lines, two rows, two completion dates (PRD §3a field 3)', () => {
@@ -317,15 +282,6 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('on Inline, draws no sheet, no chevron, and the row is not a target', () => {
-    renderSection(`section=certificates&${INLINE}`)
-    const row = rowFor('Life & Health Pre-License Course', 'Florida')
-    expect(row.className).not.toContain('cre-gift-table-row')
-    expect(row.getAttribute('tabindex')).toBeNull()
-    expect(screen.queryByText('Open details')).toBeNull()
-    fireEvent.click(row)
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
 })
 
 describe('the sheet with the certificate (2026-11-30) — the third choice', () => {

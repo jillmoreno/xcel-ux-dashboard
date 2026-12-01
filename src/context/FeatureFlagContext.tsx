@@ -4985,18 +4985,18 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        Look at the my purchases table, and mirror this table to follow the same hover ui/ux"). The My Purchases ledger's
        pattern on the PRD page: the whole row the target, its hover wash and left accent, a trailing chevron, a right sheet
        with the record's facts and the status's one action; the program's course link moves into the sheet (her call,
-       2026-11-30: "Move into the sheet"). Inline: the row as before — the program a link, the actions in the Certificate
-       cell. A design-bar control so the two can be compared. */
+       2026-11-30: "Move into the sheet"). A design-bar control: the plain sheet, or the sheet with the certificate rendered
+       above the facts. ⚠ THE INLINE ROW IS RETIRED (2026-12-01, Jillienne: "remove this option") — the 2026-11-25 row
+       with the actions in the Certificate cell; Archive row `transcripts-row-inline-actions`. */
     group: 'Widgets',
     label: 'Certificates & Transcripts — rows',
     description:
-      'Sheet (default): a transcript row opens a right-hand sheet, as a My Purchases order does \u2014 the row is the target, with the ledger\u2019s hover and chevron; the certificate\u2019s action and the course link live in the sheet. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt. Inline: the program is a link and the actions sit in the Certificate cell.',
+      'Sheet (default): a transcript row opens a right-hand sheet, as a My Purchases order does \u2014 the row is the target, with the ledger\u2019s hover and chevron; the certificate\u2019s action and the course link live in the sheet. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt.',
     defaultEnabled: true,
     defaultVariant: 'sheet',
     variants: [
       { value: 'sheet', label: 'Open a sheet' },
       { value: 'certificate', label: 'Sheet with the certificate' },
-      { value: 'inline', label: 'Actions in the row' },
     ],
     surface: 'design',
     page: 'dashboard-rebrand',
