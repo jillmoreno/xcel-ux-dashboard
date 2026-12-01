@@ -2969,11 +2969,16 @@ function AccountSection({
       /* At least as tall as the shell's content row — its own floor, `calc(100vh - 64px)` (2026-11-19, Eric: the nav's right
          rule "always goes full browser depth"). Without it a short page — My Purchases' four orders — ended the column, and
          its rule, halfway down the window. */
+      /* With the nav titled by the page (2026-12-01) the frame still runs edge to edge — the body needs the width for the
+         transcript table — and the NAV carries the alignment: its left inset is computed so its title starts where the
+         section header puts My Courses' title (AtlasProfileNavV2's PINNED). */
       <div style={{ display: 'flex', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)' }}>
         {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
         {/* With the nav titled by the page (2026-11-30) the body starts level with that title — the nav's 32 — and draws
             no title of its own. */}
-        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: navPageTitle ? '34px 40px 140px 24px' : '32px 40px 140px' }}>
+        {/* 16 on the right with the titled nav (2026-12-01; 40 before): the nav's inset follows the window and the transcript
+            table needs the width it leaves. */}
+        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: navPageTitle ? '34px 16px 140px 24px' : '32px 40px 140px' }}>
           {navPageTitle ? null : (
             <>
               {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's

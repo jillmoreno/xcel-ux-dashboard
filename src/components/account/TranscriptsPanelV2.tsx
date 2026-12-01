@@ -708,22 +708,22 @@ const COLUMNS: { key: SortKey; label: string; cellStyle?: CSSProperties }[] = [
   { key: 'score', label: 'Final Score', cellStyle: { textAlign: 'right' } },
 ]
 
-/* 24 BETWEEN COLUMNS on this page (the 2026-11-19 page keeps its 40): beside the account nav the body is a thousand wide,
-   and the seven columns with their 40s and the Certificate cell's sentences ran past it. Every column still sizes to its
-   widest content and keeps the gap after it. Program wraps at COURSE_NAME_W. The last column ends the table with the
-   first cell's 20.
+/* 16 BETWEEN COLUMNS on this page (the 2026-11-19 page keeps its 40; 24, then 20, here until 2026-12-01): beside the
+   account nav, whose inset now follows the window, the body is about 950 wide at 1352, and the seven columns with their
+   gaps and the Certificate cell's sentences have to fit it. Every column still sizes to its widest content and keeps the gap after it. Program wraps at
+   COURSE_NAME_W. The last column ends the table with the first cell's 20.
    ⚠ THE CERTIFICATE CELL WRAPS (2026-11-25): its statuses carry a sentence ("Not required · Texas doesn’t require one —
    this row is your record"), and set nowrap like the other narrow columns it took the page's width from Program, which
    folded to one word a line. Capped at CERT_CELL_W and allowed to wrap, it gives way instead. */
-const COLUMN_GAP = 24
-const COURSE_NAME_W = 240
+const COLUMN_GAP = 16
+const COURSE_NAME_W = 220 // 240 until 2026-12-01, when the nav's inset took its share of the width
 const CERT_CELL_W = 300
 const LAST_CELL_PAD = 20
 /* …and never under CERT_CELL_MIN, and Program never under its 260: both are floors, because the auto table layout shares
    width by the columns' longest content, and the Certificate cell's sentences out-measure every program name — left to
    itself the browser gave Program 130 and a word a line. With both floors the two hold their room, and the Certificate
    cell grows into the rest up to CERT_CELL_W. */
-const CERT_CELL_MIN = 200
+const CERT_CELL_MIN = 190
 function fit(i: number): CSSProperties {
   if (i === 0) return { width: COURSE_NAME_W, minWidth: COURSE_NAME_W, paddingRight: COLUMN_GAP }
   const last = i === COLUMNS.length

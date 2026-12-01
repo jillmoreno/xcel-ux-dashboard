@@ -17,7 +17,13 @@ import type { AccountSectionId } from './accountSections'
  *
  * A little wider than the original's 248: "Certificates & Transcripts" at the serif H5 step wraps to two lines here.
  */
-export const PROFILE_NAV_V2_W = 264
+/* THE TITLE SITS WHERE MY COURSES' DOES (2026-12-01, Jillienne: the nav "should not be so far to the left, it should be
+   placed more in line where the My Courses Title shows"). The section pages centre a 1172 column and put their title 33
+   in from the window's half-margin — measured: 123 at a 1352 window, 44 at 1100 where the column is pinned left — so the
+   nav's left inset is that distance less the title's own 16, never under 28. The column is that inset plus 256 for the
+   list; the frame behind it still runs edge to edge, so the body keeps the rest of the width for the transcript table. */
+const NAV_INSET = 'max(28px, calc((100vw - 1172px) / 2 + 17px))'
+export const PROFILE_NAV_V2_W = `calc(${NAV_INSET} + 256px)`
 
 export function AtlasProfileNavV2({
   active,
@@ -71,6 +77,7 @@ const PINNED: CSSProperties = {
   flexDirection: 'column',
   gap: 20,
   padding: '32px 16px 24px',
+  paddingLeft: NAV_INSET,
 }
 /* The account pages' title (PlatformShell's ACCOUNT_PAGE_TITLE): the serif H5, 32/34, 16 in on the rows' label line. */
 const TITLE: CSSProperties = {
