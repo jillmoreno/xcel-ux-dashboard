@@ -56,6 +56,10 @@ describe('the nav titled by the page', () => {
     expect(nav().contains(title)).toBe(true)
     expect(screen.getAllByRole('heading', { level: 1, name: 'Certificates & Transcripts' }).length).toBe(1)
     expect(screen.queryByText('My Account')).toBeNull()
+    // The section pages' path crumb over the title (2026-12-01): Home, then the page you are on.
+    const crumb = within(nav()).getByRole('navigation', { name: 'Breadcrumb' })
+    expect(crumb.textContent?.replace(/\s+/g, '')).toBe('Home/Certificates&Transcripts')
+    expect(within(crumb).getByRole('button', { name: 'Home' })).toBeTruthy()
   })
 
   it('names each page as the dropdown does', () => {

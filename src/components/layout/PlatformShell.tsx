@@ -2973,12 +2973,12 @@ function AccountSection({
          transcript table — and the NAV carries the alignment: its left inset is computed so its title starts where the
          section header puts My Courses' title (AtlasProfileNavV2's PINNED). */
       <div style={{ display: 'flex', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)' }}>
-        {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
+        {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} onHome={onHome} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
         {/* With the nav titled by the page (2026-11-30) the body starts level with that title — the nav's 32 — and draws
             no title of its own. */}
         {/* 16 on the right with the titled nav (2026-12-01; 40 before): the nav's inset follows the window and the transcript
             table needs the width it leaves. */}
-        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: navPageTitle ? '34px 16px 140px 24px' : '32px 40px 140px' }}>
+        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: navPageTitle ? '48px 16px 140px 24px' : '32px 40px 140px' }}>
           {navPageTitle ? null : (
             <>
               {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's

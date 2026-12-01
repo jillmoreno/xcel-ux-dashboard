@@ -30,6 +30,12 @@ const feature: PrototypeFeature = {
   accent: 'blue',
   icon: 'grid',
   brands: ['xcel'],
+  links: [
+    {
+      url: 'https://feat-transcripts-certificate-statuses--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&section=transcripts&version=jill-atlas-main',
+      label: 'Design — the branch build this handoff describes',
+    },
+  ],
   blurb:
     'The Certificates & Transcripts page to the PRD: the pre-licensing history with a certificate status on every row, the program linking to its course, one empty state, expiry from each state’s own rule, and Chi’s sub-heading in place of the disclaimer.',
   tileBlurb:
@@ -56,7 +62,7 @@ const feature: PrototypeFeature = {
     { id: 'atlas-certificates-transcripts-body', label: 'Certificates page shows the transcripts', note: 'On since 2026-11-19: the Certificates & Transcripts row renders the transcript table as its body. Off restores the certificate cards, and this handoff’s page is then only under the profile dropdown’s Transcripts.' },
     { id: 'transcripts-row-sheet', label: 'Certificates & Transcripts — rows', note: 'A design-bar control (2026-11-30). Sheet, the default: a row opens a right-hand sheet as a My Purchases order does — the row is the target, the Certificate cell shows the status only, and the sheet carries the record’s facts, the status in a sentence, its action and the course link. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt. Inline: the row as of 2026-11-25 — the program a link, the actions in the cell. Kept so the three can be compared.' },
     { id: 'atlas-header-nav-borderless', label: 'Top nav: pills without an outline', note: 'On (2026-12-01): Home and My Courses in the header draw without their 1px outline; icon, label, hover tint and the current page’s fill stay. Off: the outlined pills of 2026-11-19. A header change made while this page was in review, kept on its own control.' },
-    { id: 'atlas-account-nav-page-title', label: 'Profile pages: nav titled by the page', note: 'On (2026-11-30): under the profile dropdown’s address the left nav is headed by the page’s own name — "Certificates & Transcripts" — with no rule beside it and no title in the body. Off: "My Account" over the rows, a rule, and the title in the body. Every page the dropdown reaches shares this nav. Its title starts where the section header puts My Courses’ title — the nav’s left inset follows the window so the two line up (2026-12-01).' },
+    { id: 'atlas-account-nav-page-title', label: 'Profile pages: nav titled by the page', note: 'On (2026-11-30): under the profile dropdown’s address the left nav is headed by the page’s own name — "Certificates & Transcripts" — with no rule beside it and no title in the body. Off: "My Account" over the rows, a rule, and the title in the body. Every page the dropdown reaches shares this nav. Its title starts where the section header puts My Courses’ title — the nav’s left inset follows the window so the two line up — and the section pages’ path crumb, "Home / Certificates & Transcripts", sits over it (2026-12-01).' },
   ],
   devHandoff: {
     flagsNote:

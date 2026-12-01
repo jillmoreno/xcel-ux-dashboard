@@ -28,20 +28,36 @@ export const PROFILE_NAV_V2_W = `calc(${NAV_INSET} + 256px)`
 export function AtlasProfileNavV2({
   active,
   onSelect,
+  onHome,
   style,
 }: {
   active: AccountSectionId
   onSelect: (id: AccountSectionId) => void
+  /** Home — the crumb's first step (2026-12-01). */
+  onHome?: () => void
   style?: CSSProperties
 }) {
   const current = PROFILE_NAV_ROWS.find((r) => r.id === active)
+  const label = current?.label ?? 'My Account'
   return (
     /* The column stretches with the page; the title and the list pin under the header as the original's do. */
     <aside className="cre-profile-nav" style={{ ...COLUMN, ...style }}>
       <div style={PINNED}>
+        {/* THE PATH CRUMB OVER THE TITLE (2026-12-01, Jillienne: "use the same style of breadcrumbs here in the profile
+            section too") — the section header's own: "Home / Certificates & Transcripts", Home a link at 600, the page you
+            are on in the secondary ink. AtlasSectionPageHeader's crumb row, by value. */}
+        {onHome ? (
+          <nav aria-label="Breadcrumb" style={CRUMB_ROW}>
+            <button type="button" onClick={onHome} data-cta-id="nav.back-home" className="cre-crumb-link cre-cta-ink" style={CRUMB_BUTTON}>
+              Home
+            </button>
+            <span aria-hidden style={CRUMB_SLASH}>/</span>
+            <span aria-current="page" style={CRUMB_CURRENT}>{label}</span>
+          </nav>
+        ) : null}
         {/* The page's own title, in the account pages' title style (the body drew it, 2026-11-19); here it heads the list. */}
         <h1 className="cre-compass-course-title" style={TITLE} data-testid="account-nav-title">
-          {current?.label ?? 'My Account'}
+          {label}
         </h1>
         <nav aria-label="My Account" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {PROFILE_NAV_ROWS.map(({ id, label, icon }) => (
@@ -76,9 +92,36 @@ const PINNED: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   gap: 20,
-  padding: '32px 16px 24px',
+  /* 24 on top, as the section header's crumb sits 24 under the header (32 before the crumb, 2026-12-01). */
+  padding: '24px 16px 24px',
   paddingLeft: NAV_INSET,
 }
+/* The section header's crumb row, button, slash and current page (AtlasSectionPageHeader), by value — 16 in, on the title's
+   line, and 6 over the title in place of the column's 20. */
+const CRUMB_ROW: CSSProperties = {
+  margin: '0 0 -14px 16px',
+  display: 'flex',
+  alignItems: 'center',
+  minHeight: '16.5px',
+  fontFamily: 'var(--font-body)',
+  fontSize: 13,
+  lineHeight: '16.5px',
+}
+const CRUMB_BUTTON: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  background: 'transparent',
+  border: 0,
+  padding: 0,
+  cursor: 'pointer',
+  fontFamily: 'inherit',
+  fontSize: 'inherit',
+  lineHeight: 'inherit',
+  fontWeight: 600,
+}
+const CRUMB_SLASH: CSSProperties = { margin: '0 6px', color: 'var(--color-text-secondary)' }
+const CRUMB_CURRENT: CSSProperties = { color: 'var(--color-text-secondary)', fontWeight: 400 }
 /* The account pages' title (PlatformShell's ACCOUNT_PAGE_TITLE): the serif H5, 32/34, 16 in on the rows' label line. */
 const TITLE: CSSProperties = {
   margin: '0 0 0 16px',
