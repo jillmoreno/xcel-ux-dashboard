@@ -223,6 +223,8 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     // Owed or voided: the status says so, the Certificate column is empty.
     const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
     expect(statusOf(ga).textContent).toBe('Action RequiredAdd home address')
+    // Amber (2026-12-01): the word and its glyph in the warning box's ink; the small text stays in the row's.
+    expect((statusOf(ga).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-warning-700)')
     expect(certOf(ga).textContent).toBe('')
     expect(within(ga).queryByTestId('transcript-add-address')).toBeNull()
     const voided = rowFor('Property & Casualty Pre-License Course', 'Florida')

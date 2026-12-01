@@ -656,7 +656,9 @@ function CertificateActionBox({
 const BOX: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px 16px', borderRadius: 9, borderStyle: 'solid', borderWidth: 1 }
 const BOX_HEAD: CSSProperties = { margin: 0, display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-body)', fontSize: 14, lineHeight: '20px', fontWeight: 700 }
 const BOX_LINE: CSSProperties = { margin: '0 0 6px', fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: '20px', color: 'var(--color-text-primary)' }
-const BOX_SOON = { ink: 'var(--color-warning-700)', box: { background: 'var(--color-warning-100)', borderColor: 'var(--color-warning-300)' } }
+/* The Action Required word and glyph in the table and the one-column cell, the amber box's ink (2026-12-01). */
+const ACTION_INK = 'var(--color-warning-700)'
+const BOX_SOON = { ink: ACTION_INK, box: { background: 'var(--color-warning-100)', borderColor: 'var(--color-warning-300)' } }
 const BOX_ENDED = { ink: 'var(--color-neutral-800)', box: { background: 'var(--color-neutral-100)', borderColor: 'var(--color-neutral-200)' } }
 /* The box's button: the card's own at its natural width (35 tall, 9 corners, 13.5 Bold), outlined in the tone — or primary
    once there is nothing else to do. */
@@ -751,8 +753,8 @@ function ViewCertificateLink({ row, style, onView }: { row: TranscriptRecord; st
 function StatusCell({ row }: { row: TranscriptRecord }) {
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
-  const lead = (Glyph: typeof CircleCheckRegular, text: string) => (
-    <span style={STATUS_LINE}>
+  const lead = (Glyph: typeof CircleCheckRegular, text: string, ink?: string) => (
+    <span style={ink ? { ...STATUS_LINE, color: ink } : STATUS_LINE}>
       <Glyph size={14} aria-hidden />
       {text}
     </span>
@@ -771,7 +773,10 @@ function StatusCell({ row }: { row: TranscriptRecord }) {
     case 'not-required':
       return stack(lead(CircleInfoRegular, 'Not required'), 'No Expiration')
     case 'address-required':
-      return stack(lead(TriangleExclamation, 'Action Required'), 'Add home address')
+      /* AMBER (2026-12-01, Jillienne: "make this an amber Color - accessible. there should be one already used for the
+         Warning messages"): the sheet's amber box's own ink, Warning 700 — the warning tone's 500 is the toast's icon on a
+         tinted bar and too light for a word on white. The word and the glyph; the small text stays in the row's ink. */
+      return stack(lead(TriangleExclamation, 'Action Required', ACTION_INK), 'Add home address')
     case 'voided':
       return stack(lead(CircleXRegular, 'Voided'), row.voidedOn ? formatTranscriptDate(row.voidedOn) : null)
     case 'none-issued':
@@ -868,7 +873,10 @@ function CertificateCell({
         /* The action named under the word (the audit's sixth finding): the sheet asks for the address. */
         return (
           <span style={CELL_STACK}>
-            {lead(TriangleExclamation, 'Action Required')}
+            <span style={{ ...STATUS_LINE, color: ACTION_INK }}>
+              <TriangleExclamation size={14} aria-hidden />
+              Action Required
+            </span>
             <span style={SUBTEXT}>Add home address</span>
           </span>
         )
