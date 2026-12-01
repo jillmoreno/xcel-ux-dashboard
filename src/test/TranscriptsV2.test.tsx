@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AccountProvider } from '@/context/AccountContext'
 import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext'
 import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsPanelContext'
@@ -196,6 +196,21 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(screen.getByText('Open details')).toBeTruthy()
   })
 
+  it('draws My Courses’ empty-state card on the design bar’s toggle, with Go to My Courses in the shell', () => {
+    renderSection('section=certificates&ff=transcripts-empty-state:on')
+    const empty = screen.getByTestId('transcripts-empty-state')
+    expect(empty.querySelector('h2')!.textContent).toBe('Looks like you haven’t completed any courses yet,your certificates and transcript will appear here.')
+    expect(empty.querySelector('svg')).toBeTruthy()
+    const link = screen.getByTestId('transcripts-empty-my-courses')
+    expect(link.textContent).toBe('Go to My Courses')
+    expect(link.getAttribute('href')).toContain('section=courses')
+    expect(link.className).toContain('cre-compass-btn-primary')
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.queryByText(/Showing \d+ Results/)).toBeNull()
+    // The sub-heading stays over it.
+    expect(screen.getByTestId('transcripts-subheading')).toBeTruthy()
+  })
+
   it('shows the status only in the Certificate cell — no button, no sentence', () => {
     renderSection()
     const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
@@ -252,6 +267,12 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(within(dialog).getByRole('button', { name: 'Download Certificate' })).toBeTruthy()
     expect(within(dialog).getByTestId('certificate-sheet-course').getAttribute('href')).toContain('atlasCourse=mc-xcel-lh-prelicense')
     expect(within(dialog).getAllByRole('button').map((b) => b.textContent?.trim()).filter((t) => t !== 'Close')).toEqual(['Download Certificate'])
+    // Download opens the print view in a new tab and raises the same green toast as View Certificate (2026-12-01).
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    fireEvent.click(within(dialog).getByTestId('certificate-download'))
+    expect(open).toHaveBeenCalledWith('/print/certificate/t-xcel-pl-fl-lh', '_blank', 'noopener,noreferrer')
+    expect(screen.getByRole('status').textContent).toContain('Certificate opened in a new tab')
+    open.mockRestore()
   })
 
   it('offers each status its one action, or none', () => {

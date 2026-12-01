@@ -5079,6 +5079,24 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'transcripts-empty-state',
+    /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.
+       Reference the empty state from Erics My Courses page and follow similar
+       UI - put this view behind a feature flag toggle"). On, the Certificates &
+       Transcripts page draws its empty state in place of the count and the
+       table — My Courses' no-courses card by value, with the certificate glyph
+       and a Go to My Courses button — so it can be reviewed without emptying
+       the demo rows. Off: the rows; the empty state still draws itself when
+       the list is empty. */
+    group: 'Widgets',
+    label: 'Certificates & Transcripts — empty',
+    description:
+      'On: the Certificates & Transcripts page as a learner with no completions sees it — My Courses’ empty-state card with the certificate glyph, a two-line headline and Go to My Courses, in place of the count and the table. Off: the demo rows. A review control; the page shows the empty state on its own when the list is empty.',
+    defaultEnabled: false,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-phone-menu-desktop-items',
     /* THE PHONE'S THREE-BAR MENU CARRIES THE DESKTOP'S ITEMS (2026-12-01,
        Jillienne: "this needs to be updated to match the actual items in the

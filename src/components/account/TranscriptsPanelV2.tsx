@@ -2,7 +2,6 @@ import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react
 import { Link, useSearchParams } from 'react-router-dom'
 import { CalendarExclamation, ChevronDown, ChevronRight, CircleXRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
 import { Button } from '@/components/ui/Button'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
 import { useAccount } from '@/context/AccountContext'
@@ -12,6 +11,7 @@ import { ATLAS_HOME_COURSE_PARAM, atlasCoursesFor, atlasHomeStateFor } from '@/d
 import { EXPIRY_FLAG_KEY } from '@/data/courseFixtures'
 import { stateCertificateRule, type CertificateTerm } from '@/data/stateCertificateRules'
 import { CertificatePreview } from './CertificatePreview'
+import { TranscriptsEmptyStateV2 } from './TranscriptsEmptyStateV2'
 import { useAtlasAccountPages } from './useAtlasAccountPages'
 import { ATLAS_FIRST_CELL, ATLAS_NAME_CELL, ATLAS_TABLE_CARD, ATLAS_TD, ATLAS_TH, ATLAS_THEAD } from './atlasAccountTableStyles'
 import {
@@ -81,6 +81,9 @@ export function TranscriptsPanelV2() {
   const cell = atlasFrame ? ATLAS_TD : BODY_CELL
   // The design bar's row control (2026-11-30) — see the file note.
   const rowMode = useFeatureFlag('transcripts-row-sheet').variant
+  /* THE EMPTY STATE ON A TOGGLE (2026-12-01, Jillienne) — the design bar shows the page as a new learner sees it, without
+     emptying the demo rows. */
+  const forceEmpty = useFeatureFlag('transcripts-empty-state').enabled
   const rowSheet = rowMode !== 'inline'
   // The sheet with a rendering of the certificate above the facts (2026-11-30, the third choice) — to compare.
   const showCertificate = rowMode === 'certificate'
@@ -146,15 +149,11 @@ export function TranscriptsPanelV2() {
         license.
       </p>
 
-      {rows.length === 0 ? (
+      {forceEmpty || rows.length === 0 ? (
         /* ONE EMPTINESS (PRD §3a): before the first completion, the page says what will appear here and links to My
-           Courses. "No results" went with the search and the filters. Copy is a DRAFT, handed back on the handoff. */
-        <EmptyState
-          title="Your certificates and transcript appear here"
-          description="Finish a program and we’ll add it to this page, with the certificate you need for your state exam."
-          actionLabel="Go to My Courses"
-          actionTo={myCoursesTo}
-        />
+           Courses. "No results" went with the search and the filters. My Courses' no-courses card by value (2026-12-01,
+           Jillienne: "follow similar UI"); the copy is a DRAFT, handed back on the handoff. */
+        <TranscriptsEmptyStateV2 to={myCoursesTo} />
       ) : (
         /* THE COUNT AND THE TABLE AS ONE BLOCK, as wide as the table (2026-11-19). */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: 'fit-content', maxWidth: '100%' }}>
@@ -297,6 +296,7 @@ export function TranscriptsPanelV2() {
               showCertificate={showCertificate}
               courseTo={openRow.courseId ? homeTo(openRow.courseId) : null}
               onCourse={openRow.courseId ? () => presetHomeFor(openRow.courseId!) : undefined}
+              onView={() => setViewed(true)}
             />
           )}
         </Sheet>
@@ -319,8 +319,11 @@ export function TranscriptsPanelV2() {
  * for the user to receive the certificate, the sheet will have a similar message like the Purchase Extension of the
  * course sheet") — `CertificateActionBox`, the course sheet's deadline box by value: the tone's ground and edge, the
  * icon and heading in the tone's ink, one line, the action inside the box. Address required (amber: add the address);
- * Expired (neutral: retake the course). Download and Add Home Address are drawn, not wired — the ledger's Download Receipt
- * is the same.
+ * Expired (neutral: retake the course). Add Home Address is drawn, not wired — the ledger's Download Receipt is the same.
+ *
+ * DOWNLOAD CERTIFICATE OPENS THE PRINT VIEW (2026-12-01, Jillienne: "have Download Certificate do the same" as View
+ * Certificate) — `/print/certificate/:id` in a new tab, `noopener`, and the panel's green toast; the print page's Save as
+ * PDF is the download until there is a certificate document.
  */
 function CertificateSheetBody({
   row,
@@ -328,6 +331,7 @@ function CertificateSheetBody({
   showCertificate = false,
   courseTo,
   onCourse,
+  onView,
 }: {
   row: TranscriptRecord
   onClose: () => void
@@ -336,6 +340,8 @@ function CertificateSheetBody({
   courseTo: string | null
   /** Sets the demo bar's presets for that course on the way, as the card's open does. */
   onCourse?: () => void
+  /** Download Certificate was followed — the panel shows its toast. */
+  onView?: () => void
 }) {
   const { brand, membership } = useAccount()
   const learner = useMemo(() => profileFor(brand, membership === 'member').personal.name, [brand, membership])
@@ -345,7 +351,16 @@ function CertificateSheetBody({
   const term = rule?.term ? termWords(rule.term) : null
   const primary =
     status === 'ready' || status === 'expired' || status === 'not-required' ? (
-      <Button variant="primary" size="md" onClick={() => console.info('transcripts:download-certificate', row.id)} style={SHEET_BUTTON}>
+      <Button
+        variant="primary"
+        size="md"
+        onClick={() => {
+          window.open(`/print/certificate/${row.id}`, '_blank', 'noopener,noreferrer')
+          onView?.()
+        }}
+        style={SHEET_BUTTON}
+        data-testid="certificate-download"
+      >
         Download Certificate
       </Button>
     ) : null
