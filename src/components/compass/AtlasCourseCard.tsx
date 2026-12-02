@@ -76,6 +76,10 @@ export type AtlasCourseCardData = {
    *  sign-off). The PRD card's foot says "Certificate Pending" with an hourglass instead of linking, and the sheet offers
    *  no View Certificate (2026-11-24). `certificateStateForCourse` sets it on the library's records. */
   certificatePending?: boolean
+  /** A course at the affidavit stage — the lessons and the exam behind her, the affidavit the one thing left (2026-12-02,
+   *  the Affidavit journey's "Awaiting affidavit 99%"). The PRD card draws an "Awaiting Affidavit" pill and status row,
+   *  and its action reads Sign Affidavit. `affidavitCourseCardFor` sets it from the ladder. */
+  affidavitPending?: boolean
 }
 
 export function AtlasCourseCard({

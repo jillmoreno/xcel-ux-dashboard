@@ -272,6 +272,7 @@ const REBRAND_FLAGS = [
   'atlas-pages-quick-links',
   'atlas-courses-card-style',
   'atlas-courses-from-library',
+  'atlas-courses-card-affidavit', // 2026-12-02 — the Home course's card follows the demo bar's Affidavit stage
   'atlas-courses-open-course',
   'atlas-certificates-card-style',
   'atlas-certificates-open-detail',

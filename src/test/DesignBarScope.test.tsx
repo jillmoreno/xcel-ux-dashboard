@@ -39,22 +39,17 @@ describe('every page carries its own controls', () => {
     expect(home).not.toContain('transcripts-row-sheet')
   })
 
-  it('My Courses carries the card control and nothing from the other pages', () => {
+  it('My Courses carries the affidavit-stage card control and nothing from the other pages', () => {
+    /* The Old card / New card control was retired on 2026-12-02 with the new card decided; the same day the card gained
+       its one remaining control — whether Home's course's card follows the demo bar's Affidavit stage. */
     const courses = onBar('jill-atlas-main', 'jill', 'atlas:courses')
-    expect(courses).toEqual(['atlas-courses-card-prd-fields'])
+    expect(courses).toEqual(['atlas-courses-card-affidavit'])
   })
 
-  it('Certificates & Transcript carries its four and nothing else', () => {
+  it('Certificates & Transcript carries its empty-state toggle and nothing else', () => {
+    /* Its rows, cell and Download Transcript controls were retired on 2026-12-02 with their decisions made. */
     const transcripts = onBar('jill-atlas-main', 'jill', 'atlas:transcripts')
-    for (const key of [
-      'transcripts-row-sheet',
-      'transcripts-cell-columns',
-      'transcripts-download-link',
-      'transcripts-empty-state',
-    ]) {
-      expect(transcripts, key).toContain(key)
-    }
-    expect(transcripts).not.toContain('atlas-courses-card-prd-fields')
+    expect(transcripts).toEqual(['transcripts-empty-state'])
   })
 
   it('and Compass still carries none of the dashboard’s', () => {

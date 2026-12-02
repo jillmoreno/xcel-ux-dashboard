@@ -5123,6 +5123,28 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-courses-card-affidavit',
+    surfaces: ['atlas:courses'],
+    /* THE MY COURSES CARD FOLLOWS THE AFFIDAVIT STAGE (2026-12-02, Jillienne:
+       "i need to show a course card that also has the 99% and is awaiting the
+       affidavit. so when that affidavit progress is changed, can we change how
+       that card also looks in the my courses based on the status"). On, with
+       the Affidavit journey on, Home's course's card on My Courses reads the
+       demo bar's stage — the ladder's percent on its bar, Not Started / In
+       Progress / Awaiting Affidavit / Completed as the status, an "Awaiting
+       Affidavit" pill and a Sign Affidavit action at 99%, View Certificate at
+       100. Off: the card keeps its own record (45%, In Progress), whatever the
+       stage says. See `affidavitCourseCardFor`. */
+    versions: ['jill-atlas-main'],
+    group: 'Widgets',
+    label: 'My Courses card: affidavit stage',
+    description:
+      'On: on Jill/Atlas-Main with the Affidavit journey on, the Home course’s card on My Courses follows the demo bar’s Affidavit stage — the ladder’s percent on its bar, its status, an "Awaiting Affidavit" pill and a Sign Affidavit action at 99%, View Certificate at 100. Off: the card keeps its own record whatever the stage.',
+    defaultEnabled: true,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'transcripts-empty-state',
     surfaces: ['atlas:transcripts'],
     /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.

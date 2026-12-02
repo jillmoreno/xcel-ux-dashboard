@@ -77,6 +77,8 @@ export function AtlasCourseCardFigmaV2({
   const steppedBack = data.completed || data.badge === 'Expired' || data.actionLabel === 'Retake Course'
   const expired = data.badge === 'Expired' && !data.completed
   const failed = data.actionLabel === 'Retake Course'
+  // The Affidavit journey's 99% (2026-12-02): the affidavit is the one thing left, and the card says so.
+  const awaitingAffidavit = !!data.affidavitPending && !data.completed
   /* THE STATUS ROW SAYS THE STATUS (2026-11-25, Jillienne, from the handoff's open question): "Expired" and "Failed", the
      words the pill already carries — the two labels on one card used to disagree ("Expired - 04/20/2026" over "Progress
      Made"). "Progress Made" was the 2026-11-12 card's word for both (Eric), on the thought that the bar shows how far the
@@ -91,9 +93,11 @@ export function AtlasCourseCardFigmaV2({
       ? 'Expired'
       : failed
         ? 'Failed'
-        : progress > 0
-        ? 'In Progress'
-        : 'Not Started'
+        : awaitingAffidavit
+          ? 'Awaiting Affidavit'
+          : progress > 0
+            ? 'In Progress'
+            : 'Not Started'
   /* NO DATE BLOCK ON A FINISHED CARD (2026-11-24, Jillienne, with the expired and completed lines selected: "dont need
      this, showing elsewhere on card"): the end date is on the Expired pill, the completion date on the status row, the score
      on the pill, the last progress on the bar's marker. The failed card's "Score: 62%" line went with them for the same
@@ -435,6 +439,8 @@ export function AtlasCourseCardFigmaV2({
    clock — `atlasCourseCardFor` gives it no badge. */
 function statusFor(data: AtlasCourseCardData, progress: number): AtlasCourseStatus {
   if (data.badge === 'Expired') return 'expired'
+  // Before the access clock: the affidavit is what stands between her and the certificate (2026-12-02).
+  if (data.affidavitPending && !data.completed) return 'awaiting-affidavit'
   if (data.badge === 'Due Soon' && !data.completed) return 'due-soon'
   if (data.actionLabel === 'Retake Course') return 'failed'
   if (data.completed) return 'completed'
@@ -470,6 +476,7 @@ const IMAGE: CSSProperties = { display: 'block', width: '100%', height: 120, obj
    primary ink, where it was charcoal with light text. The catalog itself is unchanged for every other caller. */
 const PILL_TONES: Partial<Record<AtlasCourseStatus, { fill: string; ink?: string }>> = {
   'due-soon': { fill: 'color-mix(in srgb, var(--color-warning-300) 50%, var(--color-neutral-50))' },
+  'awaiting-affidavit': { fill: 'color-mix(in srgb, var(--color-warning-300) 50%, var(--color-neutral-50))' },
   completed: { fill: 'color-mix(in srgb, var(--color-success-200) 50%, var(--color-neutral-50))' },
   failed: { fill: 'color-mix(in srgb, var(--color-error-100) 50%, var(--color-neutral-50))' },
   expired: { fill: 'var(--color-neutral-100)', ink: 'var(--color-text-primary)' },

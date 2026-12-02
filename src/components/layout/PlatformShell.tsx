@@ -32,6 +32,7 @@ import {
   CERTIFICATES_PAGE,
   atlasHomeStateFor,
 } from '@/data/atlasCourseCards'
+import { affidavitCourseCardFor } from '@/data/affidavitCourseCard'
 import type { AtlasCourseCardData } from '@/components/compass/AtlasCourseCard'
 import { WHITE_COURSE_PARAM } from '@/data/atlasWhiteCourses'
 import { LearningPathPage } from '@/pages/LearningPathPage'
@@ -2830,7 +2831,18 @@ function MyCoursesSection() {
   const quickLinksHidden = baseline && quickLinksMode !== 'shown'
   const fromLibrary = baseline && fromLibraryFlag
   const showQuickLinks = atlas && !quickLinksHidden
-  const cards = fromLibrary ? atlasCoursesFor(brand) : ATLAS_MY_COURSES
+  /* THE HOME COURSE'S CARD FOLLOWS THE AFFIDAVIT STAGE (2026-12-02, Jillienne: "when that affidavit progress is changed,
+     can we change how that card also looks in the my courses based on the status") — on the baseline with the Affidavit
+     journey on, the card for Home's course reads the demo bar's stage (`atlas-affidavit-stage`, the ladder the journey Home
+     draws) through `affidavitCourseCardFor`: the ladder's percent, its status, and at 99% the Awaiting Affidavit pill.
+     Behind `atlas-courses-card-affidavit` on the design bar. ⚠ READ UNCONDITIONALLY, THEN ANDed — the hook-count rule. */
+  const affidavitJourneyOn = useFeatureFlag('atlas-affidavit-journey').enabled
+  const affidavitStage = useFeatureFlag('atlas-affidavit-stage').variant
+  const cardFollowsAffidavit = useFeatureFlag('atlas-courses-card-affidavit').enabled
+  const journeyCourseId = params.get(ATLAS_HOME_COURSE_PARAM) ?? ATLAS_MY_COURSES[0]?.id
+  const followAffidavit = baseline && affidavitJourneyOn && cardFollowsAffidavit
+  const baseCards = fromLibrary ? atlasCoursesFor(brand) : ATLAS_MY_COURSES
+  const cards = followAffidavit ? baseCards.map((c) => (c.id === journeyCourseId ? affidavitCourseCardFor(c, affidavitStage) : c)) : baseCards
   /* THE CARD OPENS HOME IN ITS OWN STATE (2026-11-04, Eric's request) — see
      `atlasHomeStateFor`. The demo bar's Progress and Expires are set as if
      picked there, then Home opens on `?atlasCourse=`. */
