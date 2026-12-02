@@ -551,7 +551,7 @@ export function AtlasHomeAffidavitJourney({
   const stagePickRaw = useFeatureFlag('atlas-affidavit-stage').variant ?? 'not-started'
   /* Whether this course asks for a completion survey — off by default, on
      the direct ask. See `atlas-survey-required`. */
-  const surveyRequired = useFeatureFlag('atlas-survey-required').enabled
+  const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
   // (White's course-head panel was measured here so Quick Links could take its height — 2026-10-14 to 2026-11-10.)
   const go = (section: string, coursePage?: string) =>
     LINKS_OFF ? undefined : setParams((prev) => {

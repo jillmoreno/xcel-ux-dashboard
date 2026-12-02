@@ -122,15 +122,16 @@ describe('the checkout audience flag', () => {
          are all panel-only now. */
       // …and Breakpoint left it too, "for now" (same day). The XCEL logo control (Old / New) was its one control from
       // 2026-11-19 until Jillienne retired it on 2026-11-24; her own card controls carry `versions` of their own.
-      /* ⚠ EXCEPT THE AFFIDAVIT JOURNEY'S THREE (2026-12-02,
-         `feat/atlas-affidavit-stages`). Jillienne asked for Colorado's two
-         affidavits "as stages a reviewer steps through on the design
-         controls bar", which is the opposite of Eric's 2026-11-19 ruling for
-         the learner side — two live decisions, and Ship's flag review is
-         where they meet. They are scoped to `jill-atlas-main` alone.
-         ⚠ STILL AN EXACT LIST, not a loosened one: a fourth control
-         appearing on the learner bar by accident still fails here. */
-      expect(onAtlas).toEqual(['atlas-affidavit-journey', 'atlas-affidavit-stage', 'atlas-survey-required'])
+      /* ⚠ AND IT IS EMPTY AGAIN (2026-12-02). The affidavit journey's three
+         controls sat here for a day: the stage and the survey have moved to
+         the DEMO bar (they state what the product is doing, not what a
+         designer is still choosing), and the journey switch names
+         `atlas:home`, so an UNDECLARED surface no longer carries it —
+         `DesignBarScope.test.tsx` is where it is pinned to the page it
+         belongs on.
+         ⚠ STILL AN EXACT LIST, not a loosened one: one control appearing on
+         an undeclared learner bar by accident still fails here. */
+      expect(onAtlas).toEqual([])
     })
 
     it('brings the whole flow\u2019s bar with it, not just this control', () => {

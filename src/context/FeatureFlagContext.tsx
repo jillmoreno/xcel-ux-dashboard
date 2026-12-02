@@ -190,6 +190,24 @@ export type FeatureFlagDefinition = {
    */
   surfaces?: string[]
   /**
+   * PLATFORM-WIDE CHROME — 2026-12-02. Shows on EVERY surface, declared or
+   * not, and skips the surface test entirely.
+   *
+   * ⚠ IT EXISTS BECAUSE THE RULE CUTS BOTH WAYS. Brand, Headings, Background
+   * and Header are not about a page, they are about the whole skin; before
+   * the dashboard's pages declared themselves they rode along on all of them
+   * by naming no surface, and the moment Home said `atlas:home` that same
+   * silence would have taken them OFF Home. Listing every surface instead is
+   * a list that goes stale the day somebody adds a page — and the failure is
+   * silent, which is how this field earns its place over a long `surfaces`
+   * array.
+   *
+   * ⚠ IT IS NOT A WAY OUT OF SCOPING. A control that acts on one page names
+   * that page. This is for the five that genuinely act on all of them;
+   * `DesignBarScope.test.tsx` pins the list so a sixth has to be argued for.
+   */
+  everywhere?: boolean
+  /**
    * A note under a dropdown's options, in the panel — 2026-10-16. Anjani's
    * nudge menu ends with one, and it is load-bearing: it says these three
    * are batch nudges that never fire inside a lesson, which is the rule a
@@ -387,8 +405,14 @@ function designControlsUnnarrowed(
        So now: ON a declared surface, only controls that name it. OFF one,
        only controls that name none. A surface is a room, not a tag — what is
        in it is what belongs to it. */
-    const named = def.surfaces != null && def.surfaces.length > 0
-    if (surface ? !(named && def.surfaces!.includes(surface)) : named) return false
+    /* ⚠ PLATFORM-WIDE CHROME SKIPS THE SURFACE TEST — 2026-12-02. See
+       `everywhere`: the skin is not about a page, and the both-ways rule
+       would otherwise take Brand and Headings off the first page that
+       declared itself. */
+    if (!def.everywhere) {
+      const named = def.surfaces != null && def.surfaces.length > 0
+      if (surface ? !(named && def.surfaces!.includes(surface)) : named) return false
+    }
     /* ⚠ THE VERSION STILL HAS TO AGREE, on a surface as much as off one. A
        surface narrows WHERE a control shows; it does not hand it a pass into
        a version it was never written for — Compass draws differently on the
@@ -2949,6 +2973,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-course-expiry',
+    surfaces: ['atlas:home'],
     /* HOW CLOSE THE ACCESS DEADLINE IS — 2026-10-07, the direct ask for a demo
        control showing the course expiring, nearly expired, and expired.
 
@@ -2988,6 +3013,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-pace-standing',
+    surfaces: ['atlas:home'],
     /* HOW THE LEARNER IS DOING AGAINST THEIR GOAL — 2026-10-07, the direct ask
        for "a demo tool that shows Pacing goals and include On Track, Off Track
        and all the other possible messaging we need to give the users".
@@ -3031,6 +3057,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-title-lesson',
+    surfaces: ['atlas:home'],
     /* THE CURRENT LESSON AS A LINE UNDER THE COURSE TITLE — 2026-10-07, the
        direct ask, and the counterpart to `hybrid-lesson-block` beside it.
 
@@ -3059,6 +3086,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-lesson-block',
+    surfaces: ['atlas:home'],
     /* THE CURRENT LESSON UNDER THE COUNTED STOP — 2026-10-07, the direct ask:
        "is showing this here triggered by a feature flag? if not - i want to put
        it behind a feature flag and hide it."
@@ -3093,6 +3121,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-quick-links-style',
+    surfaces: ['atlas:home'],
     /* HYBRID V1'S QUICK LINKS SHAPE — 2026-10-05, the direct ask: bring back
        the tile treatment and put both within reach.
 
@@ -3123,6 +3152,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-brand-skin',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* ERIC'S BRAND SKIN, ON THE DESIGN BAR — 2026-10-05, converted the same way
        as `atlas-heading-font` beside it and for the same reason: brand COLOURS
        are a design decision, and the demo bar is the stakeholders' bar.
@@ -3203,6 +3234,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-brand-skin-v3',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* ERIC/ATLAS V3'S OWN BRAND CONTROL — 2026-10-09, Eric: "make the Global
        brand the default view on V3". A flag has ONE default for every version,
        so V3 gets its own copy of `atlas-brand-skin` (same variants, same
@@ -3250,6 +3283,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-heading-font',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* ERIC'S HEADING FACES, ON THE DESIGN BAR — 2026-10-05, the direct ask
        ("this should be part of the design controls for eric's stuff").
 
@@ -3572,6 +3607,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
      them. */
   {
     key: 'atlas-affidavit-journey',
+    surfaces: ['atlas:home'],
     surface: 'design',
     versions: ['jill-atlas-main'],
     group: 'Widgets',
@@ -3593,16 +3629,31 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        AND in the ladder; adding one is an edit to `atlasAffidavitLadder.ts`
        alone, and nothing can list a stage the Home cannot draw.
 
-       ⚠ IT DOES NOTHING WHILE Affidavit journey IS OFF, and the bar cannot
-       hide it for that: `hiddenWhen` keys on another control's VARIANT, and
-       Affidavit journey is a toggle. Said in the description instead rather
-       than reshaping the toggle into two variants to buy one hidden row. */
-    surface: 'design',
+       ⚠ OFF THE DESIGN BAR, ONTO THE DEMO ONE — 2026-12-02, Jillienne: "we
+       need to move the Affidavit stage to the demo tools, and consider that
+       the Student Progress/Affidavit stage should be combined." Which stage
+       a learner is at is a statement about the PRODUCT for a stakeholder,
+       not a decision a designer still has open — the line the two bars are
+       split on — and the design bar had just been stripped back to the
+       exploration's own switch.
+
+       ⚠ AND IT IS *THE* PROGRESS CONTROL, not a second one beside it. The
+       demo bar already replaces its generic Progress with `atlas-v3-progress`
+       on the Atlas versions rather than drawing both (2026-10-16,
+       Jillienne's call: "two progress dropdowns side by side was the
+       alternative"). One generation on, the same rule: with Affidavit
+       journey ON this ladder IS Progress, and with it off Progress goes back
+       to the ten rungs. `DemoControlsBar` picks between them.
+
+       ⚠ NO `surface`. That field means "draw me on the DESIGN bar"; the demo
+       bar is hand-built JSX, so a control reaches it by being rendered in
+       `DemoControlsBar`. `versions` is kept as the record of where it
+       applies, and the bar gates on the same list. */
     versions: ['jill-atlas-main'],
     group: 'Widgets',
     label: 'Affidavit stage',
     description:
-      'Which of the six stages the Home shows — Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate. Needs Affidavit journey on. ⚠ The percentages are the demo ladder’s invented figures.',
+      'Which of the six stages the Home shows — Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. It IS the demo bar’s Progress while Affidavit journey is on, in place of the ten-rung ladder. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate. ⚠ The percentages are the demo ladder’s invented figures.',
     defaultEnabled: true,
     defaultVariant: 'not-started',
     variants: ATLAS_AFFIDAVIT_LADDER.map((r) => ({ value: r.key, label: r.label })),
@@ -3628,17 +3679,36 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        fact about a course — and the course this demo renders does not ask
        for a survey. On is the exception the control exists to show.
 
-       ⚠ NO `variants`, so the design bar draws it as an ON/OFF rather than a
-       radiogroup — the sanctioned way onto that bar, and why it edits no bar
-       file. It only does anything while Affidavit journey is on; the bar
-       cannot express that dependency (see `atlas-affidavit-stage`). */
-    surface: 'design',
+       ⚠ ON THE DEMO BAR, beside Progress — 2026-12-02. Whether a course
+       asks for a survey is a fact about the COURSE, the same kind of thing
+       as the bar's own Course, Expires and Pacing, and not a decision a
+       designer has open. It went onto the design bar with the row it adds
+       and moved the moment the two bars were sorted out.
+
+       ⚠ TWO VARIANTS, NOT AN ON/OFF. The demo bar is hand-built and draws
+       dropdowns; "Not required / Required" says in two words what a toggle
+       labelled Survey leaves a stakeholder to guess. Not required is the
+       default — the demo's course does not ask for one.
+
+       ⚠ AND THEY ARE NOT CALLED `on` AND `off`. `?ff=` reads those two words
+       as the TOGGLE grammar — `key:on` enables a flag and never reaches the
+       variant — so a variant named `on` is a value no link can pin and no
+       `?ff=` test can reach, silently. `required` / `none` are the values;
+       the labels are what a reviewer reads. */
     versions: ['jill-atlas-main'],
+    variants: [
+      { value: 'none', label: 'Not required' },
+      { value: 'required', label: 'Required' },
+    ],
+    defaultVariant: 'none',
     group: 'Widgets',
     label: 'Survey required',
     description:
-      'Whether this course asks for a completion survey. On: Step 1 carries a Survey row of its own, above Certificate Issued — the survey is the last thing before the certificate. Off (default): no survey row, and the certificate row stands alone. Needs Affidavit journey on.',
-    defaultEnabled: false,
+      'Whether this course asks for a completion survey. Required: Step 1 carries a Survey row of its own, above Certificate Issued — the survey is the last thing before the certificate. Not required (default): no survey row, and the certificate row stands alone. On the demo bar beside Progress, while Affidavit journey is on.',
+    /* ⚠ ENABLED, AND THE VARIANT CARRIES THE ANSWER. The off arm is a
+       variant now, not the flag being disabled — a disabled flag with a
+       `defaultVariant` reads as neither to a `?ff=` pin. */
+    defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
   {
@@ -3682,6 +3752,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-wip-quick-links-side',
+    surfaces: ['atlas:home'],
     /* WHICH SIDE ERIC/ATLAS WIP'S QUICK LINKS SITS, ON THE DESIGN BAR
        (2026-10-13, Eric's request). Left (default) — beside the course card
        on Home and before the cards on My Courses and Certificates, as it is
@@ -3705,6 +3776,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-background',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* WIP OR WHITE, ON THE DESIGN BAR (2026-10-14, Eric's request): the two
        versions show the same Home, Toned on WIP's warm page and White on a
        white one. Picking an option SWITCHES THE VERSION, and each version sets
@@ -4908,6 +4981,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-courses-card-prd-fields',
+    surfaces: ['atlas:courses'],
     /* THE MY COURSES CARD, TO THE PRD (section 3 of the My Courses PRD, Chi
        Wang, 2026-11-16) — 2026-11-23, Jillienne.
 
@@ -5064,6 +5138,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'transcripts-row-sheet',
+    surfaces: ['atlas:transcripts'],
     /* THE TRANSCRIPT ROW OPENS A SHEET (2026-11-30, Jillienne: "explore the concept of using a sheet view for this table.
        Look at the my purchases table, and mirror this table to follow the same hover ui/ux"). The My Purchases ledger's
        pattern on the PRD page: the whole row the target, its hover wash and left accent, a trailing chevron, a right sheet
@@ -5086,6 +5161,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'transcripts-cell-columns',
+    surfaces: ['atlas:transcripts'],
     /* STATUS AND CERTIFICATE AS TWO COLUMNS (2026-12-01, Jillienne, on the
        status-first cell: "I want to separate the status and the link.
        Certificate column should be titled 'Status', this will include the
@@ -5113,6 +5189,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'transcripts-download-link',
+    surfaces: ['atlas:transcripts'],
     /* DOWNLOAD TRANSCRIPT, AS A QUIET LINK (2026-12-01, Jillienne, on the
        audit's second finding — the page's name promised a transcript it no
        longer handed over: "option 1, build it … have the link be hidden behind
@@ -5131,6 +5208,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'transcripts-empty-state',
+    surfaces: ['atlas:transcripts'],
     /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.
        Reference the empty state from Erics My Courses page and follow similar
        UI - put this view behind a feature flag toggle"). On, the Certificates &
@@ -5773,6 +5851,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-header-v2',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* THE ATLAS HEADER, ON THE DESIGN BAR (2026-10-13, Eric's request:
        "replace the nav … with the new nav"). On (default), Eric's Atlas
        versions draw `AtlasHeader` — Figma "Atlas UX Design" 333:594, the
