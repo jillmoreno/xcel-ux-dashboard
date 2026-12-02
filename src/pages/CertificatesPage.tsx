@@ -11,6 +11,7 @@ import { FilterAccordion } from '@/components/catalog/FilterAccordion'
 import { PillTabs, type PillTabItem } from '@/components/ui/PillTabs'
 import { CertificateCard } from '@/components/certificates/CertificateCard'
 import { AtlasCertificateCard } from '@/components/certificates/AtlasCertificateCard'
+import { AtlasCertificateCardFigma } from '@/components/certificates/AtlasCertificateCardFigma'
 import { CertificateActionPanel } from '@/components/certificates/CertificateActionPanel'
 import { useAccount } from '@/context/AccountContext'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
@@ -121,6 +122,14 @@ export function CertificatesPage({
   )
   const [params, setParams] = useSearchParams()
   const [detailId, setDetailId] = useState<string | null>(null)
+  /* ON THE PHONE THE DETAILS OPEN IN THE CARD (2026-11-04, Eric's request):
+     the ⋮ — or a tap on a card that opens — expands that card with the
+     sheet's banner, facts and actions under its state and hours row, and a
+     second tap closes it. One open at a time. The sheet stays for every
+     other width. */
+  const phoneFrame = useFeatureFlag('home-breakpoint').variant === 'mobile'
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const toggleExpanded = (id: string) => setExpandedId((cur) => (cur === id ? null : id))
 
   const search = params.get('q') ?? ''
   const sort = params.get('sort') ?? 'recent'
@@ -332,16 +341,43 @@ export function CertificatesPage({
               }
             />
           ) : (
-            <div role="list" style={gridStyle}>
+            /* One full-width row per certificate on the Atlas desktop (Figma 737:1477, 2026-11-18, Eric). */
+            <div role="list" style={atlasCards && !phoneFrame ? ATLAS_ROWS : gridStyle}>
               {filtered.map((cert) => (
                 // `display: grid` makes the card stretch to fill the
                 // equal-height grid cell (its single child defaults to
                 // stretch), so every card matches the tallest in its row.
                 <div key={cert.id} role="listitem" style={{ display: 'grid' }}>
-                  {atlasCards ? (
-                    <AtlasCertificateCard
+                  {atlasCards && !phoneFrame ? (
+                    <AtlasCertificateCardFigma
                       data={cert}
                       onOpen={setDetailId}
+                      onTranscript={() =>
+                        setParams((prev) => {
+                          const next = new URLSearchParams(prev)
+                          next.set('section', 'transcripts')
+                          return next
+                        })
+                      }
+                      openAnyStatus={atlasOpenAll}
+                      inProgress={inProgressIds?.includes(cert.id)}
+                    />
+                  ) : atlasCards ? (
+                    <AtlasCertificateCard
+                      data={cert}
+                      onOpen={phoneFrame ? toggleExpanded : setDetailId}
+                      onOptions={phoneFrame ? toggleExpanded : undefined}
+                      expanded={
+                        phoneFrame && expandedId === cert.id ? (
+                          <CertificateActionPanel
+                            inline
+                            open
+                            onClose={() => setExpandedId(null)}
+                            data={cert}
+                            inProgress={inProgressIds?.includes(cert.id) ?? false}
+                          />
+                        ) : undefined
+                      }
                       openAnyStatus={atlasOpenAll}
                       inProgress={inProgressIds?.includes(cert.id)}
                       style={atlasCardStyle}
@@ -430,6 +466,7 @@ const noteStyle: CSSProperties = {
   color: 'var(--color-text-secondary)',
 }
 
+const ATLAS_ROWS: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16 }
 const gridStyle: CSSProperties = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',

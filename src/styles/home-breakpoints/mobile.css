@@ -1,0 +1,1109 @@
+/*
+ * THE LEARNER HOME AT Mobile Portrait — 402 × 874 (2026-10-30, Eric). Every rule is scoped to [data-home-bp='mobile'] — this breakpoint
+ * only. See index.css for how these files work.
+ */
+
+/* One column, 16 in from the device's edges. */
+[data-home-bp='mobile'] section:has(> .cre-dash-serif-headings) {
+  padding: 24px 16px 40px !important;
+  /* 16 under the header, the same as the sides (2026-11-04, Eric's request). */
+  padding-top: 16px !important;
+}
+/* The page row (Quick Links | the course) stacks: the course first, Quick Links under it. */
+[data-home-bp='mobile'] div:has(> section[aria-label='Current course']) {
+  flex-direction: column-reverse !important;
+  align-items: stretch !important;
+  gap: 24px !important;
+}
+[data-home-bp='mobile'] div:has(> section[aria-label='Current course']) > * {
+  width: auto !important;
+  max-width: none !important;
+  flex: none !important;
+}
+/* The course head: the cover over the title, both the card's width. */
+[data-home-bp='mobile'] section[aria-label='Current course'] div:has(> button[aria-label^='Course header']) {
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+/* Their flex-basis is a WIDTH in the row; in a column it would become a height. */
+[data-home-bp='mobile'] section[aria-label='Current course'] div:has(> button[aria-label^='Course header']) > * {
+  flex: none !important;
+}
+/* The course card's panel: 24 in, not 40. */
+[data-home-bp='mobile'] section[aria-label='Current course'] > div:first-child {
+  padding: 24px !important;
+  /* 40 less on top (2026-11-04, Eric's request): 48 above the eyebrow → 8,
+     then 8 back the same day → 16, then 4 more → 20. */
+  padding-top: 20px !important;
+  /* 16 to the Course Progress card under it, the page's side margin
+     (2026-11-04, Eric's request): the section's 24 gap less 8 — it was 8 of
+     margin plus that 24. */
+  margin-bottom: -8px !important;
+}
+/* The "Current course" eyebrow 4 closer to the course name — 4, from the
+   column's 8 (2026-11-04, Eric's request). */
+[data-home-bp='mobile'] section[aria-label='Current course'] p:has(+ .cre-atlas-home-course-title) {
+  margin-bottom: -4px !important;
+}
+/* …and the cover box that drew NOTHING at this width — its image is placed
+   absolutely inside a box with no height of its own — goes, with the 24 row
+   gap it still cost above the title. The header-button cover is untouched. */
+[data-home-bp='mobile'] section[aria-label='Current course'] > div:first-child > div:first-child > div:first-child:has(> img:only-child) {
+  display: none !important;
+}
+/* The course name one Atlas level down on a phone (2026-11-04, Eric's
+   request): H5, 32/34, from H4's 40/42. The class is repeated to outweigh the
+   brand's own `!important` size in tokens.css. */
+[data-home-bp='mobile'] section[aria-label='Current course'] .cre-atlas-home-course-title.cre-atlas-home-course-title.cre-atlas-home-course-title[style] {
+  font-size: var(--type-atlas-h5-base-size, 32px) !important;
+  line-height: var(--type-atlas-h5-base-line, 34px) !important;
+}
+[data-home-bp='mobile'] button[aria-label^='Course header'] {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+}
+/* The body row (progress | study journey) stacks too. */
+[data-home-bp='mobile'] section[aria-label='Current course'] div:has(> div > section[aria-label='Study journey']) {
+  flex-direction: column !important;
+  gap: 32px !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] div:has(> div > section[aria-label='Study journey']) > div {
+  width: auto !important;
+  flex: none !important;
+}
+
+/* The header: the account pill shows its icon alone — the name does not fit beside the logo at 402. */
+/* FULL WIDTH (2026-11-04, Eric's request): the shell's header drops its 16
+   inset, so the English | Help band and the row under it (and its rule) run
+   edge to edge; the row keeps 16 inside, so the logo sits on the course
+   card's left edge and the menu button ends on its right. */
+[data-home-bp='mobile'] header:has(.cre-atlas-hdr) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr > header {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  /* 16 shallower (2026-11-04, Eric's request): 56, from 72. Every item is
+     centred on the row's middle; the logo's artwork fills its image top to
+     bottom, so centring the image centres what is seen. */
+  height: 56px !important;
+  align-items: center !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr > header > * {
+  align-self: center !important;
+}
+/* The logo at 70% — 77 × 28, from 110 × 40. */
+[data-home-bp='mobile'] .cre-atlas-hdr-logo img {
+  width: 77px !important;
+  height: auto !important;
+  /* 1 lower than centred, by eye (2026-11-04, Eric's request). */
+  position: relative;
+  top: 1px;
+}
+/* Home's pill gives way to the three-bar menu, last in the row after the
+   profile, the same 8 from it as the profile is from the alerts. */
+[data-home-bp='mobile'] .cre-atlas-hdr nav[aria-label='Primary'] {
+  display: none !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-burger {
+  display: inline-flex !important;
+  /* The bars themselves 16 from the right edge (2026-11-04, Eric's request):
+     no right padding or border, so the glyph ends where the row's 16 inset
+     does. */
+  padding-right: 0 !important;
+  border-right-width: 0 !important;
+  /* No hover fill — a phone has no hover (same day). */
+  background-color: transparent !important;
+}
+/* …but the open fill, as the alerts and profile have (2026-11-05, Eric's
+   request): the header tint while its menu is open. */
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-burger[aria-expanded='true'] {
+  background-color: var(--atlas-hdr-tint) !important;
+}
+/* THE THREE HEADER BUTTONS 6 IN AT THE SIDES — alerts, profile, menu (same
+   day, Eric's request; 4 first; 8 for the icon pills before, the menu 0 at its
+   right). The menu's box reaches 6 past the row's 16 inset so its bars still
+   end there. */
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-pill:has(svg) {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-burger {
+  margin-right: -6px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr-pill:has(svg) {
+  font-size: 0 !important;
+  gap: 0 !important;
+}
+
+/* The English | Help band: Help ends where the three bars do (2026-11-04,
+   Eric's request) — 16 in, where the bars end since the menu button lost
+   its right padding the same day. */
+[data-home-bp='mobile'] .cre-atlas-hdr > div:first-child {
+  padding-right: 16px !important;
+}
+
+/* COURSE PROGRESS ON A PHONE (2026-11-04, Eric's request): the eyebrow on two
+   lines, left aligned; the dial cut to 100 — as small as it goes with
+   "Complete" still inside at its own 10px — and the figure down to 28 so
+   "100%" fits too; both on the panel's left edge. */
+[data-home-bp='mobile'] section[aria-label='Course progress'] {
+  align-items: flex-start !important;
+}
+/* …centred over the dial (2026-11-04, Eric's request; it sat left). */
+[data-home-bp='mobile'] section[aria-label='Course progress']:not(.cre-atlas-pace-list-copy, .cre-atlas-pace-list-copy *) > p:first-child {
+  align-self: center !important;
+  width: min-content !important;
+  text-align: center !important;
+}
+[data-home-bp='mobile'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] {
+  width: 100px !important;
+  height: 100px !important;
+}
+[data-home-bp='mobile'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] > svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+[data-home-bp='mobile'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] > div > span:first-child {
+  /* 29 since the page's +1 (2026-11-04); 28 before. */
+  font-size: 29px !important;
+  line-height: 24px !important;
+}
+
+/* …AND BESIDE STUDY PACE (2026-11-04, Eric's request): the dial a left
+   column, the panel's rule turned upright to its right, and Study Pace with
+   Estimated Completion stacked in the right column. */
+[data-home-bp='mobile'] div:not(.cre-atlas-pace-list-copy, .cre-atlas-pace-list-copy *):has(> section[aria-label='Course progress']) {
+  display: grid !important;
+  grid-template-columns: auto 1px minmax(0, 1fr) !important;
+  column-gap: 16px !important;
+  align-items: start !important;
+}
+[data-home-bp='mobile'] div:not(.cre-atlas-pace-list-copy, .cre-atlas-pace-list-copy *):has(> section[aria-label='Course progress']) > span {
+  width: 1px !important;
+  height: auto !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+}
+
+/* The progress panel 24 in at the sides, the course card's own inset —
+   from 32 (2026-11-04, Eric's request). */
+[data-home-bp='mobile'] div:not(.cre-atlas-pace-list-copy, .cre-atlas-pace-list-copy *):has(> div > section[aria-label='Course progress']) {
+  /* 16 on the left, 8 less than the right's 24 (same day): the dial and its
+     eyebrow nearer the edge. */
+  padding-left: 16px !important;
+  padding-right: 24px !important;
+  /* 24 top and bottom too (same day): the top's 24 is the inner grid's own,
+     so the panel's 8 goes; the bottom's 40 becomes 24. */
+  padding-top: 0 !important;
+  padding-bottom: 24px !important;
+}
+
+/* 14 from the dial to the upright rule, 2 less than the column gap (same day). */
+[data-home-bp='mobile'] div:not(.cre-atlas-pace-list-copy, .cre-atlas-pace-list-copy *):has(> section[aria-label='Course progress']) > section[aria-label='Course progress'] {
+  margin-right: -2px !important;
+}
+/* Estimated Completion's rule in the right column: 16 above and below, 8
+   less each way (same day) — above, the column's 11 gap plus 5 of margin. */
+[data-home-bp='mobile'] section[aria-label='Study pace'] > div:last-child {
+  margin-top: 5px !important;
+  padding-top: 16px !important;
+}
+/* 20 from the upright rule to the right column, 4 more than the column gap
+   (same day). */
+[data-home-bp='mobile'] div:not(.cre-atlas-pace-list-copy, .cre-atlas-pace-list-copy *):has(> section[aria-label='Course progress']) > section[aria-label='Study pace'] {
+  margin-left: 4px !important;
+}
+
+/* THE LIST COPY of the progress panel (2026-11-04, Eric's request) — shown
+   here only, under the two-column panel, so the two can be compared; every
+   rule above that builds the columns skips it (`:not(.cre-atlas-pace-list-copy …)`).
+   24 all round, the course card's inset. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy {
+  padding: 0 24px 24px !important;
+  /* The column's full width whatever it holds — one short row under the
+     tabs would otherwise shrink it to fit. */
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Its rule under Course progress: 16 above and below, the same as the rule
+   over Estimated completion (same day) — the panel's 24 gap less 8 each way. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy section[aria-label='Course progress'] + span {
+  margin: -8px 0 !important;
+}
+/* The calendar's box at the other two icons' 34 (from 30), so all three rows'
+   upright hairlines stand on one line (same day). */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy section[aria-label='Study pace'] > div:last-child > div > span:first-child {
+  width: 34px !important;
+}
+/* Each label 4 nearer its row — 7, from the column's 11 (same day). */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy section > p:first-child,
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy section[aria-label='Study pace'] > div:last-child > p:first-child {
+  margin-bottom: -4px !important;
+}
+
+/* ONE ROW AT A TIME, UNDER TABS (2026-11-04, Eric's request) — the list
+   layout with `data-tab` naming the row that shows. The tabs are the headers
+   now, so the in-panel labels and the rules between rows go. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] section > p:first-child,
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] section[aria-label='Study pace'] > div:last-child > p:first-child,
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] section[aria-label='Course progress'] + span {
+  display: none !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab='progress'] section[aria-label='Study pace'],
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab='pace'] section[aria-label='Course progress'],
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab='pace'] section[aria-label='Study pace'] > div:last-child,
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab='completion'] section[aria-label='Course progress'],
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab='completion'] section[aria-label='Study pace'] > :not(:last-child) {
+  display: none !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab='completion'] section[aria-label='Study pace'] > div:last-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}
+/* …and the column holding it stretches to the page's width: it is drawn at
+   `align-self: flex-start`, which a short tabbed panel would shrink. */
+[data-home-bp='mobile'] div:has(> .cre-atlas-pace-list-copy) {
+  align-self: stretch !important;
+}
+/* The tabbed body 8 tighter top and bottom — 16, from 24 (same day). */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] {
+  padding-bottom: 16px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] > div:has(> section) {
+  padding-top: 16px !important;
+}
+
+/* The three-bar menu's own box shows with it (2026-11-04) — the trigger sits
+   in AtlasHeaderMenu's wrapper, which is hidden everywhere else. */
+[data-home-bp='mobile'] .cre-atlas-hdr div:has(> .cre-atlas-hdr-burger) {
+  display: flex !important;
+}
+/* QUICK LINKS LIVE IN THAT MENU ON A PHONE (2026-11-04, Eric's request), so
+   the card at the foot of the page goes. */
+[data-home-bp='mobile'] nav[aria-label='Quick links'] {
+  display: none !important;
+}
+
+/* THE STUDY JOURNEY UNDER THE CARDS, ON THE COURSE CARD'S TEXT LINE
+   (2026-11-04, Eric's request): its column the page's full width, and 24 in
+   at each side — the course card's own inset — so its steps start where
+   "Current course" does. */
+[data-home-bp='mobile'] div:has(> section[aria-label='Study journey']) {
+  width: 100% !important;
+  max-width: none !important;
+  align-self: stretch !important;
+}
+/* Every step's section in that column (Study journey, Pass State Exam, Get
+   Licensed…), and the rules between them, take the same inset. */
+/* 8 in, so the column's text sits 24 from the device's edges — the phone's
+   inset for text not in a card (2026-11-05, Eric's request; 16 in, 32 from
+   the edge, since 2026-11-04). */
+[data-home-bp='mobile'] div:has(> section[aria-label='Study journey']) > section {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+[data-home-bp='mobile'] div:has(> section[aria-label='Study journey']) > span {
+  margin-left: 8px !important;
+  margin-right: 8px !important;
+}
+
+/* BOTH PHONE MENUS IN THE QUICK LINKS CARD'S ROWS (2026-11-04, Eric's
+   request) — the profile menu and the three-bar menu: 13/18 text in the
+   secondary ink, a 13 icon in its 18 box in the home-icon colour, 8 between,
+   and the rows on the card's 34 pitch (8 + 18 + 8). The hover stays the
+   Quick Links one the profile menu already wears. */
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-item {
+  gap: 8px !important;
+  /* 14 since the page's +1 (2026-11-04); the card's 13 before. */
+  font-size: 14px !important;
+  line-height: 18px !important;
+  color: var(--color-text-secondary) !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-quick .cre-atlas-hdr-item:hover,
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-quick .cre-atlas-hdr-item:focus-visible {
+  color: var(--color-compass-page-button) !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-item > span[aria-hidden]:first-child {
+  width: 18px !important;
+  color: var(--color-atlas-home-icon, var(--color-compass-page-button)) !important;
+}
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-item > span[aria-hidden]:first-child svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+/* EVERY TEXT SIZE ON THE PHONE PAGE ONE PIXEL UP (2026-11-04, Eric's request)
+   — except the course title and the buttons: the CTAs, the header's pills
+   and the progress tabs (`:not(…)` below). Most sizes on the page are inline
+   pixels, so they are matched on the style attribute, size by size; the few
+   set by var or class follow after. The rules above that pin a size on the
+   phone (the dial's figure, the menu rows) carry their own +1. */
+[data-home-bp='mobile'] [style*="font-size: 10px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 11px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 11px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 12px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 12px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 13px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 13px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 14px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 14px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 15px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 15px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 16px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 16px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 17px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 17px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 18px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 18px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 19px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 19px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 20px !important;
+}
+[data-home-bp='mobile'] [style*="font-size: 20px"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: 21px !important;
+}
+/* The steps' titles, sized by the H8 token. */
+[data-home-bp='mobile'] [style*="font-size: var(--type-atlas-h8-base-size"]:not(.cre-compass-primary, .cre-compass-secondary, [role='tab'], .cre-atlas-hdr-pill, .cre-compass-primary *, .cre-compass-secondary *, [role='tab'] *, .cre-atlas-hdr-pill *) {
+  font-size: calc(var(--type-atlas-h8-base-size, 20px) + 1px) !important;
+}
+/* English | Help, sized by their class. */
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-eyebrow-link {
+  font-size: 13px !important;
+}
+
+/* "Access Ends:" on a phone, not "Course Access Ends:" (2026-11-04, Eric's
+   request). The label keeps its full text — what a screen reader and the
+   tests read — and the phone draws `data-short` in its place. */
+[data-home-bp='mobile'] .cre-atlas-meta-label {
+  font-size: 0 !important;
+  /* A box the short label can size, so it centres on the row like the date
+     beside it — as a bare inline it had no height and sat high (same day). */
+  display: inline-flex !important;
+  align-items: center;
+  white-space: nowrap;
+}
+[data-home-bp='mobile'] .cre-atlas-meta-label::before {
+  content: attr(data-short);
+  font-size: 13px;
+  line-height: 14px;
+}
+
+/* The dial's figure and "Complete" 8 above the ring's centre (same day). */
+[data-home-bp='mobile'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] > div {
+  transform: translateY(-8px);
+}
+/* "Complete" spaced 0.18em letter to letter, which leaves 0.18em after its
+   last letter too and pulls its ink left of the box's centre; the same
+   on its left puts the word itself in the middle (Eric: "they look too far
+   to the left"). The figure's tracking is negative, so it already sits a
+   hair right, not left. */
+[data-home-bp='mobile'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] > div > span:last-child {
+  padding-left: 0.18em;
+}
+
+/* MY COURSES ON A PHONE — the PRD card (2026-11-24, Jillienne, no designs: "use your best judgement"), keyed on the card's
+   own class hooks. Eric's 2026-11-04 rules for the earlier card matched its inline `repeat(auto-fill, 255px)` grid, which
+   the page no longer draws; this replaces them. The shape is his: Home's 16 at the sides, the cards in ONE column, each on
+   its side — an 80 square image at the left (96 for a day; 2026-11-25, Jillienne: "reduce the course image a bit more")
+   with the title beside it, then the labels, the access line, the progress and the foot running full width under both. A list, not a wall of tall cards. The sheet fits the phone through
+   `overlayFrameBounds`. */
+[data-home-bp='mobile'] header:has([data-cta-id='nav.back-home']) {
+  padding: 16px 24px 0 !important;
+  max-width: none !important;
+}
+/* The shell's page column is sized for three cards beside Quick Links (MY_COURSES_PAGE_W, with a −70 right margin to
+   centre it); on the phone it is the phone's width, like Home's. */
+[data-home-bp='mobile'] .cre-platform-shell-grid > div:has(.cre-atlas-courses-grid) {
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+[data-home-bp='mobile'] section:has(.cre-atlas-courses-grid) {
+  padding: 0 16px 40px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-courses-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important;
+  margin-top: 16px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-card-v2 {
+  display: grid !important;
+  grid-template-columns: 80px minmax(0, 1fr) !important;
+  column-gap: 16px !important;
+  /* The rows 4 apart, not 8, and the blocks' own padding trimmed below (2026-11-25, Jillienne: "reduce spacing between
+     the text to help shrink the vertical size of the card"). */
+  row-gap: 4px !important;
+  align-items: start !important;
+  /* 24 on top, 16 at the sides and foot: the pill straddles the image's top edge by 10, and 16 left it 5 from the card's
+     edge — 24 is the desktop card's room over it (2026-11-25, Jillienne: "add more padding above the top badge"). */
+  padding: 24px 16px 16px !important;
+}
+/* The image, an 80 square at the left; its pill keeps straddling the corner. */
+[data-home-bp='mobile'] .cre-atlas-card-v2__image {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+[data-home-bp='mobile'] .cre-atlas-card-v2__image img {
+  width: 80px !important;
+  height: 80px !important;
+}
+/* The title beside it, its box as tall as the image, the rule under both. */
+[data-home-bp='mobile'] .cre-atlas-card-v2__title {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom: none !important;
+  min-height: 80px !important;
+  justify-content: center !important;
+}
+[data-home-bp='mobile'] .cre-atlas-card-v2__title [data-testid='atlas-card-title-box'] {
+  height: auto !important;
+  min-height: 0 !important;
+}
+/* The title one step down on the phone — 16 over 20, from 18 (2026-11-25, Jillienne: "what should the text size for mobile
+   be, can we reduce?"). The 11px lines under it stay: 11 is the floor for secondary text on a phone, not a size to cut. */
+[data-home-bp='mobile'] .cre-atlas-card-v2-title {
+  font-size: 16px !important;
+  line-height: 20px !important;
+}
+/* Everything else full width under the pair — the rule the title block lost sits over the labels. */
+[data-home-bp='mobile'] .cre-atlas-card-v2__labels,
+[data-home-bp='mobile'] .cre-atlas-card-v2__dates,
+[data-home-bp='mobile'] .cre-atlas-card-v2__actions,
+[data-home-bp='mobile'] .cre-atlas-card-v2__progress,
+[data-home-bp='mobile'] .cre-atlas-card-v2__foot {
+  grid-column: 1 / -1 !important;
+}
+[data-home-bp='mobile'] .cre-atlas-card-v2__labels {
+  padding-top: 8px !important;
+  padding-bottom: 2px !important;
+  border-top: 1px solid var(--color-primary-100) !important;
+}
+[data-home-bp='mobile'] .cre-atlas-card-v2__dates {
+  padding-bottom: 0 !important;
+}
+/* The status row 6 over its bar, not 10. */
+[data-home-bp='mobile'] .cre-atlas-card-v2__progress {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  gap: 6px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-card-v2__foot {
+  padding-top: 0 !important;
+}
+
+/* MY CERTIFICATES ON A PHONE (2026-11-04, Eric's request): Home's 16 at the
+   sides, the cards full width in one column, each as tall as its content —
+   the desktop grid's equal-height rows (`grid-auto-rows: 1fr`) go. */
+[data-home-bp='mobile'] section:has(div[style*='minmax(340px, 1fr)']) {
+  padding: 0 16px 40px !important;
+}
+[data-home-bp='mobile'] div[style*='minmax(340px, 1fr)'] {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-rows: auto !important;
+  gap: 16px !important;
+}
+
+/* THE PHONE'S INFORMATION PAGES (2026-11-04, Eric's request) — Exam
+   Information, a Get Licensed step and State Requirements, opened from the
+   three-bar menu as pages in Home's place (MembershipOverview,
+   `cre-phone-info-page`). Home's 16 at the sides and on top; the page header
+   (Back to Home and the title) flush in that; and the sheet's own header —
+   its Close, eyebrow and title — goes, since the page header says it. */
+[data-home-bp='mobile'] section:has(> .cre-phone-info-page) {
+  padding: 16px 24px 40px !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page > header {
+  padding: 0 !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-body > div:first-child:not(:only-child) {
+  display: none !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-body > div {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 16px !important;
+}
+
+/* THE ACCOUNT PAGES ON A PHONE (2026-11-04, Eric's request) — Profile,
+   Notifications, Transcripts and My Purchases in the other phone pages'
+   style: Home's 16 at the sides, one column, and no My Account card — the
+   profile menu in the header carries those four links. */
+[data-home-bp='mobile'] section:has(nav[aria-label='Account sections']) {
+  padding: 0 24px 40px !important;
+}
+[data-home-bp='mobile'] nav[aria-label='Account sections'] {
+  display: none !important;
+}
+/* Notifications' header: the title on its own line, Mark all read and
+   Preferences under it — side by side they squeezed the title to three. */
+[data-home-bp='mobile'] section > header:has(> div > button) {
+  flex-wrap: wrap !important;
+}
+[data-home-bp='mobile'] section > header:has(> div > button) > :first-child {
+  flex: 1 1 100% !important;
+}
+[data-home-bp='mobile'] section > header:has(> div > button) > div:last-child {
+  margin-left: -8px !important;
+}
+/* The account tables — Transcripts', My Purchases' — scroll sideways inside
+   their card on a phone, rather than being cut at its edge. */
+[data-home-bp='mobile'] div:has(> table.cre-atlas-table) {
+  overflow-x: auto !important;
+}
+/* Transcripts' note at the filter pills' 13, in Regular (same day, Eric's
+   request) — not a 17/28 lead. The second attribute is only there to
+   outrank the page-wide +1 rule above. */
+[data-home-bp='mobile'] p[style*='max-width: 963px'][style*='font-size'] {
+  font-size: 13px !important;
+  line-height: 19.5px !important;
+  font-weight: 400 !important;
+}
+/* …at a readable width: 640 at least, or My Purchases' Summary folds to a
+   word a line. */
+[data-home-bp='mobile'] table.cre-atlas-table {
+  min-width: 640px !important;
+}
+
+/* The phone's breadcrumb 2 smaller — 12, from the page's +1 14 (2026-11-04,
+   Eric's request). `[style]` only to outrank that rule. */
+[data-home-bp='mobile'] nav[aria-label='Breadcrumb'][style] {
+  /* 13 since 2026-11-05 — the phone's 13px floor, below. */
+  font-size: 13px !important;
+}
+
+/* The Study Journey's step titles ("Complete Coursework", "Pass State Exam"…)
+   at the desktop's own H8 — 22/24 under the Atlas palette (2026-11-25,
+   Jillienne, from the type audit). They were 27/29 on the phone from
+   2026-11-05 (Eric's request; 24 first), matched to the tabbed progress
+   module's figures — which the phone no longer draws — and that 27 became the
+   course title's own size the day the title came down, so a step heading
+   outranked nothing. */
+[data-home-bp='mobile'] p.cre-atlas-step-title[style] {
+  font-size: var(--type-atlas-h8-base-size, 22px) !important;
+  line-height: var(--type-atlas-h8-base-line, 24px) !important;
+}
+
+/* THE TABBED PROGRESS MODULE'S TYPE, from Figma (Atlas UX Design, node 659:585 —
+   2026-11-05, Eric's request). Tabs 12/16 in title case; the values ("0%",
+   "4 Week Goal", "June 5") Playfair 27/29; the eyebrows ("Complete",
+   "Average") 12. The rest of the panel was already at the Figma sizes. */
+/* Tabs 13 (2026-11-05, one up from Figma's 12, Eric's request) — their side
+   padding 8 rather than 10 so all three still fit 370: the widest case, with
+   Estimated Completion semi-bold, is 305px of text + 48 padding + 10 of gaps
+   and border, leaving ~9 to spare. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] [role='tab'][style] {
+  font-size: 13px !important;
+  line-height: 16px !important;
+  text-transform: capitalize !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] [style*='font-size: 19px'] {
+  font-size: 27px !important;
+  line-height: 29px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] [style*='font-size: 10px'] {
+  font-size: 12px !important;
+}
+
+/* The Study Journey's row labels ("Pre-Licensing Education…", "Certification
+   Exam"…) at 16 on the phone (2026-11-05, Eric's request), from 14 / 18.
+   The current row's longer label can wrap to two lines at this size — on a
+   22 line since 2026-11-25 (Jillienne, from the type audit): 16 on 18 was a
+   1.1 ratio, cramped once it wrapped. And Step 2's and 3's rows ("Exam
+   Information", "Applying for a License" — `cre-atlas-journey-link` buttons,
+   14 by the page's +1) take the same 16/22: they are the same kind of row. */
+[data-home-bp='mobile'] span.cre-atlas-journey-label[style],
+[data-home-bp='mobile'] button.cre-atlas-journey-link[style] {
+  font-size: 16px !important;
+  line-height: 22px !important;
+}
+
+/* ⚠ THE PHONE'S SMALLEST TYPE IS 13px (2026-11-05, Eric's request), except
+   the EYEBROWS — the letter-spaced capitals ("Current course", "Step 1",
+   "Average") — which keep their 11–12. Every inline size under 13 is lifted
+   to it, over the +1 rule above; an eyebrow is recognised by its inline
+   `text-transform: uppercase`. The notification count is left alone: it
+   lives in a 16px badge and 13 would burst it. Children inherit, which is
+   what lifts the Access Ends date and the "here" link. Line heights under
+   15 open to 16 so the lifted lines do not touch. */
+[data-home-bp='mobile'] :is([style*='font-size: 9px'], [style*='font-size: 10px'], [style*='font-size: 11px'], [style*='font-size: 12px'], [style*='font-size: 12.5px']):not([style*='uppercase'], [style*='uppercase'] *, .cre-atlas-hdr-badge, [aria-label*='notification' i] *)[style] {
+  font-size: 13px !important;
+}
+[data-home-bp='mobile'] :is([style*='font-size: 9px'], [style*='font-size: 10px'], [style*='font-size: 11px'], [style*='font-size: 12px'], [style*='font-size: 12.5px']):is([style*='line-height: 1'][style*='px']):not([style*='uppercase'], [style*='uppercase'] *, [aria-label*='notification' i] *):is([style*='line-height: 11px'], [style*='line-height: 12px'], [style*='line-height: 13px'], [style*='line-height: 14px']) {
+  line-height: 16px !important;
+}
+/* …and the profile menu's Admin / Learner pills, sized by class (11.9). */
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-pill--sm {
+  font-size: 13px;
+}
+/* …and the account tables' column titles (Transcripts, My Purchases): their
+   inline style still says uppercase, but they read in title case now, so they
+   are not eyebrows and take the floor too. */
+[data-home-bp='mobile'] table thead th[style],
+[data-home-bp='mobile'] table thead th[style] * {
+  font-size: 13px !important;
+  line-height: 16px !important;
+}
+
+/* ⚠ TEXT 24 IN, CARDS 16 IN (2026-11-05, Eric's request: "for text that is
+   not contained in a ruled border or a color background, make the left and
+   right padding 24"). The page headers (breadcrumb and title), the info pages
+   and the account pages now pad 24 at the sides — above — and Home's Study
+   Journey sits at 24; the boxed things keep the 16 they had, pulled back out
+   over the extra 8: the info pages' fact grids, exam rows and notice, and the
+   account pages' cards and tables. Controls in the text column (Transcripts'
+   search and filter pills, the exam-date prompt on Home) move with the text. */
+[data-home-bp='mobile'] .cre-phone-info-page dl:is([style*='border'], [style*='background']),
+[data-home-bp='mobile'] .cre-phone-info-page p[style*='padding: 12px 14px'],
+[data-home-bp='mobile'] section:has(nav[aria-label='Account sections']) :is(div, section)[style*='border: 1px solid var(--admin-rule)'],
+[data-home-bp='mobile'] section:has(nav[aria-label='Account sections']) :is(div, section)[style*='background: var(--color-surface-card)'] {
+  margin-left: -8px !important;
+  margin-right: -8px !important;
+}
+/* EXAM INFORMATION'S THREE ROWS AS A RULED LIST (2026-11-05, Eric's request):
+   no box round each, the text across the column's full 24-to-24 width, a rule
+   between them, and the hover kept — its tint reaches 8 past the text on each
+   side (padding 8, margin -8) so it reads as the row and not a highlight on
+   the words; the chevron still nudges. */
+[data-home-bp='mobile'] .cre-phone-info-page ul:has(> li > .cre-exam-row) {
+  gap: 0 !important;
+  /* ON A SECONDARY 200 BAND, edge to edge on the device (same day, Eric's
+     request): out over the page's 24 at each side, 24 back in so the rows
+     keep their places, and 16 above the first row and below the last. */
+  background: var(--color-secondary-200);
+  margin-left: -24px !important;
+  margin-right: -24px !important;
+  /* 4 above the first row and below the last (same day, Eric's request;
+     16 first, then none). */
+  padding: 4px 24px !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page li:has(> .cre-exam-row) + li:has(> .cre-exam-row) {
+  /* Neutral 100 — one level lighter than the border-subtle 200 (same day,
+     Eric's request), and the rule under the list matches, below. */
+  border-top: 1px solid var(--color-neutral-100);
+  /* Secondary 300 on the band (same day, Eric's request) — Neutral 100 all
+     but vanished on its Secondary 200. */
+  border-top-color: var(--color-secondary-300);
+}
+[data-home-bp='mobile'] .cre-phone-info-page .cre-exam-row[style] {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent;
+  width: calc(100% + 16px) !important;
+  margin: 0 -8px !important;
+  /* 18 under, 4 more than the 14 over (same day, Eric's request). */
+  padding: 14px 8px 18px !important;
+  /* The chevron 16 in from the row's right edge (same day, Eric's request —
+     the row runs from 16 to 16 on the device, its -8 margins, so the angle
+     ends 32 from the device's edge). */
+  padding-right: 16px !important;
+}
+/* ON TAP, NOT ON HOVER (same day, Eric's request — "since this is mobile"):
+   a phone has no pointer resting on a row, and a hover style there sticks to
+   whatever was last touched. So hover does nothing, and the row answers the
+   press instead — Secondary 100 on the band's 200, corners rounded 8, the
+   chevron nudging right — for as long as the finger is down. The browser's
+   own grey tap flash is off so it is the only feedback. */
+[data-home-bp='mobile'] .cre-phone-info-page .cre-exam-row[style] {
+  -webkit-tap-highlight-color: transparent;
+}
+[data-home-bp='mobile'] .cre-phone-info-page .cre-exam-row[style]:hover {
+  background: transparent;
+}
+[data-home-bp='mobile'] .cre-phone-info-page .cre-exam-row[style]:hover svg {
+  transform: none;
+}
+[data-home-bp='mobile'] .cre-phone-info-page .cre-exam-row[style]:active {
+  background: var(--color-secondary-100);
+  border-radius: 8px !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page .cre-exam-row[style]:active svg {
+  transform: translateX(2px);
+}
+/* The rule under the list, before Governing Agency, with no space above it —
+   it sits right under the last row, like the rules between them (same day,
+   Eric's request; 22 above on desktop). */
+[data-home-bp='mobile'] .cre-phone-info-page ul:has(> li > .cre-exam-row) + div[style*='height: 1px'] {
+  margin-top: 0 !important;
+  /* The line itself gone (same day, Eric's request) — the band ends the list
+     now — but its 18 below is kept, the space before Governing Agency. */
+  background: transparent !important;
+}
+/* The glyph, not its 13 box, measured: the angle is 5px wide and centred in
+   the box, so the box hangs 3.4 past the padding. */
+[data-home-bp='mobile'] .cre-phone-info-page .cre-exam-row > svg {
+  margin-right: -3.4px;
+}
+/* GOVERNING AGENCY ON THE PHONE (same day, Eric's request): 8 more between
+   its entries — Name, Phone, Website, Address (6 → 14) — and 2 less between
+   an entry's label and the value that wraps under it (6 → 4). Phone's label
+   and number share a line, so the 6 beside them stays. */
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] {
+  gap: 14px !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] > div[style] {
+  row-gap: 4px !important;
+}
+/* …and a colon after each label — "Name:", "Phone:", "Website:", "Address:"
+   (same day, Eric's request). */
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] dt::after {
+  content: ':';
+}
+/* …SUPERSEDED THE SAME DAY: the labels as EYEBROWS (Eric's request) — the
+   fact band's label style, `proseFactLabelStyle` at the phone's +1: 11/14
+   semi-bold capitals, 0.08em apart, in the secondary ink — each over its
+   value, Phone's too, and so no colon. */
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] > div[style] {
+  flex-direction: column !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] dt[style] {
+  font-size: 11px !important;
+  line-height: 14px !important;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary) !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] dt[style]::after {
+  content: none;
+}
+/* …and the plain values (the agency's name, its address) bold, the weight of
+   the phone and website links beside them (same day, Eric's request). Their
+   grey stays — only the links are blue. */
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] dd {
+  font-weight: 700;
+}
+/* The Governing Agency heading at 15, the size of the exam rows' titles above
+   it ("Common questions"), so the two bolds read the same (same day, Eric's
+   request; 14 by the +1 rule). */
+[data-home-bp='mobile'] .cre-phone-info-page section > h3[style]:has(+ dl) {
+  /* Playfair 22/24 since later the same day (Eric's request) — a serif
+     section title under the page's Playfair one; 15 Open Sans bold first. */
+  font-family: var(--font-heading-serif) !important;
+  /* 27/29 — the step titles' size on Home (same day; 22/24 first). */
+  font-size: 27px !important;
+  line-height: 29px !important;
+  /* 4 more above it — 22 under the rule, from 18 (same day). Padding, not
+     margin: a 4 margin collapses into the rule's 18. */
+  padding-top: 4px !important;
+}
+/* ⚠ THE SHEET BODY'S SCROLL BOX CLIPPED THE ROWS (found the same day): it is
+   `overflow-y: auto`, which clips sideways too, at the 24 text inset — so the
+   rows' -8 reach, their hover tint and the chevrons at their ends vanished.
+   On the phone the page scrolls, not this box, so it can let them out. */
+[data-home-bp='mobile'] .cre-phone-info-body > div[style*='overflow-y: auto'] {
+  overflow: visible !important;
+}
+
+/* THE INFO PAGES' FACT GRIDS AS A BAND (2026-11-05, Eric's request — "the same
+   type of full browser width section" as Exam Information's rows): Schedule
+   State Exam's Handled by · Jurisdiction · Fee, and the same grid on the other
+   info pages. Edge to edge in Secondary 200, 4 above and below, the text on
+   the page's 24 inset — and AS A LIST, one fact a row with a Secondary 300
+   rule between each (same day; two across with a rule between them came
+   first, and three across would only fit Florida with 7 at each rule). */
+[data-home-bp='mobile'] .cre-phone-info-page dl[style*='minmax(130px'] {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  background: var(--color-secondary-200) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin-left: -24px !important;
+  margin-right: -24px !important;
+  padding: 4px 24px !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page dl[style*='minmax(130px'] > div[style] {
+  background: transparent !important;
+  padding: 12px 0 !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page dl[style*='minmax(130px'] > div[style] + div {
+  border-top: 1px solid var(--color-secondary-300);
+}
+[data-home-bp='mobile'] .cre-phone-info-page dl[style*='minmax(130px'] > div[style]:nth-child(n + 3) {
+  border-top: 1px solid var(--color-secondary-300);
+}
+[data-home-bp='mobile'] .cre-phone-info-page dl[style*='minmax(130px'] > div[style]:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+/* …and a 1px rule between its entries (same day, Eric's request): 12 above
+   and 12 below each, in place of the 14 gap; Neutral 100, the rule over the
+   section on the same white. */
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] {
+  gap: 0 !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] > div[style] + div {
+  border-top: 1px solid var(--color-neutral-100);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+/* …and one over the first entry, Name, too (same day). */
+[data-home-bp='mobile'] .cre-phone-info-page section > h3 + dl[style] > div[style]:first-child {
+  border-top: 1px solid var(--color-neutral-100);
+  padding-top: 12px;
+}
+/* "MORE INFORMATION" (was "OTHER DETAILS") OVER THE NOTES UNDER THE FACT BAND (same day, Eric's
+   request) — Schedule State Exam's Registration / Exam fee / OnVUE list, and
+   the same list after the band on the other Get Licensed steps. The fact
+   band's eyebrow style, 8 above the first row. */
+[data-home-bp='mobile'] .cre-phone-info-page div:has(> dl[style*='minmax(130px']) + section:has(> ul)::before {
+  /* "More information", 12 above the first row (same day, Eric's request;
+     "Other details" and 8 first). */
+  content: 'More information';
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+/* …its rows without bullets, and 4 more between them — 11, from 7 (same
+   day, Eric's request). */
+[data-home-bp='mobile'] .cre-phone-info-page div:has(> dl[style*='minmax(130px']) + section > ul > li > span[style*='border-radius: 50%'] {
+  display: none !important;
+}
+[data-home-bp='mobile'] .cre-phone-info-page div:has(> dl[style*='minmax(130px']) + section > ul > li[style] {
+  margin-bottom: 11px !important;
+}
+/* …and no rule over it (same day, Eric's request): the fact band ends the
+   section above. Its spacing (20 + 16) stays. */
+[data-home-bp='mobile'] .cre-phone-info-page div:has(> dl[style*='minmax(130px']) + section[style*='border-top'] {
+  border-top-color: transparent !important;
+}
+
+/* THE TRANSCRIPT CARD'S BODY — 11 / 14 (2026-11-10, Eric). In a class, not inline, so neither the +1 rule nor the 13px floor above
+   reaches it; this card is the one place on the phone that goes under the floor, on Eric's say. See TranscriptsPanel.tsx. */
+[data-home-bp='mobile'] .cre-transcript-card-line,
+[data-home-bp='mobile'] .cre-transcript-card-line * {
+  font-size: 11px !important;
+  line-height: 14px !important;
+}
+
+/* HOME ON A PHONE — THE 2026-11-25 SCAN (docs/audits/atlas-home-mobile-scan-2026-11-25.md), Jillienne: "start with your
+   suggestions yes". Four of its eight, all stylesheet-only: the course strip, the progress tabs, the head buttons, the
+   learner pill. */
+
+/* 1. THE ACTIVE COURSES STRIP IS OFF THE PHONE (2026-11-25, Jillienne: "remove this on mobile"). It was the page's one
+   sideways scroll — label and three chips at 536 in a 355 column — and for an hour its own scroller; the Edit link on the
+   head's Current Course line (AtlasHomeJillMain) is the phone's way to change the active course now, and it opens My
+   Courses, where every course is a card. The strip stays on the desktop. */
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav[aria-label='Your courses'] {
+  display: none !important;
+}
+
+/* 2. THE PROGRESS TABS FIT THE ROW. "Estimated Completion" ran 5 past the frame's edge: three tabs at the 13 the phone
+   gave them (the rule above, one up from Figma's 12), 8 of padding each side — sized for 370, and the row is 357. Back to
+   Figma's 12 with 6 of padding, still sized to their text so the long one keeps its room: about 341 in 357. The selector
+   out-weighs the 13; the line-height and title case stay the rule above's. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-tab] [role='tablist'][aria-label='Course progress panel'] > [role='tab'][style] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+  font-size: 12px !important;
+}
+
+/* 3. THE HEAD'S BUTTONS STACK, THE COURSE'S VERB ON TOP. At Not Started the pair sat side by side; at Developing "Resume
+   Course" is 16 wider, the pair no longer fit the head's 275, and the primary dropped under Course Overview. On the phone
+   they stack full width, 44 tall for the thumb, the primary first — the sheet's order. */
+[data-home-bp='mobile'] section[aria-label='Current course'] div[style*='flex-wrap: wrap']:has(> .cre-atlas-home-secondary) {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  /* 20 between them (2026-11-25, Jillienne: "add 20 px padding between ctas"; 8 before). */
+  gap: 20px !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] div[style*='flex-wrap: wrap']:has(> .cre-atlas-home-secondary) > button,
+[data-home-bp='mobile'] section[aria-label='Current course'] div[style*='flex-wrap: wrap']:has(> .cre-atlas-home-secondary) > a {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 44px !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] div[style*='flex-wrap: wrap']:has(> .cre-atlas-home-secondary) > .cre-compass-primary {
+  order: -1;
+}
+
+/* 7. THE LEARNER PILL IS ITS ICON. The pill's font-size: 0 above hid the name, but "(Learner Mode)" carries its own 12px
+   inline and survived — 129 of the 355 row. The whole text span goes. */
+[data-home-bp='mobile'] .cre-atlas-hdr .cre-atlas-hdr-pill:has(svg) > span {
+  display: none !important;
+}
+
+/* THE COURSE HEAD EDGE TO EDGE (2026-11-25, Jillienne: "remove the padding on side and have whole section be this light
+   blue background. edge to edge. Flat corners"). On this Home the head follows the Active Courses strip, so the
+   `> div:first-child` rule above never reached it and it kept its 40. The panel pulls out over the page's 16 on each
+   side, loses its corners, and keeps 16 inside — the page's own inset — so the title has the phone's width less 32. */
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div {
+  margin-left: -16px !important;
+  margin-right: -16px !important;
+  border-radius: 0 !important;
+  /* 30 top and bottom (2026-11-25, Jillienne: "change to 30 px top bottom"; 40, 60 and 24 earlier the same day). */
+  padding: 30px 16px !important;
+  margin-bottom: -8px !important;
+}
+
+/* THE STACK — the desktop panel, unchanged, on the phone (2026-11-25, Jillienne: "on mobile, this section UI should remain
+   the same, do not shrink into tabs"). The phone's default since that day; the corner switch still reaches the other
+   three. The panel carries the list copy's class, so the two-column rules skip it; these put back what the phone's own
+   Course progress rules above take — the dial at its 149, the figure at its 38, the eyebrow centred over it. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Course progress'] {
+  align-items: center !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] {
+  width: 149px !important;
+  height: 149px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] > div > span:first-child {
+  font-size: 38px !important;
+  line-height: 30px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Course progress'] + span,
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section > p:first-child,
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > div:last-child > p:first-child {
+  margin: 0 !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > div:last-child {
+  margin-top: 0 !important;
+  padding-top: 24px !important;
+}
+
+/* THE COVER BACK ON THE PHONE'S COURSE HEAD, AT THE MY COURSES CARD'S SIZE (2026-11-25, Jillienne: "Mobile version should
+   still have an image, should be the same size as the course card images on mobile"). On this Home the head's row put the
+   256 cover on a line of its own, where its absolutely placed image had no height to fill, so nothing drew. The row is a
+   grid now: an 80 square at the left (the card's), the eyebrow and title beside it, and everything after — the access
+   line, the buttons — full width under both, the card's own shape. */
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child {
+  display: grid !important;
+  grid-template-columns: 80px minmax(0, 1fr) !important;
+  column-gap: 16px !important;
+  row-gap: 16px !important;
+  align-items: start !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:first-child:has(> img:only-child) {
+  display: block !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 80px !important;
+  height: 80px !important;
+  min-width: 0 !important;
+  border-radius: 6px !important;
+}
+/* The text column dissolves into the grid, and so does its first block, since that block holds the eyebrow, the title AND
+   the access line: the eyebrow and title take the two rows beside the cover (the cover spans both and centres on them),
+   the access line and everything after run full width under. No row gap — each block carries its own space above. */
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child {
+  row-gap: 0 !important;
+}
+/* THE EYEBROW ABOVE THE COVER, ON ITS OWN ROW (2026-11-25, Jillienne: "this should be above the course image 30 px padding
+   up and below it"): "Current course" and its Edit span the head's width in row 1, 30 under them; the cover and the title
+   share row 2, the title centred on the 80 square. The head's own 60 is the air above the line. */
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:first-child:has(> img:only-child) {
+  grid-row: 2 !important;
+  align-self: center !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:nth-child(2),
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:nth-child(2) > div:first-child {
+  display: contents !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:nth-child(2) > * ,
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:nth-child(2) > div:first-child > * {
+  grid-column: 1 / -1 !important;
+  margin-top: 16px !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:nth-child(2) > div:first-child > p:first-child {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  margin: 0 0 30px !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div > div:first-child > div:nth-child(2) > div:first-child > .cre-atlas-home-course-title {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  align-self: center !important;
+  margin-top: 0 !important;
+}
+
+/* THREE MORE FROM THE SAME PASS (2026-11-25, Jillienne). */
+/* ("add padding below this" — 16 of air under the Active Courses strip — stood here for an hour; the strip is off the phone
+   since the same afternoon, see rule 1 above.) */
+/* "title of course can decrease for mobile" — one Atlas level further down beside the 80 cover: H7, 27/29 (H5's 32/34 since
+   2026-11-04). H7, not H6: under the Atlas palette H6 resolves to H5's 32, so the next size down is H7. The class is
+   repeated to outweigh the brand's own size in tokens.css, as the rule above does. */
+[data-home-bp='mobile'] section[aria-label='Current course'] .cre-atlas-home-course-title.cre-atlas-home-course-title.cre-atlas-home-course-title.cre-atlas-home-course-title[style] {
+  font-size: var(--type-atlas-h7-base-size, 27px) !important;
+  line-height: var(--type-atlas-h7-base-line, 29px) !important;
+}
+/* "this beige background should be edge to edge like the blue above it. no white showing here" — the stacked progress
+   panel pulls out over the page's 16 like the head, loses its corners, keeps 16 inside; and the head's 16 of ground
+   between the two bands goes, so the blue runs straight into the beige. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] {
+  margin-left: -16px !important;
+  margin-right: -16px !important;
+  width: auto !important;
+  border-radius: 0 !important;
+  /* 40 top and bottom (2026-11-25, Jillienne: "change top and bottom padding to 40"); the inner column's own 24 on top
+     goes, so the 40 is the whole of it. */
+  padding: 40px 16px !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] > div:has(> section) {
+  padding-top: 0 !important;
+}
+[data-home-bp='mobile'] section[aria-label='Current course'] > nav + div {
+  margin-bottom: -24px !important;
+}
+
+/* NO GROUND BETWEEN THE HEADER AND THE HEAD (2026-11-25, Jillienne, with the page selected: "remove top padding") — the
+   page's 16 under the header goes on the phone, so the blue band starts where the header's rule ends. The sides keep 16. */
+[data-home-bp='mobile'] section:has(> .cre-dash-serif-headings) {
+  padding-top: 0 !important;
+}
+
+/* STUDY PACE AND ESTIMATED COMPLETION CENTRED ON THE PHONE (2026-11-25, Jillienne: "these other 2 sections should be
+   centered when in mobile view") — as Course Progress already is in the stack: the eyebrows, the icon-rule-figure rows
+   and the standing message all on the panel's centre line. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'],
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > div:last-child {
+  align-items: center !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] p,
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > div:last-child > p {
+  text-align: center !important;
+  align-self: stretch !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > div:has(> svg, > span > svg),
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > div:last-child > div:has(> svg, > span > svg) {
+  justify-content: center !important;
+  align-self: stretch !important;
+}
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > div:last-child {
+  align-self: stretch !important;
+}
+
+/* THE PACING SENTENCE AS A CAPTION (2026-11-25, Jillienne: "have the width of this summary be less so it feels more like
+   a centered text under the pacing details") — capped at 260 and centred under the figure, so it wraps to two or three
+   short lines instead of running the panel's width. */
+[data-home-bp='mobile'] .cre-atlas-pace-list-copy[data-layout='stack'] section[aria-label='Study pace'] > p:not(:first-child) {
+  max-width: 260px !important;
+  align-self: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}

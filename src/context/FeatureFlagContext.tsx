@@ -3212,7 +3212,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        `?skin=` wins — holds here too. */
     surface: 'design',
     owner: 'eric',
-    versions: ['eric-atlas-v3', 'eric-atlas-white', 'eric-atlas-e2e'],
+    // 'eric-atlas-e2e' out (2026-11-19, Eric): Brand is off the end-to-end family's design bar. The skin itself is unchanged.
+    versions: ['eric-atlas-v3', 'eric-atlas-white'],
     group: 'Widgets',
     label: 'Brand',
     description:
@@ -3363,7 +3364,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        ⚠ DEFAULT House style, the "flags default ON on your branch" rule, so
        the branch build shows the work. Whether it stays is decided at
        share-to-stage. */
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     /* ⚠ NO `owner`, like the affidavit flags around it. `afsana` is not in
        `DesignerId` on this branch — that entry is on Jill's
        `feat/affidavit-modal-house-style` and would have to arrive with it.
@@ -3395,7 +3397,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        `eric-atlas-e2e` is where the Affidavit control it modifies lives. No
        `owner`, so the panel files it under Jill rather than adding a row to
        Eric's pinned list. */
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
     group: 'Widgets',
     label: 'Affidavit V2',
@@ -3413,7 +3416,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
      Florida is the default state because it is the demo course's. */
   {
     key: 'affidavit-v2-moment',
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
     group: 'Widgets',
     /* ⚠ IT REPLACED THE AFFIDAVIT CONTROL ON THE BAR (2026-11-04, Afsana:
@@ -3439,7 +3443,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'affidavit-v2-state',
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
     group: 'Widgets',
     label: 'Affidavit state',
@@ -3482,7 +3487,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'affidavit-v2-pattern',
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
     group: 'Widgets',
     label: 'Affidavit pattern',
@@ -3510,7 +3516,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     /* UNDECIDED (2026-11-06, Afsana): is Middle Name part of the legal name
        a signature captures? On every form that has a signature, the name
        sits above it as First / Middle / Last, pre-filled; Off drops Middle. */
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
     group: 'Widgets',
     label: 'Affidavit middle name',
@@ -3534,7 +3541,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        forms name. A state that has no form for the chosen line shows its
        first one, as the explorer's own picker falls back, and every state
        that signs one form for all lines ignores this. */
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
     // XCEL's generic forms sign the same for every line (2026-11-04, Afsana).
     hiddenWhen: { flag: 'affidavit-v2-state', variants: ['GEN'] },
@@ -3641,7 +3649,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        worst case a heading face has to wrap — in place of the fixture's. Off
        (default), the real title. V2 only: the long title lives in
        `AtlasHomeEricV2`, so on any other version this would change nothing. */
-    surface: 'design',
+    // surface: 'design', — Off the design bar (2026-11-10, Eric: "remove the long title … design controls") — stays at its default, off.
     owner: 'eric',
     versions: ['eric-atlas-v2', 'eric-atlas-v3', 'eric-atlas-white', 'eric-atlas-e2e'],
     group: 'Widgets',
@@ -3649,6 +3657,27 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     description:
       'Shows a deliberately long course title on Eric/Atlas V2\u2019s Home (\u201cNew York Property and Casualty Conversion Course Pre-licensing and Live Review Class\u201d) so a heading face can be judged at its worst wrap. Off: the course\u2019s real title. On End-to-End Demo it adds \u201cwith Comprehensive Exam Simulators\u201d to the course title on Home, Invited Product Detail and Checkout. Display only \u2014 the course behind it is unchanged.',
     defaultEnabled: false,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-exam-date-step',
+    /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request; Figma 466:856).
+       On, the End-to-End Demo's Home drops the "Do you know your state exam
+       date?" pill above the steps and Step 2's "150 scored questions…" line,
+       and Step 2 carries the four-state Set Exam Date panel instead —
+       Default, No, a working calendar, Date Set. Off, both are as they were.
+       Not the full walk's Step 2 (`?journey=full`), which is Jillienne's and
+       keeps its own prompt. Default ON on Eric's branch so its build shows the
+       work; whether it ships is decided at merge. */
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Exam date step',
+    description:
+      'Step 2 on the End-to-End Demo\u2019s Home carries the Set Exam Date panel \u2014 Do you know your state exam date?, a No state, a working calendar and the date set with the days until it \u2014 in place of the pill above the steps and the \u201c150 scored questions\u201d line. Off: the pill and the line, as before.',
+    defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
   {
@@ -3973,8 +4002,9 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   {
     key: 'invite-v3-flow-b2b',
     /* V3's B2B flows: Direct Email (V2's "B2B2C with email", first and the
-       default since 2026-11-03), then the four QR flows from Afsana's
-       `xcel-b2b2c-email-flow.html`. Shown only
+       default since 2026-11-03), then QR Code — the QR flows from Afsana's
+       `xcel-b2b2c-email-flow.html`, one since 2026-11-17 with Email belongs
+       to choosing between them. Shown only
        while Model type is B2B — see `invite-v3-model`. The variants must
        match `INVITE_FLOWS_V3`'s B2B rows; `InviteFlowsV3.test.ts` holds them
        together. */
@@ -3984,14 +4014,77 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Navigation',
     label: 'Invite flow',
     picker: 'sheet',
-    description: 'Invite Flow V3, B2B invite. Which invite flow the demo walks: Direct Email (the partner’s invitation, address supplied), or one of the three QR flows — net new, has OCD but no Atlas, or has Atlas with a log-in widget.',
+    description: 'Invite Flow V3, B2B invite. Which invite flow the demo walks: Direct Email (the partner’s invitation, address supplied) or QR Code (a partner’s QR code). Email belongs to picks the walk for both.',
     defaultEnabled: true,
     defaultVariant: 'direct-email',
     variants: [
       { value: 'direct-email', label: 'Direct Email', description: 'Partner invited them, address supplied. Locked at checkout.' },
-      { value: 'qr-net-new', label: 'QR: Net New: No OCD, No Atlas', description: 'New to XCEL. Verify email by code, full checkout, then create a password.' },
-      { value: 'qr-ocd', label: 'QR: OCD, but no Atlas', description: 'Has an OCD account, no Atlas. Same screens as Net New for now.' },
-      { value: 'qr-atlas-login', label: 'QR: Has Atlas: Open Log-In Widget', description: 'Already on Atlas. Email check opens a log-in widget; ends ready to log in.' },
+      { value: 'qr', label: 'QR Code', description: 'Scanned a partner’s QR code. Email belongs to decides the rest.' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'invite-v3-eric-pdp',
+    /* ERIC'S PRODUCT PAGE IN V3's FLOWS — 2026-11-17, Afsana. On: V3's
+       `/end-to-end-demo` is his multi-product page (`ProductDetailPageV3Multi`,
+       copied from `erics-atlas-primary`), its Products control on the Design
+       bar, every Purchase going on into V3's checkout. Off: V3's own product
+       page (`InvitedProductDetailPageV3`), untouched. Not a Design bar control
+       — Products is the only one this adds; flip it with
+       `?ff=invite-v3-eric-pdp:off` or the Feature Flag panel. */
+    group: 'Navigation',
+    label: 'Eric’s product page (V3)',
+    description:
+      'Invite Flow V3 opens Eric’s multi-product page — Products picks Multi-product, Premier, Standard, California or Multi-product (Old) — and Purchase goes on into V3’s checkout. Off: V3’s own product page.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* COPIED FROM `erics-atlas-primary` @ c9ec0ca2 (2026-11-17, Afsana: "after
+       a user clicks the purchase CTA on any of the variations … have it
+       continue our remaining checkout/invite logic"). Eric's flag, verbatim but
+       for its surfaces: here it names V3's B2B surfaces, where his page is the
+       product page (`ProductDetailPageV3Multi.tsx`); on his branch it names
+       V1/V2's `invite`. When his branch lands, keep ONE definition. */
+    key: 'pdp-products',
+    /* THE PDP'S PRODUCTS — 2026-10-28, Eric: "Duplicate this page based on a
+       single product … add a design control to be able to flip between the
+       single product page and the multi-product page."
+
+       multi  — Standard and Premier side by side, the comparison grid under
+                them. The default on Eric's branch.
+       single — Premier alone: one card, the comparison's Standard column
+                gone, and the grid captioned "Premier package includes:". The
+                top tray carries the one card too.
+
+       One page, not two files: everything but the cards and the grid is the
+       same page, and it is still being tuned a pixel at a time — two copies
+       would drift with every tweak. */
+    surface: 'design',
+    versions: ['eric-atlas-e2e'],
+    // ONE DEFINITION (2026-11-19, the invite-flow-v3 merge into erics-atlas-primary): V1/V2's `invite` (Eric's) and V3's B2B
+    // surfaces (Afsana's) in one list, on Afsana's Standard default (Eric's call).
+    surfaces: ['invite', 'invite:v3-b2b', 'invite:v3-b2b-direct-email'],
+    group: 'Layout',
+    label: 'Products',
+    description:
+      'The two-package PDP as a multi-product page \u2014 Standard and Premier side by side \u2014 or a single-product page for one of them: Standard (the default in V3), Premier, or California, each alone with its own \u201cincludes\u201d list.',
+    defaultEnabled: true,
+    /* STANDARD BY DEFAULT IN V3 (2026-11-17, Afsana: "let us default it to
+       where PRODUCTS is set to Standard"). Eric's branch opens on `multi`. */
+    defaultVariant: 'standard',
+    variants: [
+      /* MULTI-PRODUCT 2 (2026-11-11, Eric: "duplicate this multi product page and add it to the products drop down as Multi-product
+         2") — the multi page as it stands today, a second copy to change without touching the first. The page reads it as `multi2`. */
+      { value: 'multi-2', label: 'Multi-product' /* the 2 dropped (2026-11-12, Eric) */, description: 'A second multi-product page \u2014 a copy of Multi-product to try changes on.' },
+      /* `single` is the Premier page — its value kept so links pinned to it still open it; labelled Premier since 2026-11-05. */
+      { value: 'single', label: 'Premier', description: 'Premier alone, the grid captioned \u201cPackage includes:\u201d as a list of what it includes.' },
+      /* STANDARD (2026-11-05, Eric: "Duplicate this page and make it a Standard Product page in the product dropdown"). */
+      { value: 'standard', label: 'Standard', description: 'Standard alone — its card, the rows it includes, no crown and no Pass Guarantee.' },
+      /* CALIFORNIA (2026-11-06, Eric) — the Premier page, written for California. */
+      { value: 'california', label: 'California', description: 'The Premier page for California \u2014 Premier alone, the state California.' },
+      /* The first multi-product page, last in the list and marked Old (2026-11-12, Eric) — Multi-product 2 is the one being worked on. */
+      { value: 'multi', label: 'Multi-product (Old)', description: 'Standard and Premier side by side, with the comparison grid.' },
     ],
     page: 'dashboard-rebrand',
   },
@@ -4013,29 +4106,29 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultVariant: 'xcel-signed-out',
     variants: [
       /* Both descriptions in Afsana's words (2026-11-03). */
-      { value: 'xcel-signed-in', label: 'Signed in to XCEL (OCD)', description: 'Signed in to an existing XCEL account. Presence of a partner code dictates next steps. If they have a partner code, cart items affect next steps. If no partner code and all items are part of the 526 SKU list, or if they agree to drop unsupported items, they are signed out. The subsequent flow is affected by whether they have an Atlas account or not.' },
-      { value: 'xcel-signed-out', label: 'Not signed in to XCEL (OCD)', description: 'Presence of a partner code dictates next steps. If they have a partner code, cart items affect next steps. The subsequent flow is affected by whether they have an Atlas account or not.' },
+      { value: 'xcel-signed-in', label: 'Signed into XCEL (OCD)', description: 'Signed in to an existing XCEL account. Presence of a partner code dictates next steps. If they have a partner code, cart items affect next steps. If no partner code and all items are part of the 526 SKU list, or if they agree to drop unsupported items, they are signed out. The subsequent flow is affected by whether they have an Atlas account or not.' },
+      { value: 'xcel-signed-out', label: 'Not signed into XCEL (OCD)', description: 'Presence of a partner code dictates next steps. If they have a partner code, cart items affect next steps. The subsequent flow is affected by whether they have an Atlas account or not.' },
     ],
     page: 'dashboard-rebrand',
   },
   {
     key: 'invite-v3-cart',
     /* THE OCD LEARNER'S CART — 2026-11-02, Afsana. Which of the three cases
-       the "Signed in to XCEL (OCD)" flow walks — and, since 2026-11-03, "Not
-       signed in to XCEL (OCD)"; shown only on those two
+       the "Signed into XCEL (OCD)" flow walks — and, since 2026-11-03, "Not
+       signed into XCEL (OCD)"; shown only on those two
        (`invite:v3-b2c-signed-in`). See `signedInFlowV3`, `ocdCartFlowV3`. */
     surface: 'design',
     versions: ['eric-atlas-e2e'],
     surfaces: ['invite:v3-b2c-signed-in'],
     group: 'Navigation',
     label: 'Cart contents',
-    description: 'Invite Flow V3, signed in to XCEL or not. Checkout asks the Partner Code question first; Yes collects the code, whatever the cart. On No — targeted SKUs only: on to the new guest checkout (signed out first, if signed in). Mixed: a dialog says what will be dropped, then the same. No targeted SKUs: the existing checkout, which ends the walk.',
+    description: 'Invite Flow V3, signed in to XCEL or not. With any targeted SKU, Checkout asks the Partner Code question first; Yes does nothing. On No — targeted SKUs only: on to the new guest checkout (signed out first, if signed in). Mixed: a dialog says what will be dropped, then the same. No targeted SKUs: Checkout does nothing — the learner goes on to today’s OCD checkout, not mocked here.',
     defaultEnabled: true,
     defaultVariant: 'targeted',
     variants: [
       { value: 'targeted', label: 'Targeted only', description: 'Only targeted SKUs (Arizona Health Pre-licensing Premier). No partner code: the new guest checkout — signed out first, if signed in.' },
       { value: 'mixed', label: 'Mixed', description: 'A targeted SKU and one that is not (New York Life and Health Flashcards). No partner code: told it will be dropped, then on — signed out first, if signed in.' },
-      { value: 'none', label: 'None targeted', description: 'No targeted SKUs (New York Life and Health Flashcards). No partner code: the existing checkout — filled from the account if signed in — the last screen of the walk.' },
+      { value: 'none', label: 'None targeted', description: 'No targeted SKUs (New York Life and Health Flashcards). Checkout does nothing, Atlas account or not: the learner goes on to today’s OCD checkout, which this prototype does not mock.' },
     ],
     page: 'dashboard-rebrand',
   },
@@ -4043,13 +4136,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     key: 'invite-v3-email-account',
     /* Which way "Verify your email" goes for the signed-out OCD learner — a
        log-in when the email they give has Atlas, a code when it does not.
-       Direct Email too (2026-11-04): the supplied address, after Purchase. */
+       Direct Email too (2026-11-04): the supplied address, after Purchase.
+       QR Code too (2026-11-17): the address given at Verify your email —
+       `invite:v3-b2b` is the QR flow's surface. */
     surface: 'design',
     versions: ['eric-atlas-e2e'],
-    surfaces: ['invite:v3-b2b-direct-email', 'invite:v3-b2c-signed-in'],
+    surfaces: ['invite:v3-b2b', 'invite:v3-b2b-direct-email', 'invite:v3-b2c-signed-in'],
     group: 'Navigation',
     label: 'Email belongs to',
-    description: 'Invite Flow V3 — B2B Direct Email (the supplied address, after Purchase), and signed in to XCEL or not (targeted or mixed cart). The email given at Verify your email: an Atlas account (log in, then Start course) or no Atlas account (a code, then Create password).',
+    description: 'Invite Flow V3 — B2B Direct Email (the supplied address, after Purchase), B2B QR Code, and signed in to XCEL or not (targeted or mixed cart). The email given at Verify your email: an Atlas account (log in, then Start course) or no Atlas account (a code, then Create password).',
     defaultEnabled: true,
     defaultVariant: 'no-atlas',
     variants: [
@@ -4131,6 +4226,115 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     description:
       'The three-step “Your Journey at a Glance” panel beside the password card, after the learner validates their email. Off — the default — leaves the card centred on the page by itself.',
     defaultEnabled: false,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-course-tabs-place',
+    /* WHERE HOME'S COURSE PICKER SITS — 2026-11-10, Eric: "give me a toggle in the design controls to switch between the course
+       tab location for above card or in card". Above: the outlined course boxes over the course card ("Courses:", the picked
+       course whole with its angle-down, the others cut to fit one line). In card: the tab strip in the card's head. Same
+       courses, same pick, same progress per course either way. Jill/Atlas-Main's Home (AtlasHomeJillMain). */
+    // OFF THE DESIGN BAR (2026-11-19, Eric) — still in the Feature Flag panel at its default. `surface: 'design'` puts it back.
+    versions: ['eric-atlas-e2e'],
+    group: 'Layout',
+    label: 'Course tabs',
+    description:
+      'Where Home\u2019s course picker sits. Above card: outlined course boxes over the course card, the picked one whole with an angle-down. In card: the tab strip in the card\u2019s head. Off: neither.',
+    variants: [
+      { value: 'above', label: 'Above card', description: 'Outlined course boxes over the course card' },
+      { value: 'in-card', label: 'In card', description: 'The tab strip in the course card\u2019s head' },
+      { value: 'off', label: 'Off', description: 'No course picker \u2014 the card shows its course alone (2026-11-10)' },
+    ],
+    defaultVariant: 'above', // Above the card by default (2026-11-12, Eric; Off from 2026-11-10, 'above' before that)
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'pdp-single-head',
+    /* THE SINGLE-PRODUCT PDP'S COURSE HEAD — 2026-10-29, Eric: "make copy C
+       the default one for now. But keep copies A and B in case I want to draw
+       on them further." Three treatments of the title, the Pass Guarantee and
+       the price, worked out side by side on the page and now one at a time.
+
+       a — the title beside a boxed price tile, its PASS GUARANTEE tab on top.
+       b — PREMIER PACKAGE | Pass Guarantee over the title, the price and
+           Purchase under it, left.
+       c — the same strip over a dark title, the price and Purchase far right
+           past a rule, the Purchase on the title's baseline. The default
+           until 2026-11-05.
+       d — C, with the crown and PREMIER PACKAGE over the price on the
+           guarantee's baseline, and Includes our Pass Guarantee alone at the
+           left (2026-10-29, Eric: "save D as a version as well").
+       e — B, with the multi-product page's Premier card for its pricing
+           (2026-10-30, Eric).
+
+       ⚠ B IS THE DEFAULT, AND OFF THE DESIGN BAR (2026-11-05, Eric: "make the
+       B heading section the default and then hide the dropdown for it"). The
+       other four are kept, reachable with `?ff=pdp-single-head:<letter>`; to
+       put the control back, restore `surface: 'design'` here.
+
+       Single-product only; the multi-product page has its own head. */
+    versions: ['eric-atlas-e2e'],
+    surfaces: ['invite'],
+    group: 'Layout',
+    label: 'Single head',
+    description:
+      'The single-product PDP\u2019s course head: A, the boxed price tile beside the title; B, the package strip over the title with the price under it \u2014 the default; C, the strip over the title with the price far right; D, C with PREMIER PACKAGE over the price; or E, B with the multi page\u2019s Premier card.',
+    defaultEnabled: true,
+    defaultVariant: 'b',
+    variants: [
+      { value: 'a', label: 'A', description: 'The title beside a boxed price tile with its PASS GUARANTEE tab.' },
+      { value: 'b', label: 'B', description: 'The package strip over the title, the price and Purchase under it. The default.' },
+      { value: 'c', label: 'C', description: 'The package strip over a dark title, the price far right past a rule.' },
+      { value: 'd', label: 'D', description: 'C with the crown and PREMIER PACKAGE over the price, Includes our Pass Guarantee alone at the left.' },
+      { value: 'e', label: 'E', description: 'B with the multi-product page\u2019s Premier card in place of its price and Purchase.' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'pdp-course-cards',
+    /* THE TWO-PACKAGE PDP'S CARDS, ON THE PAGE — 2026-10-27, Eric: "make the
+       smaller cards a design control option."
+
+       Off — the full cards on the page (title 24, price 28, Purchase across
+             the card under the price), condensing into the compact layout
+             as they pin. THE DEFAULT.
+       On  — the compact layout (Figma 548:3477) on the page too: title 18,
+             price 20, Purchase beside the price. Pinning then only tightens
+             the frame round them.
+
+       ⚠ THE PINNED CARDS ARE COMPACT EITHER WAY. This decides what the page
+       shows before the cards pin, which is the comparison worth making.
+
+       2026-10-28, Eric: the on/off became a Course Cards dropdown — the two above, plus a full-width tray that
+       slides down from the top of the browser once the cards on the page have scrolled off the top (the cards on the page
+       then scroll away like the rest of it, full size):
+
+       large         — Large Cards: the off above.
+       compact       — Compact Cards: the on above.
+       none          — No Card Trays (added the same day; the cards compact since 10-29): the cards on the page, scrolling away with it — no pinned
+                       tray, no top tray. THE DEFAULT, the same day: a tray shows only when one is picked. Four choices, so the design bar draws it as a dropdown.
+       tray-mini-bottom — Bottom Mini Card Tray (2026-10-29): the same tray pinned to the bottom of the browser, sliding up.
+       tray-mini     — Top Mini Card Tray: Figma 560:3783 — a 16-tall tan strip, the eyebrow as a tab in each card's corner,
+                       the title beside the price and its Purchase. */
+    /* OFF THE DESIGN BAR (2026-10-29, Eric: "hide the design control for the card controls drop down"). Not `surface: 'design'`
+       any more, so the bar does not draw it; the flag, its four arms and its default (No Card Trays) all stand, and `?ff=pdp-course-cards:<arm>`
+       or the Feature Flag panel still switch it. Putting it back on the bar is restoring this line: surface: 'design', */
+    versions: ['eric-atlas-e2e'],
+    surfaces: ['invite'],
+    group: 'Layout',
+    label: 'Card Controls', // (2026-10-29, Eric; was Course Cards, then Pinned Cards — the key stays `pdp-course-cards`)
+    description:
+      'The two-package PDP\u2019s package cards. No Card Trays \u2014 the default \u2014 leaves the compact cards to scroll away with the page; Large Cards condense as they pin; Compact Cards draws the compact layout on the page too; the Top Mini Card Tray leaves the cards on the page and slides a full-width tray down from the top of the browser once they have scrolled off, with the page\u2019s cards compact too.',
+    defaultEnabled: true,
+    defaultVariant: 'none', // no trays unless one is picked (2026-10-28, Eric; was large)
+    variants: [
+      { value: 'large', label: 'Large Cards', description: 'The full cards on the page, pinning under the top of the browser and condensing into the compact layout as they do.' },
+      { value: 'compact', label: 'Compact Cards', description: 'The compact layout on the page too; pinning only tightens the frame round them.' },
+      { value: 'tray-mini', label: 'Top Mini Card Tray', description: 'Figma 560:3783 — the cards on the page compact, and a slim full-width tray of mini cards slides down from the top once they have scrolled off.' },
+      { value: 'tray-mini-bottom', label: 'Bottom Mini Card Tray', description: 'The Top Mini Card Tray’s twin, pinned to the bottom of the browser: it slides up from there once the cards on the page have scrolled off the top.' },
+      { value: 'none', label: 'No Card Trays', description: 'The default. No tray at all: the compact cards stay on the page and scroll away with it — nothing pins, nothing slides down from the top.' },
+    ],
     page: 'dashboard-rebrand',
   },
   {
@@ -4302,6 +4506,142 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-admin',
+    /* ATLAS ADMIN (2026-10-19, feat/atlas-admin, Eric's request: "Create XCEL
+       Admin home page based on … colibri-b2b.vercel.app/students", then "pull
+       in all pages and functionality from the site"). On, `/atlas-admin/*`
+       draws the admin app — its sidebar, header and pages, rebuilt in React
+       on the admin fixture. Off, the route says the flag is off. Default ON on
+       Eric's branch so its build shows the work; the Admin row on Prototypes
+       is Cody's scope, so whether this becomes it is his decision. */
+    group: 'Navigation',
+    label: 'Atlas Admin',
+    description:
+      'The Atlas Admin app at /atlas-admin \u2014 Students, Invites, Reports, Notifications, Resources and Settings, rebuilt from the colibri-b2b reference on demo data. Off: the route says the flag is off.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+    owner: 'eric',
+  },
+  {
+    key: 'atlas-admin-left-nav',
+    /* ATLAS ADMIN — LEFT NAV (2026-10-20, Eric: "make a Design Control
+       dropdown for Left Nav: with the one that is still on the other pages as
+       Standard and this outlined version called Lite"). Standard is the
+       reference's sidebar. Lite is Home's Quick Links card — outlined, 13px
+       rows, the current page semi-bold in an Atlas Primary 100 capsule — on
+       the page's own colour with no rule beside it. Every admin page. */
+    /* OFF THE DESIGN BAR since 2026-11-03 (Eric: "make the left nav standard
+       … and the white paper the standard. Then remove the design controls").
+       Decided: Standard. The flag stays so `?ff=` can still reach the other arm. */
+    group: 'Navigation',
+    label: 'Left Nav',
+    description:
+      'Atlas Admin\u2019s sidebar. Standard: the reference\u2019s white sidebar with its rule. Lite: Home\u2019s Quick Links card, outlined, on the page colour.',
+    defaultEnabled: true,
+    variants: [
+      { value: 'standard', label: 'Standard' },
+      { value: 'lite', label: 'Lite' },
+    ],
+    defaultVariant: 'standard',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-admin-student-analysis',
+    /* ATLAS ADMIN — STUDENT ANALYSIS (2026-10-23, Eric: "add a student
+       Analysis Dropdown … with links to Dial, Progress Bar and plain").
+       Which outcome row Students shows: Dial — PartnerHub's status cards
+       beside the Student Compliance dial; Progress Bar — the tiles with
+       their bars; Plain — the tiles without. Students page only. */
+    surface: 'design',
+    owner: 'eric',
+    surfaces: ['atlas-admin'],
+    versions: ['eric-atlas-e2e'],
+    group: 'Navigation',
+    label: 'Student Analysis',
+    description: 'Atlas Admin Students\u2019 outcome row: the status dial and cards, the tiles with progress bars, or plain tiles.',
+    defaultEnabled: true,
+    variants: [
+      { value: 'dial', label: 'Dial' },
+      /* The dial beside a 3×2 grid of cards — Dial's layout until 2026-10-26, kept to come back to. */
+      { value: 'dial-grid', label: 'Dial (3×2)' },
+      { value: 'progress-bar', label: 'Progress Bar' },
+      { value: 'plain', label: 'Plain' },
+    ],
+    defaultVariant: 'dial',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-admin-background',
+    /* ATLAS ADMIN — BACKGROUND (2026-10-23, Eric: "add the bg color design
+       control in"). The admin's own Toned / White, after the learner Home's
+       `atlas-background`: Toned is the admin page colour as it was (#fafafa),
+       White sets every admin page on white. Re-points `--admin-page` on the
+       app's root (`AtlasAdminApp`), so the shell, Pulse and the public pages
+       all follow. */
+    /* OFF THE DESIGN BAR since 2026-11-03 (Eric: "make the left nav standard
+       … and the white paper the standard. Then remove the design controls").
+       Decided: White. The flag stays so `?ff=` can still reach the other arm. */
+    group: 'Navigation',
+    label: 'Background',
+    description: 'The page behind every Atlas Admin page: Toned (the admin\u2019s off-white) or White.',
+    defaultEnabled: true,
+    variants: [
+      { value: 'toned', label: 'Toned' },
+      { value: 'white', label: 'White' },
+    ],
+    defaultVariant: 'white',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-admin-flow',
+    /* ATLAS ADMIN — JUMP TO A FLOW (2026-10-20, Eric: "add a design control
+       dropdown for the flows … that do not have a left sidebar link"). The
+       reference reaches these by address or from inside another page, so a
+       reviewer would otherwise need the URLs. Picking one goes there and the
+       control returns to "Jump to…" — it is a jump menu, not a state, which
+       is why `atlas-admin` reads it and resets it rather than anything
+       drawing from it.
+
+       `surfaces: ['atlas-admin']` puts it on the admin app alone, and the app
+       declaring that surface is also what takes the dashboard's controls off
+       the bar there. `versions` is the default the admin route resolves to. */
+    surface: 'design',
+    owner: 'eric',
+    surfaces: ['atlas-admin'],
+    versions: ['eric-atlas-e2e'],
+    group: 'Navigation',
+    label: 'Flow',
+    description:
+      'Atlas Admin: jump to a page with no sidebar link \u2014 Pulse, the public pages (Partner with us, welcome inbox, onboarding, a recruit\u2019s invite and event join) and the admin pages reached from inside others.',
+    defaultEnabled: true,
+    variants: [
+      { value: 'jump', label: 'Jump to\u2026' },
+      { value: 'pulse', label: 'Pulse briefing' },
+      { value: 'partner-with-us', label: 'Partner with us' },
+      { value: 'welcome', label: 'Welcome inbox' },
+      { value: 'onboarding', label: 'Onboarding wizard' },
+      { value: 'students/sample', label: 'Students (with students)' },
+      { value: 'students/empty', label: 'Students (empty roster)' },
+      { value: 'invite/summit-insurance-group/coleen-acker', label: 'Recruit invite' },
+      { value: 'join/event/coleen-acker', label: 'Career event join' },
+      { value: 'reports/team-comparison', label: 'Department comparison' },
+      { value: 'my-team', label: 'My team' },
+      { value: 'assignments', label: 'Assignment rules' },
+      { value: 'engagement', label: 'Engagement' },
+      { value: 'video-engagement', label: 'Video engagement' },
+      { value: 'learning-center', label: 'Learning center' },
+      { value: 'licenses', label: 'Licenses & seats' },
+      { value: 'organization', label: 'Organization' },
+      { value: 'teams', label: 'Teams' },
+      { value: 'enterprise', label: 'Enterprise insights' },
+      { value: 'pricing', label: 'Pricing' },
+      { value: 'product-offering', label: 'Product offering' },
+      { value: 'internal/portal-analytics', label: 'Portal analytics' },
+    ],
+    defaultVariant: 'jump',
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'e2e-begin-opens-compass-session',
     /* BEGIN COURSE OPENS THE COMPASS SESSION (2026-10-16, Jillienne, with the
        button selected: "make this button go into the compass course"). The
@@ -4376,6 +4716,118 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-card-radius-16',
+    /* EVERY CONTAINER AT 16 (2026-11-03, Eric's request: "all main container
+       corners … on My Account pages as well as all of the Learner pages to
+       16px. Do not alter buttons, pills"). On: the shell sets
+       `--atlas-card-radius: 16px`, which the Home's panels, Quick Links, the
+       course and certificate cards and the account pages' cards read. Off:
+       each keeps its own (20, 12, 8). Baseline versions only. ON on this
+       branch, per the flag rule. */
+    // surface: 'design', — Off the design bar (2026-11-10, Eric: "remove the … containers 16 corners design controls") — stays at its default, on.
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Layout',
+    label: 'Containers: 16 corners',
+    description:
+      'Every card and panel on the learner and account pages at a 16px corner; buttons and pills unchanged. Off: each keeps its own.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-account-quick-links',
+    /* THE ACCOUNT PAGES IN THE LEARNING PAGES' LAYOUT (2026-11-03, Eric's
+       request: "match them to the styles on the Certificates page"). On:
+       Profile, Notifications, Transcripts and My Purchases take My
+       Certificates' header (Back to Home and the serif title over the
+       content) and its left column, with the account nav as a Quick Links
+       card in Quick Links' place. Off: the shared account sub-nav and title.
+       Baseline versions only (`useAtlasAccountPages`). ON on this branch, per
+       the flag rule. */
+    // OFF THE DESIGN BAR (2026-11-19, Eric) — still in the Feature Flag panel at its default. `surface: 'design'` puts it back.
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Navigation',
+    label: 'Account pages: Quick Links layout',
+    description:
+      'The account pages wear My Certificates\u2019 layout \u2014 Back to Home and the serif title, and the account nav as a Quick Links card on the left. Off: the shared account sub-nav.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-quick-links-course-count',
+    /* HOW MANY COURSES, BESIDE QUICK LINKS' MY COURSES (2026-11-03, Eric's
+       request). On: "My Courses (3)", 4 after the label, the figure bold —
+       the count of what My Courses draws (`useMyCoursesCount`). Off: the
+       label alone. ON on this branch, per the flag rule. */
+    // OFF THE DESIGN BAR (2026-11-19, Eric) — still in the Feature Flag panel at its default. `surface: 'design'` puts it back.
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Navigation',
+    label: 'Quick Links: course count',
+    description:
+      'Quick Links\u2019 My Courses row carries the number of courses on My Courses, in parentheses. Off: the label alone.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-header-mode-switch',
+    /* LEARNER / ADMIN MODE IN THE PROFILE MENU (2026-11-03, Eric's request,
+       from feat/atlas-admin). On: "(Learner Mode)" after the name, and
+       Mode: Admin / Learner pills under the email — Admin opens the
+       atlas-admin branch build, where the admin pages live. Off: the menu as
+       it was. ON on this branch, per the flag rule. */
+    // OFF THE DESIGN BAR (2026-11-19, Eric) — still in the Feature Flag panel at its default. `surface: 'design'` puts it back.
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Navigation',
+    label: 'Profile menu: mode switch',
+    description:
+      'The profile menu says Learner Mode and offers Mode: Admin / Learner; Admin opens the Atlas Admin build. Off: the menu as it was.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-pace-card-figma',
+    /* ERIC'S FIGMA PASS ON THE RING CARD — 2026-10-30 (Figma 592:457), on
+       feat/learner-home-breakpoints; brought here 2026-11-03. On:
+       `AtlasPaceRingCardFigma`, a sibling copied from `AtlasPaceRingCard` —
+       left-aligned, hairlines beside the gauge and a calendar, the week goal
+       and the date in Playfair 19 with lining figures, the pace named Steady,
+       the panel 32 a side. Off: the card as it was. Swapped at the call sites
+       of Jill/Atlas-Main and the End-to-End Home. ON on this branch, per the
+       flag rule. */
+    // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
+    // the Feature Flag panel at its default. `surface: 'design'` puts it back.
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Pace card: Figma',
+    description:
+      'The ring card in Eric\u2019s Figma pass (592:457): left-aligned, a hairline beside the gauge and a calendar, the goal and date in Playfair 19, the pace named Steady. Off draws the card as it was.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-sheet-title-serif',
+    /* THE SIDE SHEETS' TITLES IN PLAYFAIR (2026-11-03, Eric's request:
+       "change the title in the side sheets to playfair"). On, Exam Details,
+       Common questions, a Get Licensed step and State Requirements set their
+       title in the heading serif on the Atlas versions — the sheets Quick
+       Links opens — and, the same day, 32 left and right rather than 22.
+       Off, the shared title style and padding. See `useSheetTitleSerif`.
+       Default ON on Eric's branch so its build shows the work; whether it
+       ships is decided at merge. */
+    // OFF THE DESIGN BAR (2026-11-19, Eric) — still in the Feature Flag panel at its default. `surface: 'design'` puts it back.
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Sheets: Atlas type & spacing',
+    description:
+      'The side sheets Quick Links opens \u2014 Exam Details, Common questions, Applying for a License and State Requirements \u2014 set their title in Playfair at H7 and take 32 left and right on the Atlas versions. Off: the shared title and the shared 22.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-pages-quick-links',
     /* QUICK LINKS OFF THE LEARNING PAGES (2026-11-02, Jillienne: "they don't
        need to be here, so on default, hide that side, this will shift over the
@@ -4396,10 +4848,16 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        ⚠ THE BASELINE ONLY, like the flags below. Eric asked for this rail on
        both pages on 2026-10-13 and his WIP / White keep it. */
     group: 'Navigation',
-    label: 'Quick Links on the learning pages',
+    label: 'Quick Links on Home and the learning pages',
     description:
-      'Whether My Courses and My Certificates carry the Quick Links rail. Hidden (default, 2026-11-02): no rail, cards full width. Shown: the rail returns and the pages re-centre at their October width. \u26a0 Hidden also removes the only route between the two pages that does not go through Home. Eric\u2019s WIP and White keep their rail either way.',
+      'Whether Home, My Courses, Certificates & Transcript and the account pages (Profile, Notifications, Transcripts, My Purchases) carry the Quick Links rail. Hidden (default, 2026-11-02): no rail, cards full width. Shown: the rail returns and the pages re-centre at their October width. \u26a0 Hidden also removes the only route between the two pages that does not go through Home. Eric\u2019s WIP and White keep their rail either way.',
     defaultEnabled: true,
+    // SHOWN on Eric's feat/quick-links (2026-11-03) — the rail beside the
+    // cards, level with the crumb, as his breakpoints row. Hidden is
+    // Jillienne's baseline on main; which ships is decided at merge.
+    // HIDDEN on erics-atlas-primary since 2026-11-19 (Eric: "remove the quick links left nav from the home, my courses,
+    // certificates, and transcripts pages") — and it now covers Home (AtlasHomeJillMain, AtlasHomeEricE2E) and every
+    // account page (Transcripts first; Profile, Notifications and My Purchases the same day, "for now").
     defaultVariant: 'hidden',
     variants: [
       { value: 'hidden', label: 'Hidden' },
@@ -4438,10 +4896,54 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     description:
       'Which card the Atlas My Courses page draws. Shared (default, 2026-11-02): the LMS dashboard\u2019s `CourseCard` \u2014 progress bar, delivery and credit meta, status badges, \u22ee into Course Details \u2014 with its title in the serif face and no call to action. Atlas: the Figma card (213:3619) with the \u201cAvailable until\u201d line and the full-width button. Eric\u2019s WIP and White keep the Atlas card either way.',
     defaultEnabled: true,
-    defaultVariant: 'shared',
+    // Atlas on Eric's feat/quick-links (2026-11-03) — the cards his
+    // breakpoints row draws. Shared is Jillienne's baseline on main; which
+    // ships is decided at merge.
+    defaultVariant: 'atlas',
     variants: [
       { value: 'shared', label: 'Shared (LMS)' },
       { value: 'atlas', label: 'Atlas' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-courses-card-prd-fields',
+    /* THE MY COURSES CARD, TO THE PRD (section 3 of the My Courses PRD, Chi
+       Wang, 2026-11-16) — 2026-11-23, Jillienne.
+
+       On: `AtlasCourseCardFigmaV2`, a copy of the Figma 706:2416 card that
+       draws everything section 3 confirms on every card — the description (or
+       "Description coming soon"), the three labels (state, category, line of
+       authority) back on the card, the status as text, the 0–100 progress
+       figure and bar, and ONE date line per status: "Access ends [date] · N
+       days left", "Expired: [date]", "Completed: [date] · Score N%" — with a
+       failed course's score and an expired course's last progress under it.
+       And the Completed card's button WORKS: "View Certificate", a link to the
+       course's certificate (the certificates page when none is issued — "No
+       dead ends"), where the card before it drew a disabled "Completed".
+
+       Off: `AtlasCourseCardFigma` as Eric left it on 2026-11-18 — the facts in
+       the Course Details sheet, no description, no date line, the disabled
+       Completed button. The original is NOT edited; the flag chooses at the
+       call site in `MyCoursesSection`.
+
+       ⚠ THE BASELINE ONLY, like `atlas-courses-card-style`, and only on its
+       Atlas arm — the shared card is unaffected. The CE package card
+       (`demo-ny-pclh-refresher-ce`) was out of scope for the Jan 12 release
+       and is off the page since 2026-11-24 (`ATLAS_CE_PACKAGE_CARD`). */
+    /* ON THE DESIGN BAR AS "Old card / New card" (2026-11-23, Jillienne: "add a design toggle that shows old card / new
+       card"). Two named arms rather than a bare on/off switch so the bar says what each side IS. `?ff=…:off` still
+       reaches the old card — the call site reads enabled AND the arm. */
+    surface: 'design',
+    group: 'Widgets',
+    label: 'My Courses card — PRD fields',
+    description:
+      'The Atlas My Courses card with everything section 3 of the My Courses PRD (2026-11-16) confirms: the description under the title ("Description coming soon" when there is none), State \u00b7 Category \u00b7 Line of authority back on the card, a date line per status \u2014 "Access ends [date] \u00b7 N days left", "Expired: [date]", "Completed: [date] \u00b7 Score" \u2014 the failed score and the expired course\u2019s last progress, and a WORKING "View Certificate" button on a completed course in place of the disabled "Completed". Off: the card as of 2026-11-18, facts in the Course Details sheet and no date line.',
+    defaultEnabled: true,
+    defaultVariant: 'new',
+    variants: [
+      { value: 'new', label: 'New card' },
+      { value: 'old', label: 'Old card' },
     ],
     page: 'dashboard-rebrand',
   },
@@ -4466,7 +4968,10 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'My Courses list',
     description:
       'The content of the ATLAS course card on the baseline: the learner\u2019s real enrolments (the fixtures the non-Atlas page reads), wrapping three to a row, so the Demo bar\u2019s Course and Progress controls move the page. Off: the three hand-picked design cards. Only reaches the page when `atlas-courses-card-style` is Atlas \u2014 the shared card reads the library inherently. Eric\u2019s WIP and White keep their three cards either way. Archived courses are excluded throughout.',
-    defaultEnabled: true,
+    // Off (the three design courses) on Eric's feat/quick-links (2026-11-03) — the cards his
+    // breakpoints row draws. On is Jillienne's baseline on main; which
+    // ships is decided at merge.
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {
@@ -4516,7 +5021,10 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     description:
       'Which card the Atlas certificates page draws. Shared (default, 2026-11-02): the card the rest of the product uses \u2014 a status badge with the status spelled out, the profession line, the hover treatment that says a card opens, and a real not-yet-earned state \u2014 with its title in the serif face. Atlas: the Figma card (375:1250), whose status pill said nothing and whose not-yet-earned card was mostly empty space.',
     defaultEnabled: true,
-    defaultVariant: 'shared',
+    // Atlas on Eric's feat/quick-links (2026-11-03) — the cards his
+    // breakpoints row draws. Shared is Jillienne's baseline on main; which
+    // ships is decided at merge.
+    defaultVariant: 'atlas',
     variants: [
       { value: 'shared', label: 'Shared (LMS)' },
       { value: 'atlas', label: 'Atlas' },
@@ -4539,6 +5047,209 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Certificates open their detail',
     description:
       'Every Atlas certificate card \u2014 and its \u22ee \u2014 opens the Certificate Details slide-over, which now covers issued and not-yet-earned certificates as well as action-required ones. Off, the card and the kebab do nothing, as before.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-account-profile-nav',
+    /* THE PROFILE PAGES' LEFT NAV (2026-11-19, Eric's request; Figma "Atlas UX Design" 754:2026) — `AtlasProfileNav`, a
+       "My Account" title (the file's "Profile:") over Profile, Notifications, Certificates & Transcript and My Purchases, in the column the Quick
+       Links rail stood in on the account pages. Off, those pages are as `atlas-pages-quick-links` leaves them. */
+    group: 'Navigation',
+    label: 'Profile pages: left nav',
+    description:
+      'The account pages (Profile, Notifications, Transcripts, My Purchases) carry the Figma 754:2026 Profile nav down their left side \u2014 a \u201cMy Account\u201d title over the four pages, the current one tinted with a chevron. Off, they follow the Quick Links control.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'transcripts-row-sheet',
+    /* THE TRANSCRIPT ROW OPENS A SHEET (2026-11-30, Jillienne: "explore the concept of using a sheet view for this table.
+       Look at the my purchases table, and mirror this table to follow the same hover ui/ux"). The My Purchases ledger's
+       pattern on the PRD page: the whole row the target, its hover wash and left accent, a trailing chevron, a right sheet
+       with the record's facts and the status's one action; the program's course link moves into the sheet (her call,
+       2026-11-30: "Move into the sheet"). A design-bar control: the plain sheet, or the sheet with the certificate rendered
+       above the facts. ⚠ THE INLINE ROW IS RETIRED (2026-12-01, Jillienne: "remove this option") — the 2026-11-25 row
+       with the actions in the Certificate cell; Archive row `transcripts-row-inline-actions`. */
+    group: 'Widgets',
+    label: 'Certificates & Transcript — rows',
+    description:
+      'Sheet (default): a transcript row opens a right-hand sheet, as a My Purchases order does \u2014 the row is the target, with the ledger\u2019s hover and chevron; the certificate\u2019s action and the course link live in the sheet. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt.',
+    defaultEnabled: true,
+    defaultVariant: 'sheet',
+    variants: [
+      { value: 'sheet', label: 'Open a sheet' },
+      { value: 'certificate', label: 'Sheet with the certificate' },
+    ],
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'transcripts-cell-columns',
+    /* STATUS AND CERTIFICATE AS TWO COLUMNS (2026-12-01, Jillienne, on the
+       status-first cell: "I want to separate the status and the link.
+       Certificate column should be titled 'Status', this will include the
+       status, dates etc. … New Column next to that will be Certificate, and
+       the column will contain a 'View Certificate' link. If there is a none
+       issued, that will be in that column as text only"). Status: the word
+       and its glyph over the date or the action. Certificate: the link, or
+       "None Issued" as text, or nothing. The two earlier cells — one column
+       with the status first (the audit's third finding, earlier the same
+       day), and the 2026-11-30 cell with the link over the date — stay as the
+       other two choices for comparison. */
+    group: 'Widgets',
+    label: 'Certificates & Transcript — cell',
+    description:
+      'Two columns (default): a Status column — "Valid" over "Until 6/2/2026 · 22 days" or "No Expiration" (an unregulated state reads Valid too), "Expired" over its date, "Action Required" over "Add home address", "Voided" over its date — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
+    defaultEnabled: true,
+    defaultVariant: 'two-columns',
+    variants: [
+      { value: 'two-columns', label: 'Status and Certificate' },
+      { value: 'status-first', label: 'One column, status first' },
+      { value: 'link-first', label: 'One column, link first' },
+    ],
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'transcripts-download-link',
+    /* DOWNLOAD TRANSCRIPT, AS A QUIET LINK (2026-12-01, Jillienne, on the
+       audit's second finding — the page's name promised a transcript it no
+       longer handed over: "option 1, build it … have the link be hidden behind
+       a toggle, with it ON on default"). A text link beside the count, in the
+       View Certificate style, opening the pre-licensing transcript's print view
+       in a new tab with the green toast. Not the 2026-11-19 Download
+       Transcript button with its export sheet and filters — those stay with
+       the PRD's "later". Off: the count alone. */
+    group: 'Widgets',
+    label: 'Certificates & Transcript — Download Transcript',
+    description:
+      'On: a quiet "Download Transcript" link beside the count, in the View Certificate style, opening the pre-licensing transcript’s print view in a new tab — the whole history with the PRD’s columns and each certificate’s status — with the green toast. Off: the count alone, as the page stood from 2026-11-25.',
+    defaultEnabled: true,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'transcripts-empty-state',
+    /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.
+       Reference the empty state from Erics My Courses page and follow similar
+       UI - put this view behind a feature flag toggle"). On, the Certificates &
+       Transcripts page draws its empty state in place of the count and the
+       table — My Courses' no-courses card by value, with the certificate glyph
+       and a Go to My Courses button — so it can be reviewed without emptying
+       the demo rows. Off: the rows; the empty state still draws itself when
+       the list is empty. */
+    group: 'Widgets',
+    label: 'Certificates & Transcript — empty',
+    description:
+      'On: the Certificates & Transcript page as a learner with no completions sees it — My Courses’ empty-state card with the certificate glyph, a two-line headline and Go to My Courses, in place of the count and the table. Off: the demo rows. A review control; the page shows the empty state on its own when the list is empty.',
+    defaultEnabled: false,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-phone-menu-desktop-items',
+    /* THE PHONE'S THREE-BAR MENU CARRIES THE DESKTOP'S ITEMS (2026-12-01,
+       Jillienne: "this needs to be updated to match the actual items in the
+       desktop view") — Home, My Courses, then the profile menu's four pages
+       (Profile, Notifications, Certificates & Transcript, My Purchases) and
+       Logout, in the desktop's own order and labels. Off: the 2026-11-04 menu —
+       Home, My Courses, My Certificates and the three information pages. */
+    group: 'Navigation',
+    label: 'Phone menu: the desktop’s items',
+    description:
+      'The phone’s three-bar menu lists what the desktop header and profile menu list — Home, My Courses, Profile, Notifications, Certificates & Transcript, My Purchases, Logout. Off: the earlier menu with My Certificates and the three information pages.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-header-nav-borderless',
+    /* THE HEADER'S NAV PILLS WITHOUT THEIR OUTLINE (2026-12-01, Jillienne:
+       "remove the outline for these buttons in the header") — Home and My
+       Courses keep their icon, label, hover tint and current fill, and lose the
+       1px border Figma 754:1964 gave them at rest. Off: the border, as on
+       2026-11-19. */
+    group: 'Navigation',
+    label: 'Top nav: pills without an outline',
+    description:
+      'Home and My Courses in the Atlas header draw without their 1px outline at rest and on hover; the icon, label, hover tint and the current page\u2019s fill stay. Off: the outlined pills of 2026-11-19.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-account-nav-page-title',
+    /* THE PROFILE PAGES' NAV TITLED BY THE PAGE (2026-11-30, Jillienne: the
+       pages the profile dropdown reaches "should not be in the left nav with
+       the divider line … it inherits the title of the item selected").
+       `AtlasProfileNavV2`: the current page's name as the title over the four
+       rows, no rule, no fill of its own; the body draws no title of its own.
+       Off: `AtlasProfileNav`, the 2026-11-19 nav — "My Account" over the rows,
+       a rule down its right, the page's title in the body. Only reaches the
+       pages when `atlas-account-profile-nav` is on. */
+    group: 'Navigation',
+    label: 'Profile pages: nav titled by the page',
+    description:
+      'The account pages\u2019 left nav carries the current page\u2019s name as its title \u2014 \u201cCertificates & Transcript\u201d, \u201cNotifications\u201d \u2014 with no divider rule beside it and no page title in the body. Off: \u201cMy Account\u201d over the rows, a rule, and the title in the body, as on 2026-11-19.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-header-my-courses',
+    /* MY COURSES IN THE TOP NAV (2026-11-19, Eric's request): a second button beside Home that opens My Courses, both drawn
+       as Figma "Atlas UX Design" 754:1964 — an icon before the label; Default white with a Primary 100 border in grey ink,
+       Hover tinted with a Primary 200 border, Active tinted in navy. Off, Home alone, as before. `AtlasHeaderConnected`
+       passes it as `extraNav`. */
+    group: 'Navigation',
+    label: 'Top nav: My Courses beside Home',
+    description:
+      'Adds My Courses beside Home in the Atlas header, both buttons in the Figma 754:1964 style \u2014 an icon before the label; white with a light outline and grey text by default, tinted with a darker outline on hover, tinted in navy for the page you are on. Off, Home alone.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-rail-account-group',
+    /* AN ACCOUNT ROW ON THE QUICK LINKS RAIL (2026-11-19, Eric's request): below State Licensing Requirements, FA
+       circle-user (regular), with the learner profile dropdown's links — Profile, Notifications, Certificates &
+       Transcripts, My Purchases — as its children. The children show only while an account page is open, sliding down
+       with an ease in and out; their text sits on the parent rows' text line, with no icons. The account pages draw this
+       rail too, in place of `AtlasAccountLinksCard`, so the group has a page to be open on. Off, no Account row and the
+       account pages keep their own card. */
+    group: 'Navigation',
+    label: 'Account group on the Quick Links rail',
+    description:
+      'Adds an Account row (circle-user) under State Licensing Requirements on the Quick Links rail, with the profile dropdown\u2019s links as sub-items that slide open while an account page is open. The account pages draw this rail instead of their own account card. Off, no Account row, and the account pages keep their card.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-certificates-transcripts-body',
+    /* CERTIFICATES AND TRANSCRIPTS SHOWS THE TRANSCRIPTS (2026-11-19, Eric's
+       request): the page keeps its name — the shell title still reads
+       "Certificates & Transcript" — but its body is the account area's
+       `TranscriptsPanel`, the course-history table, in place of the
+       certificate cards. Off restores the cards. `CertificatesSection` is
+       untouched; the choice is made at its call site in `PlatformShell`. */
+    group: 'Navigation',
+    label: 'Certificates page shows the transcripts',
+    description:
+      'The Certificates & Transcript page keeps its title but renders the Transcripts course-history table (the account area\u2019s Transcripts panel) as its body. Off, it shows the certificate cards as before.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'transcripts-certificate-statuses',
+    /* CERTIFICATES & TRANSCRIPTS TO THE PRD (2026-11-25, Jillienne) — the
+       Certificates and Transcripts PRD (Chi Wang): no search, filters or
+       Download Transcript; the program a link to its course; one empty state;
+       five certificate statuses derived from the states' own expiry rules;
+       Chi's sub-heading in place of the "not official" disclaimer. On a COPY,
+       `TranscriptsPanelV2`; the 2026-11-19 page is untouched and is what Off
+       draws. Chosen at BOTH call sites in `PlatformShell` — the nav row's
+       `?section=certificates` and the profile dropdown's `?section=transcripts`. */
+    group: 'Navigation',
+    label: 'Certificates & Transcript — the PRD statuses',
+    description:
+      'The Certificates & Transcript page to the PRD: the pre-licensing history with a certificate status on every row (Valid, Expired, Action Required, Voided, None Issued — an unregulated state reads Valid), the program linking to its course, Chi\u2019s sub-heading, and no search, filters or Download Transcript. Off draws the 2026-11-19 page.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -4914,6 +5625,38 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'home-breakpoint',
+    /* THE DEVICE BREAKPOINT TOOL — 2026-10-30, Eric: "create a design tool … for device breakpoints. Then … versions using
+       the breakpoints … for the learner homepage so that I can adjust each breakpoint as needed."
+
+       live    — no frame: the app at the browser's own width, as before. THE DEFAULT.
+       mobile / tablet / desktop — the app drawn in a viewport of exactly that size (`HOME_BREAKPOINTS`,
+                 src/data/homeBreakpoints.ts), scrolling inside it, with the size captioned above.
+
+       Each breakpoint's Home layout is its OWN stylesheet in src/styles/home-breakpoints/, scoped by the frame's
+       `data-home-bp`, so a change for Mobile Portrait cannot move Desktop. Off (`live`), none of them applies and the Home is
+       the baseline untouched.
+
+       ⚠ A DESIGN CONTROL, so it never reaches Prototypes; the stylesheets ride only inside the frame. A breakpoint layout
+       that should SHIP is a media query in the product's own styles, decided at merge. */
+    // OFF THE DESIGN BAR "for now" (2026-11-19, Eric) — the learner bar's last control; still in the Feature Flag panel at
+    // its default (Live). `surface: 'design'` puts it back.
+    versions: ['eric-atlas-e2e'],
+    group: 'Layout',
+    label: 'Breakpoint',
+    description:
+      'Draws the app at a device breakpoint: Live (default, the browser\u2019s width), Mobile Portrait 402 \u00d7 874, Tablet Portrait 820 \u00d7 1180, or Desktop 1366 \u00d7 650. Each breakpoint has its own Home stylesheet.',
+    defaultEnabled: true,
+    defaultVariant: 'live',
+    variants: [
+      { value: 'live', label: 'Live', description: 'No frame — the browser\u2019s own width.' },
+      { value: 'mobile', label: 'Mobile 402', description: 'Mobile Portrait, 402 \u00d7 874.' },
+      { value: 'tablet', label: 'Tablet 820', description: 'Tablet Portrait, 820 \u00d7 1180.' },
+      { value: 'desktop', label: 'Desktop 1366', description: 'Desktop, 1366 \u00d7 650.' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-pace-card',
     /* THE STUDY PACE CARD, TWO WAYS (2026-10-16, Jillienne: "lets add a
        component variant for this section. update to this new UI, keep the
@@ -5019,7 +5762,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        with it — that one, and the BOTTOM rule of Estimated completion, which
        separates this card from what follows. With nothing following, it is a
        line under the last thing on screen. */
-    surface: 'design',
+    // OFF THE DESIGN BAR (2026-11-19, Eric) — still in the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['eric-atlas-e2e'],
     group: 'Widgets',
     label: 'Readiness section',
@@ -5608,6 +6351,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'fl', label: 'Florida Life & Health Pre-Licensing', description: 'The course the CE and exam-prep fixtures were authored against. Published exam facts; ⚠ invented qualifying lesson count.' },
       { value: 'ny', label: 'New York Life & Health Pre-Licensing', description: 'The licence the qualifying journey has demoed since 2026-09-16, and the only one whose exam facts are confirmed against XCEL’s published page. Picking it explicitly puts CE and exam prep on New York too.' },
       { value: 'tx', label: 'Texas Life & Health Pre-Licensing', description: 'Its own curriculum (general knowledge, then the Texas Insurance Code), study plan and content tree. ⚠ Every figure invented.' },
+      { value: 'none', label: 'No Courses', description: 'A learner with nothing enrolled (2026-11-19): My Courses shows its empty state, \u201cYou currently have no courses available.\u201d, with Get Started to xcelsolutions.com. Every other surface answers as Florida.' },
+      { value: 'error', label: 'Course Error', description: 'My Courses shows its course-error state (2026-11-19) — a duplicate of No Courses\u2019 page, identical until it is changed. Every other surface answers as Florida.' },
     ],
     secondaryVariants: [
       { value: 'unregulated', label: 'Unregulated', description: 'Every item in the pre-licensing course is open, in any order. Today’s behaviour.' },

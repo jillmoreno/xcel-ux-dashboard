@@ -182,6 +182,10 @@ const REBRAND_FLAGS = [
   // Same story. ⚠ Losing `surface: 'design'` also makes this a
   // promote-to-prototype candidate, which it was deliberately not before.
   'atlas-pace-card',
+  'atlas-course-tabs-place',
+  // THE DEVICE BREAKPOINT the app is framed at — Live / Mobile / Tablet / Desktop / Wide, 2026-10-30 (Eric). A design-bar
+  // control; listed so it is reachable from the panel too.
+  'home-breakpoint',
   'course-launcher-style',
   'dashboard-clp-style',
   // Pacing tile treatment on the Testing version — lo-fi / rate / runway /
@@ -213,6 +217,23 @@ const REBRAND_FLAGS = [
   'atlas-affidavit-stage',
   'atlas-survey-required',
   'atlas-home-long-title',
+  'atlas-sheet-title-serif',
+  // Eric's Figma pass on the ring card, 2026-10-30 — on/off.
+  'atlas-pace-card-figma',
+  // The profile menu's Learner / Admin mode, 2026-11-03 — on/off.
+  'atlas-header-mode-switch',
+  // The course count beside Quick Links' My Courses, 2026-11-03 — on/off.
+  'atlas-quick-links-course-count',
+  // The account pages in the learning pages' layout, 2026-11-03 — on/off.
+  'atlas-account-quick-links',
+  // Every container at a 16 corner, 2026-11-03 — on/off.
+  'atlas-card-radius-16',
+  'atlas-exam-date-step',
+  'atlas-admin',
+  'atlas-admin-left-nav',
+  'atlas-admin-student-analysis',
+  'atlas-admin-background',
+  'atlas-admin-flow',
   'atlas-v3-progress',
   'atlas-v3-link-tiles',
   'atlas-wip-quick-links-side',
@@ -226,12 +247,17 @@ const REBRAND_FLAGS = [
   /* Invite Flow V3's model type and its two flow lists — 2026-10-30. */
   'invite-v3-model',
   'invite-v3-flow-b2b',
+  'invite-v3-eric-pdp',
+  'pdp-products',
   'invite-v3-flow-b2c',
   'invite-v3-cart',
   'invite-v3-email-account',
   'partner-code-ask',
   'order-confirmation-style',
   'split-journey-rail',
+  'pdp-products',
+  'pdp-single-head',
+  'pdp-course-cards',
   'invite-missing-details',
   'e2e-ends-at-password',
   'e2e-loading-opens-home',
@@ -245,10 +271,23 @@ const REBRAND_FLAGS = [
   'atlas-home-opens-learning-pages',
   'atlas-pages-quick-links',
   'atlas-courses-card-style',
+  'atlas-courses-card-prd-fields', // 2026-11-23 — the card to the My Courses PRD (section 3)
   'atlas-courses-from-library',
   'atlas-courses-open-course',
   'atlas-certificates-card-style',
   'atlas-certificates-open-detail',
+  'atlas-certificates-transcripts-body',
+  'transcripts-certificate-statuses', // 2026-11-25 — the Certificates & Transcript page to the PRD, on a copy of the panel
+  'atlas-account-nav-page-title', // 2026-11-30 — the profile pages' nav titled by the page, no rule, no title in the body
+  'atlas-header-nav-borderless', // 2026-12-01 — Home and My Courses in the header without their outline
+  'atlas-phone-menu-desktop-items', // 2026-12-01 — the phone's three-bar menu lists the desktop's items
+  'transcripts-cell-columns', // 2026-12-01 — Status and Certificate as two columns; the one-column cells kept for comparison
+  'transcripts-download-link', // 2026-12-01 — a quiet Download Transcript link beside the count, opening the pre-licensing print view
+  'transcripts-empty-state', // 2026-12-01 — the Certificates & Transcript page's empty state, My Courses' card by value, on the design bar
+  'transcripts-row-sheet', // 2026-11-30 — a transcript row opens a sheet, as a My Purchases order does; Inline for the row's own actions
+  'atlas-rail-account-group',
+  'atlas-header-my-courses',
+  'atlas-account-profile-nav',
   'e2e-walk-journey-steps',
   'atlas-header-v2',
   'atlas-white-top-nav',
@@ -261,10 +300,7 @@ const REBRAND_FLAGS = [
   'compass-key-terms-rating',
   'compass-check-confidence',
   'compass-infographic-chart',
-  'atlas-exam-prompt',
-  'atlas-home-align',
   'atlas-pace-standing',
-  'atlas-pace-card',
   'atlas-readiness-section',
   'compass-resume-opens-session',
   'hybrid-pace-standing',

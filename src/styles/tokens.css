@@ -1952,6 +1952,16 @@
 html,
 :root {
   color-scheme: light;
+  /* LINING FIGURES, ALWAYS (2026-11-03, Eric: "when the Playfair font is
+     used for numerals … it always uses the lining numerals rather than the
+     old style numerals"). Playfair's default figures are old-style; Open
+     Sans and Lato already draw lining ones, so this only changes Playfair.
+     A feature setting rather than `font-variant-numeric`, on purpose: it
+     inherits everywhere and survives an element setting `tabular-nums`,
+     which would otherwise reset the numeric variant and bring the old-style
+     figures back. An element that sets its own `font-feature-settings` must
+     include "lnum" itself. */
+  font-feature-settings: 'lnum';
 }
 
 @layer base {
@@ -3748,6 +3758,11 @@ a.cre-library-card-title::after {
 }
 .cre-link-action:hover::after {
   opacity: 1;
+}
+/* The bar is OFF app-wide (2026-11-18, Eric: "globally, do not underline text links") — the TEXT LINKS block at the end
+   of this file. Kept, not deleted: remove this rule to bring the hover bar back. */
+.cre-link-action::after {
+  display: none !important;
 }
 .cre-link-action:focus-visible {
   outline: 2px solid currentColor;
@@ -7731,12 +7746,149 @@ a.cre-library-card-title::after {
   --color-e2e-form-shadow: rgb(0 0 0 / 0.05);
   /* The Affidavit modal's scrim — Home darkened behind it. */
   --color-e2e-scrim: rgb(0 0 0 / 0.5);
+  /* ── ATLAS ADMIN (2026-10-19, feat/atlas-admin) ─────────────────────────
+     The admin app rebuilt from colibri-b2b.vercel.app, its values read off
+     the reference's own classes (Tailwind's slate ramp, its brand red and the
+     status colours). One block, so the admin pages never reach for a raw
+     hex. Theme-stable: the reference has no dark mode. */
+  --admin-page: #fafafa;
+  --admin-surface: #ffffff;
+  --admin-ink: #0f172a; /* slate-900 — headings, names */
+  --admin-text: #475569; /* slate-600 — body */
+  --admin-muted: #64748b; /* slate-500 — labels, emails */
+  --admin-faint: #94a3b8; /* slate-400 — placeholders */
+  --admin-rule: #e2e8f0; /* slate-200 — every edge */
+  --admin-rule-strong: #cbd5e1; /* slate-300 — dashed chips, outlined buttons */
+  --admin-hover-edge: #94a3b8;
+  --admin-fill: #f1f5f9; /* slate-100 — search, track */
+  --admin-fill-soft: #f8fafc; /* slate-50 — table head, row hover */
+  --admin-slate-700: #334155;
+  --admin-slate-800: #1e293b;
+  --admin-brand: #a22328;
+  --admin-brand-ink: #7f1a1f;
+  --admin-brand-tint: #fef2f2;
+  --admin-brand-edge: #fecaca;
+  /* The shell — sidebar and header (neutral, not slate, in the reference). */
+  --admin-chrome-rule: #e8e8e8;
+  --admin-chrome-text: #525252;
+  --admin-chrome-title: #0a0a0a;
+  --admin-chrome-header: rgb(255 255 255 / 0.88);
+  --admin-nav-active-bg: #f7e9ea; /* also the avatar */
+  --admin-nav-active-ink: #7a0d19;
+  --admin-logo-pill: #9a1b1e;
+  --admin-success: #10b981;
+  --admin-success-strong: #059669; /* emerald-600 — a step under success */
+  /* STATUS CARDS — PartnerHub's Learner Compliance Analysis cards (the
+     reference's all-learners page; xcel-admin-tool.html .status-card), used for
+     Students' status-style tile row. Each status: the strip, then the deeper
+     shade for its percentage, hover and selected edge. */
+  --admin-status-card-edge: #ececec;
+  /* Playfair — the status cards' percentages; AtlasAdminApp loads the face. */
+  --admin-font-playfair: 'Playfair', Georgia, serif;
+  --admin-status-ink: #404040;
+  --admin-atlas-ink: #18242e;        /* Atlas UX Design status cards' figures and notes */
+  --admin-atlas-pill-ink: #383838;   /* a status pill's label at rest */
+  --admin-status-desc: #616161;
+  --admin-status-sep: #a2a2a2; /* neutral 500 — a step darker than the reference's 300 */
+  --admin-status-neutral: #c7c7c7;
+  --admin-status-neutral-deep: #a2a2a2;
+  --admin-status-blue: #015994;
+  --admin-status-blue-deep: #013c64;
+  --admin-status-red: #cb0000;
+  --admin-status-red-deep: #790000;
+  --admin-status-green: #018937;
+  --admin-status-green-deep: #005221;
+  --admin-status-dark: #404040;
+  --admin-status-dark-deep: #191919;
+  /* The Atlas Style Guide's status colours (Figma Q9hUhVNzoqIQwV6J5c7xR1,
+     node 270:39) — Students' status cards and dial. */
+  --admin-atlas-status-not-started: #bfad94; /* Atlas tertiary 400 — a level up from the style guide's #c3bba5 (2026-10-26) */
+  --admin-atlas-status-active: #3d5a73;
+  --admin-atlas-status-off-track: #b23b2e;
+  --admin-atlas-status-in-progress: #835b16;
+  --admin-atlas-status-prepared: #2f7a5a;
+  --admin-atlas-status-licensed: #263d50;
+  --admin-success-ink: #047857;
+  --admin-warn-tint: #fffbeb;
+  --admin-warn-edge: #fde68a;
+  --admin-warn-ink: #451a03;
+  --admin-font-heading: var(--font-body);
+  --admin-shadow-menu: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --admin-shadow-tile-active: 0 4px 4px rgb(0 0 0 / 0.15);
+  --admin-scrim: rgb(15 23 42 / 0.45);
+  /* The learner record's extras. */
+  --admin-brand-soft-edge: #f2cdd0; /* outlined brand buttons */
+  --admin-brand-hover-bg: #fdf6f6;
+  --admin-success-tint: #ecfdf5;
+  --admin-success-edge: #b7e4d0;
+  --admin-amber: #b45309;
+  --admin-amber-tint: #fff7e6;
+  --admin-amber-edge: #f5d9a8;
+  /* Engagement's KPI and pipeline accents (the reference's blue-600 and
+     violet-600). */
+  --admin-chart-blue: #2563eb;
+  --admin-chart-violet: #7c3aed;
+  /* THE CTA FILL, apart from the brand accent — 2026-10-20. Everywhere it
+     is the brand red, as before; `.cre-admin-atlas` below re-points the
+     accent to the Atlas navy and leaves CTAs on XCEL red. */
+  /* Atlas Primary 100 — the Atlas Style Guide's primary ramp, as
+     `[data-brand='xcel'][data-atlas-palette]` sets it. Named here because
+     the admin pages are not inside that palette scope, so
+     var(--color-primary-100) would give plain XCEL's step. The sidebar's
+     selected item (2026-10-20, Eric's request). */
+  --admin-atlas-primary-100: #eaeef1;
+  --admin-atlas-primary-200: #cbd5dc;
+  --admin-atlas-primary-400: #6b8ca3;
+  --admin-atlas-primary-500: #2d5872;
+  --admin-atlas-primary-700: #1b3544;
+  /* Atlas Secondary 100 — the Style Guide's tan ramp (tertiary-100 in the
+     Atlas palette block). Pulse's Action now boxes. */
+  --admin-atlas-secondary-100: #f5f2ef;
+  --admin-atlas-secondary-200: #e7e0d6; /* the guide's tan ramp, a step up from 100 */
+  /* Atlas Serif H3 — the Atlas type scale's H3 (DM Serif Display 44/46,
+     regular) for admin page titles. Spelled out because admin pages sit
+     outside the Atlas palette scope that defines --type-atlas-h3-*. */
+  --admin-atlas-h3-size: 44px;
+  --admin-atlas-h3-line: 46px;
+  /* Atlas Serif H4 (38/40) — the admin page titles since 2026-11-03, one
+     step under H3 (Eric's request). */
+  --admin-atlas-h4-size: 38px;
+  --admin-atlas-h4-line: 40px;
+  /* Atlas Serif H5 (32/34) — Students' and Invites' outcome tile counts. */
+  --admin-atlas-h5-size: 32px;
+  --admin-atlas-h5-line: 34px;
+  /* Atlas neutral 800 — Pulse's card icons. */
+  --admin-atlas-neutral-800: #404040;
+  /* The Lite nav card's hairline — a step lighter than Home's Quick Links
+     (#dde0e2, slate-100 darkened 5%): slate-100 itself, the Style Guide's
+     tertiary 100 (2026-10-26, Eric). */
+  --admin-quicklinks-rule: #e9ecee;
+  --admin-cta: var(--admin-brand);
+  --admin-cta-hover: var(--admin-brand-ink);
+  /* The public pages (Partner with us, invites, the welcome email, the
+     onboarding wizard): the reference's warm paper, its ink (#3a2a28 at
+     full strength and the alphas it uses) and its Merriweather headings. */
+  --admin-public-bg: #fbf5f0;
+  --admin-public-tint: #f6ebe3;
+  --admin-public-ink: #3a2a28;
+  --admin-public-text: rgb(58 42 40 / 0.72);
+  --admin-public-muted: rgb(58 42 40 / 0.55);
+  --admin-public-rule: rgb(58 42 40 / 0.12);
+  --admin-public-dark: #3a2a28;
+  --admin-public-on-dark: rgb(255 255 255 / 0.78);
+  --admin-public-mail: #f3f1ef;
+  --admin-font-serif: 'Merriweather', Georgia, serif;
   /* The price card's struck-through was-price (Invitation - Account Creation
      2:448, the design's Gray/400). */
   --color-e2e-was-price: #98a2b3;
   /* xcelsolutions.com's Enter Partner Code box (.hero_partner_code), read
      off the live page 2026-10-15 — the price card's shadow. */
   --shadow-e2e-partner-code: 0 4px 16px 0 rgb(0 0 0 / 0.12);
+  /* Set Exam Date (Figma 466:856, 2026-10-19): the calendar's dates and its
+     picked day, between Primary 400 and 500 — the design's own #58738a —
+     and the Date Set tiles' 2px shadow. */
+  --color-atlas-exam-calendar-ink: #58738a;
+  --shadow-atlas-exam-tile: 0 2px 1px rgb(0 0 0 / 0.1);
   /* Affidavit V2 (2026-11-03, Afsana) — read off her Affidavit Explorer's XCEL
      mock, which pins them as fixed product colours, the same in both themes.
      Used by `affidavitModalV2.css` only. */
@@ -7850,3 +8002,359 @@ a.cre-library-card-title::after {
 .cre-support-card--compact:active {
   box-shadow: none;
 }
+
+/* ── ATLAS ADMIN hover states (2026-10-19) — the reference's, by class, since
+   inline styles cannot carry :hover. */
+.cre-admin-tile:hover { border-color: var(--admin-hover-edge) !important; }
+.cre-admin-tile:focus-visible { box-shadow: 0 0 0 2px var(--admin-brand) !important; }
+/* Students' status cards show a primary 200 edge on hover (the tiles' own hover would darken it). */
+.cre-admin-tile.cre-admin-status-card:hover { border-color: var(--admin-atlas-primary-200) !important; }
+/* Pulse's Briefing figure tiles: a shadow on hover, the Students status card's active one (2026-10-29, Eric) — each one scrolls to its card. */
+.cre-admin-figure-tile { transition: box-shadow 0.15s ease; }
+.cre-admin-figure-tile:hover { box-shadow: var(--admin-shadow-tile-active); }
+.cre-admin-figure-tile:focus-visible { outline: 2px solid var(--admin-brand); outline-offset: 2px; }
+/* Students' status pill (Atlas UX Design 527:746 Default → 527:603 Active).
+   At rest the fill is clipped to a 13px dot in the status colour; selected,
+   the clip opens left to right into the whole pill, the label turns white and
+   the circle-dot fades in over where the dot was. */
+.cre-admin-status-pill {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center;
+  /* 15px after the label at rest (8 + the 7 the selected state adds on the left), so the pill is one width in both states. The label
+     sits 6px off the 13px dot (19 in), 10px off the 12px icon selected (24 in) — 2px more than at first (2026-10-26). */
+  /* 16px tall: the 12px circle-dot then has 2px above, below and to its left (it is positioned, so the label's padding does not move it).
+     The label's capitals centred by eye: Open Sans 11px in a 12px line puts its baseline 10.27px down and its cap height is 7.85px,
+     so 2px of top padding left 4.42px above the capitals and 3.73px below — 1.65 / 2.35 evens that to 4.07 either side. */
+  height: 16px; box-sizing: border-box; padding: 2.65px 15px 1.35px 19px; border-radius: 10px; /* then 1px lower again, by eye (2026-10-26) */
+  font-family: var(--font-body); font-size: 11px; font-weight: 600; line-height: 12px;
+  letter-spacing: 1.3px; text-transform: uppercase; white-space: nowrap;
+  color: var(--admin-atlas-pill-ink);
+  transition: padding 280ms cubic-bezier(0.4, 0, 0.2, 1), color 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cre-admin-status-pill-fill {
+  position: absolute; inset: 0; z-index: -1; border-radius: 10px; background: var(--pill);
+  clip-path: inset(1.5px calc(100% - 13px) 1.5px 0 round 6.5px);
+  transition: clip-path 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cre-admin-status-pill-icon {
+  position: absolute; left: 2px; top: 50%; translate: 0 -50%; color: #fff; opacity: 0;
+  transition: opacity 200ms ease;
+}
+.cre-admin-status-pill[data-active] { padding-left: 24px; padding-right: 10px; color: #fff; }
+.cre-admin-status-pill[data-active] .cre-admin-status-pill-fill { clip-path: inset(0 0 0 0 round 10px); }
+.cre-admin-status-pill[data-active] .cre-admin-status-pill-icon { opacity: 1; transition-delay: 120ms; }
+@media (prefers-reduced-motion: reduce) {
+  .cre-admin-status-pill, .cre-admin-status-pill-fill, .cre-admin-status-pill-icon { transition: none; }
+}
+/* Licensed's time window: beside the pill, pulled into its line; when the
+   card is too narrow for both (the LICENSED pill 96 + 8 + the
+   select's 101), it wraps to its own line under the pill instead of squeezing. */
+.cre-admin-status-window { margin: -6px 0; }
+@container (max-width: 204.9px) {
+  .cre-admin-status-window { margin: -5px 0 4px; } /* 8px under the pill's letters, not its line box */
+}
+/* An admin text link's hover — Atlas primary 700. `!important` because the
+   link's resting colour is set inline. */
+.cre-admin-text-link:hover { color: var(--admin-atlas-primary-700) !important; }
+
+/* ATLAS ADMIN'S ROOT (2026-10-20). `display: contents` so it adds no box —
+   every admin page, inside the shell or not, lays out as before. It exists
+   to carry admin-wide rules by inheritance:
+
+   NO WIDOWS. Text that wraps never leaves one word alone on its last line —
+   the browser brings the last two down together (`text-wrap: pretty`,
+   Eric's rule). It inherits, so it reaches every paragraph, heading, cell
+   and label; anything set `white-space: nowrap` is unaffected, as it never
+   wraps. */
+.cre-atlas-admin {
+  display: contents;
+  text-wrap: pretty;
+}
+
+/* A demo HOTSPOT (2026-10-20): a pulsing dot that jumps the demo to another
+   state — the empty Students page's way back to the sample roster. */
+.cre-admin-hotspot {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 3px solid var(--admin-surface);
+  border-radius: 9999px;
+  background: var(--admin-cta);
+  box-shadow: 0 0 0 0 var(--admin-cta);
+  cursor: pointer;
+  animation: cre-admin-hotspot-pulse 1.8s ease-out infinite;
+}
+.cre-admin-hotspot:focus-visible { outline: 2px solid var(--admin-cta); outline-offset: 3px; }
+@keyframes cre-admin-hotspot-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--admin-cta) 55%, transparent); }
+  100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--admin-cta) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cre-admin-hotspot { animation: none; }
+}
+.cre-admin-chip:hover { border-color: var(--admin-hover-edge) !important; color: var(--admin-ink) !important; }
+.cre-admin-row:hover { background: var(--admin-fill-soft); }
+/* A table's pinned first column (the Students roster's checkboxes): it stays
+   at the left edge while the table scrolls sideways, on the row's own fill so
+   the columns slide under it. */
+.cre-admin-sticky-col { position: sticky; left: 0; z-index: 1; background: var(--admin-surface); }
+thead .cre-admin-sticky-col { background: var(--admin-fill-soft); }
+.cre-admin-row:hover > .cre-admin-sticky-col { background: var(--admin-fill-soft); }
+.cre-admin-name:hover { color: var(--admin-brand) !important; text-decoration: underline; }
+.cre-admin-menu-item:hover { background: var(--admin-fill-soft) !important; }
+.cre-admin-outline:hover { border-color: var(--admin-hover-edge) !important; background: var(--admin-fill-soft) !important; }
+.cre-admin-brand:hover { background: var(--admin-cta-hover) !important; }
+
+/* ── Atlas Admin's Standard sidebar rows — the Atlas course rail's ────────
+   2026-10-20, Eric: "make the Standard left nav items text, hover, spacing
+   and active styles match" the course rail (`.cre-atlas-nav-row` on the
+   Atlas/Compass Global Navigation version), keeping the admin's icons.
+   The values are the rail's as they resolve under the Atlas palette —
+   spelled out because the admin pages sit outside that palette's scope:
+   13/17 Open Sans, 34 tall, 4/8/4/16 padding, 8 corners; #616161 at rest;
+   hover #eceef0 with #263d50 ink; current #eceef0, #3d5a73, SemiBold. */
+.cre-admin-side-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 4px 8px 4px 16px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 400;
+  color: #616161;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+/* The account pages' nav wears this class on <button>s (AtlasProfileNav, 2026-11-19): no button grey at rest. Lower
+   specificity than the hover and current rules below, so they still fill it. */
+button.cre-admin-side-row {
+  background: transparent;
+}
+.cre-admin-side-row:hover {
+  background: #eceef0;
+  color: #263d50;
+}
+.cre-admin-side-row[aria-current='page'],
+.cre-admin-side-row[aria-current='page']:hover {
+  background: #eceef0;
+  color: #3d5a73;
+  font-weight: 600;
+}
+.cre-admin-side-row:focus-visible {
+  outline: 2px solid #3d5a73;
+  outline-offset: -2px;
+}
+
+/* ── Atlas Admin on the Atlas Global Navigation palette ─────────────────
+   2026-10-20, Eric: "on this page only, rework the colors using the Atlas
+   Global navigation colors for everything except the CTAs, leaving them
+   the XCEL red". A class on the PAGE (Notifications), so the shell and every
+   other page are untouched: it re-points the --admin-* tokens to the
+   global nav's own (atlasHeader.css — navy #31485c, tint #eceff1, its
+   greys and rules, its link blue), and the CTA fill to XCEL's CTA red.
+   Success and amber stay: they mean something, and the nav has no
+   equivalent. Dialogs portal to <body>, outside the class, so they keep
+   the standing palette. */
+.cre-admin-atlas {
+  --admin-ink: #191919;
+  --admin-text: #282828;
+  --admin-muted: #505050;
+  --admin-faint: #8c8c8c;
+  --admin-rule: #dcdcdc;
+  --admin-rule-strong: #c8c8c8;
+  --admin-hover-edge: #8c8c8c;
+  --admin-fill: #ebebeb;
+  --admin-fill-soft: #eceff1;
+  --admin-slate-700: #31485c;
+  --admin-slate-800: #31485c;
+  --admin-brand: #31485c;
+  --admin-brand-ink: #31485c;
+  --admin-brand-tint: #eceff1;
+  --admin-brand-edge: #c8c8c8;
+  --admin-brand-soft-edge: #c8c8c8;
+  --admin-brand-hover-bg: #eceff1;
+  --admin-nav-active-bg: #eceff1;
+  --admin-nav-active-ink: #31485c;
+  --admin-chart-blue: #2980b9;
+  --admin-cta: var(--color-cta-500);
+  --admin-cta-hover: var(--color-cta-600, var(--color-cta-500));
+}
+.cre-admin-soft:hover { background: var(--admin-brand-hover-bg) !important; }
+
+/* TABLE COLUMN TITLES IN TITLE CASE — 2026-11-03, Eric: "change all table
+   header column label styles to be upper lowercase each word". Every Atlas
+   Admin table, and the learner's account tables in the admin's style
+   (`cre-atlas-table`, set under the Quick Links layout). The labels are
+   authored in sentence case ("Last step"), so capitalize reads "Last Step";
+   the uppercase's 0.08em tracking goes with it. Important because the
+   admin's header styles are inline. */
+.cre-atlas-admin thead th,
+.cre-atlas-admin thead th button,
+.cre-atlas-table thead th,
+.cre-atlas-table thead th button {
+  text-transform: capitalize !important;
+  letter-spacing: normal !important;
+}
+
+/* THE PAGE HEADER'S CRUMB LINKS — "Back to Home" and the path's Home / My Account (2026-11-10, Eric: "remove the underlined
+   hover state and replace it with going darker"). `.cre-link-action`'s darkening without its underline. */
+.cre-crumb-link {
+  text-decoration: none;
+  transition: filter 120ms ease;
+}
+.cre-crumb-link:hover {
+  filter: brightness(0.7);
+}
+.cre-crumb-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Figma 706:2416's course card (2026-11-12, Eric): its two buttons darken a step on hover. */
+.cre-atlas-card-primary:not(:disabled):hover { background: var(--color-primary-600) !important; }
+.cre-atlas-card-kebab:hover { background: var(--color-primary-200) !important; }
+.cre-atlas-card-review:hover { text-decoration: underline; }
+.cre-atlas-card-outline:not(:disabled):hover { background: var(--color-primary-100) !important; }
+/* The PRD card (AtlasCourseCardFigmaV2, 2026-11-23): the whole card opens Home in its course, so it says so — a soft lift
+   on hover and a 2px ring on keyboard focus (the scan: clickable, with only the cursor to show it). */
+.cre-atlas-card-v2 { transition: box-shadow 120ms ease, transform 120ms ease; }
+/* On hover the card's edge is the primary blue — the button's — at 40%, in place of the Primary 100 ring, with the lift
+   (2026-11-24, Jillienne: "the blue cta color should be the stroke outline of the card", then "a much lighter version of
+   that blue. lets try 40%"). Mixed over the card's ground so it stays a tint of the same blue in the dark theme. */
+.cre-atlas-card-v2:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 40%, var(--color-neutral-50)), 0 4px 14px rgb(0 0 0 / 0.10) !important; transform: translateY(-1px); }
+.cre-atlas-card-v2:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; }
+/* …and every line of text goes to the primary ink (same ask: "the text should all go to a darker color") — the title
+   from its charcoal, the labels, access line, status row and Certificate Pending from the secondary grey. The links keep
+   their blue. `!important` because the blocks carry their colour inline. */
+.cre-atlas-card-v2-title { transition: color 120ms ease; }
+.cre-atlas-card-v2:hover .cre-atlas-card-v2-title, .cre-atlas-card-v2:focus-visible .cre-atlas-card-v2-title { color: var(--color-text-primary); }
+.cre-atlas-card-v2:hover .cre-atlas-card-v2__labels,
+.cre-atlas-card-v2:hover .cre-atlas-card-v2__dates p,
+.cre-atlas-card-v2:hover .cre-atlas-card-v2__dates p > span,
+.cre-atlas-card-v2:hover .cre-atlas-card-v2__progress > div:first-child,
+.cre-atlas-card-v2:hover [data-testid='card-certificate-pending'] { color: var(--color-text-primary) !important; }
+@media (prefers-reduced-motion: reduce) { .cre-atlas-card-v2 { transition: none; } .cre-atlas-card-v2:hover { transform: none; } }
+
+/* Quick Links pinned 40 under the header (2026-11-12, Eric: "stop scrolling vertically once it reaches 40 pixels below the
+   header"). `--atlas-header-bottom` is the shell's. The card's parent is stretched to its column's height so the card has
+   room to stay pinned; the card itself keeps its own height. */
+.cre-quick-links-card {
+  position: sticky;
+  top: calc(var(--atlas-header-bottom, 0px) + 40px);
+  align-self: flex-start;
+  z-index: 1;
+}
+:has(> .cre-quick-links-card) { align-self: stretch; }
+
+/* A Quick Links row on its own page keeps its hover angle (2026-11-12, Eric). */
+.cre-compass-v2-row[aria-current='page'] .cre-quick-link-chevron { opacity: 1; }
+
+/* The course card's ⋮ menu rows (2026-11-12, Eric). */
+.cre-atlas-card-menu-item:not(:disabled):hover, .cre-atlas-card-menu-item:not(:disabled):focus-visible { background: var(--color-primary-100) !important; }
+.cre-atlas-card-expired:not(:disabled):hover { background: var(--color-error-200) !important; }
+
+/* The Atlas Profile page's cards: no border, a Secondary 100 fill (2026-11-12, Eric; Primary 100 first). Only inside the Atlas
+   account frame — the shared ProfileCard keeps its outline everywhere else. */
+.cre-atlas-account-body .cre-profile-card {
+  border-color: transparent !important;
+  background: var(--color-secondary-100) !important;
+}
+
+/* ── TEXT LINKS, APP-WIDE (2026-11-18, Eric: "globally, do not underline text links, increase the weight 1 level on
+   hover"). ONE block at the end of the file rather than thirty edits, because the underline lived in ~25 class rules
+   across five stylesheets AND ~28 inline `textDecoration: 'underline'` styles — `!important` here is what reaches the
+   inline ones. The rules above still carry their old underline lines; this block is what wins. Delete it to go back.
+
+   1. NO UNDERLINE, at rest or on hover, on anything a link or a button draws, or inside one. Strike-throughs (prices,
+      done tasks, the planner's off days) are left alone — they are the only other text-decoration in the app. */
+:is(a, button, [role='link'], [role='button'], .cre-stop-title, .cre-cert-card-title, .cre-tag-cert-link, .cre-admin-name,
+    .cre-uxlinks-title, .cre-gift-email):not(s, del, [style*='line-through']),
+:is(a, button, [role='link'], [role='button']) :not(s, del, [style*='line-through'], .num, .sw--off, .d) {
+  text-decoration-line: none !important;
+}
+/* …and the two underlines that are not text-decoration: `.cre-link-action`'s `::after` bar (hidden beside its own rules,
+   up the file) and the sheet Close's bottom border. The link-action darkening stays. */
+.cre-sheet-close:hover { border-bottom-color: transparent !important; }
+
+/* 2. ONE WEIGHT HEAVIER ON HOVER (and keyboard focus) — +100, which Open Sans can always do: it loads as a 300–800
+   variable font (index.html). CSS cannot add to an element's own weight, so the step is spelled out per resting
+   weight: by the class's weight where a stylesheet sets it, by the inline `font-weight: N` React writes everywhere
+   else. A link that sets no weight of its own (it inherits — some `.cre-link-action` titles) is not stepped. */
+:is(.cre-atlas-header-link, .cre-compass-crumb-link, .cre-atlas-topnav-link, .cre-pace-sheet__text-button, .cre-ov__link,
+    .cre-planner__plink, .cre-planner__mlink, .cre-planner__under .ul, .mx-root .sc-manage, .mx-root .hub-mcard-manage
+   ):is(:hover, :focus-visible) { font-weight: 700 !important; }
+.cre-ov__calc > button:is(:hover, :focus-visible) { font-weight: 600 !important; }
+.cre-ov__skip:is(:hover, :focus-visible) { font-weight: 500 !important; }
+
+:is(
+  :is(a:not([class]), :is(a, button)[style*='text-decoration: underline'], .cre-resource-cta, .cre-clp-title-link,
+      .cre-tag-cert-link, .cre-recap-go, .cre-recap-ticket-go, .cre-membership-crumb, .cre-mrc-cta, .cre-gift-row-cta,
+      .cre-gift-cta, .cre-collection-link, .cre-gift-email, .cre-uxlinks-title, .cre-admin-name, .cre-atlas-card-review,
+      .cre-link-action, .cre-crumb-link, .cre-atlas-journey-link, .cre-sheet-close, .cre-e2e-textlink
+     ):is(:hover, :focus-visible),
+  .cre-journey-stop:is(:hover, :focus-visible) .cre-stop-title,
+  .cre-cert-card:is(:hover, :focus-visible) .cre-cert-card-title,
+  .cre-course-card:hover .cre-tag-cert-link
+)[style*='font-weight: 300'] { font-weight: 400 !important; }
+:is(
+  :is(a:not([class]), :is(a, button)[style*='text-decoration: underline'], .cre-resource-cta, .cre-clp-title-link,
+      .cre-tag-cert-link, .cre-recap-go, .cre-recap-ticket-go, .cre-membership-crumb, .cre-mrc-cta, .cre-gift-row-cta,
+      .cre-gift-cta, .cre-collection-link, .cre-gift-email, .cre-uxlinks-title, .cre-admin-name, .cre-atlas-card-review,
+      .cre-link-action, .cre-crumb-link, .cre-atlas-journey-link, .cre-sheet-close, .cre-e2e-textlink
+     ):is(:hover, :focus-visible),
+  .cre-journey-stop:is(:hover, :focus-visible) .cre-stop-title,
+  .cre-cert-card:is(:hover, :focus-visible) .cre-cert-card-title,
+  .cre-course-card:hover .cre-tag-cert-link
+)[style*='font-weight: 400'] { font-weight: 500 !important; }
+:is(
+  :is(a:not([class]), :is(a, button)[style*='text-decoration: underline'], .cre-resource-cta, .cre-clp-title-link,
+      .cre-tag-cert-link, .cre-recap-go, .cre-recap-ticket-go, .cre-membership-crumb, .cre-mrc-cta, .cre-gift-row-cta,
+      .cre-gift-cta, .cre-collection-link, .cre-gift-email, .cre-uxlinks-title, .cre-admin-name, .cre-atlas-card-review,
+      .cre-link-action, .cre-crumb-link, .cre-atlas-journey-link, .cre-sheet-close, .cre-e2e-textlink
+     ):is(:hover, :focus-visible),
+  .cre-journey-stop:is(:hover, :focus-visible) .cre-stop-title,
+  .cre-cert-card:is(:hover, :focus-visible) .cre-cert-card-title,
+  .cre-course-card:hover .cre-tag-cert-link
+)[style*='font-weight: 500'] { font-weight: 600 !important; }
+:is(
+  :is(a:not([class]), :is(a, button)[style*='text-decoration: underline'], .cre-resource-cta, .cre-clp-title-link,
+      .cre-tag-cert-link, .cre-recap-go, .cre-recap-ticket-go, .cre-membership-crumb, .cre-mrc-cta, .cre-gift-row-cta,
+      .cre-gift-cta, .cre-collection-link, .cre-gift-email, .cre-uxlinks-title, .cre-admin-name, .cre-atlas-card-review,
+      .cre-link-action, .cre-crumb-link, .cre-atlas-journey-link, .cre-sheet-close, .cre-e2e-textlink
+     ):is(:hover, :focus-visible),
+  .cre-journey-stop:is(:hover, :focus-visible) .cre-stop-title,
+  .cre-cert-card:is(:hover, :focus-visible) .cre-cert-card-title,
+  .cre-course-card:hover .cre-tag-cert-link
+)[style*='font-weight: 600'] { font-weight: 700 !important; }
+:is(
+  :is(a:not([class]), :is(a, button)[style*='text-decoration: underline'], .cre-resource-cta, .cre-clp-title-link,
+      .cre-tag-cert-link, .cre-recap-go, .cre-recap-ticket-go, .cre-membership-crumb, .cre-mrc-cta, .cre-gift-row-cta,
+      .cre-gift-cta, .cre-collection-link, .cre-gift-email, .cre-uxlinks-title, .cre-admin-name, .cre-atlas-card-review,
+      .cre-link-action, .cre-crumb-link, .cre-atlas-journey-link, .cre-sheet-close, .cre-e2e-textlink
+     ):is(:hover, :focus-visible),
+  .cre-journey-stop:is(:hover, :focus-visible) .cre-stop-title,
+  .cre-cert-card:is(:hover, :focus-visible) .cre-cert-card-title,
+  .cre-course-card:hover .cre-tag-cert-link
+)[style*='font-weight: 700'] { font-weight: 800 !important; }
+
+/* The Quick Links rail's Account group slides open (AtlasJourneyLinksCard, 2026-11-19) — not for anyone who has asked
+   for less motion: it simply appears. */
+@media (prefers-reduced-motion: reduce) {
+  .cre-quick-links-sub {
+    transition: none !important;
+  }
+}
+
+/* THE TRANSCRIPT TABLE'S LINKS — View Certificate and the program (TranscriptsPanelV2, 2026-11-30): on hover the ink goes
+   one step darker and nothing else moves (Jillienne: "should not turn bold, but should just turn a darker color so it
+   doesnt look like the font is getting bigger"). Not `.cre-link-action`, whose brightness filter on 600 text read as a
+   heavier face. */
+.cre-transcript-link { transition: color 120ms ease; text-underline-offset: 3px; }
+/* …and an underline (2026-12-01, Jillienne: "link style buttons should include an underline when hovered over"), 3 under
+   the baseline so it does not cut the descenders; still no change of weight. */
+.cre-transcript-link:hover, .cre-transcript-link:focus-visible { color: var(--color-primary-700) !important; text-decoration: underline !important; }

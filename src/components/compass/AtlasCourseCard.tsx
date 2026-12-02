@@ -37,20 +37,59 @@ export type AtlasCourseCardData = {
   actionLabel: string
   /** `secondary`: the outline button — white fill, brand-red border and label
    *  (2026-10-06, for the Begin Course cards). Default `primary`. */
-  actionStyle?: 'primary' | 'secondary'
+  actionStyle?: 'primary' | 'secondary' | 'expired' // `expired`: Purchase Extension's pink outline (2026-11-12, Eric; Figma card only)
   /** A COMPLETED course (2026-10-06): the date line reads "Completed:" with
    *  the FA circle-check (regular), `availableDate` is the completion date, and
    *  the button is an inactive "Completed" — disabled, in neutral greys. */
   completed?: boolean
+  /* THE FIGMA 706:2416 CARD'S FACTS (2026-11-12, Eric) — read by `AtlasCourseCardFigma` only; a row with nothing to say is
+     not drawn. */
+  /** "Florida". */
+  state?: string
+  /** "Licensing". */
+  category?: string
+  /** "Life and Health". */
+  lineOfAuthority?: string
+  /** The Course Details sheet's paragraph under the facts — what the course's package is and who it suits (2026-11-18, Eric).
+   *  Invented demo copy; absent → no paragraph. */
+  packageSummary?: string
+  /** 0–100; the progress row and its bar. Absent → read off the lifecycle (Completed 100, Begin 0). */
+  progress?: number
+  /* THE MY COURSES PRD'S FIELDS (section 3, Chi Wang, 2026-11-16) — read by `AtlasCourseCardFigmaV2` only
+     (`atlas-courses-card-prd-fields`, 2026-11-23). The card before it ignores every one of them. */
+  /** The course's own blurb under its title. Absent → the V2 card draws "Description coming soon" — the PRD's
+   *  fallback, not an empty row. */
+  description?: string
+  /** Final score %, when the platform knows it. Failed: drawn as its own line. Completed: on the date line
+   *  ("Completed: [date] · Score N%"). Absent → the line omits the number rather than inventing one. */
+  score?: number
+  /** ISO yyyy-mm-dd — the access date the five date shapes are built from. Carried so a card can be re-dated
+   *  without re-authoring its line. */
+  expiresAt?: string
+  /** ISO yyyy-mm-dd — a completed course's completion date. */
+  completedOn?: string
+  /** Where a completed card's View Certificate goes. `atlasCourseCardFor` resolves it through
+   *  `certificatePdfUrl`; a course with no issued certificate falls back to the certificates page, because the
+   *  PRD's "No dead ends" rules out a dead button. */
+  certificateHref?: string
+  /** A completed course whose certificate is NOT YET ISSUED — something still owed (an affidavit, a survey, a proctor's
+   *  sign-off). The PRD card's foot says "Certificate Pending" with an hourglass instead of linking, and the sheet offers
+   *  no View Certificate (2026-11-24). `certificateStateForCourse` sets it on the library's records. */
+  certificatePending?: boolean
 }
 
 export function AtlasCourseCard({
   data,
   onAction,
+  onOpen,
   activeFill,
 }: {
   data: AtlasCourseCardData
   onAction?: () => void
+  /** The card itself clicked, anywhere but its button — Home in this card's
+   *  course and progress (2026-11-04, Eric's request). The button keeps its
+   *  own action. */
+  onOpen?: () => void
   /** The fill of an ACTIVE (not completed) card, in place of the course-card
    *  surface — Eric/Atlas White's Primary 100 (2026-10-14). Such a card drops
    *  its outline too (transparent, so it keeps its size). */
@@ -61,13 +100,27 @@ export function AtlasCourseCard({
     // back from the courses still in play.
     <article
       aria-label={data.title}
-      style={
-        data.completed
+      onClick={onOpen}
+      onKeyDown={
+        onOpen
+          ? (e) => {
+              if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault()
+                onOpen()
+              }
+            }
+          : undefined
+      }
+      tabIndex={onOpen ? 0 : undefined}
+      data-cta-id={onOpen ? 'my-courses.card-open-home' : undefined}
+      style={{
+        ...(data.completed
           ? { ...CARD, background: 'transparent' }
           : activeFill
             ? { ...CARD, background: activeFill, borderColor: 'transparent' }
-            : CARD
-      }
+            : CARD),
+        ...(onOpen ? { cursor: 'pointer' } : null),
+      }}
     >
       {/* The badge rides the image's top-left corner, 6px up and left of its
           frame — into the card's padding, which is left as it is (2026-10-06,
@@ -98,7 +151,12 @@ export function AtlasCourseCard({
         </span>
       </div>
       {data.completed ? (
-        <button type="button" disabled style={{ ...BUTTON, ...BUTTON_DONE }}>
+        <button
+          type="button"
+          disabled
+          // A disabled button swallows its click, so let it fall to the card.
+          style={{ ...BUTTON, ...BUTTON_DONE, ...(onOpen ? { pointerEvents: 'none' as const } : null) }}
+        >
           Completed
         </button>
       ) : (
@@ -109,9 +167,13 @@ export function AtlasCourseCard({
               ? 'cre-compass-secondary cre-atlas-card-secondary'
               : 'cre-compass-primary cre-compass-btn-primary'
           }
-          onClick={onAction}
+          onClick={(e) => {
+            // The button's own action, not the card's.
+            e.stopPropagation()
+            onAction?.()
+          }}
           disabled={!onAction}
-          style={BUTTON}
+          style={!onAction && onOpen ? { ...BUTTON, pointerEvents: 'none' } : BUTTON}
         >
           {data.actionLabel}
         </button>
@@ -133,7 +195,7 @@ const CARD: CSSProperties = {
   rowGap: 8,
   padding: 24,
   boxSizing: 'border-box',
-  borderRadius: 12,
+  borderRadius: 'var(--atlas-card-radius, 12px)',
   border: '1px solid var(--color-atlas-nav-rule)',
   // The Course Overview course card's fill (2026-10-06, Eric's request).
   background: 'var(--color-compass-course-card)',

@@ -48,6 +48,8 @@ import CircleCheckSvg from './circle-check.svg?react'
 import CircleSolidSvg from './circle-solid.svg?react'
 import CircleRegularSvg from './circle-regular.svg?react'
 import CircleCheckSolidSvg from './circle-check-solid.svg?react'
+import ShieldCheckSolidSvg from './shield-check-solid.svg?react'
+import CrownSolidSvg from './crown-solid.svg?react'
 import CircleCheckRegularSvg from './circle-check-regular.svg?react'
 import ClockRegularSvg from './clock-regular.svg?react'
 import HouseRegularSvg from './house-regular.svg?react'
@@ -67,10 +69,25 @@ import CircleInfoRegularSvg from './circle-info-regular.svg?react'
 import PenFieldRegularSvg from './pen-field-regular.svg?react'
 import ClipboardListCheckRegularSvg from './clipboard-list-check-regular.svg?react'
 import AngleRightRegularSvg from './angle-right-regular.svg?react'
+import ClipboardListRegularSvg from './clipboard-list-regular.svg?react'
 import AngleRightSolidSvg from './angle-right-solid.svg?react'
+import AngleDownSolidSvg from './angle-down-solid.svg?react'
+import AngleDownRegularSvg from './angle-down-regular.svg?react'
 import CalendarThinSvg from './calendar-thin.svg?react'
 import FileCertificateThinSvg from './file-certificate-thin.svg?react'
+import ClipboardListThinSvg from './clipboard-list-thin.svg?react'
+import ChartLineUpThinSvg from './chart-line-up-thin.svg?react'
+import BallotCheckThinSvg from './ballot-check-thin.svg?react'
+import ClipboardListLightSvg from './clipboard-list-light.svg?react'
+import ChartLineUpLightSvg from './chart-line-up-light.svg?react'
+import BallotCheckLightSvg from './ballot-check-light.svg?react'
+import FaceSmileLightSvg from './face-smile-light.svg?react'
+import FaceGrinLightSvg from './face-grin-light.svg?react'
 import FileCertificateLightSvg from './file-certificate-light.svg?react'
+import FileCertificateSolidSvg from './file-certificate-solid.svg?react'
+import BookThinSvg from './book-thin.svg?react'
+import CardsBlankThinSvg from './cards-blank-thin.svg?react'
+import ArrowDownSolidSvg from './arrow-down-solid.svg?react'
 import HourglassClockThinSvg from './hourglass-clock-thin.svg?react'
 import HourglassClockLightSvg from './hourglass-clock-light.svg?react'
 import PenToSquareSolidSvg from './pen-to-square-solid.svg?react'
@@ -92,11 +109,43 @@ import ArrowRightSolidSvg from './arrow-right-solid.svg?react'
 // 7.3.1 — Regular, as the design names, beside the registry's Light copies.
 import CalendarRegularSvg from './calendar-regular.svg?react'
 import FileLinesRegularSvg from './file-lines-regular.svg?react'
+// 7.3.1 Regular (2026-11-18, Eric) — the Atlas account nav, at Quick Links' weight.
+import UserRegularSvg from './user-regular.svg?react'
+// FA Pro 7.2.0 `circle-user` (regular), from the desktop download — the Quick Links rail's Account row (2026-11-19).
+import CircleUserRegularSvg from './circle-user-regular.svg?react'
+// FA Pro 7.2.0 Light, from the desktop download — the account pages' admin-style nav (2026-11-19).
+import HouseLightSvg from './house-light.svg?react'
+import BookLightSvg from './book-light.svg?react'
+// FA Pro 7.2.0 `square-list` (regular) — the transcripts table's Records column (2026-11-19).
+import SquareListRegularSvg from './square-list-regular.svg?react'
+// FA Pro 7.2.0 `download` (regular) — one weight up from `download.svg` (light), for Download Transcript (2026-11-19).
+import DownloadRegularSvg from './download-regular.svg?react'
+// FA Pro 7.2.0 `circle-exclamation` (regular) — My Courses' Course Error state (2026-11-19). `circle-exclamation.svg` is Light.
+import CircleExclamationRegularSvg from './circle-exclamation-regular.svg?react'
+import BellRegularSvg from './bell-regular.svg?react'
+import ReceiptRegularSvg from './receipt-regular.svg?react'
+import GiftRegularSvg from './gift-regular.svg?react'
 import PlusRegularSvg from './plus-regular.svg?react'
 import MagnifyingGlassRegularSvg from './magnifying-glass-regular.svg?react'
 import GearRegularSvg from './gear-regular.svg?react'
 import XmarkRegularSvg from './xmark-regular.svg?react'
+import EnvelopeRegularSvg from './envelope-regular.svg?react'
+import ChartSimpleSvg from './chart-simple.svg?react'
+import SparklesSvg from './sparkles.svg?react'
+import QrcodeSvg from './qrcode.svg?react'
+import GlobeSvg from './globe.svg?react'
+import BuildingSvg from './building.svg?react'
+import ShieldCheckSvg from './shield-check.svg?react'
+import LocationDotSvg from './location-dot.svg?react'
+import UserGroupSvg from './user-group.svg?react'
+import CircleDollarSvg from './circle-dollar.svg?react'
+import GearSvg from './gear.svg?react'
+import CloneSvg from './clone.svg?react'
+import PlaySvg from './play.svg?react'
+import ShareNodesSvg from './share-nodes.svg?react'
 import DotSolidSvg from './dot-solid.svg?react'
+import CircleDotSolidSvg from './circle-dot-solid.svg?react'
+import ChevronDownRegularSvg from './chevron-down-regular.svg?react'
 // Compass Rubi rail (Figma 49:3053), fetched 2026-09-23 at 7.3.1.
 import PaperPlaneTopSolidSvg from './paper-plane-top-solid.svg?react'
 // Compass course navigation footer (Figma 31:1221), fetched 2026-09-23 at 7.3.1.
@@ -196,6 +245,14 @@ import UsersSvg from './users.svg?react'
 import VideoSvg from './video.svg?react'
 import FacebookSvg from './facebook.svg?react'
 import XmarkSvg from './xmark.svg?react'
+import LocationDotRegularSvg from './location-dot-regular.svg?react'
+import ListTreeRegularSvg from './list-tree-regular.svg?react'
+import GaugeRegularSvg from './gauge-regular.svg?react'
+import WatchLightSvg from './watch-light.svg?react'
+import EllipsisVerticalSolidSvg from './ellipsis-vertical-solid.svg?react'
+import AlarmExclamationRegularSvg from './alarm-exclamation-regular.svg?react'
+import CircleXRegularSvg from './circle-x-regular.svg?react'
+import PlayPauseRegularSvg from './play-pause-regular.svg?react'
 
 type LucideLikeProps = {
   size?: number
@@ -282,6 +339,8 @@ export const CircleCheck = makeIcon(CircleCheckSvg) // FA: circle-check
 export const CircleSolid = makeIcon(CircleSolidSvg) // FA: circle (solid)
 export const CircleRegular = makeIcon(CircleRegularSvg) // FA: circle (regular)
 export const CircleCheckSolid = makeIcon(CircleCheckSolidSvg) // FA: circle-check (solid)
+export const ShieldCheckSolid = makeIcon(ShieldCheckSolidSvg) // FA: shield-check (solid)
+export const CrownSolid = makeIcon(CrownSolidSvg) // FA: crown (solid)
 export const CircleCheckRegular = makeIcon(CircleCheckRegularSvg) // FA: circle-check (regular)
 export const ClockRegular = makeIcon(ClockRegularSvg) // FA: clock (regular)
 export const HouseRegular = makeIcon(HouseRegularSvg) // FA: house (regular)
@@ -297,10 +356,25 @@ export const CircleInfoRegular = makeIcon(CircleInfoRegularSvg) // FA: circle-in
 export const PenFieldRegular = makeIcon(PenFieldRegularSvg) // FA: pen-field (regular)
 export const ClipboardListCheckRegular = makeIcon(ClipboardListCheckRegularSvg) // FA: clipboard-list-check (regular)
 export const AngleRightRegular = makeIcon(AngleRightRegularSvg) // FA: angle-right (regular)
+export const ClipboardListRegular = makeIcon(ClipboardListRegularSvg) // FA: clipboard-list (regular)
 export const AngleRightSolid = makeIcon(AngleRightSolidSvg) // FA: angle-right (solid)
+export const AngleDownSolid = makeIcon(AngleDownSolidSvg) // FA: angle-down (solid)
+export const AngleDownRegular = makeIcon(AngleDownRegularSvg) // FA: angle-down (regular)
 export const CalendarThin = makeIcon(CalendarThinSvg) // FA: calendar (thin)
 export const FileCertificateThin = makeIcon(FileCertificateThinSvg) // FA: file-certificate (thin)
+export const ClipboardListThin = makeIcon(ClipboardListThinSvg) // FA: clipboard-list (thin)
+export const ChartLineUpThin = makeIcon(ChartLineUpThinSvg) // FA: chart-line-up (thin)
+export const BallotCheckThin = makeIcon(BallotCheckThinSvg) // FA: ballot-check (thin)
+export const ClipboardListLight = makeIcon(ClipboardListLightSvg) // FA: clipboard-list (light)
+export const ChartLineUpLight = makeIcon(ChartLineUpLightSvg) // FA: chart-line-up (light)
+export const BallotCheckLight = makeIcon(BallotCheckLightSvg) // FA: ballot-check (light)
+export const FaceSmileLight = makeIcon(FaceSmileLightSvg) // FA: face-smile (light)
+export const FaceGrinLight = makeIcon(FaceGrinLightSvg) // FA: face-grin (light)
 export const FileCertificateLight = makeIcon(FileCertificateLightSvg) // FA: file-certificate (light)
+export const FileCertificateSolid = makeIcon(FileCertificateSolidSvg) // FA: file-certificate (solid)
+export const BookThin = makeIcon(BookThinSvg) // FA: book (thin)
+export const CardsBlankThin = makeIcon(CardsBlankThinSvg) // FA: cards-blank (thin)
+export const ArrowDownSolid = makeIcon(ArrowDownSolidSvg) // FA: arrow-down (solid)
 export const HourglassClockThin = makeIcon(HourglassClockThinSvg) // FA: hourglass-clock (thin)
 export const HourglassClockLight = makeIcon(HourglassClockLightSvg) // FA: hourglass-clock (light)
 export const PenToSquareSolid = makeIcon(PenToSquareSolidSvg) // FA: pen-to-square (solid)
@@ -315,11 +389,37 @@ export const Bullseye = makeIcon(BullseyeSvg) // FA: bullseye
 export const ArrowRightSolid = makeIcon(ArrowRightSolidSvg) // FA: arrow-right (solid)
 export const CalendarRegular = makeIcon(CalendarRegularSvg) // FA: calendar (regular)
 export const FileLinesRegular = makeIcon(FileLinesRegularSvg) // FA: file-lines (regular)
+export const UserRegular = makeIcon(UserRegularSvg) // FA: user (regular)
+export const CircleUserRegular = makeIcon(CircleUserRegularSvg) // FA: circle-user (regular)
+export const HouseLight = makeIcon(HouseLightSvg) // FA: house (light)
+export const BookLight = makeIcon(BookLightSvg) // FA: book (light)
+export const SquareListRegular = makeIcon(SquareListRegularSvg) // FA: square-list (regular)
+export const DownloadRegular = makeIcon(DownloadRegularSvg) // FA: download (regular)
+export const CircleExclamationRegular = makeIcon(CircleExclamationRegularSvg) // FA: circle-exclamation (regular)
+export const BellRegular = makeIcon(BellRegularSvg) // FA: bell (regular)
+export const ReceiptRegular = makeIcon(ReceiptRegularSvg) // FA: receipt (regular)
+export const GiftRegular = makeIcon(GiftRegularSvg) // FA: gift (regular)
 export const PlusRegular = makeIcon(PlusRegularSvg) // FA: plus (regular)
 export const MagnifyingGlassRegular = makeIcon(MagnifyingGlassRegularSvg) // FA: magnifying-glass (regular)
 export const GearRegular = makeIcon(GearRegularSvg) // FA: gear (regular)
 export const XmarkRegular = makeIcon(XmarkRegularSvg) // FA: xmark (regular)
+export const EnvelopeRegular = makeIcon(EnvelopeRegularSvg) // FA: envelope (regular) — Atlas Admin's Send me a sample
+export const ChartSimple = makeIcon(ChartSimpleSvg) // FA: chart-simple (light) — Atlas Admin's Reports
+export const Sparkles = makeIcon(SparklesSvg) // FA: sparkles (light) — Atlas Admin's Quick assign
+export const Qrcode = makeIcon(QrcodeSvg) // FA: qrcode (light) — Atlas Admin's empty Students
+export const Globe = makeIcon(GlobeSvg) // FA: globe (light) — Atlas Admin's Learning Center
+export const Building = makeIcon(BuildingSvg) // FA: building (light) — Atlas Admin's Teams tree
+export const ShieldCheck = makeIcon(ShieldCheckSvg) // FA: shield-check (light) — Atlas Admin's regulatory groups
+export const LocationDot = makeIcon(LocationDotSvg) // FA: location-dot (light) — Atlas Admin's user menu
+export const UserGroup = makeIcon(UserGroupSvg) // FA: user-group (light) — Atlas Admin's user menu
+export const CircleDollar = makeIcon(CircleDollarSvg) // FA: circle-dollar (light) — Atlas Admin's user menu
+export const Gear = makeIcon(GearSvg) // FA: gear (light) — Atlas Admin's Settings
+export const Clone = makeIcon(CloneSvg) // FA: clone (light) — Atlas Admin's Reports
+export const Play = makeIcon(PlaySvg) // FA: play (light) — Atlas Admin's Reports
+export const ShareNodes = makeIcon(ShareNodesSvg) // FA: share-nodes (light) — Atlas Admin's Reports
 export const DotSolid = makeIcon(DotSolidSvg) // FA: dot (solid)
+export const CircleDotSolid = makeIcon(CircleDotSolidSvg) // FA: circle-dot (solid)
+export const ChevronDownRegular = makeIcon(ChevronDownRegularSvg) // FA: chevron-down (regular)
 export const PaperPlaneTopSolid = makeIcon(PaperPlaneTopSolidSvg) // FA: paper-plane-top (solid)
 export const CircleUser = makeIcon(CircleUserSvg) // FA: circle-user
 export const CircleInfo = makeIcon(CircleInfoSvg)
@@ -468,3 +568,13 @@ export const UserSlash = makeIcon(UserSlashSvg) // FA: user-slash
 export const Users = makeIcon(UsersSvg)
 export const Video = makeIcon(VideoSvg)
 export const X = makeIcon(XmarkSvg) // FA: xmark
+// The Atlas course card's icons — Figma 706:2416 (2026-11-12, Eric).
+export const LocationDotRegular = makeIcon(LocationDotRegularSvg) // FA: location-dot (regular)
+export const ListTreeRegular = makeIcon(ListTreeRegularSvg) // FA: list-tree (regular)
+export const GaugeRegular = makeIcon(GaugeRegularSvg) // FA: gauge (regular)
+export const WatchLight = makeIcon(WatchLightSvg) // FA: watch (light)
+export const EllipsisVerticalSolid = makeIcon(EllipsisVerticalSolidSvg) // FA: ellipsis-vertical (solid)
+// The Atlas course card's status pills — Figma 710:2531–2551 (2026-11-12, Eric).
+export const AlarmExclamationRegular = makeIcon(AlarmExclamationRegularSvg) // FA: alarm-exclamation (regular)
+export const CircleXRegular = makeIcon(CircleXRegularSvg) // FA: circle-x (regular)
+export const PlayPauseRegular = makeIcon(PlayPauseRegularSvg) // FA: play-pause (regular)

@@ -19,15 +19,22 @@ import { CourseLauncherProvider, useCourseLauncher } from './CourseLauncherConte
 import { ResourceLauncherProvider, useResourceLauncher } from './ResourceLauncherContext'
 import { CatalogPage } from '@/pages/CatalogPage'
 import { MyCoursesPage } from '@/pages/MyCoursesPage'
-import { AtlasJourneyLinksCard } from '@/components/compass/AtlasJourneyLinksCard'
-import { AtlasCourseCard } from '@/components/compass/AtlasCourseCard'
+import { AtlasAccountLinksCard, AtlasJourneyLinksCard, QUICK_LINKS_W } from '@/components/compass/AtlasJourneyLinksCard'
+import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
+import { AtlasCourseCardFigma } from '@/components/compass/AtlasCourseCardFigma'
+import { AtlasCourseCardFigmaV2 } from '@/components/compass/AtlasCourseCardFigmaV2'
 import {
   ATLAS_COURSE_CARD_W,
   ATLAS_MY_COURSES,
   ATLAS_MY_COURSES_ASIDE_W,
   ATLAS_MY_COURSES_WIDTH,
+  ATLAS_HOME_COURSE_PARAM,
   atlasCoursesFor,
+  CERTIFICATES_PAGE,
+  atlasHomeStateFor,
 } from '@/data/atlasCourseCards'
+import type { AtlasCourseCardData } from '@/components/compass/AtlasCourseCard'
+import { WHITE_COURSE_PARAM } from '@/data/atlasWhiteCourses'
 import { LearningPathPage } from '@/pages/LearningPathPage'
 import { LearningPathsHome } from '@/components/learning/LearningPathsHome'
 import { useLearningPathsPanel } from '@/components/learning/LearningPathsPanelContext'
@@ -35,9 +42,11 @@ import { isHomeActive } from '@/components/learning/learningPathsHomeUtil'
 import { useLearningPathSummariesForBrand } from '@/data/learningPathsCountVariant'
 import { activePathIdFor, learningPathsFor } from '@/data/learningFixtures'
 import { hasStudyCalendarFor, studyCalendarFor } from '@/data/studyCalendarFixtures'
-import { isCoursePathCe } from '@/data/courseFixtures'
+import { COURSE_FLAG_KEY, EXPIRY_FLAG_KEY, isCourseErrorSelection, isCoursePathCe, isNoCoursesSelection } from '@/data/courseFixtures'
+import { AtlasNoCoursesState } from '@/components/courses/AtlasNoCoursesState'
+import { AtlasCourseErrorState } from '@/components/courses/AtlasCourseErrorState'
 import { InlineStudyCalendar } from '@/components/learning/study-calendar/InlineStudyCalendar'
-import { useCeStudyPlanEnabled, useCourseDemo, useFeatureFlag } from '@/context/FeatureFlagContext'
+import { useCeStudyPlanEnabled, useCourseDemo, useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
 import { StudyWeekSummary } from '@/components/learning/study-calendar/StudyWeekSummary'
 import { LoFiWidgetBody } from '@/components/lo-fi/LoFiPlaceholders'
 import { useTheme, type NavVariant } from '@/context/ThemeContext'
@@ -47,8 +56,12 @@ import {
   AccountSectionLayout,
   AccountSectionPlaceholder,
 } from '@/components/account/AccountSectionLayout'
-import { isAccountSection } from '@/components/account/accountSections'
+import { isAccountSection, type AccountSectionId } from '@/components/account/accountSections'
 import { TranscriptsPanel } from '@/components/account/TranscriptsPanel'
+import { TranscriptsPanelV2 } from '@/components/account/TranscriptsPanelV2'
+import { AtlasProfileNav, PROFILE_NAV_ROWS } from '@/components/account/AtlasProfileNav'
+import { AtlasProfileNavV2 } from '@/components/account/AtlasProfileNavV2'
+import { usePhoneLayout } from './usePhoneLayout'
 import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
 import { GiftRecipientsPanel } from '@/components/account/purchases/GiftRecipientsPanel'
 import { PurchasesSection } from '@/components/account/purchases/PurchasesPanel'
@@ -122,6 +135,7 @@ import { CompassLearningPage } from '@/components/learning/CompassLearningPage'
    made, and this is the only place the lesson mounts. */
 import { CompassLessonVersion } from '@/components/learning/CompassLessonVersion'
 import { HomePageHeader } from './HomePageHeader'
+import { AtlasInfoSheets } from '@/components/compass/AtlasInfoSheets'
 import { AtlasSectionPageHeader } from './AtlasSectionPageHeader'
 import { SectionBackCrumb, SectionPageHeader } from './SectionPageHeader'
 import { ATLAS_HEADER_V2_HEIGHT, useAtlasHeaderV2 } from './atlasHeaderV2'
@@ -197,6 +211,10 @@ const VALID_SECTIONS: PlatformSection[] = [
   'purchases',
   'gift-recipients',
 ]
+
+/* MY COURSES' PAGE WIDTH — three 265 cards beside Quick Links, inside the 40 gutters, and 9 to spare (2026-11-12, Eric: "allow
+   three columns on a row, increasing the width of the body if needed"). The other pages keep 1180 (1172 under the top nav). */
+const MY_COURSES_PAGE_W = Math.max(1180, ATLAS_MY_COURSES_WIDTH + 80 + 9)
 
 export function PlatformShell() {
   // Wrap the shell in the in-shell course-launcher provider so a card deep in
@@ -436,6 +454,35 @@ function PlatformShellBody() {
      hook COUNT between renders and React throws the shell away. */
   const atlasQuickLinksMode = useFeatureFlag('atlas-pages-quick-links').variant
   const atlasQuickLinksHidden = isE2ELikeVersion(shellVersion) && atlasQuickLinksMode !== 'shown'
+  /* …and with the rail SHOWN on the left (2026-11-03, Eric's request, as his
+     breakpoints branch): the title over the first card rather than over Quick
+     Links, which rises to the crumb's line — see `E2E_QUICK_LINKS_LIFT`. */
+  const e2eQuickLinksLeft = useFeatureFlag('atlas-wip-quick-links-side').variant !== 'right'
+  /* …and the account pages, in the same layout (2026-11-03) — see
+     `useAtlasAccountPages`. */
+  const atlasAccountPage = useAtlasAccountPages() && isAccountSection(active)
+  /* …except with the rail hidden (2026-11-19, Eric — Transcripts first, then every account page "for now"): no column to
+     step over, so the title is not indented and runs the page's width, as My Courses' and Certificates' do. */
+  // …and back in that frame when the profile pages' own nav stands there instead (`atlas-account-profile-nav`, Figma 754:2026).
+  const profileNavFlag = useFeatureFlag('atlas-account-profile-nav').enabled
+  const accountRailFrame = atlasAccountPage && (!atlasQuickLinksHidden || profileNavFlag)
+  /* THE ACCOUNT PAGES IN ADMIN'S LAYOUT (2026-11-19, Eric: "the same format as the admin left nav … align the page content
+     left as on the admin pages") — the full window, no centred section header; `AccountSection` draws the sidebar and the
+     title. */
+  const profileAdminLayout = atlasAccountPage && profileNavFlag
+  /* The containers' 16 — see `--atlas-card-radius` on the grid. Read
+     unconditionally, ANDed after (the hook-count trap). */
+  const cardRadiusFlag = useFeatureFlag('atlas-card-radius-16').enabled
+  const cardRadius16 = cardRadiusFlag && atlasNav && isE2ELikeVersion(shellVersion)
+  const e2eSectionIndent =
+    accountRailFrame ||
+    (isE2ELikeVersion(shellVersion) && !atlasQuickLinksHidden && e2eQuickLinksLeft && (active === 'courses' || active === 'certificates'))
+      ? /* The title over the page lines up with the page under it (2026-11-12, Eric): Certificates' aside is 5.5 wider and
+           My Courses' 1, for Home's gutter — so their titles move with them. */
+        E2E_QUICK_LINKS_COLUMN_W + 24 + (atlasAccountPage ? 5 : active === 'certificates' ? 5.5 : active === 'courses' ? 1 : 0) -
+        // 40 closer to the Profile nav than to the rail (2026-11-19, Eric) — `PROFILE_NAV_GAP_TRIM`.
+        (accountRailFrame && profileNavFlag ? PROFILE_NAV_GAP_TRIM : 0)
+      : undefined
   /* ⚠ THE ACCOUNT PAGES HAVE THEIR OWN NAV, AND IT IS NOT THIS ONE
      (2026-10-19, Jillienne: "clicking on profile should not show this random
      left nav. remove it"). Profile, Notifications, Transcripts, My Purchases
@@ -1094,17 +1141,25 @@ function PlatformShellBody() {
         // edge, the same offset the rails pin at. Read by the Atlas home's
         // sticky left column (`LearnerFocusedBand`).
         ['--cre-shell-top' as string]: `${headerBottom}px`,
+        /* EVERY CONTAINER AT 16 on the learner and account pages (2026-11-03,
+           Eric's request) — the cards, panels and Quick Links read
+           `var(--atlas-card-radius, <their own>)`, so with this unset they
+           keep their own corners. Buttons and pills never read it. */
+        ...(cardRadius16 ? { ['--atlas-card-radius' as string]: '16px' } : null),
         // Eric/Atlas White's Home is on WHITE (2026-10-12, Eric's request;
         // Figma 312:1649) — the course header keeps its own panel.
         // …and its My Courses and Certificates, WIP's pages on White's white
         // (2026-10-14, Eric's request).
-        ...(atlasNav &&
+        // …and the account pages in that layout (2026-11-03, Eric's request).
+        ...((atlasNav &&
         (active === 'dashboard' || active === 'courses' || active === 'certificates') &&
-        isEricAtlasWhiteLike(shellVersion)
+        isEricAtlasWhiteLike(shellVersion)) || atlasAccountPage
           ? { background: 'var(--color-fixed-light)' }
           : atlasNav && (active === 'dashboard' || active === 'course' || active === 'resources')
             ? { background: 'var(--color-compass-page)' }
             : null),
+        // Where the Quick Links card pins — the header's real bottom edge (2026-11-12, Eric).
+        ['--atlas-header-bottom' as string]: `${headerBottom}px`,
         display: 'grid',
         /* Rail is a fixed column anchored flush to the viewport's LEFT edge at
            every width (no left filler), so the nav never floats inward on wide
@@ -1144,7 +1199,10 @@ function PlatformShellBody() {
            about Home, and everything else answers with `topNav`. One question,
            two authorities, and the version decides which one is asked. */
         gridTemplateColumns: atlasNav
-          ? atlasNoRail
+          ? profileAdminLayout
+          ? // The account pages in admin's layout fill the window (2026-11-19) — their sidebar is at its left edge.
+            '0px minmax(0, 1fr) 0px'
+          : atlasNoRail
           ? // No rail: the course player still fills the window; every other
             // page centres its usual width (1278 Home, 1180 elsewhere).
             compassCourseRail
@@ -1432,14 +1490,24 @@ function PlatformShellBody() {
           /* Eric/Atlas White's Home takes the grid's full 1278 (2026-10-12):
              its left rail, page and exam-date rail need it. …and WIP's
              (2026-10-13): its course card grew to 846 (a 750 content area). */
-          ...(topNav && !compassCourseRail
+          // Not the account pages in admin's layout (2026-11-19): they run the window's width, sidebar at its edge.
+          ...(topNav && !compassCourseRail && !profileAdminLayout
             ? {
                 maxWidth:
                   active === 'dashboard' && (shellVersion === 'eric-atlas-v3' || isEricAtlasWhiteLike(shellVersion))
                     ? 1278
-                    : 1172,
+                    : /* My Courses: wide enough for three 265 cards beside Quick Links — the 1172 grows by what they need
+                         (2026-11-12, Eric: "allow three columns on a row, increasing the width of the body if needed"). */
+                      active === 'courses'
+                      ? MY_COURSES_PAGE_W
+                      : 1172,
                 width: '100%',
-                margin: '0 auto',
+                /* My Courses grows to the RIGHT of the 1180 frame, not about its centre, so its left edge — and Quick Links
+                   with it — stays where every other page has it (2026-11-12, Eric: "keep it positioned horizontally in the
+                   same place"). */
+                ...(active === 'courses'
+                  ? { width: MY_COURSES_PAGE_W, marginLeft: 4, marginRight: 1172 + 4 - MY_COURSES_PAGE_W }
+                  : { margin: '0 auto' }),
               }
             : null),
         }}
@@ -1455,7 +1523,9 @@ function PlatformShellBody() {
             `SectionPanel` so the section keeps its own 40px gutter without the
             header being nested inside the padded `<section>`. `SectionShell`
             drops its top gutter in exchange — see `headerAbove` there. */}
-        {sectionHeader && !launcher.courseId ? (
+        {/* The Quick Links' sheets over a section page, so they open where you are (2026-11-10) — see AtlasInfoSheets. */}
+        {atlasNav && active !== 'dashboard' ? <AtlasInfoSheets /> : null}
+        {sectionHeader && !launcher.courseId && !profileAdminLayout ? (
           // Atlas: its own copy — Serif H1 title, FA angle-left crumb (2026-10-06).
           atlasNav ? (
             <AtlasSectionPageHeader
@@ -1468,15 +1538,31 @@ function PlatformShellBody() {
                  version; renaming it there would rename the nav for Testing,
                  Testing 2/3 and Hybrid as well. This is the page's own
                  heading, and only on the Atlas chrome that draws it. */
-              title={active === 'certificates' ? 'My Certificates' : SECTION_TITLES[active]}
+              // "Certificates and Transcripts" since 2026-11-18 (Eric), to match its Quick Links row; written with an
+              // ampersand since 2026-11-19 (Eric), here and on the Quick Links row alike — the heading and the path's
+              // last crumb both read it.
+              title={active === 'certificates' ? 'Certificates & Transcript' : SECTION_TITLES[active]}
               onBack={() => handleSelect('dashboard')}
+              /* THE MY ACCOUNT PAGES' PATH — "Home / My Account / Profile" on every width (2026-11-10, Eric; until then the
+                 phone's alone, and through Profile: "Home / Profile / Transcripts"). My Account opens its first page, Profile. */
+              // …and since 2026-11-12 (Eric: "remove My Account from the breadcrumb") just "Home / Profile".
+              crumbs={undefined}
+              // Every section page of the End-to-End family a path too since the same day — the Quick Links pages read "Home /
+              // My Courses", "Home / My Certificates" (Eric: "make the quick links pages breadcrumb align with the profile pages").
+              // Hybrid and the other Atlas versions keep Back to Home.
+              path={isAccountSection(active) || isE2ELikeVersion(shellVersion)}
+              // No crumb on the profile pages while their own nav stands beside them (2026-11-19, Eric).
+              noCrumb={accountRailFrame && profileNavFlag}
               // My Courses centres its content; the header follows it — until
               // the rail goes and the cards run full width (2026-11-02).
               contentWidth={
-                (active === 'courses' || wipCertificates) && !atlasQuickLinksHidden
+                ((active === 'courses' || wipCertificates) && !atlasQuickLinksHidden) || accountRailFrame
                   ? ATLAS_MY_COURSES_WIDTH
                   : undefined
               }
+              indent={e2eSectionIndent}
+              // …and 16 lower, so the crumb's top is Quick Links' top (2026-11-03).
+              extraTop={e2eSectionIndent != null ? E2E_PAGE_DROP : undefined}
             />
           ) : (
           <SectionPageHeader
@@ -2296,7 +2382,8 @@ function SectionShell({
           : atlasHome || atlasResources
           ? 56
           : `${headerAbove ? 0 : 24}px ${
-              isAccountSection(active) ? ACCOUNT_SECTION_GUTTER : 40
+              // …except under the learning pages' header, which is set to 40.
+              isAccountSection(active) && !breadcrumbHeader ? ACCOUNT_SECTION_GUTTER : 40
             }px 64px`,
       }}
     >
@@ -2658,7 +2745,7 @@ function MyCoursesSection() {
   // WIP's page — and Eric/Atlas White's, a duplicate of it on a white page
   // (2026-10-14, Eric's request).
   const wip = (sectionVersion === 'eric-atlas-v3' || isEricAtlasWhiteLike(sectionVersion))
-  const white = isEricAtlasWhiteLike(sectionVersion)
+  // `white` (isEricAtlasWhiteLike) fed the old card's activeFill; the Figma 706:2416 card is Primary 100 on every version.
   const quickLinksRight = useFeatureFlag('atlas-wip-quick-links-side').variant === 'right'
   /*
    * THE BASELINE — Jill/Atlas-Main and End-to-End Demo, the two versions the
@@ -2683,17 +2770,57 @@ function MyCoursesSection() {
   /* Whether the card goes anywhere on the baseline. Eric's WIP and White wire
      their first card themselves and are not gated on it. */
   const ctaOpensCourse = useFeatureFlag('atlas-courses-open-course').enabled
+  // The Demo Controls' Course on No Courses (2026-11-19, Eric) — the Atlas empty state in the cards' place.
+  const courseVariant = useFeatureFlag(COURSE_FLAG_KEY).variant
+  const noCourses = isNoCoursesSelection(courseVariant)
+  // …and Course Error, its duplicate (same day).
+  const courseError = isCourseErrorSelection(courseVariant)
   /* Which card, and whether the rail is drawn — both the baseline's alone.
      ⚠ READ UNCONDITIONALLY, THEN ANDed. `baseline && useFeatureFlag(...)`
      short-circuits the hook, so switching versions in the picker would change
      the hook COUNT between renders — React throws, and the page goes white. */
   const cardStyle = useFeatureFlag('atlas-courses-card-style').variant
+  /* WHICH ATLAS CARD (2026-11-23): the PRD-fields copy (`AtlasCourseCardFigmaV2`) or Eric's 2026-11-18 card, untouched.
+     Read unconditionally, like the rest — see the note above. */
+  const prdFieldsFlag = useFeatureFlag('atlas-courses-card-prd-fields')
+  // The design bar's "Old card / New card" (2026-11-23); `:off` in a link is the old card too.
+  const prdFields = prdFieldsFlag.enabled && (prdFieldsFlag.variant ?? 'new') !== 'old'
+  /* VIEW CERTIFICATE STAYS IN THE SHELL (2026-11-23). The card's `certificateHref` is the product route,
+     /my-learning/certificates — and `AppLayout`'s guard blocks exactly that from inside the rebrand with a toast ("the two
+     are kept apart"), which would make the PRD's one working button a dead end. So this page re-points it to the shell's
+     own certificates page, the way the shared card's title is re-pointed into `?section=course`. A REAL document URL — the
+     day `certificatePdfUrl` stops being a stub — is not the page and passes straight through. Found by clicking it. */
+  const certificateTo = (c: AtlasCourseCardData): string => {
+    if (c.certificateHref && c.certificateHref !== CERTIFICATES_PAGE) return c.certificateHref
+    const next = new URLSearchParams(params)
+    next.set('section', 'certificates')
+    next.delete('coursePage')
+    return `?${next.toString()}`
+  }
   const quickLinksMode = useFeatureFlag('atlas-pages-quick-links').variant
   const sharedCard = baseline && cardStyle !== 'atlas'
   const quickLinksHidden = baseline && quickLinksMode !== 'shown'
   const fromLibrary = baseline && fromLibraryFlag
   const showQuickLinks = atlas && !quickLinksHidden
   const cards = fromLibrary ? atlasCoursesFor(brand) : ATLAS_MY_COURSES
+  /* THE CARD OPENS HOME IN ITS OWN STATE (2026-11-04, Eric's request) — see
+     `atlasHomeStateFor`. The demo bar's Progress and Expires are set as if
+     picked there, then Home opens on `?atlasCourse=`. */
+  const { setVariant } = useFeatureFlags()
+  const openHomeFor = (c: AtlasCourseCardData) => {
+    const { progress, expiry } = atlasHomeStateFor(c)
+    setVariant('atlas-v3-progress', progress)
+    setVariant(EXPIRY_FLAG_KEY, expiry)
+    setParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete('section')
+      next.delete('coursePage')
+      next.delete(WHITE_COURSE_PARAM)
+      next.set(ATLAS_HOME_COURSE_PARAM, c.id)
+      return next
+    })
+    window.scrollTo(0, 0)
+  }
   /* The Home course's card opens the Compass course page; the P&C card is the
      demo's invented course, so it is not wired. */
   const openCourse = () =>
@@ -2725,7 +2852,9 @@ function MyCoursesSection() {
   return (
     <MyCoursesPage
       embedded
-      aside={showQuickLinks ? <AtlasJourneyLinksCard withoutCoursePages={wip} style={wip ? WIP_QUICK_LINKS : undefined} /> : undefined}
+      // 4.5 further left than the lifted card's 7.5, so its left edge is Certificates' and the account pages' (2026-11-12, Eric:
+      // "keep it positioned horizontally in the same place").
+      aside={showQuickLinks ? <AtlasJourneyLinksCard withoutCoursePages={wip} style={wip ? (baseline && !quickLinksRight ? { ...WIP_QUICK_LINKS_LIFTED, marginLeft: 3 } : WIP_QUICK_LINKS) : undefined} /> : undefined}
       // On the LEFT again on WIP (2026-10-13, Eric's request — its Home's
       // Quick Links moved left the same day); `asideRight` stays available.
       // …at the Home card's 230 (same day). The Design bar's Quick Links
@@ -2743,7 +2872,8 @@ function MyCoursesSection() {
       /* Centred at the October width while the rail is there; full width
          without it, so the cards "shift over to the left" (2026-11-02). */
       contentWidth={showQuickLinks ? ATLAS_MY_COURSES_WIDTH : undefined}
-      asideWidth={wip ? WIP_QUICK_LINKS_W : ATLAS_MY_COURSES_ASIDE_W}
+      // 1 wider — the gutter to the cards Home's to the pixel (2026-11-12).
+      asideWidth={wip ? (baseline && !quickLinksRight ? E2E_QUICK_LINKS_COLUMN_W + 1 : WIP_QUICK_LINKS_W) : ATLAS_MY_COURSES_ASIDE_W}
       /* THE SHARED CARD'S TWO PROPS (2026-11-02, Jillienne: "use the shared
          course card, but update the course title to the serif font, do NOT put
          a cta on the card"). The shared card has never had a call to action, so
@@ -2757,7 +2887,11 @@ function MyCoursesSection() {
          the real fixtures in a responsive grid with the \u22ee wired to its own
          Course Details panel and an empty state behind it. */
       cards={
-        !atlas || sharedCard ? undefined : cards.length === 0 ? (
+        atlas && noCourses ? (
+          <AtlasNoCoursesState />
+        ) : atlas && courseError ? (
+          <AtlasCourseErrorState />
+        ) : !atlas || sharedCard ? undefined : cards.length === 0 ? (
           /* AN EMPTY LIBRARY (2026-11-02). The Atlas arm replaces the page's
              list wholesale, so it has to carry its own empty state or an
              enrolment-free learner gets a title over blank space. */
@@ -2768,35 +2902,259 @@ function MyCoursesSection() {
             actionTo="/catalog"
           />
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, ${ATLAS_COURSE_CARD_W}px)`, gap: 16 }}>
-            {cards.map((c, i) => (
-              <AtlasCourseCard
-                key={c.id}
-                data={c}
-                // See `actionFor` — the baseline's flag, or Eric's first card.
-                onAction={actionFor(i)}
-                // White's active cards in Primary 100 on its white page
-                // (2026-10-14, Eric's request); completed cards keep no fill.
-                activeFill={white ? 'var(--color-primary-100)' : undefined}
-              />
-            ))}
+          <div className="cre-atlas-courses-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, ${ATLAS_COURSE_CARD_W}px)`, gap: 16 }}>
+            {cards.map((c, i) =>
+              /* Figma 706:2416's card (2026-11-12, Eric: "rework the course cards to match") — `AtlasCourseCard`, the 213:3619
+                 card, is kept unreferenced for the way back (White's Primary 100 fill was its `activeFill`; this card is Primary
+                 100 already). Since 2026-11-23 the flag picks its PRD-fields copy (`atlas-courses-card-prd-fields`); the
+                 original is drawn untouched when the flag is off. */
+              prdFields ? (
+                <AtlasCourseCardFigmaV2
+                  key={c.id}
+                  data={c}
+                  // See `actionFor` — the baseline's flag, or Eric's first card.
+                  onAction={actionFor(i)}
+                  onOpen={() => openHomeFor(c)}
+                  certificateTo={c.completed ? certificateTo(c) : undefined}
+                />
+              ) : (
+                <AtlasCourseCardFigma
+                  key={c.id}
+                  data={c}
+                  onAction={actionFor(i)}
+                  onOpen={() => openHomeFor(c)}
+                />
+              ),
+            )}
           </div>
         )
       }
     />
   )
 }
+/* An account page's frame: the shared sub-nav beside it, or — under
+   `useAtlasAccountPages` (2026-11-03) — My Certificates' layout, with the
+   account nav as a Quick Links card in Quick Links' place, at its width, lift
+   and gap. A component so it can read the hook; `SectionContent` cannot. */
+function AccountSection({
+  active,
+  onSelect,
+  onHome,
+  body,
+}: {
+  active: AccountSectionId
+  onSelect: (id: AccountSectionId) => void
+  /** Home — the account card's first row (2026-11-18, Eric). */
+  onHome?: () => void
+  body: ReactNode
+}) {
+  const atlas = useAtlasAccountPages()
+  const railAccountGroup = useFeatureFlag('atlas-rail-account-group').enabled
+  /* The account pages drop the rail with `atlas-pages-quick-links` hidden (2026-11-19, Eric: Transcripts, then "remove this
+     nav for now" on the rest) — read unconditionally (hook count). */
+  const railHidden = useFeatureFlag('atlas-pages-quick-links').variant !== 'shown'
+  const profileNav = useFeatureFlag('atlas-account-profile-nav').enabled
+  /* THE NAV TITLED BY THE PAGE (2026-11-30) — `AtlasProfileNavV2`, no rule, and the body's own title off, since the nav's
+     title is the page's. Read unconditionally (hook count). */
+  const navPageTitle = useFeatureFlag('atlas-account-nav-page-title').enabled
+  /* ON A PHONE, WITH THE TITLED NAV (2026-12-01, with the transcripts' card list): the nav's crumb and title go across the
+     top and its list goes — the header's three-bar menu lists the same pages — and the body takes the width under them,
+     16 in. The same switch as Home's phone layout. Read unconditionally (hook count). */
+  const phone = usePhoneLayout()
+  const phoneStack = navPageTitle && phone
+  /* THE PROFILE PAGES' OWN NAV (2026-11-19, Eric; Figma 754:2026) — `AtlasProfileNav` in the column the rail stood in, its
+     "Profile:" title level with the crumb as the rail's top was. The same frame, so the page and its title sit where they
+     did with the rail. */
+  if (atlas && profileNav) {
+    return (
+      /* Admin's frame (AtlasAdminLayout): the sidebar against the window's left edge, under the header, and the page beside
+         it left-aligned with admin's 32 / 40 padding. The negative margins step out of the section's own 40 gutter and 64
+         foot, which admin does not have. */
+      /* No fill of its own (2026-11-19, Eric: "remove the bg color from the body of the account pages") — it was admin's
+         --admin-page. */
+      /* At least as tall as the shell's content row — its own floor, `calc(100vh - 64px)` (2026-11-19, Eric: the nav's right
+         rule "always goes full browser depth"). Without it a short page — My Purchases' four orders — ended the column, and
+         its rule, halfway down the window. */
+      /* With the nav titled by the page (2026-12-01) the frame still runs edge to edge — the body needs the width for the
+         transcript table — and the NAV carries the alignment: its left inset is computed so its title starts where the
+         section header puts My Courses' title (AtlasProfileNavV2's PINNED).
+         A size container, so that inset reads this layout's width rather than the window's (2026-12-01) — inside the
+         Hub's device frame the two differ, and the title sat right of My Courses'. */
+      <div style={{ display: 'flex', flexDirection: phoneStack ? 'column' : 'row', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)', containerType: 'inline-size' }}>
+        {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} onHome={onHome} phone={phoneStack} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
+        {/* With the nav titled by the page (2026-11-30) the body starts level with that title — the nav's 32 — and draws
+            no title of its own. */}
+        {/* 16 on the right with the titled nav (2026-12-01; 40 before): the nav's inset follows the window and the transcript
+            table needs the width it leaves. */}
+        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: phoneStack ? '20px 16px 80px' : navPageTitle ? '48px 16px 140px 24px' : '32px 40px 140px' }}>
+          {navPageTitle ? null : (
+            <>
+              {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's
+                  left edge, as admin's titles do. */}
+              {/* Named as its row in the nav names it (2026-11-19, Eric) — Transcripts reads "Certificates & Transcript". */}
+              <h1 className="cre-compass-course-title" style={ACCOUNT_PAGE_TITLE}>
+                {PROFILE_NAV_ROWS.find((r) => r.id === active)?.label ?? SECTION_TITLES[active]}
+              </h1>
+            </>
+          )}
+          {body}
+        </div>
+      </div>
+    )
+  }
+  if (atlas && railHidden) {
+    return (
+      <div className="cre-atlas-account-body" style={{ marginTop: 24, minWidth: 0 }}>
+        {body}
+      </div>
+    )
+  }
+  if (!atlas) {
+    return (
+      <AccountSectionLayout active={active} onSelect={onSelect}>
+        {body}
+      </AccountSectionLayout>
+    )
+  }
+  return (
+    <div
+      // The Atlas account pages' frame — `.cre-atlas-account-body` scopes their cards' look (tokens.css, 2026-11-12).
+      className="cre-atlas-account-body"
+      style={{
+        maxWidth: ATLAS_MY_COURSES_WIDTH,
+        margin: '24px auto 0',
+        display: 'grid',
+        // 5 wider, for Home's gutter from Quick Links to the page (2026-11-12, Eric).
+        gridTemplateColumns: `${E2E_QUICK_LINKS_COLUMN_W + 5}px minmax(0, 1fr)`,
+        gap: 24,
+        alignItems: 'start',
+      }}
+    >
+      {/* As wide as Home's Quick Links, though its own rows are shorter (2026-11-12, Eric). */}
+      {/* With `atlas-rail-account-group` (2026-11-19, Eric) the account pages draw the Quick Links rail, its Account group
+          open on the page you are on, in place of their own card — so the rail is one nav everywhere. */}
+      {railAccountGroup ? (
+        <AtlasJourneyLinksCard withoutCoursePages style={{ ...WIP_QUICK_LINKS_LIFTED, minWidth: HOME_QUICK_LINKS_W }} />
+      ) : (
+        <AtlasAccountLinksCard active={active} onSelect={onSelect} onHome={onHome} style={{ ...WIP_QUICK_LINKS_LIFTED, minWidth: HOME_QUICK_LINKS_W }} />
+      )}
+      <div style={{ minWidth: 0 }}>{body}</div>
+    </div>
+  )
+}
+
 /* Eric/Atlas WIP's Quick Links on My Courses and Certificates — its Home
    card's (AtlasHomeEricV3): 230 wide, 24 in, outlined in Secondary 100
    darkened 5%. */
 // 234, so the longest label's hover weight fits on one line (2026-10-14).
-const WIP_QUICK_LINKS_W = 234
+const WIP_QUICK_LINKS_W = QUICK_LINKS_W // 280 since 2026-11-18 (the longer labels), 234 before
 const WIP_QUICK_LINKS: CSSProperties = { border: '1px solid color-mix(in srgb, var(--color-atlas-slate-100) 95%, black)', padding: 24 }
+/* Its standard position on the End-to-End version (2026-11-03, Eric's
+   request): level with the "Back to Home" crumb, as Home's sits at the top of
+   its page — the page header's crumb row and title (16.5 + 6 + 34) and the
+   24 the page keeps above its first row — and 8 in from the column's edge —
+   so it sits exactly where Home's does, measured from the top nav and from
+   the left (2026-11-03, Eric's request: "the same on all pages"). The page
+   drops 16 to meet it (`E2E_PAGE_DROP`), so the crumb's top is its top, and
+   the header steps right over the first card (`indent`). */
+const E2E_PAGE_DROP = 16
+const E2E_QUICK_LINKS_LIFT = 16.5 + 6 + 34 + 24
+/* The Profile nav's column is this much narrower than the rail's, and the account pages' title indent with it, so the page
+   sits 40 closer to the nav (2026-11-19, Eric: "reduce the padding between the left nav and the right side … by 40px"). */
+const PROFILE_NAV_GAP_TRIM = 40
+/* The account pages' title in admin's layout — the shell header's (AtlasSectionPageHeader's TITLE), with the 24 the page
+   kept above its first row. */
+const ACCOUNT_PAGE_TITLE: CSSProperties = {
+  margin: '0 0 24px',
+  fontFamily: 'var(--font-heading-serif)',
+  fontWeight: 400,
+  fontSize: 'var(--type-atlas-h5-size, 32px)',
+  lineHeight: 'var(--type-atlas-h5-line, 34px)',
+  letterSpacing: '-0.01em',
+  color: 'var(--color-compass-page-heading)',
+}
+/* Its column: 8 in, the card's 234 and 8 more — with the page's own 24 gap
+   after it, the cards sit Home's 32 from Quick Links (2026-11-03). */
+const E2E_QUICK_LINKS_COLUMN_W = 8 + WIP_QUICK_LINKS_W + 8
+/* Home's Quick Links as drawn — fit to "Applying for a License" and its 24 either side (measured 2026-11-12). The account
+   pages' card takes it as a minimum so the two read as one card. */
+const HOME_QUICK_LINKS_W = QUICK_LINKS_W // Home's column since 2026-11-18; the measured 231.625 before
+// …and Home's 20 corners, not the card's own 12 (2026-11-03).
+/* ⚠ 7.5 IN, NOT 8 (2026-11-04, Eric: the icons and text "shifting one or two
+   pixels to the right" from Home). These pages centre an odd 1081 column, so
+   8 in landed the card half a pixel right of Home's, which rounds to a visible
+   jump. 7.5 puts it on Home's exact x. */
+const WIP_QUICK_LINKS_LIFTED: CSSProperties = { ...WIP_QUICK_LINKS, marginTop: -E2E_QUICK_LINKS_LIFT, marginLeft: 7.5, width: WIP_QUICK_LINKS_W, flex: 'none', borderRadius: 'var(--atlas-card-radius, 20px)' }
 
 /* Certificates in the shell. Eric/Atlas WIP drops the page's search, result
    count and filter rail, and status tabs (2026-10-13, Eric's request), and
    takes Quick Links as a right rail at My Courses' width — the shell drops
    its left rail there (`wipCertificates`). The other versions keep all. */
+/* Certificates & Transcript keeps its title (the shell's `<h1>`) but can
+   render the Transcripts course-history table as its body —
+   `atlas-certificates-transcripts-body`, on by default on this branch
+   (2026-11-19, Eric). The flag is read here rather than inside
+   `CertificatesSection` so that component is untouched.
+
+   The page keeps ITS OWN left rail — the Quick Links card Certificates draws
+   (Home · My Courses · Certificates & Transcript · State Licensing
+   Requirements), under the same conditions — and the table sits in the
+   account pages' frame (`AccountSection`): the same max width, the same left
+   column and gap, the same `.cre-atlas-account-body` scope. So the table is
+   exactly as wide, and starts exactly where, it does on the Transcripts page
+   the profile dropdown opens. */
+/* The profile dropdown's Transcripts page: the same two panels as the Certificates row's body, chosen by the same flag
+   (2026-11-25) — the page is reached two ways and must be the same page both ways. */
+function TranscriptsSection() {
+  const prdStatuses = useFeatureFlag('transcripts-certificate-statuses').enabled
+  return prdStatuses ? <TranscriptsPanelV2 /> : <TranscriptsPanel />
+}
+
+function CertificatesOrTranscripts() {
+  const [params] = useSearchParams()
+  const { brand } = useAccount()
+  const sectionVersion = resolveDashboardVersion(params.get('version'), brand)
+  const transcriptsBody = useFeatureFlag('atlas-certificates-transcripts-body').enabled
+  /* THE PRD'S PAGE OR THE 2026-11-19 ONE (2026-11-25) — `transcripts-certificate-statuses`, read here so neither panel
+     knows about the other. The same choice is made under `?section=transcripts` below. */
+  const prdStatuses = useFeatureFlag('transcripts-certificate-statuses').enabled
+  // As `CertificatesSection` decides its rail — read unconditionally, ANDed after (the hook-count trap).
+  const quickLinksRight = useFeatureFlag('atlas-wip-quick-links-side').variant === 'right'
+  const quickLinksMode = useFeatureFlag('atlas-pages-quick-links').variant
+  if (!transcriptsBody) return <CertificatesSection />
+  const wip = sectionVersion === 'eric-atlas-v3' || isEricAtlasWhiteLike(sectionVersion)
+  const baseline = isE2ELikeVersion(sectionVersion)
+  const showQuickLinks = wip && !(baseline && quickLinksMode !== 'shown')
+  const links = showQuickLinks ? (
+    <AtlasJourneyLinksCard
+      withoutCoursePages
+      style={{ ...(baseline && !quickLinksRight ? WIP_QUICK_LINKS_LIFTED : WIP_QUICK_LINKS), minWidth: HOME_QUICK_LINKS_W }}
+    />
+  ) : null
+  const column = `${E2E_QUICK_LINKS_COLUMN_W + 5}px`
+  return (
+    <div
+      className="cre-atlas-account-body"
+      style={{
+        // Without the rail it runs the page's width, as My Courses does (2026-11-19, Eric).
+        maxWidth: links ? ATLAS_MY_COURSES_WIDTH : undefined,
+        margin: links ? '24px auto 0' : '24px 0 0',
+        display: 'grid',
+        gridTemplateColumns: !links ? 'minmax(0, 1fr)' : quickLinksRight ? `minmax(0, 1fr) ${column}` : `${column} minmax(0, 1fr)`,
+        gap: 24,
+        alignItems: 'start',
+        paddingBottom: 64,
+      }}
+    >
+      {links && !quickLinksRight ? links : null}
+      <div style={{ minWidth: 0 }}>
+        {prdStatuses ? <TranscriptsPanelV2 /> : <TranscriptsPanel />}
+      </div>
+      {links && quickLinksRight ? links : null}
+    </div>
+  )
+}
+
 function CertificatesSection() {
   const [params] = useSearchParams()
   const { brand } = useAccount()
@@ -2825,8 +3183,10 @@ function CertificatesSection() {
       // The Home card's dimensions — 230 wide, 24 in, its Primary 200 outline
       // (2026-10-13, Eric's request). Off the baseline since 2026-11-02 —
       // `atlas-pages-quick-links`.
-      aside={showQuickLinks ? <AtlasJourneyLinksCard withoutCoursePages style={WIP_QUICK_LINKS} /> : undefined}
-      asideWidth={WIP_QUICK_LINKS_W}
+      aside={showQuickLinks ? <AtlasJourneyLinksCard withoutCoursePages style={baseline && !quickLinksRight ? WIP_QUICK_LINKS_LIFTED : WIP_QUICK_LINKS} /> : undefined}
+      // 5.5 wider, so the gutter from Quick Links to the page is Home's and My Courses' (2026-11-12, Eric) — the card itself
+      // stays where it is.
+      asideWidth={baseline && !quickLinksRight ? E2E_QUICK_LINKS_COLUMN_W + 5.5 : WIP_QUICK_LINKS_W}
       asideRight={quickLinksRight}
       /* Centred at the October width while the rail is there; full width
          without it, so the cards shift left (2026-11-02). */
@@ -2861,7 +3221,10 @@ function CertificatesSection() {
        * Eric's versions keep the overlay he asked for on 2026-10-13: his Home
        * has that course under way, so its certificate is not earned there.
        */
-      inProgressIds={wip && !baseline ? ['cert-xcel-lh-prelicense'] : undefined}
+      // …and on the baseline with the Atlas card (2026-11-03, Eric's
+      // feat/quick-links, as his breakpoints row): Home has that course
+      // under way, so its certificate is not earned yet.
+      inProgressIds={wip && (!baseline || !sharedCert) ? ['cert-xcel-lh-prelicense'] : undefined}
       sharedCardSerif={sharedCert}
       // White's cards: the guide's Secondary 100 fill with a 1px Secondary 200
       // outline (2026-10-14, Eric's request) — the tan ramp, by role, so the
@@ -2967,8 +3330,10 @@ function renderBody(
       ) : active === 'transcripts' ? (
         /* The course history (2026-11-02), from Figma 2009:28153. It was an
            `AccountSectionPlaceholder` reading "Transcripts — not built yet",
-           which is what the TODO below used to cover. */
-        <TranscriptsPanel />
+           which is what the TODO below used to cover. The PRD's page or the
+           2026-11-19 one — `TranscriptsSection` reads the flag (2026-11-25),
+           because this function is not a component. */
+        <TranscriptsSection />
       ) : active === 'notifications' ? (
         // The header bell's "View all" lands here. It was an
         // `AccountSectionPlaceholder` until the bell shipped, which made the
@@ -2985,11 +3350,7 @@ function renderBody(
         // Payment Methods were archived, and two until today.
         <AccountSectionPlaceholder id={active} />
       )
-    return (
-      <AccountSectionLayout active={active} onSelect={(id) => onSelect(id)}>
-        {body}
-      </AccountSectionLayout>
-    )
+    return <AccountSection active={active} onSelect={(id) => onSelect(id)} onHome={() => onSelect('dashboard')} body={body} />
   }
   // (Gift Recipients — purchase-for-others tracking — is an account section
   // above; `/account/gift-recipients` redirects here.)
@@ -3000,7 +3361,7 @@ function renderBody(
   // Atlas: the journey-links card from Home V2 in place of the filter column
   // (2026-10-05, the designer's request).
   if (active === 'courses') return <MyCoursesSection />
-  if (active === 'certificates') return <CertificatesSection />
+  if (active === 'certificates') return <CertificatesOrTranscripts />
   // Recommended for You — the Netflix-style personalized recommendation shelves
   // (reused from the V1 Membership "Recommended for you" tab — For your license
   // / Required CE / Fresh in the catalog / Quick wins, each a horizontal-scroll

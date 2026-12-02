@@ -70,17 +70,16 @@ export function VerifyEmailModalV3({
   /** Hold on "Signing you in" before the checkout. */
   signsIn?: boolean
   /** An address the flow already has — Direct Email's invitation supplied it
-   *  (2026-11-04). The check opens on its second step with it, and there is
-   *  no "Use a different email": the partner named this one. */
+   *  (2026-11-04). The email step opens filled with it, and the code step
+   *  has no "Use a different email": the partner named this one. */
   suppliedEmail?: string
 }) {
-  /* A supplied address with Atlas goes straight to Log in. Without Atlas it
-     no longer goes straight to the code (2026-11-13, Afsana): the email step
-     comes first, filled with the invitation's address, so no code is sent
-     before the learner says where. */
-  const [step, setStep] = useState<'email' | 'code' | 'verified' | 'name' | 'login' | 'signing-in'>(() =>
-    suppliedEmail && second === 'login' ? 'login' : 'email',
-  )
+  /* The email step always comes first — filled with a supplied address, so
+     nothing is sent and nobody is asked to sign in before the learner says
+     where (2026-11-13, Afsana, for the code; 2026-11-18 for Log in, which
+     until then opened straight on a supplied address with Atlas). Log in
+     keeps its own Email field, filled with what the step was given. */
+  const [step, setStep] = useState<'email' | 'code' | 'verified' | 'name' | 'login' | 'signing-in'>('email')
   const layer = useV3DialogLayer()
   const [email, setEmail] = useState(suppliedEmail ?? '')
   const ready = looksLikeEmail(email)
@@ -155,8 +154,10 @@ export function VerifyEmailModalV3({
 
             <div style={FIELD_AND_ERROR}>
               <label htmlFor="verify-email" style={FIELD_GROUP}>
+                {/* "Email", not "Email address" — every V3 modal (2026-11-18,
+                    Afsana). */}
                 <span style={FIELD_LABEL}>
-                  Email address<span aria-hidden>*</span>
+                  Email<span aria-hidden>*</span>
                 </span>
                 <input
                   id="verify-email"
@@ -169,7 +170,9 @@ export function VerifyEmailModalV3({
                   aria-invalid={badEmail}
                   aria-describedby={badEmail ? 'verify-email-invalid' : undefined}
                   className="cre-e2e-input cre-e2e-input-v3"
-                  style={badEmail ? { ...FIELD, ...FIELD_INVALID } : FIELD}
+                  /* No red stroke — the line under it is enough (2026-11-18,
+                     Afsana). */
+                  style={FIELD}
                 />
               </label>
               {badEmail ? <EmailInvalid id="verify-email-invalid" /> : null}
@@ -212,8 +215,6 @@ export function VerifyEmailModalV3({
              whether or not the flow's `signsIn` does. */
           <LoginStep
             email={email}
-            supplied={Boolean(suppliedEmail)}
-            onEmailChange={setEmail}
             onLoggedIn={() => setStep('signing-in')}
           />
         ) : (
@@ -567,15 +568,9 @@ function formatCountdown(seconds: number): string {
  *  is a password. Any password is accepted, as in the file. */
 function LoginStep({
   email,
-  supplied,
-  onEmailChange,
   onLoggedIn,
 }: {
   email: string
-  /** Direct Email: the partner supplied the address, and Log in shows it in
-   *  an email field, filled and editable (2026-11-13, Afsana). */
-  supplied: boolean
-  onEmailChange: (email: string) => void
   onLoggedIn: () => void
 }) {
   const [password, setPassword] = useState('')
@@ -603,9 +598,7 @@ function LoginStep({
     return () => window.clearTimeout(t)
   }, [linkWait])
   const canResend = linkWait <= 0
-  /* Direct Email's field can be edited, so it has to hold an address too. */
-  const ready = password !== '' && (!supplied || looksLikeEmail(email))
-  const badEmail = supplied && email.trim() !== '' && !looksLikeEmail(email)
+  const ready = password !== ''
   if (resetting) {
     return (
       <ResetPasswordStep
@@ -644,7 +637,7 @@ function LoginStep({
             — grey, no lock, as the checkout's fixed fields (2026-11-13,
             Afsana). */}
         <label htmlFor="reset-email" style={FIELD_GROUP}>
-          <span style={FIELD_LABEL}>Email address</span>
+          <span style={FIELD_LABEL}>Email</span>
           <input id="reset-email" type="email" value={email.trim()} disabled readOnly style={{ ...FIELD, ...FIELD_DISABLED }} />
         </label>
         {/* Resend link, primary, over Back to sign in, secondary (2026-11-05,
@@ -700,45 +693,34 @@ function LoginStep({
             <span>Your password has been reset.</span>
           </p>
         ) : null}
-        {/* The address in the sentence, not a field (2026-11-03, Afsana) — it
-            was a locked email field above the password. */}
-        {supplied ? (
-          <p id="verify-email-lead" style={LEAD}>
-            Welcome back, {E2E_LEARNER_FIRST}! Sign in to finish checking out.
-          </p>
-        ) : (
-          <p id="verify-email-lead" style={LEAD}>
-            Welcome back, {E2E_LEARNER_FIRST}! Sign in to <strong style={{ fontWeight: 800 }}>{email.trim()}</strong>{' '}
-            to finish checking out.
-          </p>
-        )}
+        {/* The address goes in the locked field below, on every flow
+            (2026-11-18, Afsana). From 2026-11-03 it was bold in this sentence
+            on all but Direct Email. */}
+        <p id="verify-email-lead" style={LEAD}>
+          Welcome back, {E2E_LEARNER_FIRST}! Sign in to finish checking out.
+        </p>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {/* Direct Email's address, pre-filled from the invitation and
-            editable — no lock, no grey (2026-11-13, Afsana). */}
-        {supplied ? (
-          <div style={FIELD_AND_ERROR}>
-            <label htmlFor="login-email" style={FIELD_GROUP}>
-              <span style={FIELD_LABEL}>
-                Email address <span aria-hidden>*</span>
-              </span>
-              <input
-                id="login-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => onEmailChange(e.target.value)}
-                aria-invalid={badEmail}
-                aria-describedby={badEmail ? 'login-email-invalid' : undefined}
-                className="cre-e2e-input cre-e2e-input-v3"
-                style={badEmail ? { ...FIELD, ...FIELD_INVALID } : FIELD}
-              />
-            </label>
-            {badEmail ? <EmailInvalid id="login-email-invalid" /> : null}
-          </div>
-        ) : null}
+        {/* The address from the email step, pre-filled and locked — the
+            checkout's grey, no lock icon — on every flow (2026-11-18,
+            Afsana). */}
+        <div style={FIELD_AND_ERROR}>
+          <label htmlFor="login-email" style={FIELD_GROUP}>
+            <span style={FIELD_LABEL}>
+              Email <span aria-hidden>*</span>
+            </span>
+            <input
+              id="login-email"
+              type="email"
+              value={email}
+              disabled
+              readOnly
+              className="cre-e2e-input cre-e2e-input-v3"
+              style={{ ...FIELD, ...FIELD_DISABLED }}
+            />
+          </label>
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <label htmlFor="login-password" style={FIELD_GROUP}>
             <span style={FIELD_LABEL}>
@@ -758,7 +740,9 @@ function LoginStep({
                 }}
                 aria-invalid={failed}
                 aria-describedby={failed ? 'login-failed' : undefined}
-                style={failed ? { ...FIELD, paddingRight: 40, ...FIELD_INVALID } : { ...FIELD, paddingRight: 40 }}
+                /* No red stroke on a wrong password either — the line under it is
+                   enough (2026-11-18, Afsana). */
+                style={{ ...FIELD, paddingRight: 40 }}
               />
               <button
                 type="button"
@@ -896,7 +880,9 @@ function ResetPasswordStep({ email, onReset }: { email: string; onReset: () => v
                 aria-invalid={mismatch}
                 aria-describedby={mismatch ? 'reset-mismatch' : undefined}
                 className="cre-e2e-input cre-e2e-input-v3"
-                style={mismatch ? { ...FIELD, paddingRight: 40, ...FIELD_INVALID } : { ...FIELD, paddingRight: 40 }}
+                /* No red stroke — the line under it is enough (2026-11-18,
+                   Afsana). */
+                style={{ ...FIELD, paddingRight: 40 }}
               />
               <button
                 type="button"
@@ -1105,8 +1091,8 @@ const CODE_BOX: CSSProperties = {
    `border` shorthand above. */
 const CODE_BOX_INVALID: CSSProperties = { boxShadow: 'inset 0 -2px 0 var(--color-error-600)' }
 
-/* The same stroke under the log-in password on a wrong password. */
-const FIELD_INVALID: CSSProperties = CODE_BOX_INVALID
+/* The fields themselves take no stroke — email, password and confirm show
+   only the red line under them (2026-11-18, Afsana). The code boxes keep it. */
 
 /* A field with its error line under it, 6px apart — as the password's. */
 const FIELD_AND_ERROR: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6 }

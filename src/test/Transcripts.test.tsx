@@ -27,10 +27,16 @@ import {
  */
 afterEach(cleanup)
 
+/* ⚠ THE 2026-11-19 PAGE, PINNED. Since 2026-11-25 the flag `transcripts-certificate-statuses` draws the PRD page
+   (`TranscriptsPanelV2`) at both call sites by default; everything in this file describes the original — its disclaimer,
+   search, filters and export — so the flag is held off here. The PRD page has its own suite, `TranscriptsV2.test.tsx`. */
+const ORIGINAL = 'ff=transcripts-certificate-statuses:off'
+
 function renderSection(query = 'section=transcripts') {
-  window.history.replaceState({}, '', `/dashboard-rebrand?demo=1&${query}`)
+  const q = `${query}&${ORIGINAL}`
+  window.history.replaceState({}, '', `/dashboard-rebrand?demo=1&${q}`)
   return render(
-    <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&${query}`]}>
+    <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&${q}`]}>
       <AccountProvider>
         <FeatureFlagProvider>
           <LearningPathsPanelProvider>
@@ -72,24 +78,28 @@ describe('the Transcripts section', () => {
      sheet with no caveat on it. */
   it('leads with the disclaimer, with "official" emphasised', () => {
     renderSection()
-    const note = screen.getByText(/These are not/)
+    const note = screen.getByText(/Transcripts are not/)
     expect(note.textContent).toContain(
-      'transcripts and shouldn’t be used in place of signed course completion certificates',
+      'Transcripts are not “official” and shouldn’t be used in place of signed course completion certificates',
     )
     expect(note.textContent).toContain('try printing them individually')
     expect(within(note).getByText('official').tagName).toBe('STRONG')
   })
 
-  it('draws the design’s six columns, in order', () => {
+  it('draws Program, License Line, State, Hours, Completed, Final Score and Certificate, in order', () => {
     renderSection()
     const headers = [...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())
     expect(headers).toEqual([
-      'Course Name',
-      'License Type/Profession',
+      // Renamed 2026-11-19 (Eric): Course Name → Program, License Type/Profession → License Line, Score → Final Score;
+      // Enrolled removed; "Date" dropped from Completed; Records split into Certificate and Transcript, then
+      // Transcript removed for the Download Transcript button.
+      'Program',
+      'License Line',
       'State',
       'Hours',
-      'Date Enrolled',
-      'Date Completed',
+      'Completed',
+      'Final Score',
+      'Certificate',
     ])
   })
 
@@ -148,7 +158,7 @@ describe('the Transcripts section', () => {
 
   it('sorts a column when its header is pressed', () => {
     renderSection()
-    const header = screen.getByRole('columnheader', { name: /Course Name/ })
+    const header = screen.getByRole('columnheader', { name: /Program/ })
     fireEvent.click(within(header).getByRole('button'))
     expect(header.getAttribute('aria-sort')).toBe('ascending')
     const titles = [...bodyRows()].map((r) => r.querySelector('th')?.textContent ?? '')
@@ -273,7 +283,9 @@ describe('inGroups', () => {
   })
 })
 
-describe('the Download chooser', () => {
+/* ⚠ SKIPPED SINCE 2026-11-19 — Download and View are off the transcripts table (Eric: "remove the download and view links"),
+   so nothing opens the chooser. Unskip with SHOW_TABLE_ACTIONS true in TranscriptsPanel. The chooser itself is unchanged. */
+describe.skip('the Download chooser', () => {
   const openSheet = () => {
     renderSection()
     fireEvent.click(screen.getByRole('button', { name: /^Download$/ }))

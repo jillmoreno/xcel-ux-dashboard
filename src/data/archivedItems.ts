@@ -55,6 +55,116 @@ export type ArchivedItem = {
 }
 
 export const ARCHIVED_ITEMS: ArchivedItem[] = [
+  /* ── 2026-11-24, two design-bar controls retired from the PRD card work on feat/atlas-updates-11-23 ─────────── */
+  {
+    id: 'atlas-my-courses-ce-package-card',
+    name: 'My Courses — the CE package design card',
+    what: 'The fifth of the Atlas My Courses page\u2019s design cards (2026-11-12, Eric): "FL Property, Casualty, Life, and Health Refresher CE Package", FAILED at 87%, Retake Course, an authored "January 15, 2027 · 11:59 PM CST" date. Out of scope for the Jan 12 PRD work from 2026-11-23, when the Failed row got a practice-exam card of its own.',
+    location:
+      'Kept VERBATIM as `ATLAS_CE_PACKAGE_CARD` in `src/data/atlasCourseCards.ts`, under `ATLAS_MY_COURSES` — an export nothing imports. The image, `public/courses/6.webp`, is the project\u2019s stock photo and stays.',
+    flag: 'None — a row of ATLAS_MY_COURSES, the design cards `atlas-courses-from-library:off` draws.',
+    dateRemoved: '2026-11-24',
+    reason: 'Jillienne, with the card selected on the PRD card page: "remove this version". A CE package is several courses sold as one purchase; the PRD\u2019s section 3 describes a course card, and this one read as a course that did not fit it.',
+    restoreNote:
+      'Paste `ATLAS_CE_PACKAGE_CARD` back into the `ATLAS_MY_COURSES` array in `src/data/atlasCourseCards.ts` (it stood fifth, before the practice exam) and delete the export. Its date is an authored string, not `designDates`, so the PRD card draws it as "January 15, 2027, 11:59 PM CST" rather than mm/dd/yyyy — give it `...designDates({ myStatus: \'failed\', enrolledAt, expiresAt })` if it is to match. `useMyCoursesCount` reads the array\u2019s length, so the header\u2019s count follows on its own.',
+  },
+  {
+    id: 'atlas-header-logo-new',
+    name: 'XCEL logo — the New lockup (design-bar control)',
+    what: 'A Design-bar control, `atlas-header-logo` (2026-11-19, Eric), offering Figma "Atlas UX Design" 757:2138\u2019s new XCEL logo in the Atlas header beside the lockup drawn since 2026-09-09. Old / New; Old by default.',
+    location:
+      'The file is untouched: `public/brand/xcel-logo-new.svg`. The call site was the logo `<a>` in `src/components/layout/AtlasHeader.tsx`, which draws `/brand/xcel-logo.webp` alone now; commit a3990f69 on feat/atlas-updates-11-23 is the last with the flag and the branch.',
+    flag: 'atlas-header-logo (removed from FEATURE_FLAGS and REBRAND_FLAGS)',
+    dateRemoved: '2026-11-24',
+    reason: 'Jillienne, on the design bar: "remove this flag". Old was the default and nothing had picked New; a control nobody turns over is a row of chrome.',
+    restoreNote:
+      'Put the `atlas-header-logo` entry back in `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx` \u2014 `surface: design`, `versions: [eric-atlas-e2e]`, Old / New, Old default) and its key in `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`); in `src/components/layout/AtlasHeader.tsx` read the flag\u2019s variant and draw `/brand/xcel-logo-new.svg` at 110 \u00d7 49.65, 1 lower than centred, when it is `new`; and `src/test/InviteFlows.test.tsx` expects the Atlas bar\u2019s design controls to be the logo flag again. All of it is in commit a3990f69.',
+  },
+  {
+    id: 'atlas-courses-card-meta-layouts',
+    name: 'My Courses PRD card — the stacked and labelled label layouts',
+    what: 'Two of the three ways the PRD card drew State \u00b7 Category \u00b7 Line of authority, on a Design-bar control `atlas-courses-card-meta` (2026-11-23): "Stacked, icon-led" \u2014 the shared card\u2019s shape, a location-dot state line over category | line of authority \u2014 and "Labelled lines" \u2014 one "State: Florida" line per fact. The ruled row won.',
+    location:
+      'No file of their own: both were branches inside `src/components/compass/AtlasCourseCardFigmaV2.tsx` (the facts block and the `FACTS_STACKED`, `FACT_LINE`, `FACTS_LABELLED`, `FACT`, `FACT_VALUE` styles and the `Fact` component). Commit a3990f69 on feat/atlas-updates-11-23 is the last with them; the ruled row that stayed is the same file\u2019s `FACTS` block.',
+    flag: 'atlas-courses-card-meta (removed from FEATURE_FLAGS and REBRAND_FLAGS)',
+    dateRemoved: '2026-11-24',
+    reason: 'Jillienne, with the ruled row selected: "set this one as default, remove the other options and this flag". The comparison was made; the two losing arms were only chrome after that.',
+    restoreNote:
+      'Take the `atlas-courses-card-meta` entry and the two facts branches from commit a3990f69 (`git show a3990f69:src/components/compass/AtlasCourseCardFigmaV2.tsx`): the flag back in `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`) and `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`), the `metaLayout` read and the `stacked` / `labelled` branches back around the `FACTS` block in `src/components/compass/AtlasCourseCardFigmaV2.tsx`, the three style consts and `Fact`, and `LocationDotRegular` back in the icon import. The three tests under "the three label layouts" in `src/test/AtlasCourseCardPrdFields.test.tsx` are in the same commit.',
+  },
+  {
+    id: 'atlas-my-courses-card-actions',
+    name: 'My Courses PRD card — its own button and links (the Shown arm)',
+    what: 'The PRD card drawing the status\u2019s full-width button (Begin / Resume / Retake Course, View Certificate in the button\u2019s clothes, Purchase Extension on an expired course) and "Review Course \u203a" under the title, on a Design-bar control `atlas-courses-card-actions` (Shown / Hidden, 2026-11-23). Hidden \u2014 no button, no links, the card opens Home and the sheet carries the buttons \u2014 was the default from that day and the decision on 2026-11-25.',
+    location:
+      'No file of its own: the block is still in `src/components/compass/AtlasCourseCardFigmaV2.tsx` behind the constant `SHOW_CARD_ACTIONS` (false) \u2014 the `actionsShown` branches around the `ACTIONS_BLOCK` and the "Review Course" span. Commit 63ca46ed on feat/atlas-updates-11-23 is the last with the control.',
+    flag: 'atlas-courses-card-actions (removed from FEATURE_FLAGS and REBRAND_FLAGS)',
+    dateRemoved: '2026-11-25',
+    reason: 'Jillienne, with the control selected: "decision made, ctas will be hidden, remove the flag". The comparison was made on 2026-11-23 and held for two days.',
+    restoreNote:
+      'Set `SHOW_CARD_ACTIONS` true in `src/components/compass/AtlasCourseCardFigmaV2.tsx` to see the block again. For the control itself, take the `atlas-courses-card-actions` entry from commit 63ca46ed (`git show 63ca46ed:src/context/FeatureFlagContext.tsx`) back into `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`) and `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`), and read it in place of the constant. The tests that pinned the Shown arm (`atlas-courses-card-actions:shown` in `src/test/AtlasCourseCardPrdFields.test.tsx` and `src/test/AtlasLearningPages.test.tsx`) are in the same commit.',
+  },
+  {
+    id: 'atlas-my-courses-sheet-extension-row',
+    name: 'My Courses sheet — Purchase Extension in the button row (the box Off arm)',
+    what: 'The Course Details sheet with Purchase Extension among the course buttons \u2014 outlined from the warning tier on, primary and alone once expired \u2014 as it drew before the deadline box, on a Design-bar control `atlas-courses-sheet-extension-box` (On / Off, 2026-11-24). On \u2014 the deadline and Purchase Extension in their own box above the buttons, toned by Home\u2019s tiers \u2014 was the default and is the decision (2026-11-25).',
+    location:
+      'No file of its own: `SheetActions` in `src/components/compass/AtlasCourseCardFigmaV2.tsx` still carries the `inBox` false branches, reached through the constant `SHEET_EXTENSION_IN_BOX` (true). Commit 63ca46ed on feat/atlas-updates-11-23 is the last with the control.',
+    flag: 'atlas-courses-sheet-extension-box (removed from FEATURE_FLAGS and REBRAND_FLAGS)',
+    dateRemoved: '2026-11-25',
+    reason: 'Jillienne, with the control selected: "have this on always, remove the flag".',
+    restoreNote:
+      'Set `SHEET_EXTENSION_IN_BOX` false in `src/components/compass/AtlasCourseCardFigmaV2.tsx` to see the row again. For the control itself, take the `atlas-courses-sheet-extension-box` entry from commit 63ca46ed (`git show 63ca46ed:src/context/FeatureFlagContext.tsx`) back into `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`) and `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`), and read it in place of the constant. The test "with the box control off, Purchase Extension is back in the row" in `src/test/AtlasCourseCardPrdFields.test.tsx` is in the same commit.',
+  },
+  {
+    id: 'atlas-my-courses-card-title-top',
+    name: 'My Courses PRD card — a short title at the top of its box (the Top arm)',
+    what: 'The PRD card\u2019s title box \u2014 60 tall, three lines of 20 at most \u2014 with a shorter title sitting at the top and the slack below, on a Design-bar control `atlas-courses-card-title-align` (Top / Centred, 2026-11-24). Centred \u2014 the slack split above and below, the title on the image\u2019s centre line \u2014 became the default and the decision on 2026-11-25.',
+    location:
+      'No file of its own: it was `alignItems: \'flex-start\'` on `TITLE_BOX` in `src/components/compass/AtlasCourseCardFigmaV2.tsx`, with the `titleCentred` read beside the other flag reads. Commit 26a30bc1 on feat/atlas-updates-11-23 is the last with the control.',
+    flag: 'atlas-courses-card-title-align (removed from FEATURE_FLAGS and REBRAND_FLAGS)',
+    dateRemoved: '2026-11-25',
+    reason: 'Jillienne, with the control selected: "set centered as default and remove this toggle". The comparison the control was added for was made the same day.',
+    restoreNote:
+      'Set `alignItems: \'flex-start\'` on `TITLE_BOX` in `src/components/compass/AtlasCourseCardFigmaV2.tsx` to see the Top arm again. For the control itself, take the `atlas-courses-card-title-align` entry from commit 26a30bc1 (`git show 26a30bc1:src/context/FeatureFlagContext.tsx`) back into `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`) and `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`), and the `titleCentred` read back into the card. Its test ("centres a short title in its box by default, and tops it when the title control says so") is in `src/test/AtlasCourseCardPrdFields.test.tsx` at that commit.',
+  },
+  {
+    id: 'transcripts-search-filters-export',
+    name: 'Certificates & Transcripts — the search, the year filters and Download Transcript',
+    what: 'Three controls over the transcript table on the 2026-11-19 page: the search box ("Search by Course Name, License Type, State"), the All \u00b7 Completed This Year \u00b7 Completed Previous Years pills with their "No results" empty state, and the Download Transcript button that opened the export sheet (`ExportTranscriptSheet`) or the print route (`/print/transcript`). All three are "Later or elsewhere" in the Certificates and Transcripts PRD (Chi Wang) for 12 January. The count ("Showing N Results") stays.',
+    location:
+      'Still drawn by the unforked original, `src/components/account/TranscriptsPanel.tsx`, which `transcripts-certificate-statuses` Off renders at both call sites in `src/components/layout/PlatformShell.tsx`. The PRD page, `src/components/account/TranscriptsPanelV2.tsx`, carries none of the three. The print route (`src/pages/TranscriptPrintPage.tsx`) and the sheet (`src/components/account/ExportTranscriptSheet.tsx`) stand and keep working; `filterTranscripts`, `searchTranscripts`, `transcriptGroups` and `inGroups` in `src/data/transcriptFixtures.ts` stay exported for them.',
+    flag: 'transcripts-certificate-statuses (Off brings the three back)',
+    dateRemoved: '2026-11-25',
+    reason: 'The PRD lists search and export under "Later or elsewhere"; the year filters went with them. With the filters gone there is one emptiness, not two.',
+    restoreNote:
+      'Turn `transcripts-certificate-statuses` off (`src/context/FeatureFlagContext.tsx`) to draw `src/components/account/TranscriptsPanel.tsx` again, search, filters and Download Transcript included. To carry one of them onto the PRD page, lift its block from that file into `src/components/account/TranscriptsPanelV2.tsx`; the data helpers it needs are still exported from `src/data/transcriptFixtures.ts`.',
+  },
+  {
+    id: 'transcripts-row-inline-actions',
+    name: 'Certificates & Transcripts — the inline row (the actions in the Certificate cell)',
+    what: 'The 2026-11-25 transcript row on the PRD page: no sheet, the row not a target, and the Certificate cell carrying the actions — the certificate icon as a Download button beside "Valid until 7/14/2026", "Expired 4/18/2026 · Retake the course to sit the exam", "Add your home address to release the certificate" as a text action, "Voided" alone. From 2026-11-30 the design bar’s "Certificates & Transcripts — rows" control offered it as a third choice, "Actions in the row", beside the sheet and the sheet with the certificate.',
+    location:
+      'Whole in git: `git show 105dd2bb:src/components/account/TranscriptsPanelV2.tsx` — the `rowSheet` conditionals on the row and the `statusOnly` branch of `CertificateCell` (its `download` button and the `switch` after it), with the styles `RECORD_BUTTON`, `TEXT_ACTION`, `SEMI` and `SECONDARY`. The flag’s third variant, `inline` ("Actions in the row"), in `src/context/FeatureFlagContext.tsx` at the same commit; the two tests under `INLINE` in `src/test/TranscriptsV2.test.tsx`.',
+    flag: 'transcripts-row-sheet, variant inline — the variant is gone; the flag stays with sheet and certificate.',
+    dateRemoved: '2026-12-01',
+    reason:
+      'Jillienne, on the design bar’s "Actions in the row" button: "remove this option". The sheet had been the default since 2026-11-30 and every decision since — the status-only cell, the one primary button, the View Certificate link over its date, the action boxes — was made on the sheet; the inline row was a comparison that no longer had anything to be compared against.',
+    restoreNote:
+      'Put the `inline` variant ("Actions in the row") back on `transcripts-row-sheet` in `src/context/FeatureFlagContext.tsx`, then in `src/components/account/TranscriptsPanelV2.tsx` restore `rowSheet` and the conditionals it drove on the row, the chevron column and the `Sheet`, and give `CertificateCell` back its `statusOnly` prop with the `download` button and the status `switch` from `git show 105dd2bb:src/components/account/TranscriptsPanelV2.tsx`. ⚠ That cell predates View Certificate, the toast and None Issued: its Ready and Expired arms draw the download button, not the link, and it has no `none-issued` case — add one or the switch falls through to nothing. The two `INLINE` tests in `src/test/TranscriptsV2.test.tsx` at the same commit pin the rest.',
+  },
+  {
+    id: 'transcripts-not-official-disclaimer',
+    name: 'Certificates & Transcripts — the "not official" disclaimer',
+    what: 'The paragraph that led the 2026-11-19 page, verbatim: "Transcripts are not \u201cofficial\u201d and shouldn\u2019t be used in place of signed course completion certificates. If you have completed courses that are not showing, try printing them individually to see if you need to submit any required documents, affidavits, etc." (Figma 2009:28298; "official" in SemiBold.) Chi\u2019s sub-heading stands in its place: "See how you did in every program you\u2019ve completed, and download the certificates you need for your state exam or license."',
+    location:
+      'Still drawn by the unforked original, `src/components/account/TranscriptsPanel.tsx` (`disclaimerStyle`), which `transcripts-certificate-statuses` Off renders. Not on `src/components/account/TranscriptsPanelV2.tsx`.',
+    flag: 'transcripts-certificate-statuses (Off brings it back)',
+    dateRemoved: '2026-11-25',
+    reason: 'Jillienne, 2026-11-25: removed, not reworded \u2014 it told a learner this page was no substitute for a signed certificate, on a page that now hands her the signed certificate. Keeping it would contradict the thing beside it.',
+    restoreNote:
+      'The copy is quoted in full above. Turn `transcripts-certificate-statuses` off to see it on the 2026-11-19 page, or paste the paragraph (with `disclaimerStyle` from `src/components/account/TranscriptsPanel.tsx`) above the sub-heading in `src/components/account/TranscriptsPanelV2.tsx`.',
+  },
   /* ── THE SIMPLE HUB, 2026-11-21 — eight sections unwired in one day ──────
      Every row below names the same place: the `hub-advanced` branch (tag
      `hub-advanced-2026-11-21`, commit 7b83b7a5), which is `main` as it stood

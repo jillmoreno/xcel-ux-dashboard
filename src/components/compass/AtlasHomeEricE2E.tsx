@@ -24,7 +24,8 @@ import { accessCountLabel } from './atlasCourseAccess'
 import { courseExpiryTier, usableDaysLeft } from '@/data/courseExpiry'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
-import { AtlasJourneyLinksCard } from './AtlasJourneyLinksCard'
+import { AtlasExamDateStep } from './AtlasExamDateStep'
+import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
 import { CircleCheckSolid } from '@/icons'
 import { AtlasCourseProgressStates, type ProgressStage } from './AtlasCourseProgressStates'
@@ -32,10 +33,12 @@ import type { NoPaceReason } from './noPaceMessage'
 import { ATLAS_PROGRESS_ORDER, atlasRungFor, isLessonRowTitle, journeyTitleFor } from './atlasProgressLadder'
 import { paceStandingMessage, type PaceStanding } from './paceStanding'
 import { AtlasPaceRingCard } from './AtlasPaceRingCard'
+import { AtlasPaceRingCardFigma } from './AtlasPaceRingCardFigma'
 import { AtlasReadinessCard } from './AtlasReadinessCard'
 import { useFeatureFlag, useFeatureFlags, useCourseDemo } from '@/context/FeatureFlagContext'
 import { AtlasCourseTabs, type AtlasCourseTab } from './AtlasCourseTabs'
 import { WHITE_COURSES, WHITE_COURSE_PARAM, whiteCourseFor } from '@/data/atlasWhiteCourses'
+import { ATLAS_HOME_COURSE_PARAM, atlasHomeCourseFor } from '@/data/atlasCourseCards'
 import {
   applyJourneySequencing,
   journeyStopsFor,
@@ -243,6 +246,10 @@ export function AtlasHomeEricE2E({
      are real pages now, so they are let back through. */
   const learningPagesLive = useFeatureFlag('atlas-home-opens-learning-pages').enabled
   const paceCard = useFeatureFlag('atlas-pace-card').variant ?? 'ring'
+  /* Eric's Figma pass on the ring card (592:457), from his breakpoints
+     branch (2026-11-03) — a sibling, switched here by `atlas-pace-card-figma`;
+     its panel takes 32 a side. */
+  const RingCard = useFeatureFlag('atlas-pace-card-figma').enabled ? AtlasPaceRingCardFigma : AtlasPaceRingCard
   /* Whether the column carries Exam readiness at all — a design-bar on/off,
      see `atlas-readiness-section`. */
   const showReadiness = useFeatureFlag('atlas-readiness-section').enabled
@@ -602,6 +609,12 @@ export function AtlasHomeEricE2E({
   const stackedTiles = (useFeatureFlag('atlas-v3-link-tiles').variant ?? 'stacked') !== 'inline'
   // The Design bar's Quick Links side (2026-10-13) — Left (default) or Right.
   const quickLinksRight = useFeatureFlag('atlas-wip-quick-links-side').variant === 'right'
+  /* THE RAIL OFF HOME TOO (2026-11-19, Eric: "remove the quick links left nav from the home, my courses, certificates, and
+     transcripts pages") — `atlas-pages-quick-links`, the control that already took it off My Courses and Certificates. */
+  const homeRail = useFeatureFlag('atlas-pages-quick-links').variant === 'shown'
+  // Desktop, i.e. not the tablet or phone frame (2026-11-18) — see the row's left padding below.
+  const homeBreakpointVariant = useFeatureFlag('home-breakpoint').variant
+  const homeBreakpointDesktop = homeBreakpointVariant !== 'mobile' && homeBreakpointVariant !== 'tablet'
   // COMPLETED (Design bar's Progress = Completed 100%, 2026-10-09, Eric): no
   // Course progress card, and Step 1 becomes the Congratulations block.
   // Clicking the Course progress card steps the Design bar's Progress itself
@@ -660,6 +673,14 @@ export function AtlasHomeEricE2E({
   const columnAlign = useFeatureFlag('atlas-home-align').variant === 'left' ? 'left' : 'center'
   /* The design bar's Exam date prompt — Row (default) or Card. */
   const examPromptCard = useFeatureFlag('atlas-exam-prompt').variant === 'card'
+  /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request) — off the walk only;
+     the walk's Step 2 is Jillienne's prompt. */
+  const examDateStepFlag = useFeatureFlag('atlas-exam-date-step').enabled
+  const examDateStep = examDateStepFlag && !walkSteps
+  /* Bumped by a click on Step 2's title — the panel remounts at Default
+     (2026-10-19, Eric's request: a reset for demoing, with no look of its
+     own). */
+  const [examDateResetKey, setExamDateResetKey] = useState(0)
   const examInfo = onOpenStep ? () => onOpenStep(EXAM_DETAILS_STEP_ID) : undefined
   /* …and Step 3's, the same sheet Quick Links' "Applying for a License"
      opens, by the step's own id rather than a second copy of it. */
@@ -705,11 +726,16 @@ export function AtlasHomeEricE2E({
   const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0]
   // The demo's course: the one Invited Product Detail sells (2026-10-15,
   // Eric's request), in place of the course data's title.
-  const shownTitle = e2eTitle
-  const shownCover = activeTab?.coverUrl ?? coverUrl
+  /* A My Courses card's course, when the learner came from one (2026-11-04,
+     Eric's request) — its title and cover; the card set Progress and Expires
+     on its way here. See `atlasHomeStateFor`. */
+  const cardCourse = atlasHomeCourseFor(searchParams.get(ATLAS_HOME_COURSE_PARAM), e2eBrand)
+  const shownTitle = cardCourse?.title ?? e2eTitle
+  const shownCover = cardCourse?.imageUrl ?? activeTab?.coverUrl ?? coverUrl
   const selectCourse = (id: string) => {
     setParams((prev) => {
       const next = new URLSearchParams(prev)
+      next.delete(ATLAS_HOME_COURSE_PARAM)
       if (id === WHITE_COURSES[0].id) next.delete(WHITE_COURSE_PARAM)
       else next.set(WHITE_COURSE_PARAM, id)
       return next
@@ -720,7 +746,15 @@ export function AtlasHomeEricE2E({
   return (
     // 40 between Quick Links and the course card on White, 8 more than WIP's
     // 32 (2026-10-14, Eric's request) — White's card has no padding of its own.
-    <div style={onWhite ? WHITE_PAGE : PAGE}>
+    /* The rail grew 46 for its longer labels (QUICK_LINKS_W, 2026-11-18, Eric). This row is centred, so 46 more on its
+       left keeps Quick Links on the x it shares with My Courses, Certificates and the account pages, instead of
+       the whole row sliding 23 left. Desktop only — the tablet and phone frames lay Home out themselves. */
+    <div
+      style={{
+        ...(onWhite ? WHITE_PAGE : PAGE),
+        ...(!quickLinksRight && homeBreakpointDesktop ? { paddingLeft: QUICK_LINKS_W - QUICK_LINKS_W_BEFORE } : null),
+      }}
+    >
       {/* ── The course card ── */}
       {/* NO COURSE TABS on V3 (2026-10-08, Eric's request: "remove from v3"),
           so the card takes its full 48 on top. The tabs' data stays — the
@@ -789,7 +823,7 @@ export function AtlasHomeEricE2E({
                 : 'Current course'
           }
           beginLabel={beginLabel}
-          onCover={() => setWhiteHead(true)}
+          // No layout swap on a cover click any more (2026-11-03, Eric's request).
           /* Nothing to review once access has gone — the only move left is to
              buy it back, so Course Overview comes off rather than sitting
              beside a purchase CTA. */
@@ -799,7 +833,8 @@ export function AtlasHomeEricE2E({
              also need is the way to buy more time. Once access has GONE the
              head drops to the purchase CTA alone — see `beginLabel`. */
           onPurchaseExtension={
-            !expiredView && accessDays != null && accessDays <= 1 ? NO_LINK : undefined
+            // …and never at Ready 100% (2026-11-03, Eric's request).
+            !completedView && !expiredView && accessDays != null && accessDays <= 1 ? NO_LINK : undefined
           }
           /* ⚠ BOTH, AT 100% (2026-10-21). Review Course reopens the material;
              this opens the thing they finished it for. `go('certificates')` is
@@ -809,6 +844,12 @@ export function AtlasHomeEricE2E({
           onOverview={LINKS_OFF && !overviewOpensCompass ? NO_LINK : onOverview}
           onBegin={onBeginCta}
           beginDisabled={!completedView && !LINKS_OFF && !onBegin}
+          /* ACCESS GONE BY DATE (the demo bar's Expires → Expired, 2026-11-03,
+             Eric's request): Resume comes off and Purchase Extension is the
+             primary, last, with Course Overview kept. The ladder's own
+             `expired` rung keeps its own arm above (`beginLabel`). */
+          tier={!expiredView && expiryTier === 'expired' ? 'expired' : undefined}
+          overviewWhenExpired
         />
         )}
 
@@ -843,7 +884,7 @@ export function AtlasHomeEricE2E({
               style={
                 onWhite
                   ? paceCard === 'ring'
-                    ? { ...WHITE_PROGRESS_PANEL, gap: 0 }
+                    ? { ...WHITE_PROGRESS_PANEL, gap: 0, ...(RingCard === AtlasPaceRingCardFigma ? { paddingLeft: 32, paddingRight: 32, paddingBottom: 40 } : null) }
                     : WHITE_PROGRESS_PANEL
                   : { display: 'contents' }
               }
@@ -866,7 +907,10 @@ export function AtlasHomeEricE2E({
                  hardcoded week count is how those two start describing
                  different plans. `HybridHomeV1` pins its 3 deliberately and
                  records the derivation it dropped — this one keeps it. */
-              <AtlasPaceRingCard
+              <RingCard
+                /* Ready 100%: the dial alone — no rule, no Study pace (2026-11-03,
+                   Eric's request); a finished course has no plan left to pace. */
+                progressOnly={completedView}
                 /* The ladder carries the figure for every state now,
                    including 0 — see the note there. The `percent` prop is the
                    persona's and only stands in for a state with no figure. */
@@ -998,7 +1042,7 @@ export function AtlasHomeEricE2E({
             {/* Not on Eric/Atlas White (2026-10-14, Eric's request: "remove");
                 WIP keeps it. */}
             {onWhite ? null : (
-              <AtlasExamDateCard key={refreshKey} stateName={state} style={{ ...RAIL_CARD_BORDER, borderRadius: 20 }} hideIntroCopy />
+              <AtlasExamDateCard key={refreshKey} stateName={state} style={{ ...RAIL_CARD_BORDER, borderRadius: 'var(--atlas-card-radius, 20px)' }} hideIntroCopy />
             )}
             {/* The READINESS card, under the module (Figma 254:8012, 2026-10-08). */}
             {/* On the Completed view it opens on Proficient (2026-10-09, Eric). */}
@@ -1100,7 +1144,10 @@ export function AtlasHomeEricE2E({
 
           {/* Right: the journey — at most 335, White's (2026-10-13, Eric's
               request). */}
-          <div style={{ flex: '1 1 0', minWidth: 0, maxWidth: 335, display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {/* 360 with Set Exam Date on, so its "Do you know your state exam
+              date?" sits on one line: its 226 plus the panel's 24 + 24 in, 12
+              gap and the 73 Yes column (2026-10-19, Eric's request). */}
+          <div style={{ flex: '1 1 0', minWidth: 0, maxWidth: examDateStep ? 360 : 335, display: 'flex', flexDirection: 'column', gap: 24 }}>
             {/* THE STATE EXAM DATE PROMPT, above the steps — Figma 428:3134
                 (2026-10-15, Eric's request). Its own width, wider than the
                 steps' 335. Yes and Not Yet are not wired yet. */}
@@ -1109,7 +1156,9 @@ export function AtlasHomeEricE2E({
                 `ExamDatePrompt`; this position is Eric's Atlas Learning tile
                 and carries the pill he promoted — see `ExamDateQuestionPill`
                 for why they are two components. */}
-            {walkSteps ? null : <ExamDateQuestionPill />}
+            {/* Gone when Step 2 carries Set Exam Date (`atlas-exam-date-step`,
+                2026-10-19) — the question is asked there instead. */}
+            {walkSteps || examDateStep ? null : <ExamDateQuestionPill />}
             {/* ⚠ AT 100% THE RING ARM SHOWS THE STOPS, ALL DONE (2026-10-16,
                 Jillienne: "we need to show the items in step 1 as compelted").
                 The work is what was completed, so the list is the thing worth
@@ -1129,7 +1178,7 @@ export function AtlasHomeEricE2E({
                   {/* Not on White (2026-10-14, Eric's request). */}
                   {onWhite ? null : ' · Study Journey'}
                 </p>
-                <p style={STEP_TITLE}>Congratulations!</p>
+                <p className="cre-atlas-step-title" style={STEP_TITLE}>Congratulations!</p>
                 <p style={{ ...BODY_TEXT, margin: 0, fontSize: 13, lineHeight: '18px', color: 'var(--color-text-secondary)' }}>
                   You’ve completed your course and passed your course exams.{' '}
                   <span style={{ fontWeight: 600 }}>Time to get ready for your state exam!</span>
@@ -1146,7 +1195,7 @@ export function AtlasHomeEricE2E({
                   {/* Not on White (2026-10-14, Eric's request). */}
                   {onWhite ? null : ' · Study Journey'}
                 </p>
-                <p style={STEP_TITLE}>Complete Coursework</p>
+                <p className="cre-atlas-step-title" style={STEP_TITLE}>Complete Coursework</p>
               </div>
               <ol style={{ listStyle: 'none', margin: 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {journeyStops.map((stop, i) => (
@@ -1192,7 +1241,18 @@ export function AtlasHomeEricE2E({
                  the same question on screen twice. Replacing the sentence is
                  also what makes the step ask something instead of reciting
                  figures the learner cannot act on yet. */
-              detail={walkSteps ? <ExamDatePrompt onExamInfo={examInfo} card={examPromptCard} /> : pass.detail}
+              detail={
+                walkSteps ? (
+                  <ExamDatePrompt onExamInfo={examInfo} card={examPromptCard} />
+                ) : examDateStep ? undefined : (
+                  pass.detail
+                )
+              }
+              /* SET EXAM DATE (Figma 466:856, 2026-10-19, Eric's request), in
+                 place of the "150 scored questions…" line and the pill above
+                 the steps. Off the walk only. */
+              panel={examDateStep ? <AtlasExamDateStep key={examDateResetKey} stateName={state ?? 'your'} /> : undefined}
+              onTitle={examDateStep ? () => setExamDateResetKey((k) => k + 1) : undefined}
               link={pass.detailLabel ?? 'What to expect'}
               onLink={onOpenStep && !onWhite ? () => onOpenStep(pass.id) : undefined}
             />
@@ -1240,7 +1300,8 @@ export function AtlasHomeEricE2E({
       {/* 234, not 230 (2026-10-14, Eric's request): at 230 "Applying for a
           License" wrapped when hover took it to Medium — it needs 134.6 of the
           row, and 230 left 133. */}
-      <div style={{ width: 234, flex: 'none', display: 'flex', flexDirection: 'column', gap: 24, order: quickLinksRight ? undefined : -1 }}>
+      {homeRail ? (
+      <div style={{ width: QUICK_LINKS_W /* 280 since 2026-11-18, was 234 */, flex: 'none', display: 'flex', flexDirection: 'column', gap: 24, order: quickLinksRight ? undefined : -1 }}>
         {/* THE EXAM-DATE CARD — Figma component 224:4118, all four states and
             a working calendar (2026-10-07, Eric's request). FIRST in the rail,
             above Quick Links, since 2026-10-13 (Eric's request). */}
@@ -1269,11 +1330,12 @@ export function AtlasHomeEricE2E({
             border: '1px solid color-mix(in srgb, var(--color-atlas-slate-100) 95%, black)',
             ...(onWhite && headH ? { height: headH } : null),
             // …and its 20 corners (same day).
-            ...(onWhite ? { borderRadius: 20 } : null),
+            ...(onWhite ? { borderRadius: 'var(--atlas-card-radius, 20px)' } : null),
           }}
         />
 
       </div>
+      ) : null}
       {/* THE AFFIDAVIT, over Home on arrival from Confirmation & Password
           (`?affidavit=1`, 2026-10-15, Eric's request), or fired from the
           design bar's Affidavit control (2026-10-16).
@@ -1618,12 +1680,20 @@ function Step({
   detail,
   link,
   onLink,
+  panel,
+  onTitle,
 }: {
   number: number
   title: string
   /** A node, not just a string, since 2026-10-16: Step 2's detail is the
    *  state-exam-date prompt on the walk, not a sentence. */
   detail?: ReactNode
+  /** A block under the title, outside the detail's paragraph — Set Exam
+   *  Date (2026-10-19). */
+  panel?: ReactNode
+  /** A click on the title — a hidden demo control, drawn exactly as the
+   *  title: no cursor, hover or pressed look (2026-10-19). */
+  onTitle?: () => void
   link: string
   onLink?: () => void
 }) {
@@ -1631,9 +1701,14 @@ function Step({
     <section aria-label={title} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
         <p style={STEP_EYEBROW}>Step {number}</p>
-        <p style={STEP_TITLE}>{title}</p>
+        {/* With `onTitle`, the title resets Set Exam Date to its first state —
+            for demoing, so it keeps the title's look exactly. */}
+        <p className="cre-atlas-step-title" style={STEP_TITLE} onClick={onTitle}>
+          {title}
+        </p>
       </div>
       {detail ? <p style={{ ...BODY_TEXT, margin: 0, fontSize: 13, lineHeight: '18px', color: 'var(--color-text-secondary)' }}>{detail}</p> : null}
+      {panel}
       {onLink ? (
         <button type="button" className="cre-compass-v2-link" onClick={onLink} style={LINK}>
           {link} →
@@ -1774,7 +1849,7 @@ const EXAM_CARD: CSSProperties = {
   gap: 16,
   boxSizing: 'border-box',
   padding: '12px 16px',
-  borderRadius: 12,
+  borderRadius: 'var(--atlas-card-radius, 12px)',
   background: 'var(--color-primary-100)',
   marginBottom: 6,
 }
@@ -1913,7 +1988,7 @@ const CARD: CSSProperties = {
   paddingBottom: 40,
   paddingLeft: 40,
   boxSizing: 'border-box',
-  borderRadius: 20, // the inner cards' 20 (2026-10-13, Eric's request); it was 14
+  borderRadius: 'var(--atlas-card-radius, 20px)', // the inner cards' 20 (2026-10-13, Eric's request); it was 14
   background: 'var(--color-compass-course-card)',
   // No outer stroke (2026-10-02, the designer's request); the Compass MEDIUM
   // shadow lifts it instead (the small one was tried the same day).
@@ -1962,6 +2037,19 @@ const COVER_FRAME: CSSProperties = {
  * the wrong picture entirely. A straight move of the page's own JSX, so the
  * two cannot differ.
  */
+/* The course header's cover: a button that swaps the layout when there is a
+   swap to make, a plain frame when there is not (2026-11-03). Same box, so
+   the header lays out identically either way. */
+function CoverFrame({ onCover, style, children }: { onCover?: () => void; style: CSSProperties; children: ReactNode }) {
+  return onCover ? (
+    <button type="button" aria-label="Course header — layout 1 of 2. Press to show the next layout." onClick={onCover} style={style}>
+      {children}
+    </button>
+  ) : (
+    <div style={{ ...style, cursor: 'default' }}>{children}</div>
+  )
+}
+
 export function AtlasCourseHeadRow({
   onWhite,
   cover,
@@ -1974,22 +2062,30 @@ export function AtlasCourseHeadRow({
   onOverview,
   onBegin,
   beginDisabled = false,
+  overviewWhenExpired = false,
   onPurchaseExtension,
   onViewCertificate,
   tier = 'normal',
+  coverRadius = 12,
 }: {
   onWhite: boolean
   cover?: string
+  /** The cover's corners on White — 12, or a host's own (Jill/Atlas-Main's 4, 2026-11-10). */
+  coverRadius?: number
   title: string
   /** The Expires · days-to-complete row — see `WhiteCourseMeta`. */
   meta?: ReactNode
   /** The line above the title. It carries the course's STATUS, not a fixed
    *  label: "Current course" normally, "Expired" when access has gone, and the
    *  congratulation at 100% (2026-10-21). */
-  eyebrow?: string
+  /** A string, or a node when a host lays something beside it — Jill/Atlas-Main's phone puts an Edit link at the line's
+   *  right (2026-11-25). The row only places it; `EYEBROW` still styles it. */
+  eyebrow?: ReactNode
   beginLabel: string
   /** Flips to the other header layout. A review affordance, not a feature. */
-  onCover: () => void
+  /** A click on the cover swaps the header's layout. Absent, the cover is
+   *  a plain image with nothing to click (2026-11-03, Eric's request). */
+  onCover?: () => void
   showOverview: boolean
   onOverview?: () => void
   onBegin?: () => void
@@ -2005,6 +2101,9 @@ export function AtlasCourseHeadRow({
    * which is the point of warning them at all. It is the action the row above
    * it is ARGUING for, so it leads.
    */
+  /** Keep Course Overview once access has gone (the End-to-End Home,
+   *  2026-11-03, Eric's request). Off, it comes off with Begin. */
+  overviewWhenExpired?: boolean
   onPurchaseExtension?: () => void
   /** Shows "View Certificate" beside Course Overview. Supplied once the course
    *  is complete: Review Course takes the learner back into the material and
@@ -2053,10 +2152,8 @@ export function AtlasCourseHeadRow({
          with slack in it. */
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'stretch' }}>
         {cover ? (
-          <button
-            type="button"
-            aria-label="Course header — layout 1 of 2. Press to show the next layout."
-            onClick={onCover}
+          <CoverFrame
+            onCover={onCover}
             // 12 corners on Eric/Atlas White, 8 under the card’s 20 (2026-10-14)
             // — and the 260 column's width less the panel's padding there, so
             // its right edge lines up with that column below.
@@ -2069,12 +2166,12 @@ export function AtlasCourseHeadRow({
               ...COVER_FRAME,
               ...COVER_TOGGLE,
               ...(onWhite
-                ? { borderRadius: 12, width: V3_LEFT_W - WHITE_HEAD_PAD, flex: '0 1 auto', minWidth: 224 }
+                ? { borderRadius: coverRadius, width: V3_LEFT_W - WHITE_HEAD_PAD, flex: '0 1 auto', minWidth: 224 }
                 : null),
             }}
           >
             <img src={cover} alt="" style={COVER} />
-          </button>
+          </CoverFrame>
         ) : null}
         {/* ⚠ A 436px BASIS, NOT `1 1 0` (2026-10-21). With a zero basis this
             column was the first thing to shrink, so at 600px it fell to 240 and
@@ -2100,19 +2197,7 @@ export function AtlasCourseHeadRow({
               eight the row was short. */}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {onPurchaseExtension ? (
-              expired ? (
-                /* PRIMARY once access has gone — nothing else is left on the
-                   card, so the one remaining action takes the one remaining
-                   primary treatment. */
-                <button
-                  type="button"
-                  className="cre-compass-primary cre-compass-btn-primary"
-                  onClick={onPurchaseExtension}
-                  style={HEADER_PRIMARY}
-                >
-                  Purchase Extension
-                </button>
-              ) : (
+              expired ? null : (
                 <button
                   type="button"
                   /* ⚠ NO `cre-compass-secondary` WHILE A TONE IS SET. That class
@@ -2147,7 +2232,7 @@ export function AtlasCourseHeadRow({
                 View Certificate
               </button>
             ) : null}
-            {showOverview && !expired ? (
+            {showOverview && (!expired || overviewWhenExpired) ? (
               <button
                 type="button"
                 className="cre-compass-secondary cre-atlas-home-secondary"
@@ -2175,6 +2260,20 @@ export function AtlasCourseHeadRow({
               {beginLabel}
             </button>
             )}
+            {onPurchaseExtension && expired ? (
+              /* PRIMARY once access has gone, and LAST (2026-11-03, Eric's
+                 request — it led the row until then): Begin is gone, so the
+                 one remaining action takes the primary treatment and the
+                 primary's place at the end of the row. */
+              <button
+                type="button"
+                className="cre-compass-primary cre-compass-btn-primary"
+                onClick={onPurchaseExtension}
+                style={HEADER_PRIMARY}
+              >
+                Purchase Extension
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
@@ -2268,7 +2367,7 @@ export function WhiteCourseMeta({
     >
       <span style={META_PAIR}>
         {icon}
-        <span style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }}>
+        <span style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }} className="cre-atlas-meta-label" data-short={expired ? 'Access Ended:' : 'Access Ends:'}>
           {expired ? 'Course Access Ended:' : 'Course Access Ends:'}
         </span>
         <span style={{ ...META_VALUE, ...(tone ? { color: 'inherit' } : null) }}>
@@ -2425,7 +2524,7 @@ const WHITE_PROGRESS_PANEL: CSSProperties = {
   // column is where the content ends up widest.
   padding: '8px 24px',
   boxSizing: 'border-box',
-  borderRadius: 20,
+  borderRadius: 'var(--atlas-card-radius, 20px)',
   // No stroke, a Secondary 100 fill (2026-10-15, Eric's request; it had
   // Quick Links' border).
   background: 'var(--color-atlas-tan-100)',
@@ -2453,7 +2552,7 @@ const WHITE_COURSE_HEAD: CSSProperties = {
   // 8 more below it, before the Progress row (2026-10-14, Eric's requests:
   // 8, then 8 more; 8 less on 2026-10-15).
   marginBottom: 8,
-  borderRadius: 20,
+  borderRadius: 'var(--atlas-card-radius, 20px)',
   background: 'var(--color-primary-100)',
 }
 

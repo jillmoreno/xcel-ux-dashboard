@@ -1,11 +1,17 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAccount } from '@/context/AccountContext'
 import { useNotifications } from '@/context/NotificationsContext'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
+import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
 import { useProfileAvatar } from '@/context/ProfileAvatarContext'
 import { WHITE_COURSES, WHITE_COURSE_PARAM, WHITE_FIRST_COURSE_ID } from '@/data/atlasWhiteCourses'
 import { AtlasHeader } from './AtlasHeader'
 import { END_TO_END_VERSION } from '@/pages/endToEndDemo'
 import { ATLAS_HOME_REFRESH } from './atlasHomeRefresh'
+import { Bell, BookRegular, CircleInfoRegular, ClipboardListCheckRegular, FileCertificateRegular, FileText, HouseBlankRegular, LogOut, PenFieldRegular, Receipt, User } from '@/icons'
+import { ATLAS_OPEN_PARAM } from '@/components/compass/AtlasJourneyLinksCard'
+import { useMyCoursesCount } from '@/components/compass/useMyCoursesCount'
+import { GET_LICENSED_STEPS } from '@/data/nyProducerRequirements'
 
 /**
  * `AtlasHeader` IN THE REBRAND SHELL (2026-10-13) — the standalone header fed
@@ -39,6 +45,20 @@ export function AtlasHeaderConnected({
   const { unread } = useNotifications()
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  /* LEARNER / ADMIN MODE in the profile menu. On erics-atlas-primary the
+     admin pages are in this build, so Admin navigates here rather than to
+     feat/atlas-admin's build — either switch turns it on. */
+  const modeSwitch = useFeatureFlag('atlas-header-mode-switch').enabled
+  const myCoursesNav = useFeatureFlag('atlas-header-my-courses').enabled
+  // The nav pills without their outline (2026-12-01) — `atlas-header-nav-borderless`.
+  const navBorderless = useFeatureFlag('atlas-header-nav-borderless').enabled
+  // The phone menu as the desktop's items (2026-12-01) — `atlas-phone-menu-desktop-items`.
+  const phoneDesktopItems = useFeatureFlag('atlas-phone-menu-desktop-items').enabled
+  const atlasAdmin = useFeatureFlag('atlas-admin').enabled
+  /* The profile menu's links in Quick Links' hover, with the account pages'
+     Quick Links layout (2026-11-03). */
+  const quickLinksMenu = useAtlasAccountPages()
+  const coursesCount = useMyCoursesCount()
 
   const section = params.get('section')
   const current =
@@ -77,10 +97,65 @@ export function AtlasHeaderConnected({
           return `/end-to-end-demo?${next.toString()}`
         })()
       : undefined
+  /* THE PHONE'S MENU — Quick Links' rows, to the same places (2026-11-04,
+     Eric's request). The three information rows open their sheet on Home
+     through `?open=`, which is what the card does from any other page. */
+  const apply = GET_LICENSED_STEPS[GET_LICENSED_STEPS.length - 1]
+  const homeAndOpen = (what: string) => () => navigate(shell((n) => n.set(ATLAS_OPEN_PARAM, what)))
+  const homeLink = {
+    label: 'Home',
+    // Home first (2026-11-04, Eric's request) — FA house-blank, Regular like the rest.
+    icon: <HouseBlankRegular size={18} />,
+    // As the logo does: Home, and the event that starts it over and closes
+    // an information page open on it.
+    onSelect: () => {
+      navigate(home)
+      window.dispatchEvent(new Event(ATLAS_HOME_REFRESH))
+    },
+  }
+  const myCoursesLink = { label: 'My Courses', icon: <BookRegular size={18} />, count: coursesCount, onSelect: () => navigate(shell((n) => n.set('section', 'courses'))) }
+  /* THE DESKTOP'S ITEMS (2026-12-01, Jillienne: "this needs to be updated to match the actual items in the desktop view"):
+     the header's two pages, then the profile menu's four in its order and labels, with its icons, then Logout — which goes
+     nowhere, as the menu's own does. The 2026-11-04 list (My Certificates and the three information pages) is the flag's
+     off position. */
+  const phoneLinks = phoneDesktopItems
+    ? [
+        homeLink,
+        myCoursesLink,
+        { label: 'Profile', icon: <User size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'profile'))) },
+        { label: 'Notifications', icon: <Bell size={18} />, count: unread, onSelect: () => navigate(shell((n) => n.set('section', 'notifications'))) },
+        { label: 'Certificates & Transcript', icon: <FileText size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
+        { label: 'My Purchases', icon: <Receipt size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'purchases'))) },
+        { label: 'Logout', icon: <LogOut size={18} />, onSelect: () => {} },
+      ]
+    : [
+        homeLink,
+        myCoursesLink,
+        { label: 'My Certificates', icon: <FileCertificateRegular size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'certificates'))) },
+        { label: 'Exam Information', icon: <CircleInfoRegular size={18} />, onSelect: homeAndOpen('exam-details') },
+        { label: 'Applying for a License', icon: <PenFieldRegular size={18} />, onSelect: homeAndOpen(`step:${apply.id}`) },
+        { label: 'State Requirements', icon: <ClipboardListCheckRegular size={18} />, onSelect: homeAndOpen('requirements') },
+      ]
   return (
     <AtlasHeader
       current={current}
+      /* MY COURSES BESIDE HOME (2026-11-19, Eric) — `atlas-header-my-courses`. Its own page, current on My Courses and a
+         course's pages, as the `current` above; the pills take the outlined treatment for whichever is not current. */
+      extraNav={
+        myCoursesNav
+          ? [{ label: 'My Courses', href: shell((n) => n.set('section', 'courses')), current: current === 'courses' }]
+          : undefined
+      }
+      outlinedNav={myCoursesNav}
+      navOutline={!navBorderless}
+      phoneLinks={phoneLinks}
       onHelp={onHelp}
+      quickLinksMenu={quickLinksMenu}
+      modeMenu={
+        modeSwitch || atlasAdmin
+          ? { mode: 'learner', adminLinks: [], onSwitch: () => navigate(`/atlas-admin/students${window.location.search}`) }
+          : undefined
+      }
       user={{
         name: `${user.firstName} ${user.lastName}`,
         /* ⚠ JORDAN'S, TO MATCH THE NAME ON THE SAME LINE (2026-10-19,

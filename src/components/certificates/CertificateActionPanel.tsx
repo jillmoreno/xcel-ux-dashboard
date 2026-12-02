@@ -1,8 +1,9 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ArrowLeft, CircleCheck, CircleExclamation, FileCertificateRegular, HourglassClock, PersonRunning } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
 import { CERT_ACTION_META, certificatePdfUrl, type Certificate } from '@/data/certificateFixtures'
 import { ReportingStatus } from './CertificateCard'
+import { COMPASS_BUTTON } from '@/components/compass/compassButton'
 
 /**
  * CERTIFICATE DETAILS slide-over. From the 2.0 Certificates designs.
@@ -41,12 +42,20 @@ export function CertificateActionPanel({
   onClose,
   data,
   inProgress = false,
+  inline = false,
 }: {
   open: boolean
   onClose: () => void
   data: Certificate | null
   /** Draw the not-yet-earned arm — see the warning above. */
   inProgress?: boolean
+  /**
+   * INSIDE THE CARD, NOT A SHEET (2026-11-04, Eric's request, for the phone):
+   * the same banner, facts and actions, drawn where the card puts them — no
+   * Sheet, no Back, no heading, and none of the title / profession / state row
+   * the card above already shows.
+   */
+  inline?: boolean
 }) {
   const meta = data?.action ? CERT_ACTION_META[data.action] : null
   const reason = meta && data ? meta.bannerReason.replaceAll('{state}', data.state) : ''
@@ -61,20 +70,27 @@ export function CertificateActionPanel({
      Going through the helper keeps every door in the product on one placeholder
      to replace, instead of this panel inventing a second. */
   const pdfUrl = issued ? certificatePdfUrl(data) : null
+  /* In the card the banner's icon box sits on its first line's top, not the
+     middle of a two-line message (2026-11-04, Eric's request). */
+  const top = (st: CSSProperties): CSSProperties => (inline ? { ...st, alignItems: 'flex-start' } : st)
 
   return (
-    <Sheet open={open && data != null} onClose={onClose} title="Certificate Details" width={544}>
+    <SheetOrInline inline={inline} open={open && data != null} onClose={onClose}>
       {data && (
-        <div style={scrollStyle}>
+        <div style={inline ? inlineStyle : scrollStyle}>
+          {inline ? null : (
+            <>
           <button type="button" onClick={onClose} className="cre-link-action" style={backStyle}>
             <ArrowLeft size={16} aria-hidden />
             Back
           </button>
           <h2 style={headingStyle}>Certificate Details</h2>
+            </>
+          )}
 
           {/* THE BANNER — one per arm, same shape, three ramps. */}
           {meta ? (
-            <div style={bannerStyle}>
+            <div style={top(bannerStyle)}>
               <span aria-hidden style={bannerIconStyle}>
                 <CircleExclamation size={20} aria-hidden />
               </span>
@@ -84,7 +100,7 @@ export function CertificateActionPanel({
               </div>
             </div>
           ) : inProgress ? (
-            <div style={pendingBannerStyle}>
+            <div style={top(pendingBannerStyle)}>
               <span aria-hidden style={pendingBannerIconStyle}>
                 <HourglassClock size={20} aria-hidden />
               </span>
@@ -96,7 +112,7 @@ export function CertificateActionPanel({
               </div>
             </div>
           ) : (
-            <div style={issuedBannerStyle}>
+            <div style={top(issuedBannerStyle)}>
               <span aria-hidden style={issuedBannerIconStyle}>
                 <CircleCheck size={20} aria-hidden />
               </span>
@@ -109,7 +125,11 @@ export function CertificateActionPanel({
             </div>
           )}
 
-          <div style={bodyStyle}>
+          {/* In the card the facts sit 8 nearer the banner (2026-11-04,
+              Eric's request) — 8, from the column's 16. */}
+          <div style={inline ? { ...bodyStyle, marginTop: -8 } : bodyStyle}>
+            {inline ? null : (
+            <>
             <h3 style={titleStyle}>{data.title}</h3>
             <span style={professionStyle}>{data.profession}</span>
             <div style={metaRowStyle}>
@@ -121,6 +141,8 @@ export function CertificateActionPanel({
               <Divider />
               <span>{data.badge}</span>
             </div>
+            </>
+            )}
 
             <dl style={factsStyle}>
               <Fact label="Enrolled:" value={formatDate(data.enrolledDate)} />
@@ -155,7 +177,11 @@ export function CertificateActionPanel({
                 component, so the two can never disagree. Issued only — nothing
                 has been reported for a certificate that does not exist yet. */}
             {issued && data.reporting ? (
-              <div style={reportingRowStyle}>
+              <div
+                /* In the card, 4 above it like the facts' own rows (2026-11-04),
+                   not the body's 8. */
+                style={inline ? { ...reportingRowStyle, marginTop: -4 } : reportingRowStyle}
+              >
                 <span style={{ color: 'var(--color-text-secondary)' }}>Reporting Status:</span>
                 <span style={{ fontWeight: 700 }}>
                   <ReportingStatus reporting={data.reporting} />
@@ -170,29 +196,48 @@ export function CertificateActionPanel({
             )}
           </div>
 
-          <div style={{ marginTop: 8 }}>
+          {/* …and 8 less under them: the column's 16 alone, not 16 + 8. */}
+          <div style={{ marginTop: inline ? 0 : 8 }}>
             <p style={whatToDoStyle}>What would you like to do?</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            {/* 8 between the buttons in the card, so View Certificate and Go to
+                Course share one row at 402 (12 put them a pixel over). */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: inline ? 8 : 12 }}>
               {/* View Certificate leads on an issued one — it is the thing the
                   learner came for. See `pdfUrl` for what it opens today. */}
               {pdfUrl ? (
-                <a href={pdfUrl} style={{ ...actionTileStyle, textDecoration: 'none' }}>
-                  <FileCertificateRegular size={26} aria-hidden style={{ color: 'var(--color-tertiary-600)' }} />
-                  <span>View Certificate</span>
+                <a
+                  href={pdfUrl}
+                  className={inline ? PRIMARY_CLASS : undefined}
+                  style={{ ...(inline ? rowTileStyle : actionTileStyle), textDecoration: 'none' }}
+                >
+                  {inline ? null : <FileCertificateRegular size={26} aria-hidden style={{ color: 'var(--color-tertiary-600)' }} />}
+                  <span style={inline ? INLINE_LABEL : undefined}>View Certificate</span>
                 </a>
               ) : null}
               <button
                 type="button"
                 onClick={() => console.info('cert:go-to-course', data.id)}
-                style={actionTileStyle}
+                className={inline ? PRIMARY_CLASS : undefined}
+                style={inline ? rowTileStyle : actionTileStyle}
               >
-                <PersonRunning size={26} aria-hidden style={{ color: 'var(--color-tertiary-600)' }} />
-                <span>{inProgress ? 'Continue Course' : 'Go to Course'}</span>
+                {inline ? null : <PersonRunning size={26} aria-hidden style={{ color: 'var(--color-tertiary-600)' }} />}
+                <span style={inline ? INLINE_LABEL : undefined}>{inProgress ? 'Continue Course' : 'Go to Course'}</span>
               </button>
             </div>
           </div>
         </div>
       )}
+    </SheetOrInline>
+  )
+}
+
+/** The panel's host: the Sheet, or — `inline` — nothing at all, so the body
+ *  sits in whatever the caller puts it in. */
+function SheetOrInline({ inline, open, onClose, children }: { inline: boolean; open: boolean; onClose: () => void; children: ReactNode }) {
+  if (inline) return open ? <>{children}</> : null
+  return (
+    <Sheet open={open} onClose={onClose} title="Certificate Details" width={544}>
+      {children}
     </Sheet>
   )
 }
@@ -215,6 +260,25 @@ function formatDate(iso: string): string {
   if (!y || !m || !d) return iso
   return `${m}/${d}/${y}`
 }
+
+/* In the card: its own column of the same 16 gap, no scroll and no padding —
+   the card's are around it. */
+const inlineStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16 }
+
+/* IN THE CARD THE ACTIONS ARE THE STANDARD PRIMARY BUTTON (2026-11-04,
+   Eric's request) — the brand's filled button, white label, no icon. Sized to their label, side by side;
+   their sides 14, not 18, so the pair still shares one row at 402. */
+const PRIMARY_CLASS = 'cre-compass-primary cre-compass-btn-primary'
+const rowTileStyle: CSSProperties = {
+  ...COMPASS_BUTTON,
+  // 35 tall, My Courses' card buttons' height (same day, Eric's request).
+  height: 35,
+  minHeight: 0,
+  padding: '5px 14px',
+}
+/* No icons in the card since the same day (Eric's request), and the label
+   1 above the button's centre (2, then back 1 the same day). */
+const INLINE_LABEL: CSSProperties = { position: 'relative', top: -1 }
 
 const scrollStyle: CSSProperties = {
   flex: 1,

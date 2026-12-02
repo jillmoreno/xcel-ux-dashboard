@@ -117,13 +117,12 @@ describe('the checkout audience flag', () => {
 
     it('…and leaves them exactly where they were on Atlas', () => {
       const onAtlas = onDesignBar(null)
-      expect(onAtlas).toContain('atlas-home-long-title')
-      /* Affidavit moment replaced the Affidavit control on Atlas's bar
-         (2026-11-04, `feat/affidavits`); the old one is panel-only now. */
-      expect(onAtlas).toContain('affidavit-v2-moment')
-      expect(onAtlas).not.toContain('atlas-affidavit')
-      expect(onAtlas).toContain('atlas-brand-skin-v3')
-      expect(onAtlas).toContain('atlas-readiness-section')
+      /* The learner bar is Breakpoint alone since 2026-11-19 (Eric: "on the learner side hide all design controls, except
+         for breakpoint") — Long title, Course tabs, Brand, Readiness, the Affidavit set, Exam date step and Pace card: Figma
+         are all panel-only now. */
+      // …and Breakpoint left it too, "for now" (same day). The XCEL logo control (Old / New) was its one control from
+      // 2026-11-19 until Jillienne retired it on 2026-11-24; her own card controls carry `versions` of their own.
+      expect(onAtlas).toEqual([])
     })
 
     it('brings the whole flow\u2019s bar with it, not just this control', () => {

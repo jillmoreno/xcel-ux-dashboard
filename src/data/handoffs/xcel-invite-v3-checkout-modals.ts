@@ -35,14 +35,14 @@ const feature: PrototypeFeature = {
     'The invite flow’s eight checkout modals: email, one-time code, log-in, partner code, not supported, and the signing in, signing out and placing order holds.',
   pages: [
     {
-      label: 'Enter your email, then the one-time code — B2B, QR Net New',
+      label: 'Enter your email, then the one-time code — B2B, QR Code, no Atlas account',
       note: 'Type any email and Continue. On the code step, 000000 shows the wrong-code error and 999999 the expired-code error; any other six digits verifies.',
-      to: '/end-to-end-demo/checkout?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:qr-net-new',
+      to: '/end-to-end-demo/checkout?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:qr,invite-v3-email-account:no-atlas',
     },
     {
-      label: 'Log in to continue — B2B, QR Has Atlas: Open Log-In Widget',
+      label: 'Log in to continue — B2B, QR Code, Atlas account',
       note: 'Type any email and Continue. The password "wrong" shows the log-in error; any other password signs in. Forgot password? opens Check your email.',
-      to: '/end-to-end-demo/checkout?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:qr-atlas-login',
+      to: '/end-to-end-demo/checkout?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:qr,invite-v3-email-account:atlas',
     },
     {
       label: 'Direct Email, no Atlas — the email step, pre-filled, then the code',
@@ -50,19 +50,19 @@ const feature: PrototypeFeature = {
       to: '/end-to-end-demo/checkout?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:direct-email,invite-v3-email-account:no-atlas',
     },
     {
-      label: 'Signed in to XCEL (OCD), mixed cart — partner code, not supported, signing you out',
+      label: 'Signed into XCEL (OCD), mixed cart — partner code, not supported, signing you out',
       note: 'Click Checkout on the cart: Partner code? → No → 1 item in your cart is not supported → Proceed to checkout → Signing you out… → the new Atlas checkout.',
       to: '/end-to-end-demo/cart?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2c,invite-v3-flow-b2c:xcel-signed-in,invite-v3-cart:mixed&lstate=Arizona&loa=Health&pkg=premier',
     },
     {
-      label: 'Not signed in to XCEL (OCD), all supported — partner code, then the new checkout',
+      label: 'Not signed into XCEL (OCD), all supported — partner code, then the new checkout',
       note: 'Click Checkout on the cart: Partner code? → No → Enter your email to continue. Nobody is signed out on this flow.',
       to: '/end-to-end-demo/cart?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2c,invite-v3-flow-b2c:xcel-signed-out,invite-v3-cart:targeted&lstate=Arizona&loa=Health&pkg=premier',
     },
   ],
   featureFlags: [
     { id: 'invite-v3-model', label: 'Model type', note: 'B2B2C or B2C.' },
-    { id: 'invite-v3-flow-b2b', label: 'Invite flow', note: 'The four B2B flows — Direct Email and the three QR flows.' },
+    { id: 'invite-v3-flow-b2b', label: 'Invite flow', note: 'The two B2B flows — Direct Email and QR Code.' },
     { id: 'invite-v3-flow-b2c', label: 'Guest checkout', note: 'The five B2C flows, the two OCD flows among them.' },
     { id: 'invite-v3-cart', label: 'Cart contents', note: 'OCD flows only. Targeted only or Mixed is in scope; None targeted is not.' },
     { id: 'invite-v3-email-account', label: 'Email belongs to', note: 'Direct Email and the OCD flows: whether the email has an Atlas account — Log in to continue, or the one-time code.' },
@@ -80,20 +80,20 @@ const feature: PrototypeFeature = {
         order: 1,
         name: 'Enter your email to continue',
         tabLabel: 'Enter your email',
-        location: 'Over the checkout, on every flow except Direct Email with an Atlas account (that one opens on Log in to continue). src/components/e2e/VerifyEmailModalV3.tsx — the email step.',
+        location: 'Over the checkout, on every flow — Direct Email with an Atlas account included since 2026-11-18. src/components/e2e/VerifyEmailModalV3.tsx — the email step.',
         summary:
           'The XCEL logo, "Enter your email to continue", a line under it, one email field and Continue. The email decides what comes next: Log in to continue if it has an Atlas account, the one-time code if it does not. The line reads "Provide your email address. We will use it to find your existing account or create one." on every flow, B2B2C and B2C, whatever the account turns out to be. No code is sent until Continue.',
         variants: [
           { name: 'Empty', when: 'On open. Continue is off.' },
           { name: 'Valid email', when: 'The field holds something shaped like an email address. Continue turns on.' },
-          { name: 'Not a valid email', when: 'The field holds something that is not an email address. As the learner types, "Please enter a valid email address" shows in red under the field, with a red stroke along its bottom; Continue stays off. Both go the moment it is an address, and an empty field shows no error.', why: 'The learner learns why Continue is off while they are still in the field, rather than guessing.' },
-          { name: 'Pre-filled (Direct Email)', when: 'Direct Email when the address has no Atlas account. The field opens holding the address the partner supplied, and Continue is on.', why: 'The learner sees where the code is going before it is sent, instead of a code arriving unannounced.' },
+          { name: 'Not a valid email', when: 'The field holds something that is not an email address. As the learner types, "Please enter a valid email address" shows in red under the field — nothing on the field itself; Continue stays off. It goes the moment it is an address, and an empty field shows no error.', why: 'The learner learns why Continue is off while they are still in the field, rather than guessing.' },
+          { name: 'Pre-filled (Direct Email)', when: 'Direct Email, with an Atlas account or without. The field opens holding the address the partner supplied, and Continue is on; Continue sends the code, or opens Log in to continue when the address has Atlas.', why: 'The learner sees where the code is going, or which account they are signing in to, before anything happens.' },
         ],
         ctas: [
           { name: 'Continue', does: 'Off until the email is valid. Then opens Log in to continue if the email has an Atlas account, otherwise Verify your email (the one-time code).' },
         ],
         statesMatrix: [
-          { question: 'What if the email is not valid?', answer: '"Please enter a valid email address" in red under the field, 12px, with a 2px red stroke along its bottom, shown as the learner types. Continue stays off until it is an address.' },
+          { question: 'What if the email is not valid?', answer: '"Please enter a valid email address" in red under the field, 12px, shown as the learner types — no red stroke on the field. Continue stays off until it is an address.' },
           { question: 'What if the field is empty?', answer: 'No error — there is nothing to judge yet. Continue is off.' },
           { question: 'Can the learner close it?', answer: 'No. There is no ✕ and no Escape — the checkout behind it cannot be used until the email is checked.' },
         ],
@@ -246,19 +246,18 @@ const feature: PrototypeFeature = {
         order: 4,
         name: 'Log in to continue',
         tabLabel: 'Log in',
-        location: 'Over the checkout, after Enter your email when the email has an Atlas account — or first, on Direct Email, with the address pre-filled in an editable field. src/components/e2e/VerifyEmailModalV3.tsx — LoginStep.',
+        location: 'Over the checkout, after Enter your email when the email has an Atlas account — on Direct Email too (since 2026-11-18), where Log in shows the address pre-filled in a locked Email field. src/components/e2e/VerifyEmailModalV3.tsx — LoginStep.',
         summary:
-          'The XCEL logo, "Log in to continue", and "Welcome back, [first name]! Sign in to [email, bold] to finish checking out." — the address in the sentence. On Direct Email the line is "Welcome back, [first name]! Sign in to finish checking out." and the address is in an Email address field above the password, pre-filled from the invitation and editable. A password field with show and hide, Forgot password?, Log in, and under it, centred, "Can’t log in? Visit our help center" with the link in brick red. Forgot password? turns the modal into Check your email; following the link opens Reset your password.',
+          'The XCEL logo, "Log in to continue", and "Welcome back, [first name]! Sign in to finish checking out.", then the address in an Email field above the password, pre-filled from the email step and locked — every flow since 2026-11-18 (QR Code and B2C had the address bold in the sentence until then) — the checkout’s grey (--color-e2e-form-locked-v3), no lock icon. A password field with show and hide, Forgot password?, Log in, and under it, centred, "Can’t log in? Visit our help center" with the link in brick red. Forgot password? turns the modal into Check your email; following the link opens Reset your password.',
         variants: [
           { name: 'Empty password', when: 'On open. Log in is off.' },
           { name: 'Password entered', when: 'Anything in the field. Log in turns on.' },
-          { name: 'Direct Email — address pre-filled', when: 'Direct Email with an Atlas account. An Email address field holds the invited address, editable like any field — no lock, no grey; the line drops the address. Log in needs a password and a valid email.', why: 'The learner sees which account they are signing in to, and can sign in with another address if the invitation went to a different one.' },
-          { name: 'Direct Email — not a valid email', when: 'Direct Email, the Email address field edited into something that is not an address. "Please enter a valid email address" in red under it, as the learner types, with a red stroke along its bottom. Log in stays off.' },
-          { name: 'Wrong password', when: 'Log in with a password that does not match. Red text under the field — "We couldn’t log you in. Please try again." — and a red stroke along the field’s bottom. Editing the password clears both.' },
-          { name: 'Check your email', when: 'Forgot password? was clicked. The modal becomes "Check your email": "We sent a password reset link to [email, bold]. Follow the instructions in the email to reset your password. Be sure to check your spam or junk folders." Under it, the address in an Email address field, disabled — grey, no lock. Resend link (primary), the countdown under it while it waits, then Back to sign in (secondary).' },
+          { name: 'Direct Email — address pre-filled', when: 'Direct Email with an Atlas account. The Email field holds the address from the email step, disabled in the checkout’s grey — no lock icon; the line drops the address. Log in needs a password.', why: 'The learner sees which account they are signing in to; the address was settled on the email step, so it is not changed here.' },
+          { name: 'Wrong password', when: 'Log in with a password that does not match. Red text under the field — "We couldn’t log you in. Please try again." — and nothing on the field itself. Editing the password clears it.' },
+          { name: 'Check your email', when: 'Forgot password? was clicked. The modal becomes "Check your email": "We sent a password reset link to [email, bold]. Follow the instructions in the email to reset your password. Be sure to check your spam or junk folders." Under it, the address in an Email field, disabled — grey, no lock. Resend link (primary), the countdown under it while it waits, then Back to sign in (secondary).' },
           { name: 'Resend link waiting', when: 'Check your email, straight after a link is sent and after every resend. Resend link is disabled for 30 seconds, and a line under it counts down: "You can resend the link in 0:30". The line goes when the button turns on.', why: 'A link has just gone out; a second request before the first can arrive only multiplies the emails.' },
           { name: 'Reset your password', when: 'The learner followed the reset link (in the demo: a click anywhere on Check your email except its two buttons). The XCEL logo, "Reset your password", "Create a new password for [email, bold].", Password, the strength meter and "Password must:" with the seven rules, Confirm new password, and Reset password.', why: 'The same meter and rules as the password the learner creates at the end of the flow, so a new password is held to the same bar and looks the same.' },
-          { name: 'Passwords don’t match', when: 'Reset your password, with Confirm new password filled and different. "Passwords do not match." in red under it, and a red stroke along its bottom. Reset password stays off.' },
+          { name: 'Passwords don’t match', when: 'Reset your password, with Confirm new password filled and different. "Passwords do not match." in red under it — no red stroke on the field. Reset password stays off.' },
           { name: 'Password reset', when: 'Reset password was clicked. Back to Log in to continue, the password field empty, with a green banner under the heading: "Your password has been reset." A proposal — see Questions.' },
         ],
         ctas: [
@@ -272,8 +271,7 @@ const feature: PrototypeFeature = {
           { name: 'Reset password', does: 'Off until all seven rules are met and both fields match. Then saves the new password and returns to Log in to continue with the Password reset banner (proposed).' },
         ],
         statesMatrix: [
-          { question: 'What if the Direct Email address is not valid?', answer: '"Please enter a valid email address" in red under the field as the learner types, with a red stroke along its bottom. Log in stays off.' },
-          { question: 'What if the password is wrong?', answer: '"We couldn’t log you in. Please try again." in red under the field, 12px, with a 2px red stroke along its bottom. Log in stays on.' },
+          { question: 'What if the password is wrong?', answer: '"We couldn’t log you in. Please try again." in red under the field, 12px — no red stroke on the field. Log in stays on.' },
           { question: 'How long is Resend link disabled?', answer: '30 seconds after each send, counted down under the button.' },
           { question: 'Can the learner change the address on Check your email?', answer: 'No. It is shown in a disabled field — grey, no lock. To use a different address they go Back to sign in.' },
         ],
@@ -287,7 +285,7 @@ const feature: PrototypeFeature = {
           tokens: [
             { role: 'Field', token: '--color-e2e-field' },
             { role: 'Field focus ring', token: '--color-e2e-field-focus-v3' },
-            { role: 'Error text and stroke', token: '--color-error-600' },
+            { role: 'Error text', token: '--color-error-600' },
             { role: 'Primary button', token: '--color-xcel-brick-600' },
             { role: 'Secondary button — outline and text', token: '--color-xcel-brick-600' },
             { role: 'Secondary button — fill', token: '--color-fixed-light' },
@@ -298,11 +296,11 @@ const feature: PrototypeFeature = {
           states: [
             'Log in, Resend link and Reset password: disabled (grey) until they can be used, then the brick primary.',
             'Back to sign in: the primary’s size and shape, white with a 1px brick outline and brick text.',
-            'Check your email’s Email address field: disabled — the locked grey (--color-e2e-form-locked-v3), secondary text, no lock icon.',
+            'Check your email’s Email field: disabled — the locked grey (--color-e2e-form-locked-v3), secondary text, no lock icon.',
           ],
           responsive: [
             'The same 460px modal and spacing as Enter your email. Error line 12px / 16px under the field; Forgot password? 13px under that.',
-            'Check your email: the disabled Email address field under the text, then Resend link, the countdown line (13px / 18px, secondary text, left-aligned) and Back to sign in, full width, stacked 14px apart.',
+            'Check your email: the disabled Email field under the text, then Resend link, the countdown line (13px / 18px, secondary text, left-aligned) and Back to sign in, full width, stacked 14px apart.',
           ],
           sources: [
             'The final prototype is the source of truth — the second Live Preview route.',
@@ -347,7 +345,7 @@ const feature: PrototypeFeature = {
         tabLabel: 'Partner code',
         location: 'B2C guest, after Checkout is clicked: over the cart on the two OCD flows, over the checkout on the other B2C flows. src/components/e2e/PartnerCodeAsk.tsx.',
         summary:
-          '"Do you have a Partner Code?*", YES and NO, and the footnote: "*Partner Code, previously known as a Discount Code, allows access to your company’s dedicated Partner Site for exclusive pricing, products and to log in." An ✕ in the corner. Asked whether or not the learner is signed in to XCEL (OCD).',
+          '"Do you have a Partner Code?*", YES and NO, and the footnote: "*Partner Code, previously known as a Discount Code, allows access to your company’s dedicated Partner Site for exclusive pricing, products and to log in." An ✕ in the corner. Asked whether or not the learner is signed into XCEL (OCD).',
         variants: [
           { name: 'Asked', when: 'After Checkout on a B2C flow, before anything else.', why: 'A partner code changes what the learner is buying and where — the partner’s own site — so it is settled before the cart or the email.' },
         ],
@@ -386,7 +384,7 @@ const feature: PrototypeFeature = {
           { name: 'Several items', when: 'More than one. Heading: "2 items in your cart are not supported", and so on; each item listed.', detail: 'The prototype’s carts only ever hold one unsupported item, so this state has no picture — it is the One item modal with the heading pluralised and a line per item.' },
         ],
         ctas: [
-          { name: 'Proceed to checkout', does: 'Removes the unsupported items from the cart and continues with the supported ones only: Signing you out… if signed in to XCEL (OCD), otherwise straight to the new Atlas checkout.' },
+          { name: 'Proceed to checkout', does: 'Removes the unsupported items from the cart and continues with the supported ones only: Signing you out… if signed into XCEL (OCD), otherwise straight to the new Atlas checkout.' },
           { name: '✕', does: 'Closes and leaves the cart as it was. Escape and a click outside the card do the same.' },
         ],
         statesMatrix: [
@@ -412,7 +410,7 @@ const feature: PrototypeFeature = {
         order: 8,
         name: 'Signing you out…',
         tabLabel: 'Signing you out',
-        location: 'Over the cart, Signed in to XCEL (OCD) only, after No to the partner code (and after Proceed on a mixed cart). src/components/e2e/SigningOutDialog.tsx.',
+        location: 'Over the cart, Signed into XCEL (OCD) only, after No to the partner code (and after Proceed on a mixed cart). src/components/e2e/SigningOutDialog.tsx.',
         summary:
           'The XCEL logo, a notice — "To support an ongoing platform update, we need to sign you out." — and the spinner with "Signing you out…". Then the new Atlas checkout, as a guest.',
         variants: [
@@ -464,7 +462,7 @@ const feature: PrototypeFeature = {
       items: [
         {
           question: 'When is the partner code asked?',
-          decision: 'After Checkout, on every B2C flow, whether or not the learner is signed in to XCEL (OCD) — before the cart is changed or the email asked, because a partner code changes where the purchase happens.',
+          decision: 'After Checkout, on every B2C flow whose cart holds a targeted SKU (with none, Checkout does nothing), whether or not the learner is signed into XCEL (OCD) — before the cart is changed or the email asked, because a partner code changes where the purchase happens.',
           status: 'Decided',
         },
         {
@@ -484,7 +482,7 @@ const feature: PrototypeFeature = {
         },
         {
           question: 'How are a wrong code, an expired code and a wrong password shown?',
-          decision: 'Red 12px text under the boxes or field — "Invalid code. Please try again.", "The code has expired. Request another code.", "We couldn’t log you in. Please try again." — with a 2px red stroke along the bottom. Smaller than the lead text so it reads as a note on the field, not a new heading.',
+          decision: 'Red 12px text under the boxes or field — "Invalid code. Please try again.", "The code has expired. Request another code.", "We couldn’t log you in. Please try again.". The code boxes also get a 2px red stroke along the bottom; the log-in fields do not (2026-11-18). Smaller than the lead text so it reads as a note on the field, not a new heading.',
           status: 'Decided',
         },
         {
@@ -495,7 +493,7 @@ const feature: PrototypeFeature = {
         {
           question: 'After a signed-in XCEL (OCD) learner is signed out, how should Enter your email to continue behave?',
           decision:
-            'Open. This is only the Signed in to XCEL (OCD) flow, at the moment the learner is signed out and continues into the new Atlas checkout — reached either by (1) No to the partner code, then 1 item in your cart is not supported, then Proceed to checkout; or (2) No to the partner code after Checkout with every item a supported SKU. Signing you out… follows in both, then the new checkout. What comes after the email is settled: the one-time code if it has no Atlas account, Log in if it does. What is open is the email step: should it appear at all, or go straight to the code or Log in with their XCEL email? If it appears, should the email be pre-filled? If pre-filled, should it be locked? This matters most for learners with XCEL history — active entitlements, passed or failed courses — so that history and the new Atlas account stay on one identity for migration. The prototype asks for the email with nothing filled in. Not covered: Not signed in to XCEL (OCD) and the other B2C flows, where nobody is signed out and the learner types their own email.',
+            'Open. This is only the Signed into XCEL (OCD) flow, at the moment the learner is signed out and continues into the new Atlas checkout — reached either by (1) No to the partner code, then 1 item in your cart is not supported, then Proceed to checkout; or (2) No to the partner code after Checkout with every item a supported SKU. Signing you out… follows in both, then the new checkout. What comes after the email is settled: the one-time code if it has no Atlas account, Log in if it does. What is open is the email step: should it appear at all, or go straight to the code or Log in with their XCEL email? If it appears, should the email be pre-filled? If pre-filled, should it be locked? This matters most for learners with XCEL history — active entitlements, passed or failed courses — so that history and the new Atlas account stay on one identity for migration. The prototype asks for the email with nothing filled in. Not covered: Not signed into XCEL (OCD) and the other B2C flows, where nobody is signed out and the learner types their own email.',
           status: 'Needs weigh-in',
           owner: 'Jill and Engineering',
         },

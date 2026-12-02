@@ -83,6 +83,11 @@ export type DesignSurfaceId =
      exclusive one way is what let Atlas's Brand, Affidavit, Long title and
      Readiness ride along on a checkout screen. */
   | 'invite'
+  /* Atlas Admin (`/atlas-admin/*`, feat/atlas-admin) — the whole app is one
+     surface, so the bar carries its own controls there and none of the
+     dashboard's (Brand, Affidavit, Pace standing …), which draw nothing on
+     an admin page. */
+  | 'atlas-admin'
   /* INVITE FLOW V3, by model type — 2026-10-30. The same route as `invite`,
      declared instead of it while V3 is selected, so V3's model and flow
      controls show and V1/V2's flow control does not. One surface per model is
@@ -151,6 +156,7 @@ export const DESIGN_SURFACE_LABELS: Record<DesignSurfaceId, string> = {
   'compass:refined:overview': 'Compass · Refined · Overview',
   'compass:refined:learn': 'Compass · Refined · Course',
   invite: 'Invite & Checkout',
+  'atlas-admin': 'Atlas Admin',
   'invite:v3-b2b': 'Invite Flow V3 · B2B2C',
   'invite:v3-b2b-direct-email': 'Invite Flow V3 · B2B2C',
   'invite:v3-b2c': 'Invite Flow V3 · B2C',

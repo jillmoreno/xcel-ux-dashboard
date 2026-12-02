@@ -10,6 +10,7 @@ import { ComponentReviewPage } from '@/pages/ComponentReviewPage'
 import { VariantDeckPage } from '@/pages/VariantDeckPage'
 import { AtlasHeaderPreviewPage } from '@/pages/AtlasHeaderPreviewPage'
 import { ComparePage } from '@/pages/ComparePage'
+import { InviteV3StartPage } from '@/pages/InviteV3StartPage'
 /* THE INVITE FLOW IS VERSIONED SINCE 2026-10-22, so these four routes name a
    SWITCH rather than a page — each picks V1's page or its V2 fork from the
    `invite-flow-version` flag. The paths, and everything that depends on them,
@@ -27,12 +28,14 @@ import {
    packages a (state, line of authority) pair resolves to. Under the same
    `/end-to-end-demo` prefix so the demo bars, the version pin and
    `isInviteFlowPath` all keep working unchanged. */
+import { TwoPackageProductDetailPage } from '@/pages/TwoPackageProductDetailPage'
 import { XcelFindCoursePage } from '@/pages/XcelFindCoursePage'
 import { XcelPackagesPage } from '@/pages/XcelPackagesPage'
 import { XcelCartPage } from '@/pages/XcelCartPage'
 import { XcelPartnerCodePage } from '@/pages/XcelPartnerCodePage'
 import { XcelOrderConfirmationPage } from '@/pages/XcelOrderConfirmationPage'
 import { XcelActivationEmailPage } from '@/pages/XcelActivationEmailPage'
+import { AtlasAdminApp } from '@/pages/atlasAdmin/AtlasAdminApp'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { DashboardRebrandPage } from '@/pages/DashboardRebrandPage'
 import { RecommendedCardABComparePage } from '@/pages/RecommendedCardABComparePage'
@@ -52,6 +55,8 @@ import { AchievementsPage } from '@/pages/AchievementsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { PrintViewPage } from '@/pages/PrintViewPage'
 import { TranscriptPrintPage } from '@/pages/TranscriptPrintPage'
+import { CertificatePrintPage } from '@/pages/CertificatePrintPage'
+import { PrelicensingTranscriptPrintPage } from '@/pages/PrelicensingTranscriptPrintPage'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useAccount, supportsMembership } from '@/context/AccountContext'
 import {
@@ -176,6 +181,12 @@ export default function App() {
       {/* The printed transcript (2026-11-02) — both of the Transcripts page's
           actions open it. Outside AppLayout for the same reason as above. */}
       <Route path="/print/transcript" element={<TranscriptPrintPage />} />
+      {/* The certificate's print view (2026-11-30) — what View Certificate on a transcript row opens. Outside AppLayout for
+          the same reason. */}
+      <Route path="/print/certificate/:id" element={<CertificatePrintPage />} />
+      {/* The pre-licensing transcript's print view (2026-12-01) — what Download Transcript under the PRD page's count opens.
+          Outside AppLayout for the same reason. */}
+      <Route path="/print/transcript/prelicensing" element={<PrelicensingTranscriptPrintPage />} />
       {/* Prototype gateway also sits outside AppLayout so it reads as a
           distinct landing surface (no platform header). `/` is the front
           door; each guided feature gets its own curated page list. */}
@@ -205,6 +216,10 @@ export default function App() {
           than their whole branch. Takes its entire definition from the URL, so
           it needs no per-component code. See `ComponentReviewPage`. */}
       <Route path="/review" element={<TestingGate><ComponentReviewPage /></TestingGate>} />
+      {/* The V3 invite flow on its own — the link a Jira ticket carries
+          (2026-11-17, Afsana). One Start per flow, no Hub or demo chrome, and
+          the walk stops at Setting up your account. See `InviteV3StartPage`. */}
+      <Route path="/invite-v3" element={<TestingGate><InviteV3StartPage /></TestingGate>} />
       {/* Variants & Copy decks — every state of a model, on every surface it
           feeds, with the exact strings it produces (carried from the Common
           LMS hub 2026-10-26; no deck is registered here yet). The one handoff
@@ -252,10 +267,17 @@ export default function App() {
         <Route path="/end-to-end-demo/activation-email" element={<TestingGate><XcelActivationEmailPage /></TestingGate>} />
         <Route path="/end-to-end-demo/email" element={<TestingGate><InviteEmailRoute /></TestingGate>} />
         <Route path="/end-to-end-demo" element={<TestingGate><InvitedProductDetailRoute /></TestingGate>} />
+        {/* THE TWO-PACKAGE PDP (2026-10-27, feat/pdp-multi-product) — Standard and Premier on one page; a sibling of
+            Invited Product Detail, not one of the versioned invite-flow switches. See `TwoPackageProductDetailPage`. */}
+        <Route path="/end-to-end-demo/two-package" element={<TestingGate><TwoPackageProductDetailPage /></TestingGate>} />
         {/* …and its checkout, which Purchase Now opens. See `InvitedCheckoutPage`. */}
         <Route path="/end-to-end-demo/checkout" element={<TestingGate><InvitedCheckoutRoute /></TestingGate>} />
         {/* …then Confirmation & Password, which Place your order opens. */}
         <Route path="/end-to-end-demo/confirmation" element={<TestingGate><InvitedConfirmationRoute /></TestingGate>} />
+        {/* ATLAS ADMIN (2026-10-19, feat/atlas-admin) — the admin app rebuilt
+            from colibri-b2b.vercel.app, its own sidebar and header inside the
+            demo chrome, behind the `atlas-admin` flag. See `AtlasAdminApp`. */}
+        <Route path="/atlas-admin/*" element={<TestingGate><AtlasAdminApp /></TestingGate>} />
       </Route>
       <Route
         path="/prototype/:featureId/handoff/:componentId"

@@ -16,6 +16,10 @@ import { isAtlasCompassNavVersion, resolveDashboardVersion } from '@/data/dashbo
 import { useAccount } from '@/context/AccountContext'
 import { BrowserWindow, MobileScreen, Monitor, TabletScreen } from '@/icons'
 import { isTestSession } from '@/data/gatewayMode'
+import { useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
+import { homeBreakpointFor } from '@/data/homeBreakpoints'
+import { usePhoneLayout } from './usePhoneLayout'
+import '@/styles/home-breakpoints/index.css'
 
 /**
  * Device-preview frame for the prototype. A toggle in the PrototypeBar
@@ -132,24 +136,43 @@ export function DeviceFrame({ chrome, children }: { chrome?: ReactNode; children
   const atlas = isAtlasCompassNavVersion(
     resolveDashboardVersion(new URLSearchParams(useLocation().search).get('version'), brand),
   )
-  if (device === 'desktop')
+  const homeBreakpoint = homeBreakpointFor(useFeatureFlag('home-breakpoint').variant)
+  /* THE LIVE PAGE AS A PHONE (2026-11-25, Jillienne: "when user shrinks it down, this mobile version will autotrigger") —
+     with no frame picked and the window at `PHONE_MAX_WIDTH` or under, the plain page is stamped `data-home-bp="mobile"`
+     like the frame is, so the phone stylesheet applies to it. See `usePhoneLayout`. */
+  const phoneLayout = usePhoneLayout()
+  /* THE BREAKPOINT FRAME (2026-10-30, Eric) — the design bar's Breakpoint control. When one is picked it wins over the
+     device toggle: the app is drawn in a viewport of exactly that width and height, scrolling inside it, with its size
+     captioned. `data-home-bp` is what scopes each breakpoint's own stylesheet (src/styles/home-breakpoints/).
+
+     ⚠ ONE TREE FOR DESKTOP, THE DEMO FRAME AND EVERY BREAKPOINT — the same two divs in the same places, restyled. A
+     different tree REMOUNTS the chrome, and the chrome's demo mode resets every flag to its baseline on the way back in —
+     so picking a breakpoint put Breakpoint straight back to Live ("the breakpoints are not working", 2026-10-30). Desktop
+     keeps its unwrapped layout through `display: contents`. */
+  const breakpoint = homeBreakpoint
+  if (device === 'desktop' || device === 'desktop-framed' || breakpoint) {
+    const plain = device === 'desktop' && !breakpoint
     return (
-      <>
+      <div className={breakpoint ? 'cre-demo-stage cre-bp-stage' : plain ? undefined : 'cre-demo-stage'} style={plain ? CONTENTS : undefined}>
         {chrome}
-        {children}
-      </>
-    )
-  // Demo frame: the full-width prototype/demo bars sit at the top of the dark
-  // stage; the app itself (browser chrome → app header → content) is centered
-  // inside a rounded browser-style window below them. The window chrome (traffic
-  // lights) is injected by the Header as the window's top strip; the CSS rounds
-  // it to meet the window's rounded corners. No `overflow` on the stage so the
-  // app's sticky bars keep working (same rule as the narrow frames below).
-  if (device === 'desktop-framed') {
-    return (
-      <div className="cre-demo-stage">
-        {chrome}
-        <div className={atlas ? 'cre-demo-stage-window cre-demo-stage-window--atlas' : 'cre-demo-stage-window'}>
+        {breakpoint ? (
+          <p className="cre-bp-caption">
+            {breakpoint.label} · {breakpoint.width} × {breakpoint.height}
+          </p>
+        ) : null}
+        <div
+          className={
+            breakpoint
+              ? 'cre-bp-viewport'
+              : plain
+                ? undefined
+                : atlas
+                  ? 'cre-demo-stage-window cre-demo-stage-window--atlas'
+                  : 'cre-demo-stage-window'
+          }
+          data-home-bp={breakpoint?.id ?? (plain && phoneLayout ? 'mobile' : undefined)}
+          style={breakpoint ? { width: breakpoint.width, height: breakpoint.height } : plain ? CONTENTS : undefined}
+        >
           {children}
         </div>
       </div>
@@ -168,23 +191,39 @@ export function DeviceFrame({ chrome, children }: { chrome?: ReactNode; children
 /** Three-way device segmented toggle for the (dark) PrototypeBar. */
 export function DeviceFrameToggle() {
   const { device, setDevice } = useDeviceFrame()
+  /* THE MOBILE ICON IS THE 402 BREAKPOINT (2026-11-24, Jillienne: "when the mobile icon is selected in the top, lets show
+     the responsiveness"). It sets Eric's Breakpoint control (`home-breakpoint`) to Mobile Portrait, which is what draws the
+     phone frame and scopes the phone stylesheets — one system, not a second 390-wide frame beside it. Desktop and the Demo
+     frame put the control back to Live. Tablet stays off for now. */
+  const { setVariant } = useFeatureFlags()
+  const phone = useFeatureFlag('home-breakpoint').variant === 'mobile'
   return (
     <div role="group" aria-label="Preview device size" className="cre-device-toggle">
-      {DEVICE_OPTIONS.map(({ id, label, Icon, disabled }) => (
-        <button
-          key={id}
-          type="button"
-          className="cre-device-toggle-btn"
-          aria-pressed={device === id}
-          aria-label={disabled ? `${label} view (not yet available)` : `${label} view`}
-          title={disabled ? `${label} view — not yet responsive` : `${label} view`}
-          disabled={disabled}
-          onClick={() => !disabled && setDevice(id)}
-          style={disabled ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
-        >
-          <Icon size={15} aria-hidden />
-        </button>
-      ))}
+      {DEVICE_OPTIONS.map(({ id, label, Icon, disabled }) => {
+        const pressed = id === 'mobile' ? phone : device === id && !phone
+        return (
+          <button
+            key={id}
+            type="button"
+            className="cre-device-toggle-btn"
+            aria-pressed={pressed}
+            aria-label={disabled ? `${label} view (not yet available)` : `${label} view`}
+            title={disabled ? `${label} view — not yet responsive` : `${label} view`}
+            disabled={disabled}
+            onClick={() => {
+              if (disabled) return
+              if (id === 'mobile') setVariant('home-breakpoint', 'mobile')
+              else {
+                setVariant('home-breakpoint', 'live')
+                setDevice(id)
+              }
+            }}
+            style={disabled ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+          >
+            <Icon size={15} aria-hidden />
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -200,8 +239,11 @@ const DEVICE_OPTIONS: {
   { id: 'desktop-framed', label: 'Demo frame', Icon: BrowserWindow },
   { id: 'desktop', label: 'Desktop', Icon: Monitor },
   { id: 'tablet', label: 'iPad / Tablet', Icon: TabletScreen, disabled: true },
-  { id: 'mobile', label: 'Mobile', Icon: MobileScreen, disabled: true },
+  // Live since 2026-11-24 — the 402 breakpoint frame; see DeviceFrameToggle.
+  { id: 'mobile', label: 'Mobile', Icon: MobileScreen },
 ]
+
+const CONTENTS: CSSProperties = { display: 'contents' }
 
 const BACKDROP: CSSProperties = {
   minHeight: '100vh',

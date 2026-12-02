@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Certificates &amp; Transcript — branch notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Lato:wght@600&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS — the notes page's own chrome. Warm paper, the product's San Juan
+   as the one accent. The SPECIMENS below do not use these: they carry the XCEL
+   brand's real values, pinned, so a cell on this page is the cell in the build.
+   See .xc. Same tokens as demos/my-courses-card.html, on purpose — every notes
+   page should look like the last one.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --open:#8a3a2a; --open-soft:#f6e6e1;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --open:#d79a86; --open-soft:#2a1b16;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --open:#d79a86; --open-soft:#2a1b16;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+h4{font-family:'Open Sans',sans-serif; font-size:13px; font-weight:700; letter-spacing:.02em; margin:0 0 10px}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--faint); margin:0;
+}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted)}
+
+/* --- masthead ----------------------------------------------------------- */
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:22ch}
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.btn{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:'Open Sans',sans-serif; font-size:14px; font-weight:600;
+  text-decoration:none; padding:11px 20px; border-radius:3px;
+  border:1px solid var(--accent); color:var(--accent-ink); background:transparent;
+}
+.btn.primary{background:var(--accent); color:var(--paper); border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+button.btn{cursor:pointer; line-height:normal}
+.btn.done{border-color:var(--now); color:var(--now)}
+.meta{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint);
+}
+.meta b{color:var(--muted); font-weight:500}
+
+/* --- nav ---------------------------------------------------------------- */
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);
+}
+.jump a{
+  font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none;
+  color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent;
+}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+.sub{margin:44px 0 18px; display:flex; flex-direction:column; gap:6px; max-width:72ch}
+.sub h3{font-size:22px}
+
+/* --- the specimen canvas ------------------------------------------------ */
+.canvas{
+  background:var(--panel-2); border:1px solid var(--rule); border-radius:3px;
+  padding:34px; overflow-x:auto;
+}
+.canvas + .canvas{margin-top:22px}
+.canvas-label{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:22px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+.twoup{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:34px}
+.spec{display:flex; flex-direction:column; gap:14px}
+.spec-head{display:flex; align-items:center; gap:10px}
+.tag{
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 8px; border-radius:2px;
+}
+.tag.was{background:var(--was-soft); color:var(--was)}
+.tag.now{background:var(--now-soft); color:var(--now)}
+.tag.open{background:var(--open-soft); color:var(--open)}
+.spec-head .name{font-size:13px; font-weight:700}
+
+/* --- change list -------------------------------------------------------- */
+.changes{display:flex; flex-direction:column; border-top:1px solid var(--rule)}
+.change{
+  display:grid; grid-template-columns:36px 1fr; gap:0 18px;
+  padding:22px 0; border-bottom:1px solid var(--rule);
+  max-width:92ch;
+}
+.change .n{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--faint);
+  padding-top:4px;
+}
+.change h3{margin:0 0 7px; font-size:19px}
+.change .prevents{
+  margin-top:9px; padding-left:15px; border-left:2px solid var(--rule-strong);
+  font-size:14px; line-height:1.6; color:var(--muted);
+}
+.change .prevents b{color:var(--ink); font-weight:700}
+
+/* --- the decision ledger (the shape my-courses-card.html uses) ------------- */
+.ledger{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden}
+.lrow{display:grid; grid-template-columns:1fr 1.5fr; gap:1px; background:var(--rule)}
+.lrow>div{background:var(--panel); padding:18px 20px; font-size:14px; line-height:1.6}
+.lrow.h>div{background:var(--panel-2); padding:11px 20px}
+.lrow.h span{font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--faint)}
+.lrow .d b{font-weight:700}
+.lrow .why{color:var(--muted); font-size:13.5px}
+.lrow .why em{font-style:normal; font-weight:700; color:var(--ink)}
+.heur{display:block; width:max-content; max-width:100%; margin-top:9px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.04em; color:var(--accent-ink); background:var(--accent-soft); padding:3px 7px; border-radius:2px}
+.ledger.qs .lrow{grid-template-columns:1.2fr 1.6fr .6fr .8fr}
+.ledger.qs .owner{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted)}
+@media (max-width:760px){ .lrow, .ledger.qs .lrow{grid-template-columns:1fr} }
+
+/* --- click list --------------------------------------------------------- */
+.clicks{width:100%; border-collapse:collapse; max-width:96ch}
+.clicks th{
+  text-align:left; font-family:'IBM Plex Mono',monospace; font-size:10.5px;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:500;
+  padding:0 20px 10px 0; border-bottom:1px solid var(--rule-strong);
+}
+.clicks td{
+  padding:16px 20px 16px 0; border-bottom:1px solid var(--rule);
+  vertical-align:top; font-size:14.5px; line-height:1.58;
+}
+.clicks td:first-child{font-weight:700; width:27%}
+.clicks td:nth-child(2){color:var(--muted)}
+.clicks.three td:first-child{width:22%}
+.clicks.three td:nth-child(2){width:26%; color:var(--ink); font-weight:400}
+.clicks.three td:nth-child(3){color:var(--muted)}
+.clicks.sheetrows td:first-child{width:17%}
+.clicks.sheetrows td:nth-child(2){width:53%}
+.dead{
+  display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--open);
+  background:var(--open-soft); padding:2px 7px; border-radius:2px; margin-left:8px;
+  vertical-align:2px;
+}
+
+/* --- status grid -------------------------------------------------------- */
+.statuses{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:30px 26px}
+.status{display:flex; flex-direction:column; gap:12px}
+.status .when{font-size:13.5px; line-height:1.58; color:var(--muted)}
+.status .why{
+  font-size:13px; line-height:1.58; color:var(--muted);
+  padding-left:13px; border-left:2px solid var(--rule-strong);
+}
+
+/* --- the logic cards ---------------------------------------------------- */
+.logic{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:26px}
+.rule{
+  background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:20px 22px;
+  font-size:13.5px; line-height:1.6; color:var(--muted);
+}
+.rule h4{color:var(--ink)}
+.rule ol{margin:0; padding-left:20px}
+.rule li{margin:4px 0}
+.rule li b{color:var(--ink); font-weight:600}
+.rule .mono{font-size:12px; color:var(--ink)}
+.rule.wide{grid-column:1 / -1}
+.rule.wide .cols{columns:2; column-gap:40px}
+@media (min-width:900px){.rule.wide .cols{columns:3}}
+.terms{width:100%; border-collapse:collapse; font-size:12.5px; line-height:1.5}
+.terms tr{break-inside:avoid}
+@media (max-width:640px){.clicks.three td:first-child,.clicks.three td:nth-child(2),.clicks.sheetrows td{width:auto}}
+.terms td{padding:3px 10px 3px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+.terms td:first-child{color:var(--ink); white-space:nowrap}
+.terms td:last-child{font-family:'IBM Plex Mono',monospace; font-size:11.5px; white-space:nowrap}
+
+/* --- care / open -------------------------------------------------------- */
+
+
+/* =========================================================================
+   THE XCEL SPECIMEN SCOPE — the real brand values, pinned, so a cell drawn
+   here is the cell in the build. Taken from src/styles/tokens.css under
+   [data-brand='xcel']; the link ink and the table rule are the values the
+   build computes on the Atlas chrome.
+   ====================================================================== */
+.xc{
+  --primary-100:#e9eef2; --primary-300:#9db3c2; --primary-500:#2d5872; --primary-700:#1d3849;
+  --secondary-100:#fff8e3;
+  --neutral-50:#ffffff; --neutral-75:#f5f5f5; --neutral-100:#ececec;
+  --neutral-200:#d9d9d9; --neutral-600:#818181; --neutral-800:#404040;
+  --warning-100:#fdf0d4; --warning-300:#fbd27e; --warning-400:#fac353; --warning-700:#956c18;
+  --success-600:#006d2c;
+  --error-400:#d53333;
+  --text-primary:#3a3a3a; --text-secondary:#666666;
+  --link:#3d5a73; --table-rule:#e2e8f0; --table-head:#64748b; --page-heading:#1f1d18;
+  /* The build's serif headings ask for 'Playfair', which is not loaded, so they draw in Georgia — drawn here the same. */
+  --font-body:'Open Sans',system-ui,sans-serif;
+  color:var(--text-primary); font-family:var(--font-body); font-size:13px; line-height:1.5;
+}
+
+/* the whole page at 1440, as the build lays it out: the nav column on the left, the body beside it */
+.canvas.bleed{margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); border-radius:0; padding:34px 0; border-left:0; border-right:0; overflow:hidden}
+.canvas.bleed .canvas-label{max-width:1180px; margin-left:auto; margin-right:auto; padding:0 28px}
+/* The 1440 page scales down to the window rather than scrolling inside the canvas; at 1440 and up it is real size. */
+.fit{position:relative; overflow:hidden}
+.pageframe{width:1440px; margin:0 auto; background:var(--neutral-50); display:flex; align-items:stretch; transform-origin:top left}
+.pnav{width:414px; flex:none; padding:24px 0 40px 158px}
+.pnav .crumb{display:flex; align-items:center; gap:6px; margin:0 0 6px 16px; font-size:13px; line-height:16.5px; color:var(--text-secondary)}
+.pnav .crumb b{font-weight:600; color:var(--link)}
+.pnav .title{font-family:Georgia,'Playfair Display',serif; font-weight:700; font-size:32px; line-height:34px; color:var(--page-heading); letter-spacing:-.03em; margin:0 0 20px 16px; min-height:68px; max-width:224px}
+.pnav .rows{display:flex; flex-direction:column; gap:2px; width:240px}
+.pnav .row{display:flex; align-items:center; gap:10px; height:34px; padding:4px 8px 4px 16px; border-radius:8px; font-size:13px; line-height:17px; color:#616161}
+.pnav .row.on{background:#eceef0; color:var(--link); font-weight:600}
+.pnav .row .g{width:16px; height:16px}
+.pbody{flex:1 1 0; min-width:0; padding:48px 16px 48px 24px}
+.pbody .subhead{font-size:16px; line-height:28px; color:var(--text-primary); margin:0 0 20px}
+.pbody .countrow{display:flex; align-items:baseline; justify-content:space-between; gap:24px; margin:0 0 20px}
+.pbody .count{font-size:14px; line-height:22px; color:var(--text-secondary)}
+.card{background:var(--neutral-50); border:1px solid var(--table-rule); border-radius:16px; overflow:hidden}
+
+/* the link style — View Certificate, Download Transcript, the program */
+.xc .lnk{display:inline-flex; align-items:center; gap:6px; font-size:13px; line-height:18px; font-weight:600; color:var(--link); text-decoration:none; white-space:nowrap}
+.xc .lnk:hover{color:var(--primary-700); text-decoration:underline; text-underline-offset:3px}
+.xc .g{width:14px; height:14px; flex:none; display:inline-block; vertical-align:middle}
+.xc .g12{width:12px; height:12px; flex:none; display:inline-block; vertical-align:middle; margin-left:4px; opacity:.35}
+
+/* the table, at the widths the build gives it at 1440 */
+.tbl{border-collapse:collapse; min-width:993px; table-layout:auto; font-size:13px; line-height:19.5px; color:var(--text-primary)}
+.tbl thead{background:#f8fafc}
+.tbl th{font-size:11px; line-height:14px; font-weight:700; color:var(--table-head); text-align:left; padding:12px 16px 12px 0; vertical-align:bottom; white-space:nowrap}
+.tbl th.first{padding-left:20px}
+.tbl th.r, .tbl td.r{text-align:right}
+.tbl td{padding:12px 16px 12px 0; border-top:1px solid var(--table-rule); vertical-align:middle; height:64px}
+.tbl td.nw{white-space:nowrap}
+.tbl td.first{padding-left:20px}
+.tbl td.cert{padding-right:20px; white-space:nowrap}
+.tbl td.chev{padding-right:20px; width:34px}
+.tbl tr.row:hover td{background:var(--neutral-75)}
+.tbl .chevron{width:14px; height:14px; color:var(--neutral-600)}
+
+/* a status cell's contents, and the pair it makes with the Certificate cell */
+.stack{display:inline-flex; flex-direction:column; align-items:flex-start; gap:2px}
+.lead{display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-size:13px; line-height:19.5px; color:var(--text-primary)}
+.lead.valid{color:var(--success-600)}
+.lead.action{color:var(--warning-700)}
+.small{font-size:11px; line-height:16px; color:var(--text-primary); white-space:nowrap}
+.dash{color:var(--text-secondary)}
+.pair{display:grid; grid-template-columns:156px 138px; width:max-content; max-width:100%; background:var(--neutral-50); border:1px solid var(--neutral-200)}
+.pair > div{padding:12px 16px 12px 16px; min-height:64px; display:flex; align-items:center}
+.pair > div + div{padding-right:20px; white-space:nowrap}
+.pair .cap{display:none}
+
+/* the sheet, at its 480 */
+.sheet{width:100%; max-width:480px; background:var(--neutral-50); border:1px solid var(--neutral-200); box-shadow:0 12px 36px rgb(0 0 0 / .12)}
+.sheet .hd{padding:20px 24px 16px; border-bottom:1px solid var(--neutral-200)}
+.sheet .close{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:14px}
+.sheet h5{font-family:'Lato','Open Sans',sans-serif; font-weight:600; font-size:22px; line-height:28px; margin:0 0 4px; color:var(--text-primary)}
+.sheet .meta-line{font-size:14px; line-height:20px; color:var(--text-secondary)}
+.sheet .bd{padding:20px 24px}
+.sheet dl{margin:0 0 18px; display:flex; flex-direction:column}
+.sheet dl > div{display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--neutral-200); font-size:14px; line-height:20px}
+.sheet dt{color:var(--text-secondary)}
+.sheet dd{margin:0; font-weight:600; color:var(--text-primary); text-align:right}
+.sheet .say{font-size:14px; line-height:22px; color:var(--text-primary); margin:0 0 18px}
+.sheet .box{border:1px solid var(--neutral-200); background:var(--neutral-100); border-radius:9px; padding:14px 16px; margin-bottom:20px}
+.sheet .box.amber{background:var(--warning-100); border-color:var(--warning-300)}
+.sheet .box .bh{display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; font-weight:700; color:var(--neutral-800); margin:0 0 4px}
+.sheet .box.amber .bh{color:var(--warning-700)}
+.sheet .box .bl{font-size:13px; line-height:20px; margin:0 0 10px}
+.sheet .box .ob{display:inline-flex; align-items:center; font-size:13.5px; font-weight:700; padding:9px 16px; border:1px solid var(--neutral-800); color:var(--neutral-800); border-radius:8px; background:transparent}
+.sheet .box.amber .ob{border-color:var(--warning-700); color:var(--warning-700)}
+.sheet .ft{padding:0 24px 24px}
+.sheet .pb{display:flex; align-items:center; justify-content:center; width:100%; height:48px; background:var(--link); color:#fff; font-size:16px; font-weight:600; border-radius:8px}
+
+.sheets{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr)); gap:30px; align-items:start}
+.sheets .sheet{width:100%; max-width:480px}
+.sheet .bd .lnk{display:inline-flex; margin-top:2px}
+.sheet .say + .lnk, .sheet .box + .lnk{margin-top:-6px}
+.plist{display:grid; grid-template-columns:repeat(auto-fill,343px); gap:16px; justify-content:start}
+/* the phone card, at 343 */
+.pcard{width:343px; background:var(--neutral-50); border:1px solid var(--neutral-200); border-radius:8px; padding:14px 16px; display:flex; flex-direction:column; gap:6px}
+.pcard .top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.pcard .foot{display:flex; flex-direction:column; align-items:stretch; gap:6px; margin-top:4px}
+.pcard .foot .line{display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap}
+.pcard .foot .line .small{font-size:13px; line-height:19.5px}
+.pcard .foot .end{display:flex; justify-content:flex-end}
+.pcard .foot .end:empty{display:none}
+.pcard .pm{font-size:12px; line-height:16px; color:var(--text-secondary)}
+
+/* the empty state, at the card's 850 scaled to the canvas */
+.empty{width:100%; max-width:850px; background:#f9f8f6; border-radius:16px; padding:104px 32px; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center}
+.empty .circle{width:48px; height:48px; border-radius:50%; background:#eceef0; margin-bottom:4px; display:flex; align-items:center; justify-content:center; color:var(--link)}
+.empty .eh{font-family:Georgia,'Playfair Display',serif; font-weight:700; font-size:24px; line-height:30px; color:var(--page-heading); margin:0}
+.empty .eb{display:inline-flex; align-items:center; height:32px; padding:5px 16px; margin-top:8px; background:var(--link); color:#fff; font-weight:700; font-size:13.5px; border-radius:9px}
+
+/* the old cell, for the Was column */
+.cell{width:300px; background:var(--neutral-50); border:1px solid var(--neutral-200); padding:14px 16px; display:flex; flex-direction:column; gap:3px}
+.cell .oldlink{font-size:13px; font-weight:600; color:var(--link); text-decoration:none}
+.cell .olddate{font-size:11px; color:var(--text-secondary)}
+
+@media print{
+  .jump{position:static; backdrop-filter:none}
+  .canvas{break-inside:avoid}
+  .btn{border-color:#999; color:#000}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.2 8.2l2 2 3.6-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.2" y="3.4" width="11.6" height="10.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.2 6.6h11.6M5.2 2.2v2.4M10.8 2.2v2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8 8.6v2.2M8 12.2v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 16 16"><path d="M8 2.6l6 10.8H2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.6v3.2M8 11.6v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-filex" viewBox="0 0 16 16"><path d="M3.4 2.4h5.2l3.8 3.8v7.4H3.4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.4 2.4v4h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.6 9.4l3 3M8.6 9.4l-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 576 512"><path fill="currentColor" d="M192 48l112 0 0 88c0 39.8 32.2 72 72 72l88 0 0 240c0 8.8-7.2 16-16 16l-192 0 0 48 192 0c35.3 0 64-28.7 64-64l0-261.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 80c16.6 0 32.7 2.3 48 6.6L176 64c0-8.8 7.2-16 16-16zM352 67.9l92.1 92.1-68.1 0c-13.3 0-24-10.7-24-24l0-68.1zM256 320c0-70.7-57.3-128-128-128S0 249.3 0 320c0 40.4 18.7 76.5 48 99.9L48 525c0 10.5 8.5 19 19 19 3.3 0 6.5-.9 9.4-2.5L128 512 179.6 541.5c2.9 1.6 6.1 2.5 9.4 2.5 10.5 0 19-8.5 19-19l0-105.1c29.3-23.5 48-59.5 48-99.9zM128 272a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.4v8M4.8 7.4L8 10.6l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.8 11.4v1.4a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-house" viewBox="0 0 512 512"><path fill="currentColor" d="M245.6 4.3c6.1-5.7 15.7-5.7 21.8 0l240 224c6.5 6 6.8 16.2 .8 22.6s-16.2 6.8-22.6 .8l-21.1-19.7 0 216c0 35.3-28.7 64-64 64l-288 0c-35.3 0-64-28.7-64-64l0-216-21.1 19.7c-6.5 6-16.6 5.7-22.6-.8s-5.7-16.6 .8-22.6l240-224zm10.9 33.6l-176 164.3 0 245.8c0 17.7 14.3 32 32 32l64 0 0-112c0-35.3 28.7-64 64-64l32 0c35.3 0 64 28.7 64 64l0 112 64 0c17.7 0 32-14.3 32-32l0-245.8-176-164.3zM208.5 480l96 0 0-112c0-17.7-14.3-32-32-32l-32 0c-17.7 0-32 14.3-32 32l0 112z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 448 512"><path fill="currentColor" d="M0 64C0 28.7 28.7 0 64 0L400 0c26.5 0 48 21.5 48 48l0 320c0 20.9-13.4 38.7-32 45.3l0 66.7 16 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L64 512c-35.3 0-64-28.7-64-64l0 0 0-384zM64 416c-17.7 0-32 14.3-32 32s14.3 32 32 32l320 0 0-64-320 0zM32 392.6c9.4-5.4 20.3-8.6 32-8.6l336 0c8.8 0 16-7.2 16-16l0-320c0-8.8-7.2-16-16-16L64 32C46.3 32 32 46.3 32 64l0 328.6zM144 128l192 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-192 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 96l192 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-192 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></symbol>
+  <symbol id="i-cert-l" viewBox="0 0 576 512"><path fill="currentColor" d="M192 32l128 0 0 96c0 35.3 28.7 64 64 64l96 0 0 256c0 17.7-14.3 32-32 32l-192 0 0 32 192 0c35.3 0 64-28.7 64-64l0-261.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 80c10.9 0 21.6 1 32 2.9L160 64c0-17.7 14.3-32 32-32zM352 45.3L466.7 160 384 160c-17.7 0-32-14.3-32-32l0-82.7zM32 320a96 96 0 1 1 192 0 96 96 0 1 1 -192 0zM176 438.7l0 66.3-40.1-22.9c-4.9-2.8-11-2.8-15.9 0L80 505 80 438.7c14.8 6 31 9.3 48 9.3s33.2-3.3 48-9.3zm32-18.8c29.3-23.5 48-59.5 48-99.9 0-70.7-57.3-128-128-128S0 249.3 0 320c0 40.4 18.7 76.5 48 99.9l0 101.8c0 12.3 10 22.3 22.3 22.3 3.9 0 7.7-1 11.1-2.9l46.6-26.6 46.6 26.6c3.4 1.9 7.2 2.9 11.1 2.9 12.3 0 22.3-10 22.3-22.3l0-101.8zM128 344a24 24 0 1 1 0-48 24 24 0 1 1 0 48zm0-80a56 56 0 1 0 0 112 56 56 0 1 0 0-112z"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 384 512"><path fill="currentColor" d="M136 80l112 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L136 32c-13.3 0-24 10.7-24 24s10.7 24 24 24zm0 32c-28.2 0-51.6-20.9-55.4-48L64 64C46.3 64 32 78.3 32 96l0 352c0 17.7 14.3 32 32 32l256 0c17.7 0 32-14.3 32-32l0-352c0-17.7-14.3-32-32-32l-16.6 0c-3.9 27.1-27.2 48-55.4 48l-112 0zM248 0c22.3 0 41.6 13.1 50.6 32L320 32c35.3 0 64 28.7 64 64l0 352c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 96C0 60.7 28.7 32 64 32l21.4 0c9-18.9 28.3-32 50.6-32L248 0zM192 224c-8.8 0-16-7.2-16-16s7.2-16 16-16l96 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-96 0zm0 160l96 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-96 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm-56 16c0 13.3-10.7 24-24 24s-24-10.7-24-24 10.7-24 24-24 24 10.7 24 24zM112 280a24 24 0 1 1 0 48 24 24 0 1 1 0-48zM88 208a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zM192 320c-8.8 0-16-7.2-16-16s7.2-16 16-16l96 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-96 0z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 448 512"><path fill="currentColor" d="M235.3 411.3c-6.2 6.2-16.4 6.2-22.6 0l-208-208c-6.2-6.2-6.2-16.4 0-22.6s16.4-6.2 22.6 0L224 377.4 420.7 180.7c6.2-6.2 16.4-6.2 22.6 0s6.2 16.4 0 22.6l-208 208z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL · Atlas account</p>
+  <h1>Certificates &amp; Transcript</h1>
+  <p class="lede">This page lists every course you have finished. Each row says whether your certificate is good, and lets you open it. Tap a row to see the details and download it.</p>
+
+  <div class="actions">
+    <a class="btn primary" href="https://feat-transcripts-certificate-statuses--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&amp;section=transcripts&amp;version=jill-atlas-main">Open the build&nbsp;→</a>
+    <button class="btn" type="button" id="share" aria-live="polite">Copy link to these notes</button>
+  </div>
+
+  <p class="meta">
+    <span><b>Branch</b> feat/transcripts-certificate-statuses</span>
+    <span><b>Flag</b> transcripts-certificate-statuses · on</span>
+    <span><b>Updated</b> 2026-12-01</span>
+    <span><b>Jill</b></span>
+  </p>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#changed">The page</a>
+  <a href="#why">Why</a>
+  <a href="#clicks">Where to click</a>
+  <a href="#statuses">Every status</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<!-- ====================================================================== -->
+<section id="changed">
+  <div class="sechead">
+    <p class="eyebrow">01 · The page</p>
+    <h2>What the page looks like</h2>
+    <p class="note">The page with eight finished courses, on the demo day, 11 May 2026.</p>
+  </div>
+
+  <div class="canvas bleed">
+    <div class="canvas-label"><span>The page at 1440 wide · newest first</span></div>
+    <div class="xc fit" id="fit">
+      <div class="pageframe" id="pageframe">
+        <div class="pnav">
+          <p class="crumb"><b>Home</b><span>/</span><span>Certificates &amp; Transcript</span></p>
+          <p class="title">Certificates &amp; Transcript</p>
+          <div class="rows">
+            <div class="row"><svg class="g"><use href="#i-house"/></svg>Profile</div>
+            <div class="row"><svg class="g"><use href="#i-book"/></svg>Notifications</div>
+            <div class="row on"><svg class="g"><use href="#i-cert-l"/></svg>Certificates &amp; Transcript</div>
+            <div class="row"><svg class="g"><use href="#i-clip"/></svg>My Purchases</div>
+          </div>
+        </div>
+        <div class="pbody">
+        <p class="subhead">See how you did in every program you’ve completed, and download the certificates you need for your state exam or license.</p>
+        <div class="countrow">
+          <span class="count">Showing 8 Results</span>
+          <a class="lnk" href="#clicks"><svg class="g"><use href="#i-down"/></svg>Download Transcript</a>
+        </div>
+        <div class="card">
+        <table class="tbl">
+          <colgroup><col style="width:200px"><col style="width:153px"><col style="width:74px"><col style="width:67px"><col style="width:94px"><col style="width:94px"><col style="width:140px"><col style="width:138px"><col style="width:34px"></colgroup>
+          <thead><tr>
+            <th class="first">Program<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>License Line<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>State<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th class="r">Hours<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>Completed<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th class="r">Final Score<svg class="g12"><use href="#i-sort"/></svg></th>
+            <th>Certificate Status</th>
+            <th>Certificate</th>
+            <th><span style="position:absolute;left:-9999px">Open details</span></th>
+          </tr></thead>
+          <tbody>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life &amp; Health</td><td class="nw">Georgia</td><td class="r">40</td><td>3/2/2026</td><td class="r">86%</td>
+              <td><span class="stack"><span class="lead action"><svg class="g"><use href="#i-tri"/></svg>Action Required</span><span class="small">Add home address</span></span></td>
+              <td class="cert"></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Property &amp; Casualty Pre-License Course</a></td><td>Property &amp; Casualty</td><td class="nw">Florida</td><td class="r">40</td><td>2/10/2026</td><td class="r">81%</td>
+              <td><span class="stack"><span class="lead"><svg class="g"><use href="#i-x"/></svg>Voided</span><span class="small">3/15/2026</span></span></td>
+              <td class="cert"></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Property &amp; Casualty Pre-License Course</a></td><td>Property &amp; Casualty</td><td class="nw">Texas</td><td class="r">20</td><td>1/24/2026</td><td class="r">90%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life</td><td class="nw">Ohio</td><td class="r">20</td><td>12/4/2025</td><td class="r">88%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 6/2/2026 · 22 days</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life, Accident &amp; Health Pre-License Course</a></td><td>Life, Accident &amp; Health</td><td class="nw">New York</td><td class="r">40</td><td>11/12/2025</td><td class="r">95%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Health</td><td class="nw">Ohio</td><td class="r">20</td><td>10/20/2025</td><td class="r">84%</td>
+              <td><span class="stack"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">4/18/2026</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life &amp; Health</td><td class="nw">Indiana</td><td class="r">40</td><td>6/20/2025</td><td class="r">79%</td>
+              <td><span class="dash" aria-label="No status">—</span></td>
+              <td class="cert"><span class="lead"><svg class="g"><use href="#i-filex"/></svg>None Issued</span></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+            <tr class="row">
+              <td class="first"><a class="lnk" href="#clicks" style="white-space:normal">Life &amp; Health Pre-License Course</a></td><td>Life &amp; Health</td><td class="nw">Florida</td><td class="r">40</td><td>10/4/2024</td><td class="r">92%</td>
+              <td><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 10/4/2028</span></span></td>
+              <td class="cert"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></td><td class="chev"><svg class="chevron"><use href="#i-chev"/></svg></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="why">
+  <div class="sechead">
+    <p class="eyebrow">02 · Why</p>
+    <h2>The decisions, and the reasoning behind them</h2>
+    <p class="note">Each row is a choice the design made and why. The tag under the reason names the principle or research it rests on.</p>
+  </div>
+
+  <div class="ledger">
+    <div class="lrow h"><div><span>Decision</span></div><div><span>Why</span></div></div>
+
+    <div class="lrow">
+      <div class="d">The status is <b>worked out when the page draws</b>, not saved.</div>
+      <div class="why">The page reads the finish date and the state's rule and decides right then, so it is correct the day a certificate expires without anything having to run.
+        <span class="heur">visibility of system status · error prevention</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Each state's own expiry rule</b>, from the PRD's table.</div>
+      <div class="why">Ohio counts 180 days, not six months; the two differ by up to four days, and a regulator counts days. The page says what the state says.
+        <span class="heur">match between system and the real world</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Status and certificate in two columns.</b></div>
+      <div class="why">A scan down one column should meet one kind of thing. A verb (View Certificate) sitting beside a state (Voided) broke the scan.
+        <span class="heur">consistency and standards · recognition over recall</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Valid in green, Action Required in amber</b>; everything else plain.</div>
+      <div class="why">Colour marks the one row that needs the learner. Both inks pass 4.5:1 on white, so the colour carries the word rather than replacing it.
+        <span class="heur">visibility of system status · WCAG contrast</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d">A <b>countdown inside the last 30 days</b>.</div>
+      <div class="why">Expiry is the one recurring learner problem the research found. A date alone does not say how close it is; the count does, only when it matters.
+        <span class="heur">learner research · visibility of system status</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d">States with no rule <b>read Valid</b>.</div>
+      <div class="why">The certificate is earned and never lapses. “Not required” read as a problem, which it is not; what the state asks for is said in the panel.
+        <span class="heur">match between system and the real world</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>A row opens a panel</b>, the panel carries every action, and there is <b>one primary button</b>.</div>
+      <div class="why">Fewer targets on the row, and one clear next step in the panel. The box inside it holds the step that comes first — the address, the retake — as a secondary.
+        <span class="heur">Hick's law · Fitts's law</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>The course name is a link</b> to its course.</div>
+      <div class="why">The history is a way back into the work, not an archive. The panel carries the same link.
+        <span class="heur">user control and freedom</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Download Transcript as a quiet link</b> by the count; search, filters and export left for later.</div>
+      <div class="why">The page's name promises a transcript, so there is one. The PRD defers search and export, and the table stays the main thing on the page.
+        <span class="heur">aesthetic and minimalist design</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d">A short line under the title <b>instead of the “not official” warning</b>.</div>
+      <div class="why">A warning that the page is no substitute for a certificate sat directly above the certificate. Chi's line says what the page is for.
+        <span class="heur">consistency and standards</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>The empty page is My Courses' card.</b></div>
+      <div class="why">A learner with nothing finished yet meets the same shape on both pages, with a button to the place that fills it.
+        <span class="heur">consistency and standards</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Cards on a phone</b>, in the table's order.</div>
+      <div class="why">A nine-column table scrolls sideways with the certificate last. A card reads top to bottom in the same order as the table, and the one link sits where a thumb ends: bottom right.
+        <span class="heur">flexibility and efficiency of use</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>One name everywhere</b>: Certificates &amp; Transcript.</div>
+      <div class="why">The menu, the title, the breadcrumb and the Home link all say the same thing, so a label is also where it leads.
+        <span class="heur">consistency and standards</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="clicks">
+  <div class="sechead">
+    <p class="eyebrow">03 · Where to click</p>
+    <h2>Everything you can click</h2>
+  </div>
+
+  <table class="clicks">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>The row</td><td>Opens the panel. Escape closes it.</td></tr>
+      <tr><td>The course name</td><td>Opens that course on Home.</td></tr>
+      <tr><td>A column heading</td><td>Sorts the list. Click again to flip it. Status and Certificate don't sort.</td></tr>
+      <tr><td>View Certificate</td><td>Opens the certificate in a new tab. A green message confirms it.</td></tr>
+      <tr><td>Download Transcript</td><td>Opens the whole list in a new tab, ready to print or save as a PDF.</td></tr>
+      <tr><td>Download Certificate <span class="note">(in the panel)</span></td><td>Same as View Certificate. Only there when a certificate exists.</td></tr>
+      <tr><td>Open the course <span class="note">(in the panel)</span></td><td>Opens the course on Home. Only while the learner still has course access; once access has ended the link goes. The demo rows carry no access date yet, so the demo always shows it.</td></tr>
+      <tr><td>Retake the Course <span class="note">(expired)</span></td><td>Opens the course on Home.</td></tr>
+      <tr><td>Add Home Address <span class="dead">drawn, not wired</span></td><td>Opens the Add Address modal. Not wired yet: the modal is built on the Terms &amp; Conditions branch and is not on this one.</td></tr>
+      <tr><td>The phone card</td><td>Same as the row.</td></tr>
+      <tr><td>Go to My Courses <span class="note">(empty page)</span></td><td>Opens My Courses.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub">
+    <h3>For reviewers: the design bar</h3>
+    <p class="note">Switches so you can compare each choice with the one it replaced. Learners never see these.</p>
+  </div>
+  <table class="clicks three">
+    <thead><tr><th>Switch</th><th>Positions</th><th>What you see</th></tr></thead>
+    <tbody>
+      <tr><td>Rows</td><td>Open a sheet · Sheet with the certificate</td><td>The plain panel, or the panel with a picture of the certificate on top.</td></tr>
+      <tr><td>Cell</td><td>Status and Certificate · One column, status first · One column, link first</td><td>Two columns, or the two older one-column versions.</td></tr>
+      <tr><td>Download Transcript</td><td>On · Off</td><td>With or without the link by the count.</td></tr>
+      <tr><td>Empty</td><td>On · Off</td><td>Shows the empty page.</td></tr>
+      <tr><td>Mobile breakpoint</td><td>Desktop · Mobile</td><td>The table, or the phone cards.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ====================================================================== -->
+<section id="statuses">
+  <div class="sechead">
+    <p class="eyebrow">04 · Every status</p>
+    <h2>How the page decides</h2>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The rules</span></div>
+    <div class="logic">
+
+      <div class="rule">
+        <h4>Checked in this order. The first match wins.</h4>
+        <ol>
+          <li><b>Voided</b> — the row is marked voided.</li>
+          <li><b>None Issued</b> — no certificate was made.</li>
+          <li><b>Valid</b> — the state has no rule. No expiry.</li>
+          <li><b>Action Required</b> — the state needs a home address, and there isn't one.</li>
+          <li><b>Expired</b> — the date has passed.</li>
+          <li><b>Valid</b> — everything else.</li>
+        </ol>
+      </div>
+
+      <div class="rule">
+        <h4>The expiry date</h4>
+        <p>The finish date plus the state's time limit. Expired starts the day after. On the date itself it is still Valid.</p>
+      </div>
+
+      <div class="rule">
+        <h4>The countdown</h4>
+        <p>Shows when 30 days or fewer are left. In the demo, today is 11 May 2026.</p>
+      </div>
+
+      <div class="rule wide">
+        <h4>The nineteen states with a rule</h4>
+        <div class="cols"><table class="terms">
+          <tr><td>Arkansas</td><td>2 years · address</td></tr>
+          <tr><td>California</td><td>3 years</td></tr>
+          <tr><td>Colorado</td><td>1 year · address</td></tr>
+          <tr><td>Connecticut</td><td>1 year · address</td></tr>
+          <tr><td class="nw">Florida</td><td>4 years · address</td></tr>
+          <tr><td class="nw">Georgia</td><td>1 year · address</td></tr>
+          <tr><td>Illinois</td><td>1 year</td></tr>
+          <tr><td class="nw">Indiana</td><td>6 months</td></tr>
+          <tr><td>Kentucky</td><td>1 year</td></tr>
+          <tr><td>Michigan</td><td>1 year</td></tr>
+          <tr><td>Minnesota</td><td>no expiry</td></tr>
+          <tr><td>Mississippi</td><td>1 year</td></tr>
+          <tr><td>Nevada</td><td>2 years</td></tr>
+          <tr><td>New Jersey</td><td>no expiry</td></tr>
+          <tr><td class="nw">New York</td><td>no expiry</td></tr>
+          <tr><td class="nw">Ohio</td><td>180 days</td></tr>
+          <tr><td>Oregon</td><td>1 year</td></tr>
+          <tr><td>West Virginia</td><td>6 months</td></tr>
+          <tr><td>Wisconsin</td><td>1 year</td></tr>
+        </table></div>
+        <p style="margin-top:10px"><span class="mono">address</span> means the state needs a home address on file first. Any state not listed has no rule.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The seven ways a row can look</h3>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>Certificate Status · Certificate</span></div>
+    <div class="statuses xc">
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Valid</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">Until 6/2/2026 · 22 days</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">Good until the date. This one ends on 2 June, 22 days away, so the countdown shows.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Valid · no expiry</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">Minnesota, New Jersey and New York. Never expires.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Valid · state has no rule</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">No Expiration</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">Texas has no rule. You still earned the certificate, and it never expires. The panel says the state doesn't ask for it.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Expired</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">4/18/2026</span></span></div><div><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></div></div>
+        <p class="when">The date has passed. You can still open it. The panel says to retake the course.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Action Required</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead action"><svg class="g"><use href="#i-tri"/></svg>Action Required</span><span class="small">Add home address</span></span></div><div></div></div>
+        <p class="when">Georgia needs a home address first. No certificate until then. The panel's button opens the Add Address modal.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag open">Voided — draft</span></div>
+        <div class="pair"><div><span class="stack"><span class="lead"><svg class="g"><use href="#i-x"/></svg>Voided</span><span class="small">3/15/2026</span></span></div><div></div></div>
+        <p class="when">Marked voided. No certificate. We don't know yet what causes this.</p>
+      </div>
+
+      <div class="status">
+        <div class="spec-head"><span class="tag now">None Issued</span></div>
+        <div class="pair"><div><span class="dash">—</span></div><div><span class="lead"><svg class="g"><use href="#i-filex"/></svg>None Issued</span></div></div>
+        <p class="when">The state doesn't require a certificate for this license, so none is issued. There is no status to show.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The panel, for every status</h3>
+    <p class="note">Tap a row and this slides in: the details, a sentence about the certificate, a box when you need to do something first, and one button when there is a certificate to download.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The panel at 480 · one per status</span></div>
+    <div class="sheets xc">
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Valid</span></div>
+        <div class="sheet">
+          <div class="hd">
+            <div class="close"><svg class="g" style="width:12px;height:12px"><use href="#i-close"/></svg>Close</div>
+            <h5>Life &amp; Health Pre-License Course</h5>
+            <p class="meta-line">Life · Ohio · Completed 12/4/2025</p>
+          </div>
+          <div class="bd">
+            <dl><div><dt>License line</dt><dd>Life</dd></div><div><dt>State</dt><dd>Ohio</dd></div><div><dt>Hours</dt><dd>20</dd></div><div><dt>Completed</dt><dd>12/4/2025</dd></div><div><dt>Final score</dt><dd>88%</dd></div><div><dt>Certificate Status</dt><dd>Valid until 6/2/2026 · 22 days</dd></div></dl>
+            <p class="say">Your certificate is ready. Ohio certificates are valid 180 days from completion, so this one is good until 6/2/2026.</p>
+            <a class="lnk" href="#clicks" style="font-size:13px">Open the course <svg class="g" style="width:12px;height:12px"><use href="#i-chev"/></svg></a>
+          </div>
+          <div class="ft"><span class="pb">Download Certificate</span></div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Valid · state has no rule</span></div>
+        <div class="sheet">
+          <div class="hd">
+            <div class="close"><svg class="g" style="width:12px;height:12px"><use href="#i-close"/></svg>Close</div>
+            <h5>Property &amp; Casualty Pre-License Course</h5>
+            <p class="meta-line">Property &amp; Casualty · Texas · Completed 1/24/2026</p>
+          </div>
+          <div class="bd">
+            <dl><div><dt>License line</dt><dd>Property &amp; Casualty</dd></div><div><dt>State</dt><dd>Texas</dd></div><div><dt>Hours</dt><dd>20</dd></div><div><dt>Completed</dt><dd>1/24/2026</dd></div><div><dt>Final score</dt><dd>90%</dd></div><div><dt>Certificate Status</dt><dd>No Expiration</dd></div></dl>
+            <p class="say">Your certificate of completion is ready and doesn’t expire. Texas doesn’t ask for one to license you, so keep it for your records.</p>
+            <a class="lnk" href="#clicks" style="font-size:13px">Open the course <svg class="g" style="width:12px;height:12px"><use href="#i-chev"/></svg></a>
+          </div>
+          <div class="ft"><span class="pb">Download Certificate</span></div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Expired</span></div>
+        <div class="sheet">
+          <div class="hd">
+            <div class="close"><svg class="g" style="width:12px;height:12px"><use href="#i-close"/></svg>Close</div>
+            <h5>Life &amp; Health Pre-License Course</h5>
+            <p class="meta-line">Health · Ohio · Completed 10/20/2025</p>
+          </div>
+          <div class="bd">
+            <dl><div><dt>License line</dt><dd>Health</dd></div><div><dt>State</dt><dd>Ohio</dd></div><div><dt>Hours</dt><dd>20</dd></div><div><dt>Completed</dt><dd>10/20/2025</dd></div><div><dt>Final score</dt><dd>84%</dd></div><div><dt>Certificate Status</dt><dd>Expired 4/18/2026</dd></div></dl>
+            <div class="box">
+              <p class="bh"><svg class="g"><use href="#i-cal"/></svg>Certificate expired 4/18/2026</p>
+              <p class="bl">Ohio certificates are valid 180 days from completion. Retake the course to sit the exam; you can still download this one for your records.</p>
+              <span class="ob">Retake the Course</span>
+            </div>
+          </div>
+          <div class="ft"><span class="pb">Download Certificate</span></div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Action Required</span></div>
+        <div class="sheet">
+          <div class="hd">
+            <div class="close"><svg class="g" style="width:12px;height:12px"><use href="#i-close"/></svg>Close</div>
+            <h5>Life &amp; Health Pre-License Course</h5>
+            <p class="meta-line">Life &amp; Health · Georgia · Completed 3/2/2026</p>
+          </div>
+          <div class="bd">
+            <dl><div><dt>License line</dt><dd>Life &amp; Health</dd></div><div><dt>State</dt><dd>Georgia</dd></div><div><dt>Hours</dt><dd>40</dd></div><div><dt>Completed</dt><dd>3/2/2026</dd></div><div><dt>Final score</dt><dd>86%</dd></div><div><dt>Certificate Status</dt><dd>Action Required</dd></div></dl>
+            <div class="box amber">
+              <p class="bh"><svg class="g"><use href="#i-tri"/></svg>Home address required</p>
+              <p class="bl">Georgia releases your certificate once a home address is on file.</p>
+              <span class="ob">Add Home Address</span>
+            </div>
+            <a class="lnk" href="#clicks" style="font-size:13px">Open the course <svg class="g" style="width:12px;height:12px"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag open">Voided — draft</span></div>
+        <div class="sheet">
+          <div class="hd">
+            <div class="close"><svg class="g" style="width:12px;height:12px"><use href="#i-close"/></svg>Close</div>
+            <h5>Property &amp; Casualty Pre-License Course</h5>
+            <p class="meta-line">Property &amp; Casualty · Florida · Completed 2/10/2026</p>
+          </div>
+          <div class="bd">
+            <dl><div><dt>License line</dt><dd>Property &amp; Casualty</dd></div><div><dt>State</dt><dd>Florida</dd></div><div><dt>Hours</dt><dd>40</dd></div><div><dt>Completed</dt><dd>2/10/2026</dd></div><div><dt>Final score</dt><dd>81%</dd></div><div><dt>Certificate Status</dt><dd>Voided 3/15/2026</dd></div></dl>
+            <p class="say">This certificate was voided on 3/15/2026.</p>
+            <a class="lnk" href="#clicks" style="font-size:13px">Open the course <svg class="g" style="width:12px;height:12px"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">None Issued</span></div>
+        <div class="sheet">
+          <div class="hd">
+            <div class="close"><svg class="g" style="width:12px;height:12px"><use href="#i-close"/></svg>Close</div>
+            <h5>Life &amp; Health Pre-License Course</h5>
+            <p class="meta-line">Life &amp; Health · Indiana · Completed 6/20/2025</p>
+          </div>
+          <div class="bd">
+            <dl><div><dt>License line</dt><dd>Life &amp; Health</dd></div><div><dt>State</dt><dd>Indiana</dd></div><div><dt>Hours</dt><dd>40</dd></div><div><dt>Completed</dt><dd>6/20/2025</dd></div><div><dt>Final score</dt><dd>79%</dd></div><div><dt>Certificate Status</dt><dd>None Issued</dd></div><div><dt>Certificate</dt><dd>None Issued</dd></div></dl>
+            <p class="say">No certificate was issued for this completion.</p>
+            <a class="lnk" href="#clicks" style="font-size:13px">Open the course <svg class="g" style="width:12px;height:12px"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>On a phone</h3>
+    <p class="note">The same eight rows as cards: the course, then the license line, state and hours, then the date and score, then the status and its date on one line, with the certificate link on the last line at the bottom right. Tap a card to open the panel.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The phone list at 343 · every row</span></div>
+    <div class="plist xc">
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Life &amp; Health Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Life &amp; Health · Georgia · 40 hrs</span>
+          <span class="pm">Completed 3/2/2026 · 86%</span>
+          <div class="foot">
+            <span class="line"><span class="lead action"><svg class="g"><use href="#i-tri"/></svg>Action Required</span><span class="small">· Add home address</span></span>
+            <span class="end"></span>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Property &amp; Casualty Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Property &amp; Casualty · Florida · 40 hrs</span>
+          <span class="pm">Completed 2/10/2026 · 81%</span>
+          <div class="foot">
+            <span class="line"><span class="lead"><svg class="g"><use href="#i-x"/></svg>Voided</span><span class="small">· 3/15/2026</span></span>
+            <span class="end"></span>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Property &amp; Casualty Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Property &amp; Casualty · Texas · 20 hrs</span>
+          <span class="pm">Completed 1/24/2026 · 90%</span>
+          <div class="foot">
+            <span class="line"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">· No Expiration</span></span>
+            <span class="end"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></span>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Life &amp; Health Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Life · Ohio · 20 hrs</span>
+          <span class="pm">Completed 12/4/2025 · 88%</span>
+          <div class="foot">
+            <span class="line"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">· Until 6/2/2026 · 22 days</span></span>
+            <span class="end"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></span>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Life, Accident &amp; Health Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Life, Accident &amp; Health · New York · 40 hrs</span>
+          <span class="pm">Completed 11/12/2025 · 95%</span>
+          <div class="foot">
+            <span class="line"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">· No Expiration</span></span>
+            <span class="end"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></span>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Life &amp; Health Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Health · Ohio · 20 hrs</span>
+          <span class="pm">Completed 10/20/2025 · 84%</span>
+          <div class="foot">
+            <span class="line"><span class="lead"><svg class="g"><use href="#i-cal"/></svg>Expired</span><span class="small">· 4/18/2026</span></span>
+            <span class="end"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></span>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Life &amp; Health Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Life &amp; Health · Indiana · 40 hrs</span>
+          <span class="pm">Completed 6/20/2025 · 79%</span>
+          <div class="foot">
+            <span class="line"><span class="dash">—</span></span>
+            <span class="end"><span class="lead"><svg class="g"><use href="#i-filex"/></svg>None Issued</span></span>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="top">
+            <a class="lnk" href="#clicks" style="white-space:normal; font-size:15px; line-height:20px">Life &amp; Health Pre-License Course</a>
+            <svg class="g" style="color:var(--neutral-600); flex:none; margin-top:3px"><use href="#i-chev"/></svg>
+          </div>
+          <span class="pm">Life &amp; Health · Florida · 40 hrs</span>
+          <span class="pm">Completed 10/4/2024 · 92%</span>
+          <div class="foot">
+            <span class="line"><span class="lead valid"><svg class="g"><use href="#i-check"/></svg>Valid</span><span class="small">· Until 10/4/2028</span></span>
+            <span class="end"><a class="lnk" href="#clicks"><svg class="g"><use href="#i-cert"/></svg>View Certificate</a></span>
+          </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Nothing finished yet</h3>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The empty page at 850 · on the page's white body</span></div>
+    <div class="xc" style="background:#fff; padding:32px">
+      <div class="empty">
+        <div class="circle"><svg style="width:20px;height:20px"><use href="#i-cert"/></svg></div>
+        <p class="eh">Looks like you haven’t completed any courses yet,<br>your certificates and transcript will appear here.</p>
+        <span class="eb">Go to My Courses</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="open">
+  <div class="sechead">
+    <p class="eyebrow">05 · Still open</p>
+    <h2>Four questions</h2>
+  </div>
+
+  <div class="ledger qs">
+    <div class="lrow h"><div><span>Question</span></div><div><span>UX suggestion / comments</span></div><div><span>Owner</span></div><div><span>Decision</span></div></div>
+
+    <div class="lrow">
+      <div class="d"><b>What makes a certificate Voided?</b></div>
+      <div class="why">The look is built. The word stays a draft until we know what triggers it.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should the panel show a picture of the certificate?</b></div>
+      <div class="why">Both versions are built. Compare them on the design bar.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does the course name need to be a link in the table?</b></div>
+      <div class="why">UX's view: no. The row, the course name and View Certificate are three targets in one place. The panel can carry the course link if it is needed.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>When the certificate is available, is it a PDF that opens in a new tab?</b></div>
+      <div class="why">For now View Certificate and Download Certificate open a printable page in a new tab.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+  </div>
+</section>
+
+<footer style="margin-top:72px; padding-top:20px; border-top:1px solid var(--rule)">
+  <p class="meta" style="margin:0">
+    <span>Branch notes · feat/transcripts-certificate-statuses</span>
+    <span>Written 2026-12-01</span>
+    <span>The build is the real thing. This page is a drawing of it on that date.</span>
+  </p>
+</footer>
+
+</div>
+
+<script>
+/* The page drawing fits the window: scale the 1440 frame down when there is less room, never scroll it. */
+(function () {
+  var fit = document.getElementById('fit'), frame = document.getElementById('pageframe'); if (!fit || !frame) return;
+  function size() {
+    var w = fit.clientWidth, k = Math.min(1, w / 1440);
+    frame.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    frame.style.marginLeft = k < 1 ? '0' : '';
+    fit.style.height = Math.round(frame.offsetHeight * k) + 'px';
+  }
+  size(); window.addEventListener('resize', size);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+})();
+/* The share link: this page's own URL — on the branch build, the link a reviewer pastes to send someone here. Copies
+   to the clipboard; falls back to the device's share sheet, then to a prompt the reader can copy from. */
+(function () {
+  var b = document.getElementById('share'); if (!b) return;
+  var label = b.textContent, url = location.href.split('#')[0], t;
+  function said(text, ok) { b.textContent = text; b.classList.toggle('done', !!ok); clearTimeout(t); t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 2200); }
+  b.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { said('Link copied', true); }, function () { fallback(); });
+    } else { fallback(); }
+  });
+  function fallback() {
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    window.prompt('Copy this link', url);
+  }
+})();
+</script>
+</body>
+</html>
