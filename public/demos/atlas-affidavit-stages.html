@@ -475,7 +475,7 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="canvas-label"><span>AffidavitModalV2 · CO_EXAM and CO_POST · drawn to the head and foot only</span></div>
     <div class="xc twoup">
       <div class="spec">
-        <div class="spec-head"><span class="name">Before the exam · CO_EXAM</span><span class="tag now">can be closed</span></div>
+        <div class="spec-head"><span class="name">Before the exam · CO_EXAM</span><span class="tag now">one page</span></div>
         <div class="modal">
           <div class="mh"><h5>Colorado Pre-Exam Attestation</h5><span class="x" aria-hidden="true">✕</span></div>
           <div class="mb">Before you begin, you must click the link below to review the attestation.</div>
@@ -484,14 +484,14 @@ section{padding-top:72px; scroll-margin-top:52px}
         <p class="cap">One page, one checkbox, one button. Closing it leaves her at the exam door — nothing is remembered, and the next arrival asks again.</p>
       </div>
       <div class="spec">
-        <div class="spec-head"><span class="name">After the exam · CO_POST</span><span class="tag open">cannot be closed</span></div>
+        <div class="spec-head"><span class="name">After the exam · CO_POST</span><span class="tag open">three pages</span></div>
         <div class="modal">
-          <div class="mh"><h5>Colorado Pre-licensing Insurance — Affidavit of Personal Responsibility</h5></div>
+          <div class="mh"><h5>Colorado Pre-licensing Insurance — Affidavit of Personal Responsibility</h5><span class="x" aria-hidden="true">✕</span></div>
           <div class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
           <div class="mb">Student action required · Must be completed and signed by the student</div>
           <div class="mf"><span class="b pri">Next</span></div>
         </div>
-        <p class="cap">Three pages — the student's affirmation, the exam monitor's section, the certification statement. It opens before the results, and there is no ✕ and no Escape: signing is the only way forward.</p>
+        <p class="cap">Three pages — the student's affirmation, the exam monitor's section, the certification statement. It opens before the results. Closing it does not move her on: she lands back on a Home still reading 99% with no certificate, and Sign Affidavit opens it again.</p>
       </div>
     </div>
   </div>
@@ -582,9 +582,9 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="change">
       <p class="n">09</p>
       <div>
-        <h3>The affidavit after the exam cannot be dismissed</h3>
-        <p class="note">No ✕, no Escape. It opens before the results are shown.</p>
-        <p class="prevents"><b>Prevents:</b> a learner stepping past the one thing the state requires and then asking support where their certificate is. A modal described as the only way forward, with a close button in its corner, is not one.</p>
+        <h3>Every affidavit closes; the stage is what blocks</h3>
+        <p class="note">Both have a ✕, and neither lets anyone past. Close the post-exam one and Home still reads 99%, still withholds the certificate, and still offers Sign Affidavit as the only way on.</p>
+        <p class="prevents"><b>Prevents:</b> two failures at once — a learner stepping past the one thing the state requires, and a learner held inside a dialog with no way out, unable to read the page they are blocked on or to check anything before signing. Putting the wall in the stage rather than in the modal is what stops the second without giving up the first.</p>
       </div>
     </div>
 
@@ -640,7 +640,8 @@ section{padding-top:72px; scroll-margin-top:52px}
       <tr><td>Every other journey row</td><td><span class="dead">drawn, not wired</span> As on the Home this forked from.</td></tr>
       <tr><td>Start Exam</td><td>Opens the pre-exam attestation.</td></tr>
       <tr><td>I Attest and Confirm</td><td>Opens the exam — the cover page switches to the running attempt, and the stage moves with it.</td></tr>
-      <tr><td>The attestation's ✕</td><td>Closes it and leaves her at the exam door. Nothing is remembered.</td></tr>
+      <tr><td>The attestation's ✕ <span class="note">(before the exam)</span></td><td>Closes it and leaves her at the exam door. Nothing is remembered, so the next arrival asks again.</td></tr>
+      <tr><td>The affidavit's ✕ <span class="note">(after the exam)</span></td><td>Closes it and leaves her at stage 5 — 99%, no certificate, Sign Affidavit still the primary. It does not move her forward.</td></tr>
       <tr><td>Submit Exam</td><td>Saves the pass status and the grade, and opens the post-exam affidavit before the results.</td></tr>
       <tr><td>I Agree <span class="note">(post-exam affidavit)</span></td><td>Signs it. The certificate is released and the course reads complete.</td></tr>
       <tr><td>Back to course home</td><td>Leaves the cover page with the stage exactly where it was.</td></tr>

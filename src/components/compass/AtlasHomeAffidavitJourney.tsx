@@ -1477,20 +1477,26 @@ export function AtlasHomeAffidavitJourney({
       moment={stagedAffidavit}
       state={AFFIDAVIT_STATE}
       /*
-       * ⚠ THE POST-EXAM AFFIDAVIT CANNOT BE DISMISSED. It opens before the
-       * results, and signing it is the only way forward — so no ✕, no
-       * Escape. The PRE-EXAM one can: closing it leaves her at the exam
-       * door, which is exactly the product's rule ("close it or leave and
-       * she is blocked again next time").
+       * ⚠ BOTH AFFIDAVITS CLOSE, AND NEITHER LETS HER PAST — 2026-12-02,
+       * Jillienne: "there should be an X in all of the forms to be able to
+       * close out. it will not progress them forward, they will still be
+       * blocked."
        *
-       * ⚠ AND SIGNING IS NOT CLOSING. `onAgree` is what the form's own
+       * The post-exam one had no ✕ for a day, on the reading that "the only
+       * way forward" meant the modal itself had to be the wall. It does not:
+       * THE STAGE IS THE WALL. Close it and she is back on Home at 99% with
+       * no certificate, no congratulation and Sign Affidavit as the primary
+       * button — blocked exactly as she was, and able to read the page she
+       * is blocked on. A modal with no way out is a different failure
+       * wearing the compliance rule's clothes.
+       *
+       * ⚠ AND SIGNING IS STILL NOT CLOSING. `onAgree` is what the form's own
        * button fires; `onClose` is the ✕ and Escape. The baseline modal
-       * passes `onClose` for both, which cannot tell "she attested" from
-       * "she walked away" — and those two have to land on different stages.
-       * Both props are optional on `AffidavitModalV2` and default to what it
-       * did before, so no other call site moves.
+       * passes `onClose` for both, which cannot tell "she signed" from "she
+       * walked away" — and those two land on different stages. `onAgree` is
+       * optional on `AffidavitModalV2` and falls back to `onClose`, so no
+       * other call site moves.
        */
-      dismissible={stagedAffidavit === 'exam'}
       onAgree={stagedAffidavit === 'exam' ? onAttested : onAffidavitSigned}
       onClose={closeAffidavit}
     />

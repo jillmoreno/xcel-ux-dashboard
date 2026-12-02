@@ -424,7 +424,6 @@ function WhoBanner({ who, form, signs }: { who?: 'student' | 'proctor'; form: Af
 export function AffidavitModalV2({
   onClose,
   onAgree,
-  dismissible = true,
   moment: momentProp,
   state: stateProp,
   language: languageProp,
@@ -447,17 +446,16 @@ export function AffidavitModalV2({
    * `onClose`, so every existing call site is unchanged by construction.
    */
   onAgree?: () => void
-  /**
-   * WHETHER THERE IS A WAY OUT WITHOUT SIGNING — 2026-12-01, the same branch.
-   *
-   * False hides the ✕ and stops Escape. Colorado's post-exam affidavit opens
-   * before the results and is the only way forward; a modal that is "the only
-   * way forward" with a close button in its corner is not one.
-   *
-   * ⚠ DEFAULTS TRUE, so nothing else moves. Agreeing still closes it — it is
-   * the SIGNING that is compulsory, not the modal.
-   */
-  dismissible?: boolean
+  /* ⚠ A `dismissible` PROP LIVED HERE FOR A DAY (2026-12-01 to 2026-12-02)
+     and is gone. It hid the ✕ and stopped Escape, for the reading that the
+     post-exam affidavit being "the only way forward" meant the modal itself
+     had to be the wall. Jillienne, 2026-12-02: "there should be an X in all
+     of the forms to be able to close out. it will not progress them forward,
+     they will still be blocked." The wall is the STAGE — closing returns the
+     learner to a Home that still withholds the certificate — so EVERY
+     affidavit closes, and this modal is back to one way out and one way on.
+     Nothing in it was kept: the ✕ and the Escape listener are
+     unconditional again. */
   /** Overrides for the Design bar's controls — tests and the handoff. */
   moment?: AffidavitMoment
   state?: string
@@ -490,17 +488,13 @@ export function AffidavitModalV2({
      refcounted lock the shared Modal and Sheet use, so <html> is locked too. */
   useEffect(() => acquireBodyScrollLock(), [])
 
-  /* ⚠ NO ESCAPE WHEN THERE IS NO WAY OUT — the listener is not registered
-     at all rather than registered and ignored, so nothing else on the page
-     is competing for the key. */
   useEffect(() => {
-    if (!dismissible) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, dismissible])
+  }, [onClose])
 
   const resolved = resolveAffidavit(moment, state, language, lineOfAuthority)
   const { entry, loa } = resolved
@@ -531,21 +525,17 @@ export function AffidavitModalV2({
             beyond the tooltip. The ✕ stops the click from reaching it. */}
         <div className="aff2-head" onClick={() => body.current?.fill()} title="Click to fill the required fields">
           <h2 id="affidavit-v2-title">{title}</h2>
-          {/* ⚠ GONE, NOT DISABLED, when the affidavit cannot be dismissed: a
-              greyed ✕ still promises a way out. See `dismissible`. */}
-          {dismissible ? (
-            <button
-              type="button"
-              className="aff2-close"
-              aria-label="Close"
-              onClick={(e) => {
-                e.stopPropagation()
-                onClose()
-              }}
-            >
-              <X size={18} aria-hidden />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="aff2-close"
+            aria-label="Close"
+            onClick={(e) => {
+              e.stopPropagation()
+              onClose()
+            }}
+          >
+            <X size={18} aria-hidden />
+          </button>
         </div>
         {form ? (
           /* Keyed so a new form, state or pattern starts from page one with

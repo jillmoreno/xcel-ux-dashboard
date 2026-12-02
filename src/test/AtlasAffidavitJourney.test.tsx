@@ -267,14 +267,44 @@ describe('the affidavit after the exam', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Submit Exam' }))
   }
 
-  it('opens before the results, and cannot be dismissed', () => {
+  it('opens before the results', () => {
     submitExam()
-    const dialog = screen.getByRole('dialog')
-    expect(dialog.textContent).toContain('Affidavit of Personal Responsibility')
-    /* ⚠ GONE, NOT DISABLED. A greyed ✕ still promises a way out. */
-    expect(within(dialog).queryByRole('button', { name: 'Close' })).toBeNull()
+    expect(screen.getByRole('dialog').textContent).toContain('Affidavit of Personal Responsibility')
+  })
+
+  it('closes on the ✕ — and the stage it closes onto is still the wall', () => {
+    /* 2026-12-02, Jillienne: "there should be an X in all of the forms to be
+       able to close out. it will not progress them forward, they will still
+       be blocked."
+
+       ⚠ THE MODAL IS NOT THE BLOCK, THE STAGE IS. Closing leaves her exactly
+       where she was — 99%, no certificate, no congratulation, Sign Affidavit
+       the primary — so she can read the page she is blocked on instead of
+       being held inside a dialog with no way out. The case that matters is
+       the SECOND half: a ✕ that also advanced the stage would hand over the
+       certificate for walking away. */
+    submitExam()
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(ring()).toBe('Course progress 99% complete')
+    expect(primary()).toBe('Sign Affidavit')
+    expect(screen.queryByRole('button', { name: 'View Certificate' })).toBeNull()
+    expect(screen.queryByText('Congrats! You have completed this course.')).toBeNull()
+  })
+
+  it('…and Escape is the same door', () => {
+    submitExam()
     fireEvent.keyDown(window, { key: 'Escape' })
-    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(primary()).toBe('Sign Affidavit')
+  })
+
+  it('opens again from the primary button, as many times as she closes it', () => {
+    /* The way back in, which is what makes closing safe to offer. */
+    submitExam()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Affidavit' }))
+    expect(screen.getByRole('dialog').textContent).toContain('Affidavit of Personal Responsibility')
   })
 
   it('leaves the Home behind it at stage 5 — the affidavit is the only way forward', () => {
