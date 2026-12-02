@@ -244,6 +244,30 @@ export function validateRecord(
   if (note.length > MAX_NOTE) errors.push(`note is longer than ${MAX_NOTE} characters.`)
   else out.note = note
 
+  // THE BUILD this row's notes are about — "View Design" (2026-12-01).
+  // Optional, same ''-not-absent rule, and held to the SAME protocol
+  // allow-list as `url`: it is rendered into an href exactly like one, so a
+  // laxer check here would reopen the hole that check exists to close. Not
+  // run through `rehostRetired`, because a design address is derived from
+  // `url` when it is blank and that value has already been through it.
+  const designUrl = str(b.designUrl)?.trim() ?? ''
+  if (!designUrl) {
+    out.designUrl = ''
+  } else if (designUrl.length > MAX_URL) {
+    errors.push(`designUrl is longer than ${MAX_URL} characters.`)
+  } else {
+    let parsedDesign: URL | null
+    try {
+      parsedDesign = new URL(designUrl)
+    } catch {
+      parsedDesign = null
+    }
+    if (!parsedDesign) errors.push('designUrl must be a full address, including https://.')
+    else if (!ALLOWED_PROTOCOLS.includes(parsedDesign.protocol)) {
+      errors.push('designUrl must start with http:// or https://.')
+    } else out.designUrl = parsedDesign.toString()
+  }
+
   // Who put it here. Optional, free text, and the same ''-not-absent rule.
   // Deliberately NOT derived from any identity the server has — see the file
   // comment. A field the author types is honestly what it is: a label.

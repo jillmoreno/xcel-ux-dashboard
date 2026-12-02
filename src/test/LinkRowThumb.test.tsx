@@ -39,6 +39,7 @@ const row = (over: Partial<StoredLink> = {}): StoredLink => ({
   title: 'Xcel Home',
   url: 'https://feat-pace--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1',
   note: '',
+  designUrl: '',
   addedBy: 'JM',
   type: '',
   product: 'both',
@@ -254,17 +255,20 @@ describe('badges sit under the title', () => {
 /* ── the row kebab ────────────────────────────────────────────────────────── */
 
 describe('the row menu', () => {
-  it('offers Edit, Share Link and Remove', async () => {
+  it('offers Edit, both Share entries and Remove', async () => {
     const user = userEvent.setup()
+    // A BRANCH-BUILD row, so it has a design to share as well as its notes —
+    // see the Figma case below, which offers only one of the two.
     mockEndpoint([row({ title: 'A branch' })])
     render(<DemoPanel />)
     await user.click(await screen.findByRole('button', { name: 'Actions for A branch' }))
     expect(screen.getByRole('menuitem', { name: 'Edit' })).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'Share Link' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Share Link to Design' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Share Link to Notes' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeInTheDocument()
   })
 
-  it('Share Link copies the row destination, not the dashboard', async () => {
+  it('Share Link to Notes copies the row destination, not the dashboard', async () => {
     // Read back through user-event's OWN clipboard stub rather than installing
     // one: `userEvent.setup()` replaces `navigator.clipboard` itself, so a stub
     // installed here is silently overwritten and the assertion never fires.
@@ -273,20 +277,46 @@ describe('the row menu', () => {
     mockEndpoint([row({ title: 'A branch', url })])
     render(<DemoPanel />)
     await user.click(await screen.findByRole('button', { name: 'Actions for A branch' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Share Link' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Share Link to Notes' }))
     // The row is the pointer; what is worth pasting is what it points at.
     expect(await navigator.clipboard.readText()).toBe(url)
-    expect(await screen.findByText('Link copied')).toBeInTheDocument()
+    expect(await screen.findByText('Notes copied')).toBeInTheDocument()
   })
 
-  it('offers no Share Link for an address that cannot be linked', async () => {
+  it('Share Link to Design copies the BUILD derived from the row, not its notes', async () => {
+    const user = userEvent.setup()
+    const url = 'https://feat-a--ux-design-xceldashboard.netlify.app/demos/a-notes.html'
+    mockEndpoint([row({ title: 'A branch', url })])
+    render(<DemoPanel />)
+    await user.click(await screen.findByRole('button', { name: 'Actions for A branch' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Share Link to Design' }))
+    // Same origin, the product's own path — derived, with nothing stored.
+    expect(await navigator.clipboard.readText()).toBe(
+      'https://feat-a--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1',
+    )
+    expect(await screen.findByText('Design copied')).toBeInTheDocument()
+  })
+
+  it('offers no Share Link to Design for a row with no build to derive one from', async () => {
+    const user = userEvent.setup()
+    // A Figma file is not a build of this repo. Deriving an address from it
+    // would point reviewers at a host that is not ours.
+    mockEndpoint([row({ title: 'A figma file', url: 'https://figma.com/file/abc' })])
+    render(<DemoPanel />)
+    await user.click(await screen.findByRole('button', { name: 'Actions for A figma file' }))
+    expect(screen.queryByRole('menuitem', { name: 'Share Link to Design' })).not.toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Share Link to Notes' })).toBeInTheDocument()
+  })
+
+  it('offers no Share entry at all for an address that cannot be linked', async () => {
     const user = userEvent.setup()
     // `safeHref` refuses it at render time; handing it over as a share would be
     // passing on something this build already declined to make clickable.
     mockEndpoint([row({ title: 'Bad address', url: 'javascript:alert(1)' })])
     render(<DemoPanel />)
     await user.click(await screen.findByRole('button', { name: 'Actions for Bad address' }))
-    expect(screen.queryByRole('menuitem', { name: 'Share Link' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Share Link to Notes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Share Link to Design' })).not.toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Edit' })).toBeInTheDocument()
   })
 
@@ -307,7 +337,9 @@ describe('the row menu', () => {
     const stack = name.parentElement!
     const texts = [...stack.children].map((c) => c.textContent)
     expect(texts[0]).toContain('Anjani')
-    expect(texts[1]).toMatch(/^Updated /)
+    // The stamp ALONE since 2026-12-01 — no "Updated " in front of it.
+    expect(texts[1]).toMatch(/^\w{3} \d{1,2}, \d{1,2}:\d{2}/)
+    expect(texts[1]).not.toMatch(/Updated/)
     expect(texts).toHaveLength(2)
   })
 })

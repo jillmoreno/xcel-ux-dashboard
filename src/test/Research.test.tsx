@@ -36,6 +36,7 @@ const row = (over: Partial<StoredLink> = {}): StoredLink => ({
   title: 'Pacing study — five learners, Sept 2026',
   url: 'https://example.com/pacing-study',
   note: 'The finding that drove the goal row.',
+  designUrl: '',
   addedBy: 'Jill',
   type: 'reference',
   product: 'both',

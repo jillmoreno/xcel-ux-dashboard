@@ -36,6 +36,7 @@ const demo = (over: Partial<StoredLink> = {}): StoredLink => ({
   title: 'Study streak card — feat/streak',
   url: 'https://feat-streak--ux-demo-xceldashboard.netlify.app/dashboard-rebrand?demo=1',
   note: 'Look at the card under Current Progress.',
+  designUrl: '',
   addedBy: 'Sam',
   type: '',
   product: 'both',
@@ -161,11 +162,14 @@ describe('DemoPanel on the full site', () => {
    own cases are in `LinkBoard.test.tsx`. */
 
 describe('Refinement — the Updated stamp (2026-10-14)', () => {
-  it('shows "Updated <date, time>" on a row the server has stamped, in the viewer\u2019s zone', async () => {
+  it('shows "<date, time>" on a row the server has stamped, in the viewer\u2019s zone', async () => {
     mockEndpoint([demo({ updatedAt: '2026-10-14T15:51:11Z' })])
     render(<DemoPanel />)
-    const tag = await screen.findByText(/^Updated \w{3} \d{1,2}, \d{1,2}:\d{2}/)
+    // THE BARE STAMP since 2026-12-01 — the word "Updated" came off the tag
+    // when the column became the row's dates and nothing else.
+    const tag = await screen.findByText(/^\w{3} \d{1,2}, \d{1,2}:\d{2}/)
     expect(tag).toBeInTheDocument()
+    expect(tag.textContent).not.toMatch(/Updated/)
   })
 
   it('shows nothing for a record written before the field existed', async () => {
@@ -173,7 +177,7 @@ describe('Refinement — the Updated stamp (2026-10-14)', () => {
     mockEndpoint([demo({ updatedAt: '' })])
     render(<DemoPanel />)
     await screen.findByText('Study streak card — feat/streak')
-    expect(screen.queryByText(/^Updated /)).toBeNull()
+    expect(screen.queryByText(/^\w{3} \d{1,2}, \d{1,2}:\d{2}/)).toBeNull()
   })
 
   it('is stamped by the endpoint on every write, never taken from the client', () => {

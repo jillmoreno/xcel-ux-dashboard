@@ -50,6 +50,7 @@ const row = (over: Partial<StoredLink> = {}): StoredLink => ({
   title: 'A chunk',
   url: 'https://feat-x--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1',
   note: '',
+  designUrl: '',
   addedBy: 'Anjani',
   type: '',
   product: 'both',
