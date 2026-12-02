@@ -72,7 +72,7 @@ describe('the four steps', () => {
       'Pre-Licensing Education (0 of 36 completed)',
       'Certification Exam',
       'Affidavit',
-      'Survey & Certificate',
+      'Certificate Issued',
     ])
   })
 

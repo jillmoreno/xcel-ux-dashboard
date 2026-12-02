@@ -106,11 +106,14 @@ describe('the last percent belongs to the certificate', () => {
 })
 
 describe('the count per step', () => {
-  /* Step 1's rows, in the order the journey draws them. Named here rather
-     than imported so a silent reorder of the shared list is a FAILURE and
-     not a quietly agreeing pair of lists. `AtlasAffidavitJourney.test.tsx`
-     pins these same names against what the Home actually renders. */
-  const STEP1 = ['Pre-Licensing Education', 'Certification Exam', 'Affidavit', 'Survey & Certificate']
+  /* Step 1's rows, in the order the journey draws them — the last one
+     renamed on this Home (2026-12-02, Jillienne: "Survey & Certificate" →
+     "Certificate Issued"), which is why it is the fork's own wording and not
+     `whiteJourneyTitles`'. Named here rather than imported so a silent
+     reorder of the shared list is a FAILURE and not a quietly agreeing pair
+     of lists. `AtlasAffidavitJourney.test.tsx` pins these same names against
+     what the Home actually renders. */
+  const STEP1 = ['Pre-Licensing Education', 'Certification Exam', 'Affidavit', 'Certificate Issued']
 
   it('has four rows in Step 1 and two in Step 2', () => {
     expect(STEP1).toHaveLength(AFFIDAVIT_STEP1_ROWS)

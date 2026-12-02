@@ -255,6 +255,23 @@ const isExamPrepRow = (title: string) => EXAM_PREP_ROWS.some((name) => title.sta
 const CERT_EXAM_ROW = 'Certification Exam'
 const AFFIDAVIT_ROW = 'Affidavit'
 
+/**
+ * ROWS THIS HOME RENAMES — 2026-12-02, Jillienne, on the last row of Step 1.
+ *
+ * ⚠ RENAMED HERE, NOT IN `whiteJourneyTitles`. That list is shared with
+ * `AtlasHomeJillMain`, `AtlasHomeEricE2E`, `AtlasHomeEricV3` and the White
+ * Home, and four other suites assert its wording — renaming it there would
+ * move the row on every one of them. Same rule as the ladder: the fork owns
+ * its own copy, and the baseline cannot drift under it.
+ *
+ * ⚠ "Certificate Issued" NAMES THE END STATE, which is what this journey is
+ * about: the certificate is the thing withheld while the affidavit is owed,
+ * and it is what the last percent is reserved for. The SURVEY leaves the
+ * row's name with it — the row still covers both steps; only its title
+ * names the one the learner is waiting for.
+ */
+const ROW_RENAMES: Record<string, string> = { 'Survey & Certificate': 'Certificate Issued' }
+
 /** V3's course tabs — off on 2026-10-08, back on the same day (Eric's
  *  request: "add the course tabs back to the top"). */
 const SHOW_COURSE_TABS: boolean = true
@@ -906,7 +923,7 @@ export function AtlasHomeAffidavitJourney({
      total stays the path's — and only where the title already has that
      shape, so a title without it is left exactly as it is. */
   const titledStops: readonly JourneyStop[] = shownStops.map((stop) => {
-    const title = affidavitJourneyTitle(stop.title, rung.percent)
+    const title = ROW_RENAMES[stop.title] ?? affidavitJourneyTitle(stop.title, rung.percent)
     return title === stop.title ? stop : { ...stop, title }
   })
   /* ⚠ TWO LISTS, BECAUSE COMPASS TREATS EXAM PREP AS ITS OWN STEP. Step 1
