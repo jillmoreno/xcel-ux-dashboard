@@ -163,17 +163,33 @@ export const HUB_TAG_COL = 156
  *  these tags to the right, closer to the chevron so there is more text for
  *  the copy, this will allow better vertical spacing for these cards."
  *
- *  Wide enough for the longest tag a link board writes — "Added 2026-11-20" —
- *  and 32px narrower than the full column, which the description takes. The
- *  tags also right-align in this mode, so they sit against the chevron rather
- *  than floating in the middle of a column sized for a tag nobody on this
- *  board writes ("Updated Oct 14, 8:47 PM" is a Prototypes row's tag).
+ *  WIDENED 124 → 152 (2026-12-01, Jillienne, on the Design board): "these
+ *  cards should be able to read the updated time stamp." 124 was sized for
+ *  "Added 2026-11-20" (109px) on the assumption that the long "Updated <date>,
+ *  <time>" form was a Prototypes row's tag and no link board wrote one. It
+ *  was not: `LinkBoardPanel` writes `Updated ${formatUpdated(updatedAt)}`
+ *  whenever a row carries a server stamp, which is most of them — so EVERY
+ *  dated row on Design, Research and PRDs had been ellipsing its clock
+ *  ("Updated Dec 1, 5:4…") since the column was introduced.
+ *
+ *  152 is measured, not guessed — the widest stamp the formatter can produce
+ *  is a two-digit day with a two-digit 12-hour time, "Updated Sep 30, 11:48
+ *  PM", at 149px in the tag's own 10.5px/600 Open Sans with its 8px padding
+ *  and 1px border. Keep it ≥ 149 if that type ever changes. THIS NUMBER IS
+ *  THE ONLY THING HOLDING THE STAMP: `hubTagStyle.maxWidth` (156) does not
+ *  bind here, because `HubRow` overrides it to `100%` in compact mode so the
+ *  tag can right-align against the chevron — the column IS the cap.
+ *  The cost is 28px of description width on every board row, which Jillienne
+ *  took knowingly over dropping either the word "Updated" or the time.
+ *
+ *  Still 4px narrower than the full column, and the tags still right-align in
+ *  this mode, so they sit against the chevron rather than floating mid-column.
  *
  *  ⚠ STILL A FIXED WIDTH, not `auto`. Each row is its own grid, so a
  *  content-sized column would be a different width on every row and the tags
  *  would wander down the list — the opposite of the alignment rule this file
  *  exists to hold ("have these all vertically align"). */
-export const HUB_TAG_COL_COMPACT = 124
+export const HUB_TAG_COL_COMPACT = 152
 
 export function hubTagStackStyle(compact = false): CSSProperties {
   return {
