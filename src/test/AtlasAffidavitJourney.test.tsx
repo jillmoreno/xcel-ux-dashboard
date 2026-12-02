@@ -54,6 +54,11 @@ function renderHome(ff = '') {
 }
 
 const atStage = (stage: string) => renderHome(`atlas-affidavit-stage:${stage}`)
+/** Quick Links' certificates row — "My Certificates" until 2026-11-19. The
+ *  rail itself is off Home by default since the same week
+ *  (`atlas-pages-quick-links`), so the cases that want it pin it shown. */
+const CERTIFICATES_ROW = 'Certificates & Transcript'
+const RAIL_SHOWN = 'atlas-pages-quick-links:shown'
 const rows = (label: string) =>
   within(screen.getByRole('region', { name: label }))
     .getAllByRole('listitem')
@@ -196,9 +201,13 @@ describe('the overview, stage by stage', () => {
     expect(screen.queryByText('Congrats! You have completed this course.')).toBeNull()
     expect(screen.queryByRole('button', { name: 'View Certificate' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Review Course' })).toBeNull()
-    /* Quick Links keeps My Certificates — the row stays; what it must yield
-       for THIS course is the certificates page's own rule. */
-    expect(screen.getByRole('button', { name: 'My Certificates' })).toBeTruthy()
+    /* ⚠ THE CERTIFICATES ROW IS NOT REMOVED BY THE STAGE — what is withheld
+       is what the page yields, not the way there. The rail has to be pinned
+       on: it left Home for everyone on 2026-11-19 (`atlas-pages-quick-links`
+       defaults to Hidden), which is a different decision from this one. */
+    cleanup()
+    renderHome(`atlas-affidavit-stage:awaiting-affidavit,${RAIL_SHOWN}`)
+    expect(screen.getByRole('button', { name: CERTIFICATES_ROW })).toBeTruthy()
   })
 
   it('Complete — the congratulation replaces the eyebrow, and the certificate arrives', () => {
@@ -293,9 +302,23 @@ describe('the affidavit after the exam', () => {
 })
 
 describe('what My Certificates yields', () => {
-  /** Quick Links' own row — the route a learner takes from Home. */
-  const certificates = () => {
-    fireEvent.click(screen.getByRole('button', { name: 'My Certificates' }))
+  /**
+   * The page itself, by the route Quick Links takes to it.
+   *
+   * ⚠ THE CERTIFICATE LIST, NOT THE TRANSCRIPTS TABLE. Since 2026-11-19
+   * (`atlas-certificates-transcripts-body`, on by default) this page's body
+   * is the Transcripts course-history table, whose rows are
+   * `transcriptFixtures`' programs and not the demo course's certificate —
+   * so there is nothing there for this rule to withhold. The card list is
+   * the arm that HAS this course's certificate, and it is the arm the rule
+   * acts on; the table's own withheld state is named in the hand-back as
+   * still to do.
+   */
+  const certificates = (stage: string) => {
+    renderHome(
+      `atlas-affidavit-stage:${stage},${RAIL_SHOWN},atlas-certificates-transcripts-body:off`,
+    )
+    fireEvent.click(screen.getByRole('button', { name: CERTIFICATES_ROW }))
     return document.body.textContent ?? ''
   }
 
@@ -304,19 +327,16 @@ describe('what My Certificates yields', () => {
        certificate is withheld at Learner Home, My Courses and Transcripts &
        Certificates alike — so a page one click away that still hands it over
        would undo the stage the Home has just drawn. */
-    atStage('awaiting-affidavit')
-    expect(certificates()).not.toContain('Life & Health Pre-Licensing — Completion')
+    expect(certificates('awaiting-affidavit')).not.toContain('Life & Health Pre-Licensing — Completion')
   })
 
   it('hands it over once the affidavit is signed', () => {
-    atStage('complete')
-    expect(certificates()).toContain('Life & Health Pre-Licensing — Completion')
+    expect(certificates('complete')).toContain('Life & Health Pre-Licensing — Completion')
   })
 
   it('leaves the page alone at every other stage', () => {
     for (const stage of ['not-started', 'exam-door', 'in-exam']) {
-      atStage(stage)
-      expect(certificates()).toContain('Life & Health Pre-Licensing — Completion')
+      expect(certificates(stage)).toContain('Life & Health Pre-Licensing — Completion')
       cleanup()
     }
   })

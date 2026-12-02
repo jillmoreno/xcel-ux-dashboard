@@ -90,8 +90,9 @@
  * demo's Home can change without changing either. Its WIP branches (the
  * `onWhite` false sides) are carried over unchanged and never taken here.
  */
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { cloneElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { ATLAS_SECTION_EYEBROW } from './atlasSectionEyebrow'
+import { Link, useSearchParams } from 'react-router-dom'
 import { isEricAtlasWhiteLike, resolveDashboardVersion } from '@/data/dashboardVersions'
 import {
   useBeginOpensCompassSession,
@@ -101,7 +102,7 @@ import {
 import { AffidavitModalV2 } from '@/components/e2e/AffidavitModalV2'
 import { STATES } from '@/data/affidavitForms'
 import { useAccount } from '@/context/AccountContext'
-import {
+import { AngleDownRegular,
   AngleRightRegular,
   AngleRightSolid,
   BookOpen,
@@ -110,7 +111,7 @@ import {
 } from '@/icons'
 import { COMPASS_BUTTON } from './compassButton'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
-import { AtlasJourneyLinksCard } from './AtlasJourneyLinksCard'
+import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
 import { CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
 import { AtlasCourseProgressStates, type ProgressStage } from './AtlasCourseProgressStates'
@@ -128,10 +129,14 @@ import {
 import { CompassExamCover } from './CompassExamCover'
 import { paceStandingMessage, type PaceStanding } from './paceStanding'
 import { AtlasPaceRingCard } from './AtlasPaceRingCard'
+import { AtlasPaceRingCardFigma } from './AtlasPaceRingCardFigma'
 import { AtlasReadinessCard } from './AtlasReadinessCard'
 import { useFeatureFlag, useFeatureFlags, useCourseDemo } from '@/context/FeatureFlagContext'
+import { usePhoneLayout } from '@/components/layout/usePhoneLayout'
 import { AtlasCourseTabs, type AtlasCourseTab } from './AtlasCourseTabs'
-import { WHITE_COURSES, WHITE_COURSE_PARAM, whiteCourseFor } from '@/data/atlasWhiteCourses'
+import { WHITE_COURSE_PARAM } from '@/data/atlasWhiteCourses'
+import { ATLAS_HOME_COURSE_PARAM, ATLAS_MY_COURSES, atlasHomeCourseFor, atlasHomeStateFor } from '@/data/atlasCourseCards'
+import { EXPIRY_FLAG_KEY } from '@/data/courseFixtures'
 import {
   applyJourneySequencing,
   journeyStopsFor,
@@ -298,6 +303,15 @@ const CERTIFICATE_ROW_SOURCE = 'Survey & Certificate'
  *  request: "add the course tabs back to the top"). */
 const SHOW_COURSE_TABS: boolean = true
 
+/** Each course tab's progress, by position — a rung of the Progress demo control (2026-11-10, Eric): Florida Life and Health
+ *  Not Started 0%, New York Life Property and Casualty Developing 36%, New York Education Funding Exam Simulators Completed 95%. */
+/* My Courses' cards still in play — not completed, expired or failed — the Home course tabs (2026-11-12, Eric). */
+const ACTIVE_MY_COURSES = ATLAS_MY_COURSES.filter((c) => !c.completed && c.badge !== 'Expired' && c.actionLabel !== 'Retake Course')
+
+/* THE COURSE BOXES (2026-11-10, Eric) — a row of outlined course boxes ABOVE the course card, the picked one carrying an
+   angle-down — or the tab strip IN the card's head: the design bar's Course tabs control (`atlas-course-tabs-place`) picks
+   which. Both drive the same pick and progress. */
+
 /** The two link tiles under the Readiness card (Certificates, Active
  *  courses) — off on WIP 2026-10-13 (Eric's request: "remove"); the right
  *  rail's Quick Links carry both. Built, both layouts (the Design bar's Link
@@ -437,6 +451,17 @@ export function AtlasHomeAffidavitJourney({
      renders equal. */
   const { brand: e2eBrand } = useAccount()
   const onWhite = isEricAtlasWhiteLike(resolveDashboardVersion(searchParams.get('version'), e2eBrand))
+  /* A MY COURSES CARD'S COURSE, when the learner came from one (2026-11-04, Eric's request) — its title and cover, and
+     SINCE 2026-11-24 ITS ACCESS DATE AND ITS PROGRESS TOO (Jillienne: "when clicking on a card from the my courses page, it
+     needs to update accordingly on this atlas home page, the access ends should match logic, as well as the course progress
+     should match logic"). Read up here because the access window below is built from it. The card still sets the demo
+     bar's Progress and Expires on its way here (`atlasHomeStateFor`, to the NEAREST presets), so the bar is close to what
+     Home shows — but the bar's rows are fixed steps (7 · 15 · 30 · 90 days; 14% · 36% · 75%) and a card's own figures
+     rarely sit on one, so while `?atlasCourse=` is on the address the CARD is the source of the date and the percent and
+     those two bar controls are not. Leave My Courses and come back by another route and the bar rules again. */
+  const atlasCourseParam = searchParams.get(ATLAS_HOME_COURSE_PARAM)
+  // Memoised so the pace model's `useMemo` below sees a stable dependency (the React Compiler lint asks for it).
+  const cardCourse = useMemo(() => atlasHomeCourseFor(atlasCourseParam, e2eBrand), [atlasCourseParam, e2eBrand])
   /* The demo's course title — short, or long when the Long title control is
      on, and FOLLOWING THE COURSE CONTROL since 2026-10-15. This is the
      dashboard, so it shows the course the reviewer picked; the invite door at
@@ -481,6 +506,33 @@ export function AtlasHomeAffidavitJourney({
      are real pages now, so they are let back through. */
   const learningPagesLive = useFeatureFlag('atlas-home-opens-learning-pages').enabled
   const paceCard = useFeatureFlag('atlas-pace-card').variant ?? 'ring'
+  /* Eric's Figma pass on the ring card (592:457), from his breakpoints
+     branch (2026-11-03) — a sibling, switched here by `atlas-pace-card-figma`;
+     its panel takes 32 a side. */
+  const RingCard = useFeatureFlag('atlas-pace-card-figma').enabled ? AtlasPaceRingCardFigma : AtlasPaceRingCard
+  /* The list copy of the progress panel is drawn at the Mobile breakpoint
+     only — see `ringListCopy` below. Rendered, not hidden: a hidden copy is
+     still a second copy of every figure on the card. */
+  // …or the live page in a phone-wide window (2026-11-25) — `usePhoneLayout`.
+  const phoneFrame = usePhoneLayout()
+  // Above the card or in it — the design bar's Course tabs (2026-11-10, Eric).
+  const coursePlace = useFeatureFlag('atlas-course-tabs-place').variant ?? 'off'
+  const coursePickerAbove = coursePlace === 'above'
+  const SHOW_COURSE_BOXES = coursePickerAbove
+  // Off (same day, Eric): neither the boxes nor the tabs.
+  const showInCardTabs = coursePlace === 'in-card'
+  /* THREE PHONE LAYOUTS FOR THE PROGRESS PANEL (2026-11-04, Eric's request),
+     cycled by a click on the panel's bottom-left corner: the two columns, the
+     list (`listProgress`), and one row at a time under tabs. A demo toggle in
+     page state, like the course head's cover click. */
+  // The tabs were the phone's default from 2026-11-04 (Eric's request); the
+  // corner still cycles on to the two columns and the list.
+  /* THE STACK IS THE PHONE'S DEFAULT (2026-11-25, Jillienne, with the desktop panel selected: "on mobile, this section UI
+     should remain the same, do not shrink into tabs"): the ring card exactly as the desktop column draws it — the dial
+     centred under its eyebrow, Study Pace and Estimated Completion under their rules — at the phone's width. It takes
+     the list copy's class so the two-column rules skip it, and `data-layout="stack"` so the phone's dial rules do too. */
+  const [phoneLayout, setPhoneLayout] = useState<'columns' | 'list' | 'tabs' | 'stack'>('stack')
+  const [phoneTab, setPhoneTab] = useState<PacePhoneTab>('progress')
   /* Whether the column carries Exam readiness at all — a design-bar on/off,
      see `atlas-readiness-section`. */
   const showReadinessFlag = useFeatureFlag('atlas-readiness-section').enabled
@@ -500,17 +552,7 @@ export function AtlasHomeAffidavitJourney({
   /* Whether this course asks for a completion survey — off by default, on
      the direct ask. See `atlas-survey-required`. */
   const surveyRequired = useFeatureFlag('atlas-survey-required').enabled
-  // White's course-head panel, measured so Quick Links can take its height
-  // (2026-10-14, Eric's request).
-  const [headEl, setHeadEl] = useState<HTMLDivElement | null>(null)
-  const [headH, setHeadH] = useState<number | undefined>(undefined)
-  useEffect(() => {
-    // No reset when it goes: the height is only read on White, where it exists.
-    if (!headEl) return
-    const ro = new ResizeObserver(() => setHeadH(headEl.getBoundingClientRect().height))
-    ro.observe(headEl)
-    return () => ro.disconnect()
-  }, [headEl])
+  // (White's course-head panel was measured here so Quick Links could take its height — 2026-10-14 to 2026-11-10.)
   const go = (section: string, coursePage?: string) =>
     LINKS_OFF ? undefined : setParams((prev) => {
       const next = new URLSearchParams(prev)
@@ -556,7 +598,8 @@ export function AtlasHomeAffidavitJourney({
      record of where the number came from ("at 0% should default to 30 days
      for course access", 2026-10-16) and the thing to restore if Expires ever
      regains a per-state arm. */
-  const accessIso = accessExpiresAt
+  // The card's own access date when the learner came from a card (2026-11-24); the Expires control's window otherwise.
+  const accessIso = cardCourse?.expiresAt ?? accessExpiresAt
   /**
    * EXPIRY IMPLIES THE LEARNER HAD STARTED (2026-10-20, Jillienne: "when
    * expired, lets show some sort of progress as most users would have at
@@ -945,7 +988,13 @@ export function AtlasHomeAffidavitJourney({
      so the branch could never be taken. `V3_EXPIRED` went with it — the
      expired TREATMENT is unchanged, and it is driven by `expiryTier`
      throughout, not by a progress key. */
-  const progress: { stage: ProgressStage; percent: number } = { stage: rung.stage, percent: rung.percent }
+  /* THE FIGURE: the card's own progress when the learner came from a card
+     (2026-11-24, carried over from the baseline) — the ring, the journey
+     titles and the lesson count all read it — else the STAGE's. The stage
+     still supplies everything else: which rows carry a check, whether the
+     course is complete and whether the certificate is hers. */
+  const shownPercent = cardCourse?.progress != null ? cardCourse.progress : rung.percent
+  const progress: { stage: ProgressStage; percent: number } = { stage: rung.stage, percent: shownPercent }
   /* ⚠ THE LESSON COUNT FOLLOWS THE DEMO'S PROGRESS (2026-10-16, Jillienne:
      "as user progresses through the course progress options, the 23 of 36
      completed should update accordingly").
@@ -962,7 +1011,7 @@ export function AtlasHomeAffidavitJourney({
      total stays the path's — and only where the title already has that
      shape, so a title without it is left exactly as it is. */
   const titledStops: readonly JourneyStop[] = shownStops.map((stop) => {
-    const title = ROW_RENAMES[stop.title] ?? affidavitJourneyTitle(stop.title, rung.percent)
+    const title = ROW_RENAMES[stop.title] ?? affidavitJourneyTitle(stop.title, shownPercent)
     return title === stop.title ? stop : { ...stop, title }
   })
   /* ⚠ TWO LISTS, BECAUSE COMPASS TREATS EXAM PREP AS ITS OWN STEP. Step 1
@@ -1041,6 +1090,12 @@ export function AtlasHomeAffidavitJourney({
   const stackedTiles = (useFeatureFlag('atlas-v3-link-tiles').variant ?? 'stacked') !== 'inline'
   // The Design bar's Quick Links side (2026-10-13) — Left (default) or Right.
   const quickLinksRight = useFeatureFlag('atlas-wip-quick-links-side').variant === 'right'
+  /* THE RAIL OFF HOME TOO (2026-11-19, Eric: "remove the quick links left nav from the home, my courses, certificates, and
+     transcripts pages") — `atlas-pages-quick-links`, the control that already took it off My Courses and Certificates. */
+  const homeRail = useFeatureFlag('atlas-pages-quick-links').variant === 'shown'
+  // Desktop, i.e. not the tablet or phone frame (2026-11-18) — see the row's left padding below.
+  const homeBreakpointVariant = useFeatureFlag('home-breakpoint').variant
+  const homeBreakpointDesktop = !phoneFrame && homeBreakpointVariant !== 'tablet'
   // COMPLETED (Design bar's Progress = Completed 100%, 2026-10-09, Eric): no
   // Course progress card, and Step 1 becomes the Congratulations block.
   // Clicking the Course progress card steps the Design bar's Progress itself
@@ -1185,7 +1240,6 @@ export function AtlasHomeAffidavitJourney({
           : onBegin
   const advanceProgress = () =>
     setStage(ATLAS_AFFIDAVIT_ORDER[(ATLAS_AFFIDAVIT_ORDER.indexOf(stagePick) + 1) % ATLAS_AFFIDAVIT_ORDER.length])
-  const currentTitle = longTitle ? V2_LONG_TITLE : courseTitle
   /* THE COURSE TABS ARE WHITE'S THREE COURSES (2026-10-13, Eric's request:
      "Update the course tabs to the 3 used elsewhere") — the list the Top
      Nav's My Courses dropdown and White's own Home use. The pick rides the
@@ -1194,24 +1248,209 @@ export function AtlasHomeAffidavitJourney({
      course's. Until that day the tabs had their own two: Life & Health and
      an invented "New York Property & Casualty" (Figma 188:1006), picked in
      page state. */
-  const tabs = courses ?? WHITE_COURSES.map((c, i) => (i === 0 ? { id: c.id, title: currentTitle, coverUrl } : c))
+  /* THE COURSE TABS ARE MY COURSES' ACTIVE CARDS (2026-11-12, Eric: "only show the active courses from the My Courses page") —
+     every card not completed, expired or failed. White's three before. */
+  const tabs = courses ?? ACTIVE_MY_COURSES.map((c) => ({ id: c.id, title: c.title, coverUrl: c.imageUrl }))
+  // 32 off the head's top when the tabs show it (2026-11-10, Eric: "remove 32 pixels of padding above the courses tabs").
+  const headTop: CSSProperties | null = showInCardTabs && SHOW_COURSE_TABS && tabs.length > 1 ? { paddingTop: WHITE_HEAD_PAD - 24 } : null // 32 off, then 8 back (same day, Eric) — 16
   // Which course-header layout is up — flipped by clicking the cover.
   const [whiteHead, setWhiteHead] = useState(false)
-  const activeTabId = whiteCourseFor(searchParams.get(WHITE_COURSE_PARAM))
-  const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0]
+  // The picked course is the My Courses card's — `?atlasCourse=`, the same param a card click sets.
+  const activeTab = tabs.find((t) => t.id === searchParams.get(ATLAS_HOME_COURSE_PARAM)) ?? tabs[0]
+  /* A COURSE FROM MY COURSES THAT IS NOT A TAB (2026-11-18, Eric: "when a course has been opened on the home page from the My
+     Courses page that is not one of the top course tabs, make all course tabs switch to their default state") — no tab is
+     picked then. `activeTab` keeps its first-tab fallback for the title and cover, which the card's course outranks anyway. */
+  const homeCourseParam = searchParams.get(ATLAS_HOME_COURSE_PARAM)
+  const pickedTabId = homeCourseParam != null && !tabs.some((t) => t.id === homeCourseParam) ? '' : (activeTab?.id ?? path.id)
   // The demo's course: the one Invited Product Detail sells (2026-10-15,
   // Eric's request), in place of the course data's title.
-  const shownTitle = e2eTitle
-  const shownCover = activeTab?.coverUrl ?? coverUrl
+  // `cardCourse` — the card the learner came from — is read near the top, where the access window needs it (2026-11-24).
+  // A course tab's title too, not only its cover (2026-11-10, Eric: "clicking one of the course tabs, change the course image and
+  // title"); the first tab is the demo's own course, so it keeps the demo's title.
+  // The picked tab's title and cover — the first tab's when none is picked (2026-11-12).
+  // The design bar's long title is the last word when there is no course at all.
+  const shownTitle = cardCourse?.title ?? activeTab?.title ?? e2eTitle ?? (longTitle ? V2_LONG_TITLE : courseTitle)
+  const shownCover = cardCourse?.imageUrl ?? activeTab?.coverUrl ?? coverUrl
+  /* NO DESCRIPTION UNDER THE TITLE (2026-11-24, Jillienne: "keep description hidden, and remove this flag"). For a day
+     (2026-11-23) the course's description sat here through the head row's `meta` slot behind `atlas-course-description`;
+     decided hidden and the flag retired — commit a3990f69 is the last with it. */
   const selectCourse = (id: string) => {
     setParams((prev) => {
       const next = new URLSearchParams(prev)
-      if (id === WHITE_COURSES[0].id) next.delete(WHITE_COURSE_PARAM)
-      else next.set(WHITE_COURSE_PARAM, id)
+      next.delete(WHITE_COURSE_PARAM)
+      next.set(ATLAS_HOME_COURSE_PARAM, id)
       return next
     })
+    /* Each tab opens its course in its card's state — progress and access window set as if picked on the demo bar, exactly as
+       clicking the card on My Courses does (`atlasHomeStateFor`); the bar still moves them freely afterwards (2026-11-12). */
+    const card = ACTIVE_MY_COURSES.find((c) => c.id === id)
+    if (card) {
+      const { progress, expiry } = atlasHomeStateFor(card)
+      setVariant('atlas-v3-progress', progress)
+      setVariant(EXPIRY_FLAG_KEY, expiry)
+    }
     onSelectCourse?.(id)
   }
+
+  /* THE RING CARD, hoisted so the phone can draw it twice (2026-11-04, Eric's
+     request): as it is, and again under it as a list (`listProgress`) —
+     see `ringListCopy` below. One element, so the two cannot disagree. */
+  /* Whether the corner switch is there at all — the phone, the ring card in
+     Figma's version on the white page — and whether a layout other than the
+     two columns is up. */
+  const phoneSwitch = phoneFrame && onWhite && paceCard === 'ring' && RingCard === AtlasPaceRingCardFigma
+  /* ⚠ AT 100% THE TWO COLUMNS TAKE THE LIST'S ROW TOO (2026-11-04, Eric's
+     request): with only Course progress left on the card there is nothing to
+     sit beside the dial, so its full-width row stands in. The tabs keep
+     their own. */
+  const phoneAltLayout = phoneSwitch && (phoneLayout !== 'columns' || completedView)
+  const ringCard = (
+    <RingCard
+      /* Ready 100%: the dial alone — no rule, no Study pace (2026-11-03,
+         Eric's request); a finished course has no plan left to pace.
+         ⚠ AND IN THE EXAM (stage 4, 2026-12-01), for the same reason one
+         stage earlier: the attempt is open, every hour of coursework is
+         behind her, and a weekly goal, a standing sentence and an estimated
+         completion date are all advice about work that is finished. It takes
+         the booked-exam row with it — that row lives inside the Study pace
+         section — which only shows when a reviewer has entered a STATE exam
+         date. */
+      progressOnly={completedView || rung.exam === 'open'}
+      /* The ladder carries the figure for every state now,
+         including 0 — see the note there. The `percent` prop is the
+         persona's and only stands in for a state with no figure. */
+      percent={progress.percent ?? percent}
+      /* ⚠ NO FALLBACK (2026-10-19). It was `: 3` — a week count
+         nothing had computed, printed at the one moment the model
+         has no plan to offer. `undefined` is what the card reads as
+         "no pace fits", and it is the same condition that already
+         empties the hours line and the completion date, so all
+         three now say the same thing instead of two vanishing while
+         the third made a number up. */
+      weeks={paceFit ? Math.max(1, Math.round(paceFit.days / 7)) : undefined}
+      /* The name and the glyph are the SAME choice as the figures
+         above — see `paceStyle`. The demo's card passes neither and
+         keeps the frozen "Average" it has always printed. */
+      paceStyleName={PACE_STYLE_LABELS[paceStyle]}
+      paceIcon={paceIconFor(paceStyle)}
+      /* ⚠ THE BOOKED EXAM, from the same store the prompt writes and
+         counted off the same `today` — 2026-10-20, the third screen's
+         "FLORIDA STATE EXAM / November 16 · 18 days".
+
+         This is the pair the mock could not make agree: the count
+         there read 18 beside a "29 Days" in Step 2 for one date,
+         because the calendar was on the wall clock and this column on
+         the fixture. Both are `daysUntil(examDate, today)` now, so
+         they are the same subtraction or neither renders.
+
+         The LABEL names the state, which is why the card takes it
+         rather than typing it — `state` is `jurisdictionName(path.state)`,
+         so it follows the Course control like every other fact here. */
+      exam={
+        examDate && examDays != null
+          ? {
+              label: state ? `${state} state exam`.toUpperCase() : 'STATE EXAM',
+              value: formatPaceDateLong(examDate),
+              /* The three arms moved into `inDaysNote` on
+                 2026-10-20 so this row and Estimated completion
+                 count in one voice — see the note there. */
+              note: inDaysNote(examDays),
+            }
+          : undefined
+      }
+      noPace={noPace}
+      /* ⚠ THE SAME `paceFit` THE WEEK COUNT READS, which is the
+         whole reason both live on this card: the span and the date
+         it lands on come from one model, so they cannot describe
+         two different plans. The states card's `expected` prop is
+         built from the same place for the same reason — see its
+         note there. */
+      /* ⚠ NO "AT CURRENT PACE" AT 0% (2026-10-16, Jillienne: "at 0%
+         remove this bit"). There is no current pace to be at — the
+         learner has not started, so the date is what the
+         RECOMMENDED plan would reach, not a projection from
+         anything they have done. The note would be claiming a
+         measurement that does not exist yet. The DATE stays: it is
+         the plan's, and the plan is real. */
+      /* ⚠ NO NOTE ON THE RING CARD SINCE 2026-10-19, and it is the
+         one-line row that decides it (Jillienne: "move this to the
+         right of the eyebrow - no need for 2 lines"). The label
+         takes 166 of the column's 272, which leaves room for a
+         date and not for a date plus a qualifier — with the note
+         the value wrapped to "May 24 · At / current pace", which
+         is two lines and an ugly break rather than the one line
+         that was asked for. "At current pace" was already
+         suppressed at 0% (there is no current pace before you
+         start); this drops it at every state, on the ring arm
+         only. The STATES card below still passes it. */
+      expected={
+        paceFit
+          ? {
+              /* The month written out — this figure stands alone
+                 at 19px, where the short form is for dates inside
+                 sentences. See `formatPaceDateLong`. */
+              value: formatPaceDateLong(paceFit.finishIso),
+              /* ⚠ A NOTE HERE AGAIN, AND IT IS A DIFFERENT ONE
+                 (2026-10-20, Jillienne: "add the days underneath
+                 this section too"). The note dropped on 10-19 was
+                 "At current pace" — a qualifier on the date, which
+                 had nowhere to go on a one-line row and was wrong
+                 at 0% anyway, where there is no current pace to be
+                 at. This is a COUNT, it is true at every state,
+                 and the row has a second line for it now.
+                 ⚠ `paceFit.days` — the model's own span, the same
+                 one the week goal is rounded from, so the date and
+                 the count cannot describe two different plans. */
+              note: inDaysNote(paceFit.days),
+            }
+          : undefined
+      }
+      /* THE MODEL'S OWN `minsPerWeek`, not `hoursRemaining / weeks`.
+         The model spreads the work over the nights a learner
+         actually studies; dividing the total myself would answer a
+         different question and disagree with the plan it sits
+         under. Rounded to the hour — the sentence says "about". */
+      hoursPerWeek={paceFit ? Math.max(1, Math.round(paceFit.minsPerWeek / 60)) : undefined}
+      /* So the card knows whether its last rule has anything below
+         it to divide — see `readinessBelow`. */
+      standingMessage={
+        atZeroProgress || !paceFit
+          ? undefined
+          : paceStandingMessage({
+              standing: paceStanding,
+              /* The model's own figure for this pace, so the
+                 sentence and the week goal above it cannot
+                 disagree about the plan. */
+              goalHoursPerWeek: Number.isFinite(paceFit.minsPerWeek) ? paceFit.minsPerWeek / 60 : 0,
+              weeks: Math.max(1, Math.round(paceFit.days / 7)),
+              finishIso: paceFit.finishIso,
+            })
+      }
+      readinessBelow={showReadiness}
+      /* Everything under the dial describes a plan, and there is
+         none once the window has closed — see the card's note. */
+      expired={expiryTier === 'expired'}
+      align={columnAlign}
+      /* ⚠ "HERE" GOES TO COMPASS'S STUDY PLANNER (2026-10-16,
+         Jillienne: "have the 'here' be a link to the study planner
+         of the compass application"). It was `onOpenStop(
+         'study-plan')` — the Atlas journey's own stop, a different
+         page with a similar name. `compassPage` seeds Compass's
+         page on arrival, the same param the lesson's exit uses. */
+      onCustomize={() =>
+        setParams(
+          (prev) => {
+            const next = new URLSearchParams(prev)
+            next.set('section', 'compass')
+            next.set('compassPage', 'study-planner')
+            next.delete('coursePage')
+            return next
+          },
+          { replace: true },
+        )
+      }
+    />
+  )
 
   /*
    * WHICH AFFIDAVIT IS ON SCREEN — built in one place because it is drawn
@@ -1287,7 +1526,15 @@ export function AtlasHomeAffidavitJourney({
   return (
     // 40 between Quick Links and the course card on White, 8 more than WIP's
     // 32 (2026-10-14, Eric's request) — White's card has no padding of its own.
-    <div style={onWhite ? WHITE_PAGE : PAGE}>
+    /* The rail grew 46 for its longer labels (QUICK_LINKS_W, 2026-11-18, Eric). This row is centred, so 46 more on its
+       left keeps Quick Links on the x it shares with My Courses, Certificates and the account pages, instead of
+       the whole row sliding 23 left. Desktop only — the tablet and phone frames lay Home out themselves. */
+    <div
+      style={{
+        ...(onWhite ? WHITE_PAGE : PAGE),
+        ...(!quickLinksRight && homeBreakpointDesktop ? { paddingLeft: QUICK_LINKS_W - QUICK_LINKS_W_BEFORE } : null),
+      }}
+    >
       {/* ── The course card ── */}
       {/* NO COURSE TABS on V3 (2026-10-08, Eric's request: "remove from v3"),
           so the card takes its full 48 on top. The tabs' data stays — the
@@ -1330,8 +1577,14 @@ export function AtlasHomeAffidavitJourney({
             header. revert that and move the expiration line back where it
             was"). The line is under the title, where it has always been;
             only the ground changed. */}
+        {/* THE COURSE BOXES — above the card (2026-11-10, Eric): the tabs' courses and pick as outlined boxes after a "Courses:"
+            label centred on them, in the tab strip's eyebrow. All on ONE line: the picked course always its whole title, in
+            SemiBold with a Regular angle-down after it; the others cut to an ellipsis as far as the line needs (same day, Eric —
+            after an hour with the picked course left out). */}
+        {SHOW_COURSE_BOXES && tabs.length > 1 ? (
+          <CourseBoxes courses={tabs} pickedId={pickedTabId} onPick={selectCourse} />
+        ) : null}
         <div
-          ref={onWhite ? setHeadEl : undefined}
           style={
             onWhite
               ? expiryTier === 'expired'
@@ -1343,14 +1596,17 @@ export function AtlasHomeAffidavitJourney({
                      card in another state. `--color-atlas-tan-100` is what
                      the left column is drawn on, so the expired card and the
                      dial beside it are now one material. */
-                  { ...WHITE_COURSE_HEAD, background: 'var(--color-atlas-tan-100)' }
-                : WHITE_COURSE_HEAD
+                  { ...WHITE_COURSE_HEAD, ...headTop, background: 'var(--color-atlas-tan-100)' }
+                : { ...WHITE_COURSE_HEAD, ...headTop }
               : { display: 'contents' }
           }
         >
-        {/* No tabs on White (2026-10-14, Eric's request). */}
-        {SHOW_COURSE_TABS && !onWhite && tabs.length > 1 ? (
-          <AtlasCourseTabs courses={tabs} activeId={activeTab?.id ?? path.id} onSelect={selectCourse} onAllCourses={onAllCourses ?? (() => go('courses'))} />
+        {/* The tabs back on White's head (2026-11-10, Eric: "load the tabs in the course card top"; off since 2026-10-14). */}
+        {showInCardTabs && SHOW_COURSE_TABS && tabs.length > 1 ? (
+          // 8 less under the tabs than the head's 24 gap (2026-11-10, Eric) — on White, where the head is a column.
+          <div style={onWhite ? { marginBottom: -8 } : { display: 'contents' }}>
+            <AtlasCourseTabs courses={tabs} activeId={pickedTabId} onSelect={selectCourse} onAllCourses={onAllCourses ?? (() => go('courses'))} keepActiveOpen />
+          </div>
         ) : null}
         {/* 32, the row below's gap (2026-10-13, Eric's request), so the title
             block starts on the vertical rule under it; it was 40. */}
@@ -1378,6 +1634,8 @@ export function AtlasHomeAffidavitJourney({
         ) : (
         <AtlasCourseHeadRow
           onWhite={onWhite}
+          // 8 off the cover's 12 (2026-11-10, Eric) — the cover alone; the panel round it keeps its own.
+          coverRadius={4}
           cover={shownCover ?? undefined}
           title={shownTitle}
           meta={courseMeta}
@@ -1385,9 +1643,28 @@ export function AtlasHomeAffidavitJourney({
              to sit in the meta row beside the access date, which left that row
              carrying a countdown and a celebration at once; the eyebrow is the
              card's status line, and a finished course is a status. */
-          eyebrow={completedView ? 'Congrats! You have completed this course.' : courseEyebrow}
+          /* AN EDIT LINK AT THE LINE'S RIGHT ON THE PHONE, when more than one course is active (2026-11-25, Jillienne: "if
+             there are multiple courses active, have an edit link. User will click this and it will take them to the my
+             courses page to select a different course to become active"). My Courses is where a card makes its course the
+             active one, so the link goes there. The Active Courses strip above keeps its chips; this is the phone's
+             second door to the same choice. A real link to `?section=courses` with the rest of the query kept, because
+             `go` is switched off with the other in-page links (`LINKS_OFF`) and a dead Edit is the one thing it must not be. */
+          eyebrow={
+            completedView ? (
+              'Congrats! You have completed this course.'
+            ) : phoneFrame && tabs.length > 1 ? (
+              <span style={EYEBROW_WITH_EDIT}>
+                {courseEyebrow}
+                <Link to={{ search: `?${withSection(searchParams, 'courses')}` }} style={EYEBROW_EDIT}>
+                  Edit
+                </Link>
+              </span>
+            ) : (
+              courseEyebrow
+            )
+          }
           beginLabel={beginLabel}
-          onCover={() => setWhiteHead(true)}
+          // No layout swap on a cover click any more (2026-11-03, Eric's request).
           showOverview={LINKS_OFF || Boolean(onOverview)}
           onOverview={LINKS_OFF && !overviewOpensCompass ? NO_LINK : onOverview}
           onBegin={onBeginCta}
@@ -1396,7 +1673,8 @@ export function AtlasHomeAffidavitJourney({
              the tier for the treatment: outlined in the tier's own colour while
              access lasts, primary and alone once it has gone. Still wired to
              nothing, deliberately: what extending DOES is undecided. */
-          onPurchaseExtension={expiryTier === 'normal' ? undefined : NO_LINK}
+          // Never at Ready 100% — a finished course has nothing left to extend for (2026-11-03, Eric's request).
+          onPurchaseExtension={expiryTier === 'normal' || completedView ? undefined : NO_LINK}
           /* ⚠ BOTH, AT 100%. Review Course reopens the material; this opens the
              thing they finished it for. */
           /* ⚠ `certificateAvailable`, NOT `completedView` — THE SPLIT THIS
@@ -1441,14 +1719,31 @@ export function AtlasHomeAffidavitJourney({
                 off than the one inside the card. The STATES arm keeps it:
                 its two cards have no rule between them to measure from. */}
             <div
-              style={
-                onWhite
+              /* The phone's other two layouts (see `phoneLayout`) take the
+                 list copy's class, which the two-column rules skip and the
+                 list and tab rules in home-breakpoints/mobile.css target. */
+              className={phoneAltLayout ? 'cre-atlas-pace-list-copy' : undefined}
+              data-tab={phoneAltLayout && phoneLayout === 'tabs' ? phoneTab : undefined}
+              data-layout={phoneAltLayout && phoneLayout === 'stack' ? 'stack' : undefined}
+              style={{
+                ...(onWhite
                   ? paceCard === 'ring'
-                    ? { ...WHITE_PROGRESS_PANEL, gap: 0 }
+                    ? { ...WHITE_PROGRESS_PANEL, gap: 0, ...(RingCard === AtlasPaceRingCardFigma ? { paddingLeft: 32, paddingRight: 32, paddingBottom: 40 } : null) }
                     : WHITE_PROGRESS_PANEL
-                  : { display: 'contents' }
-              }
+                  : { display: 'contents' }),
+                ...(phoneSwitch ? { position: 'relative' as const } : null),
+                ...(phoneAltLayout && phoneLayout === 'tabs' ? { marginTop: PACE_TAB_H, borderTopLeftRadius: 0, borderTopRightRadius: 0, border: `1px solid ${PACE_TAB_STROKE}` } : null),
+              }}
             >
+            {phoneAltLayout && phoneLayout === 'tabs' ? <PacePhoneTabs active={phoneTab} onSelect={setPhoneTab} /> : null}
+            {phoneSwitch ? (
+              <button
+                type="button"
+                aria-label={`Progress layout: ${phoneLayout}. Switch layout`}
+                onClick={() => setPhoneLayout((l) => (l === 'columns' ? 'list' : l === 'list' ? 'tabs' : l === 'tabs' ? 'stack' : 'columns'))}
+                style={PACE_LAYOUT_SWITCH}
+              />
+            ) : null}
             {/* ⚠ THE RING SURVIVES 100% (2026-10-16, Jillienne: "100% still
                 needs to show the course progress section because they might
                 not always be 100% complete, but still ready"). Completion and
@@ -1467,154 +1762,7 @@ export function AtlasHomeAffidavitJourney({
                  hardcoded week count is how those two start describing
                  different plans. `HybridHomeV1` pins its 3 deliberately and
                  records the derivation it dropped — this one keeps it. */
-              <AtlasPaceRingCard
-                /* The ladder carries the figure for every stage, including
-                   0 — see the note there. The `percent` prop is the
-                   persona's and is no longer read. */
-                percent={progress.percent}
-                /* ⚠ IN THE EXAM, THERE IS NOTHING LEFT TO PACE (stage 4).
-                   The attempt is open: every hour of coursework is behind
-                   her, and a weekly goal, a standing sentence and an
-                   estimated completion date are all advice about work that
-                   is finished. `progressOnly` is the card's own word for
-                   "draw the dial and stop" — it was built for the dev
-                   handoff, and this is the first state that needs it.
-
-                   ⚠ IT TAKES THE BOOKED-EXAM ROW WITH IT, which lives inside
-                   the Study pace section. That row only renders when a
-                   reviewer has entered a STATE exam date, and it is named in
-                   the handoff as the one knock-on of this state. */
-                progressOnly={rung.exam === 'open'}
-                /* ⚠ NO FALLBACK (2026-10-19). It was `: 3` — a week count
-                   nothing had computed, printed at the one moment the model
-                   has no plan to offer. `undefined` is what the card reads as
-                   "no pace fits", and it is the same condition that already
-                   empties the hours line and the completion date, so all
-                   three now say the same thing instead of two vanishing while
-                   the third made a number up. */
-                weeks={paceFit ? Math.max(1, Math.round(paceFit.days / 7)) : undefined}
-                /* The name and the glyph are the SAME choice as the figures
-                   above — see `paceStyle`. The demo's card passes neither and
-                   keeps the frozen "Average" it has always printed. */
-                paceStyleName={PACE_STYLE_LABELS[paceStyle]}
-                paceIcon={paceIconFor(paceStyle)}
-                /* ⚠ THE BOOKED EXAM, from the same store the prompt writes and
-                   counted off the same `today` — 2026-10-20, the third screen's
-                   "FLORIDA STATE EXAM / November 16 · 18 days".
-
-                   This is the pair the mock could not make agree: the count
-                   there read 18 beside a "29 Days" in Step 2 for one date,
-                   because the calendar was on the wall clock and this column on
-                   the fixture. Both are `daysUntil(examDate, today)` now, so
-                   they are the same subtraction or neither renders.
-
-                   The LABEL names the state, which is why the card takes it
-                   rather than typing it — `state` is `jurisdictionName(path.state)`,
-                   so it follows the Course control like every other fact here. */
-                exam={
-                  examDate && examDays != null
-                    ? {
-                        label: state ? `${state} state exam`.toUpperCase() : 'STATE EXAM',
-                        value: formatPaceDateLong(examDate),
-                        /* The three arms moved into `inDaysNote` on
-                           2026-10-20 so this row and Estimated completion
-                           count in one voice — see the note there. */
-                        note: inDaysNote(examDays),
-                      }
-                    : undefined
-                }
-                noPace={noPace}
-                /* ⚠ THE SAME `paceFit` THE WEEK COUNT READS, which is the
-                   whole reason both live on this card: the span and the date
-                   it lands on come from one model, so they cannot describe
-                   two different plans. The states card's `expected` prop is
-                   built from the same place for the same reason — see its
-                   note there. */
-                /* ⚠ NO "AT CURRENT PACE" AT 0% (2026-10-16, Jillienne: "at 0%
-                   remove this bit"). There is no current pace to be at — the
-                   learner has not started, so the date is what the
-                   RECOMMENDED plan would reach, not a projection from
-                   anything they have done. The note would be claiming a
-                   measurement that does not exist yet. The DATE stays: it is
-                   the plan's, and the plan is real. */
-                /* ⚠ NO NOTE ON THE RING CARD SINCE 2026-10-19, and it is the
-                   one-line row that decides it (Jillienne: "move this to the
-                   right of the eyebrow - no need for 2 lines"). The label
-                   takes 166 of the column's 272, which leaves room for a
-                   date and not for a date plus a qualifier — with the note
-                   the value wrapped to "May 24 · At / current pace", which
-                   is two lines and an ugly break rather than the one line
-                   that was asked for. "At current pace" was already
-                   suppressed at 0% (there is no current pace before you
-                   start); this drops it at every state, on the ring arm
-                   only. The STATES card below still passes it. */
-                expected={
-                  paceFit
-                    ? {
-                        /* The month written out — this figure stands alone
-                           at 19px, where the short form is for dates inside
-                           sentences. See `formatPaceDateLong`. */
-                        value: formatPaceDateLong(paceFit.finishIso),
-                        /* ⚠ A NOTE HERE AGAIN, AND IT IS A DIFFERENT ONE
-                           (2026-10-20, Jillienne: "add the days underneath
-                           this section too"). The note dropped on 10-19 was
-                           "At current pace" — a qualifier on the date, which
-                           had nowhere to go on a one-line row and was wrong
-                           at 0% anyway, where there is no current pace to be
-                           at. This is a COUNT, it is true at every state,
-                           and the row has a second line for it now.
-                           ⚠ `paceFit.days` — the model's own span, the same
-                           one the week goal is rounded from, so the date and
-                           the count cannot describe two different plans. */
-                        note: inDaysNote(paceFit.days),
-                      }
-                    : undefined
-                }
-                /* THE MODEL'S OWN `minsPerWeek`, not `hoursRemaining / weeks`.
-                   The model spreads the work over the nights a learner
-                   actually studies; dividing the total myself would answer a
-                   different question and disagree with the plan it sits
-                   under. Rounded to the hour — the sentence says "about". */
-                hoursPerWeek={paceFit ? Math.max(1, Math.round(paceFit.minsPerWeek / 60)) : undefined}
-                /* So the card knows whether its last rule has anything below
-                   it to divide — see `readinessBelow`. */
-                standingMessage={
-                  atZeroProgress || !paceFit
-                    ? undefined
-                    : paceStandingMessage({
-                        standing: paceStanding,
-                        /* The model's own figure for this pace, so the
-                           sentence and the week goal above it cannot
-                           disagree about the plan. */
-                        goalHoursPerWeek: Number.isFinite(paceFit.minsPerWeek) ? paceFit.minsPerWeek / 60 : 0,
-                        weeks: Math.max(1, Math.round(paceFit.days / 7)),
-                        finishIso: paceFit.finishIso,
-                      })
-                }
-                readinessBelow={showReadiness}
-                /* Everything under the dial describes a plan, and there is
-                   none once the window has closed — see the card's note. */
-                expired={expiryTier === 'expired'}
-                align={columnAlign}
-                /* ⚠ "HERE" GOES TO COMPASS'S STUDY PLANNER (2026-10-16,
-                   Jillienne: "have the 'here' be a link to the study planner
-                   of the compass application"). It was `onOpenStop(
-                   'study-plan')` — the Atlas journey's own stop, a different
-                   page with a similar name. `compassPage` seeds Compass's
-                   page on arrival, the same param the lesson's exit uses. */
-                onCustomize={() =>
-                  setParams(
-                    (prev) => {
-                      const next = new URLSearchParams(prev)
-                      next.set('section', 'compass')
-                      next.set('compassPage', 'study-planner')
-                      next.delete('coursePage')
-                      return next
-                    },
-                    { replace: true },
-                  )
-                }
-              />
+              phoneAltLayout && phoneLayout !== 'stack' ? cloneElement(ringCard, { listProgress: true, listPace: phoneLayout === 'list' }) : ringCard
             ) : completedView ? null : (
             <AtlasCourseProgressStates
               bare={onWhite}
@@ -1657,7 +1805,7 @@ export function AtlasHomeAffidavitJourney({
             {/* Not on Eric/Atlas White (2026-10-14, Eric's request: "remove");
                 WIP keeps it. */}
             {onWhite ? null : (
-              <AtlasExamDateCard key={refreshKey} stateName={state} style={{ ...RAIL_CARD_BORDER, borderRadius: 20 }} hideIntroCopy />
+              <AtlasExamDateCard key={refreshKey} stateName={state} style={{ ...RAIL_CARD_BORDER, borderRadius: 'var(--atlas-card-radius, 20px)' }} hideIntroCopy />
             )}
             {/* The READINESS card, under the module (Figma 254:8012, 2026-10-08). */}
             {/* On the Completed view it opens on Proficient (2026-10-09, Eric). */}
@@ -1797,7 +1945,7 @@ export function AtlasHomeAffidavitJourney({
                   {/* Not on White (2026-10-14, Eric's request). */}
                   {onWhite ? null : ' · Study Journey'}
                 </p>
-                <p style={STEP_TITLE}>Congratulations!</p>
+                <p className="cre-atlas-step-title" style={STEP_TITLE}>Congratulations!</p>
                 <p style={{ ...BODY_TEXT, margin: 0, fontSize: 13, lineHeight: '18px', color: 'var(--color-text-secondary)' }}>
                   You’ve completed your course and passed your course exams.{' '}
                   <span style={{ fontWeight: 600 }}>Time to get ready for your state exam!</span>
@@ -1814,7 +1962,7 @@ export function AtlasHomeAffidavitJourney({
                   {/* Not on White (2026-10-14, Eric's request). */}
                   {onWhite ? null : ' · Study Journey'}
                 </p>
-                <p style={STEP_TITLE}>Complete Coursework</p>
+                <p className="cre-atlas-step-title" style={STEP_TITLE}>Complete Coursework</p>
               </div>
               <ol style={{ listStyle: 'none', margin: 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {journeyStops.map((stop, i) => (
@@ -1976,7 +2124,8 @@ export function AtlasHomeAffidavitJourney({
       {/* 234, not 230 (2026-10-14, Eric's request): at 230 "Applying for a
           License" wrapped when hover took it to Medium — it needs 134.6 of the
           row, and 230 left 133. */}
-      <div style={{ width: 234, flex: 'none', display: 'flex', flexDirection: 'column', gap: 24, order: quickLinksRight ? undefined : -1 }}>
+      {homeRail ? (
+      <div style={{ width: QUICK_LINKS_W /* 280 since 2026-11-18, was 234 */, flex: 'none', display: 'flex', flexDirection: 'column', gap: 24, order: quickLinksRight ? undefined : -1 }}>
         {/* THE EXAM-DATE CARD — Figma component 224:4118, all four states and
             a working calendar (2026-10-07, Eric's request). FIRST in the rail,
             above Quick Links, since 2026-10-13 (Eric's request). */}
@@ -1998,18 +2147,22 @@ export function AtlasHomeAffidavitJourney({
           onOpenRequirements={onOpenRequirements}
           // Outlined in Secondary 100 darkened 5% (2026-10-13, Eric's request;
           // 15% was tried and reverted); the exam-date card keeps Primary 200.
-          // On White, as tall as the course-head panel beside it (2026-10-14,
-          // Eric's request).
+          // Its content's height now (2026-11-10, Eric: "fit the quick links box to its content") — on White it was as tall
+          // as the course-head panel beside it since 2026-10-14.
           style={{
             ...RAIL_CARD_BORDER,
             border: '1px solid color-mix(in srgb, var(--color-atlas-slate-100) 95%, black)',
-            ...(onWhite && headH ? { height: headH } : null),
+            // 8 more under the last link than the card's 24 (2026-11-10, Eric).
+            paddingBottom: 32,
             // …and its 20 corners (same day).
-            ...(onWhite ? { borderRadius: 20 } : null),
+            ...(onWhite ? { borderRadius: 'var(--atlas-card-radius, 20px)' } : null),
+            // 5.5 left, so its edge is the other pages' (2026-11-12, Eric: "keep it positioned horizontally in the same place").
+            marginLeft: -5.5,
           }}
         />
 
       </div>
+      ) : null}
       {/* THE AFFIDAVIT, over Home — stage 5's, and only stage 5's. The
           pre-exam one belongs to the cover page, which is a different
           surface; `stagedAffidavit` above decides between them.
@@ -2162,13 +2315,22 @@ function JourneyRow({
           the exam cover page. A row that is already blue, already underlines
           on hover and does nothing when clicked is the worst of both. With
           no `onOpen` — every other row, every other stage — this is the span
-          it has always been. */}
+          it has always been. `cre-atlas-journey-label` rides on both, so the
+          phone's own type scale reaches the button too. */}
       {current && onOpen && !expired ? (
-        <button type="button" className="cre-atlas-journey-link" onClick={onOpen} style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON }}>
+        <button
+          type="button"
+          className="cre-atlas-journey-label cre-atlas-journey-link"
+          onClick={onOpen}
+          style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON }}
+        >
           {stop.title}
         </button>
       ) : (
-        <span className={current && !expired ? 'cre-atlas-journey-link' : undefined} style={TITLE_TEXT(current, expired)}>
+        <span
+          className={current && !expired ? 'cre-atlas-journey-label cre-atlas-journey-link' : 'cre-atlas-journey-label'}
+          style={TITLE_TEXT(current, expired)}
+        >
           {stop.title}
         </span>
       )}
@@ -2204,6 +2366,14 @@ const TITLE_TEXT = (current: boolean, expired: boolean): CSSProperties => ({
   fontSize: 13,
   lineHeight: '18px',
   paddingTop: current ? 5 : 0,
+  /* ⚠ THE ROW GROWS WITH ITS LABEL (2026-11-05, Eric's request). The space
+     under the text is padding rather than whatever the row's minHeight
+     leaves over, so a label that wraps to two lines (the current row's "…
+     (0 of 36 completed)" at the phone's 16px) keeps the same gap to the next
+     row as a one-line label, and the spine, which stretches with the row,
+     grows with it. On one line the padding lands exactly on the minHeight,
+     so nothing moves. */
+  paddingBottom: 18,
   fontWeight: current && !expired ? 600 : 400,
   ...(current && !expired ? null : { color: 'var(--color-text-secondary)' }),
 })
@@ -2601,10 +2771,13 @@ function StopLink({ label, onOpen }: { label: string; onOpen?: () => void }) {
       <span aria-hidden style={EXAM_MARK_COL}>
         <span style={MARK_CURRENT} />
       </span>
+      {/* NO SHEET FOR NOW (2026-11-18, Eric: "keep their previous styling, just remove the link to the sheet, they will link to
+          something at some point") — Exam Information under Step 2, Applying for a License under Step 3. Still the link's
+          button, colour and hover; the click does nothing. Set STOP_LINKS_LIVE true to open their sheets again. */}
       <button
         type="button"
         className="cre-atlas-journey-link"
-        onClick={onOpen}
+        onClick={STOP_LINKS_LIVE ? onOpen : () => {}}
         disabled={!onOpen}
         style={EXAM_INFO_LINK}
       >
@@ -2613,6 +2786,8 @@ function StopLink({ label, onOpen }: { label: string; onOpen?: () => void }) {
     </span>
   )
 }
+/** The journey's stop links (Exam Information, Applying for a License) opening their sheets — off since 2026-11-18 (Eric). */
+const STOP_LINKS_LIVE = false
 
 function Step({
   number,
@@ -2637,7 +2812,7 @@ function Step({
     <section aria-label={title} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
         <p style={STEP_EYEBROW}>Step {number}</p>
-        <p style={STEP_TITLE}>{title}</p>
+        <p className="cre-atlas-step-title" style={STEP_TITLE}>{title}</p>
       </div>
       {/* ⚠ A `div` ONLY WHERE BLOCK CONTENT CAN LAND — 2026-10-20, narrowed the
           same day it was widened.
@@ -2804,7 +2979,7 @@ const EXAM_CARD: CSSProperties = {
   gap: 16,
   boxSizing: 'border-box',
   padding: '12px 16px',
-  borderRadius: 12,
+  borderRadius: 'var(--atlas-card-radius, 12px)',
   background: 'var(--color-primary-100)',
   marginBottom: 6,
 }
@@ -2943,7 +3118,7 @@ const CARD: CSSProperties = {
   paddingBottom: 40,
   paddingLeft: 40,
   boxSizing: 'border-box',
-  borderRadius: 20, // the inner cards' 20 (2026-10-13, Eric's request); it was 14
+  borderRadius: 'var(--atlas-card-radius, 20px)', // the inner cards' 20 (2026-10-13, Eric's request); it was 14
   background: 'var(--color-compass-course-card)',
   // No outer stroke (2026-10-02, the designer's request); the Compass MEDIUM
   // shadow lifts it instead (the small one was tried the same day).
@@ -3087,7 +3262,7 @@ const WHITE_PROGRESS_PANEL: CSSProperties = {
   // column is where the content ends up widest.
   padding: '8px 24px',
   boxSizing: 'border-box',
-  borderRadius: 20,
+  borderRadius: 'var(--atlas-card-radius, 20px)',
   // No stroke, a Secondary 100 fill (2026-10-15, Eric's request; it had
   // Quick Links' border).
   background: 'var(--color-atlas-tan-100)',
@@ -3109,13 +3284,19 @@ const WHITE_COURSE_HEAD: CSSProperties = {
   // The tab bar's rule — and the active tab, which shares it — in Primary 200,
   // so they show on the panel's Primary 100 (same day).
   ['--color-atlas-outlined-card' as string]: 'var(--color-primary-200)',
+  // The active course tab at half the rule's Primary 200 (2026-11-10, Eric: "reduce the active tab fill color by 50%").
+  ['--atlas-course-tab-active' as string]: 'color-mix(in srgb, var(--color-primary-200) 50%, transparent)',
   // 40 all round (2026-10-14, Eric's requests: 32, then 24, then 32 with the
   // top trimmed to 24, then 16, back to 32 once the tabs were hidden, 48, 40).
-  padding: WHITE_HEAD_PAD,
+  // Longhands, so the top can be trimmed when the tabs show (2026-11-10) — React drops a longhand mixed with `padding`.
+  paddingTop: WHITE_HEAD_PAD,
+  paddingRight: WHITE_HEAD_PAD,
+  paddingBottom: WHITE_HEAD_PAD,
+  paddingLeft: WHITE_HEAD_PAD,
   // 8 more below it, before the Progress row (2026-10-14, Eric's requests:
   // 8, then 8 more; 8 less on 2026-10-15).
   marginBottom: 8,
-  borderRadius: 20,
+  borderRadius: 'var(--atlas-card-radius, 20px)',
   background: 'var(--color-primary-100)',
 }
 
@@ -3541,4 +3722,280 @@ const EXAM_CAL_PANEL: CSSProperties = {
   padding: 12,
   borderRadius: 12,
   background: 'var(--color-surface-card)',
+}
+
+/* ─── The phone's tabbed progress panel (2026-11-04, Eric's request) ─── */
+
+type PacePhoneTab = 'progress' | 'pace' | 'completion'
+
+/* One line each (2026-11-04, Eric: 10px with normal tracking, the largest
+   size at which all three fit across the 370 panel). They were two lines at
+   the eyebrow's 11 and 0.16em. */
+const PACE_PHONE_TABS: readonly { id: PacePhoneTab; label: string }[] = [
+  { id: 'progress', label: 'Course progress' },
+  { id: 'pace', label: 'Study pace' },
+  { id: 'completion', label: 'Estimated completion' },
+]
+
+/** The tab strip's height — the panel drops by it, and the strip sits in the
+ *  space above, its bottom on the panel's top edge. */
+const PACE_TAB_H = 32
+/** Each tab's side padding — as much as the 11px titles leave on a 402 phone. */
+const PACE_TAB_PAD_X = 10
+/** The tabs' and the panel's outline — Neutral 100, a step lighter than the
+ *  subtle border's 200 and not the panel's Tan 100 fill, so it shows. The
+ *  inactive tabs take it as their fill. */
+const PACE_TAB_STROKE = 'var(--color-neutral-100)'
+
+/** The headers as tabs over the panel's top edge, each on two lines. The
+ *  active one takes the panel's fill and joins it; the others are an outline
+ *  on three sides. The titles keep the eyebrow's colour either way. */
+function PacePhoneTabs({ active, onSelect }: { active: PacePhoneTab; onSelect: (t: PacePhoneTab) => void }) {
+  return (
+    /* One pixel taller than the tabs and one left, so the active tab's
+       outline meets the panel's own and its fill covers the panel's top
+       stroke where they join; the inactive tabs stand on that stroke. */
+    <div role="tablist" aria-label="Course progress panel" style={{ position: 'absolute', left: -1, right: -1, bottom: '100%', display: 'flex', alignItems: 'flex-start', gap: 4, height: PACE_TAB_H + 1, zIndex: 1 }}>
+      {PACE_PHONE_TABS.map((t) => {
+        const on = t.id === active
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onSelect(t.id)}
+            style={{
+              ...ATLAS_SECTION_EYEBROW,
+              alignSelf: 'auto',
+              display: 'block',
+              // Across the panel's whole width, each by its title's length.
+              flex: '1 1 auto',
+              boxSizing: 'border-box',
+              height: on ? PACE_TAB_H + 1 : PACE_TAB_H,
+              /* The title 1 lower, so 1 less under it (same day): the
+                 centred line's box starts 1 further down on both arms — the
+                 active tab's extra pixel is the one that covers the join. */
+              padding: on ? `1px ${PACE_TAB_PAD_X}px 0` : `2px ${PACE_TAB_PAD_X}px 0`,
+              textAlign: 'center',
+              // 11, with the sides cut to fit all three on one line (same day).
+              fontSize: 11,
+              letterSpacing: 'normal',
+              whiteSpace: 'nowrap',
+              cursor: on ? 'default' : 'pointer',
+              borderRadius: '12px 12px 0 0',
+              /* SWAPPED (2026-11-04, Eric's request): the ACTIVE tab has the
+                 stroke and the panel's fill, joined to the panel's outline;
+                 the inactive ones are a fill with no stroke. */
+              border: on ? `1px solid ${PACE_TAB_STROKE}` : 'none',
+              borderBottom: 'none',
+              /* FLIPPED the same day: the active tab the darker Neutral 100,
+                 the inactive ones the panel's lighter Tan 100 — and the
+                 active title a weight up. */
+              background: on ? PACE_TAB_STROKE : 'var(--color-atlas-tan-100)',
+              // The active title another weight up — 600 (same day).
+              fontWeight: on ? 600 : 400,
+            }}
+          >
+            {t.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** The bottom-left corner of the progress panel — an unmarked click target
+ *  that cycles its three phone layouts, like the course head's cover. */
+const PACE_LAYOUT_SWITCH: CSSProperties = {
+  position: 'absolute',
+  left: 0,
+  bottom: 0,
+  width: 40,
+  height: 40,
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  zIndex: 1,
+}
+
+/* The course boxes over the course card (2026-11-10, Eric): outlined, 8 apart, wrapping when the titles need two rows; 8 above
+   the card's head (see COURSE_BOXES). (The picked course had a box too, SemiBold with a Regular angle-down, until the same day.) */
+// 8 to the card: the section's 24 gap, less 16 (same day, Eric: 40 — the gap plus a 16 margin — then 16, then 8).
+const COURSE_BOXES: CSSProperties = { display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8, minWidth: 0, marginBottom: -16 }
+// The tab strip's "Courses:" eyebrow (AtlasCourseTabs' LABEL), 4 clear of the first box — the row's 8 gap less 4 (same day,
+// Eric: 12, then 8 less).
+const COURSE_BOXES_LABEL: CSSProperties = {
+  flex: 'none',
+  marginRight: -4,
+  fontFamily: 'var(--font-body)',
+  fontSize: 11,
+  lineHeight: '16.5px',
+  letterSpacing: '0.16em',
+  textTransform: 'uppercase',
+  color: 'var(--color-compass-page-eyebrow)',
+}
+const COURSE_BOX: CSSProperties = {
+  // The others give way: shrinkable down to an ellipsis, so the row stays one line.
+  flex: '0 1 auto',
+  minWidth: 0,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  paddingTop: 8,
+  paddingRight: 14,
+  paddingBottom: 8,
+  paddingLeft: 14,
+  borderStyle: 'solid',
+  borderWidth: 1,
+  borderColor: 'var(--color-secondary-200)', // (same day, Eric; Primary 200, then Secondary 100, then 200)
+  borderRadius: 8,
+  background: 'transparent',
+  fontFamily: 'var(--font-body)',
+  fontSize: 13,
+  lineHeight: '18px',
+  fontWeight: 400,
+  color: 'var(--color-text-primary)',
+  textAlign: 'left',
+  cursor: 'pointer',
+}
+/** The current query with `section` re-pointed and no `coursePage` — what `go` would set, as an href. */
+function withSection(params: URLSearchParams, section: string): string {
+  const next = new URLSearchParams(params)
+  next.set('section', section)
+  next.delete('coursePage')
+  return next.toString()
+}
+/* The eyebrow with its Edit link at the right (2026-11-25): the label and the link on one line, the link in the Atlas text
+   link's clothes — the course card's "Details →" — in sentence case against the eyebrow's capitals. */
+const EYEBROW_WITH_EDIT: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }
+const EYEBROW_EDIT: CSSProperties = {
+  margin: 0,
+  padding: 0,
+  textDecoration: 'none',
+  fontFamily: 'var(--font-body)',
+  fontSize: 11,
+  lineHeight: '16.5px',
+  fontWeight: 700,
+  letterSpacing: 0,
+  textTransform: 'none',
+  color: 'var(--color-primary-500)',
+}
+// The picked course never shrinks — its whole title, SemiBold, its angle-down 8 after it.
+const COURSE_BOX_PICKED: CSSProperties = { ...COURSE_BOX, flex: 'none', fontWeight: 600, background: 'var(--color-secondary-100)' }
+const COURSE_BOX_TITLE: CSSProperties = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+const COURSE_BOX_ICON: CSSProperties = { flex: 'none', width: 12, height: 12 }
+
+/**
+ * THE COURSE BOXES, SLIDING (2026-11-10, Eric: "instead of an instant transition make the course buttons use a horizontal slide
+ * effect with some ease in and out"). A flex box cannot animate between its natural width and a shrunk one, so each box is
+ * given a measured `max-width` and that transitions. Natural widths come from an invisible copy of the row with nothing cut;
+ * the room left after the label is shared by water-filling — the OPEN box (the hovered one, else the picked one) at its whole
+ * title, the others at most an even share of what remains, the narrow ones keeping their natural width.
+ */
+function CourseBoxes({ courses, pickedId, onPick }: { courses: AtlasCourseTab[]; pickedId: string; onPick: (id: string) => void }) {
+  const [hovered, setHovered] = useState<string | null>(null)
+  const rowRef = useRef<HTMLElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
+  const ghostRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const [natural, setNatural] = useState<number[]>([])
+  const [room, setRoom] = useState(0)
+  useLayoutEffect(() => {
+    const row = rowRef.current
+    if (!row) return
+    const measure = () => {
+      const label = labelRef.current?.getBoundingClientRect().width ?? 0
+      // The row's gaps: one after the label (less its −4) and one between each box.
+      setRoom(row.clientWidth - label - 4 - COURSE_BOXES_GAP * (courses.length - 1))
+      const next = courses.map((_, i) => Math.ceil(ghostRefs.current[i]?.getBoundingClientRect().width ?? 0))
+      setNatural((prev) => (prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next))
+    }
+    measure()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    ro?.observe(row)
+    return () => ro?.disconnect()
+  }, [courses, pickedId])
+  const open = courses.findIndex((c) => c.id === (hovered ?? pickedId))
+  const caps = natural.length === courses.length && room > 0 ? fillRow(natural, room, open) : []
+  return (
+    <nav ref={rowRef} aria-label="Your courses" style={{ ...COURSE_BOXES, position: 'relative' }}>
+      <span ref={labelRef} style={COURSE_BOXES_LABEL}>Active Courses:</span>{/* "Active Courses:" (2026-11-12, Eric; "Courses:" before) — the tabs are My Courses' active cards. */}
+      {courses.map((t, i) => {
+        const picked = t.id === pickedId
+        return (
+          <button
+            key={t.id}
+            type="button"
+            aria-current={picked ? 'true' : undefined}
+            onClick={() => onPick(t.id)}
+            onMouseEnter={() => setHovered(t.id)}
+            onMouseLeave={() => setHovered((v) => (v === t.id ? null : v))}
+            onFocus={() => setHovered(t.id)}
+            onBlur={() => setHovered((v) => (v === t.id ? null : v))}
+            // Hovered, a box takes the picked one's SemiBold (same day, Eric).
+            style={{ ...(picked ? COURSE_BOX_PICKED : COURSE_BOX), ...(hovered === t.id ? { fontWeight: 600 } : null), flex: 'none', maxWidth: caps[i] ?? natural[i] ?? 'none', transition: COURSE_BOX_SLIDE }}
+          >
+            <span style={COURSE_BOX_TITLE}>{t.title}</span>
+            {picked ? <AngleDownRegular aria-hidden style={COURSE_BOX_ICON} /> : null}
+          </button>
+        )
+      })}
+      {/* The measuring copy: every box at its whole title, in its own look, out of sight and out of the way. */}
+      <span aria-hidden style={COURSE_BOXES_GHOST}>
+        {courses.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              ghostRefs.current[i] = el
+            }}
+            type="button"
+            tabIndex={-1}
+            /* Every box measured at the hover's SemiBold (2026-11-19, Eric: no "…" on hover when the title fits). Measured at
+               its resting weight, a hovered box went SemiBold — wider — inside the old width, and showed an ellipsis for the
+               280ms the cap took to catch up. The cap only bounds the box, so a Regular box still sits at its own width. */
+            style={{ ...(t.id === pickedId ? COURSE_BOX_PICKED : COURSE_BOX), fontWeight: 600, flex: 'none' }}
+          >
+            <span style={COURSE_BOX_TITLE}>{t.title}</span>
+            {t.id === pickedId ? <AngleDownRegular style={COURSE_BOX_ICON} /> : null}
+          </button>
+        ))}
+      </span>
+    </nav>
+  )
+}
+
+/** Water-fill: the open box whole, the rest no wider than an even share of what is left. Undefined = its natural width. */
+function fillRow(natural: number[], room: number, open: number): (number | undefined)[] {
+  const caps: (number | undefined)[] = natural.map(() => undefined)
+  const rest = natural.map((_, i) => i).filter((i) => i !== open)
+  let left = room - (open >= 0 ? natural[open] : 0)
+  if (rest.reduce((sum, i) => sum + natural[i], 0) <= left) return caps
+  const sorted = [...rest].sort((a, b) => natural[a] - natural[b])
+  for (let k = 0; k < sorted.length; k++) {
+    const share = left / (sorted.length - k)
+    if (natural[sorted[k]] <= share) {
+      left -= natural[sorted[k]]
+      continue
+    }
+    for (const i of sorted.slice(k)) caps[i] = Math.max(48, Math.floor(share))
+    break
+  }
+  return caps
+}
+const COURSE_BOXES_GAP = 8
+const COURSE_BOX_SLIDE = 'max-width 280ms cubic-bezier(0.45, 0, 0.55, 1)' // ease-in-out
+const COURSE_BOXES_GHOST: CSSProperties = {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  display: 'flex',
+  gap: COURSE_BOXES_GAP,
+  visibility: 'hidden',
+  pointerEvents: 'none',
+  whiteSpace: 'nowrap',
+  // A 0×0 window: the boxes inside still lay out at their natural width, but nothing can widen the page.
+  width: 0,
+  height: 0,
+  overflow: 'hidden',
 }
