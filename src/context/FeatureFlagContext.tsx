@@ -3594,7 +3594,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Affidavit stage',
     description:
-      'Which of the six stages the Home shows — Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. ⚠ Awaiting affidavit is 100% and NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so there is no congratulation and no View Certificate. Needs Affidavit journey on. ⚠ The percentages are the demo ladder’s invented figures.',
+      'Which of the six stages the Home shows — Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate. Needs Affidavit journey on. ⚠ The percentages are the demo ladder’s invented figures.',
     defaultEnabled: true,
     defaultVariant: 'not-started',
     variants: ATLAS_AFFIDAVIT_LADDER.map((r) => ({ value: r.key, label: r.label })),

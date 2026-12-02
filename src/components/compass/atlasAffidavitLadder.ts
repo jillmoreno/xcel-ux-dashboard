@@ -17,13 +17,24 @@ import type { ProgressStage } from './AtlasCourseProgressStates'
  * ⚠ WHAT THIS LADDER SAYS THAT THE OTHER ONE CANNOT. On the shared ladder
  * `completedView` is `progressPick === 'completed'` and it drives FOUR things
  * at once — the eyebrow, the Review Course label, the View Certificate button
- * and the congratulation. Stage 5 here is 100% and NOT complete: the exam is
+ * and the congratulation. Stage 5 here is NOT complete: the exam is
  * submitted, the grade is saved, and the certificate is withheld until the
- * post-exam affidavit is signed. One boolean cannot say that, and a ring
- * reading 100% over "Congrats! You have completed this course." while an
- * affidavit is outstanding is the exact failure this branch exists to
- * prevent. So `complete` and `certificateAvailable` are DECLARED on every
- * rung and neither is ever derived from `percent`.
+ * post-exam affidavit is signed. One boolean cannot say that, and a
+ * congratulation over an outstanding affidavit is the exact failure this
+ * branch exists to prevent. So `complete` and `certificateAvailable` are
+ * DECLARED on every rung and neither is ever derived from `percent`.
+ *
+ * ⚠ AND THE RING STOPS AT 99 THERE (2026-12-02, Jillienne: "the 100% is not
+ * achievable until the Certificate is issued"). The dial is the course's own
+ * progress and the affidavit is the last thing the course asks for, so 100
+ * belongs to the stage that has it.
+ *
+ * ⚠ WHICH MAKES `percent === 100` A TRAP RATHER THAN A SHORTCUT. With 99
+ * there, that test happens to agree with `complete` on all six rungs today —
+ * so a derivation would pass every check in `AtlasAffidavitLadder.test.ts`
+ * and break the first time a stage reaches 100 before its certificate (a
+ * withheld certificate for any other reason, or a state whose affidavit
+ * comes later). The column stays declared.
  *
  * ⚠ TWO AFFIDAVITS, COLORADO'S. `CO_EXAM` (the Pre-Exam Attestation) is
  * signed at the exam door; `CO_POST` (the Affidavit of Personal
@@ -69,8 +80,9 @@ export type AtlasAffidavitRung = {
    *  movement nobody asked for. */
   step2Done: number
   /**
-   * HAS SHE FINISHED THE COURSE? Declared, never derived.
-   * ⚠ FALSE AT STAGE 5, which is 100%. That is the whole point of the fork.
+   * HAS SHE FINISHED THE COURSE? Declared, never derived — and NOT from
+   * `percent`, which agrees with it today only by coincidence (see the file
+   * header).
    */
   complete: boolean
   /**
@@ -170,16 +182,22 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
   },
   {
     key: 'awaiting-affidavit',
-    label: 'Awaiting affidavit 100%',
-    percent: 100,
+    label: 'Awaiting affidavit 99%',
+    /* ⚠ 99, NOT 100 — 2026-12-02, Jillienne: "the 100% is not achievable
+       until the Certificate is issued." The ring is the COURSE's progress,
+       and the last thing the course asks for is the affidavit; while it is
+       outstanding the course is not finished, so a dial reading 100 would be
+       claiming the same thing the congratulation claims. 100 arrives with
+       the certificate, one stage down. */
+    percent: 99,
     readiness: 3,
     stage: 'milestone',
     /* Education and the Certification Exam. The Affidavit row is the current
        stop, and Survey & Certificate is behind it. */
     step1Done: 2,
     step2Done: 0,
-    /* ⚠ 100% AND NOT COMPLETE. Read the file header before changing either
-       of these two lines. */
+    /* ⚠ NOT COMPLETE, AND THE RING NO LONGER SAYS OTHERWISE. Read the file
+       header before changing either of these two lines. */
     complete: false,
     certificateAvailable: false,
     affidavit: 'post',

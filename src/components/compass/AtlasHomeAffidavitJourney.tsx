@@ -20,13 +20,16 @@
  * baseline, `completedView` is `progressPick === 'completed'` and it drives
  * the eyebrow, the Review Course label, the View Certificate button and the
  * congratulation in the journey column — all four at once. Stage 5
- * (Awaiting affidavit) is 100% and NOT complete: the exam is submitted, the
- * pass status and the grade are saved, and the certificate is withheld until
- * the post-exam affidavit is signed. `completedView` here reads the rung's
- * own `complete`, and the certificate reads its own `certificateAvailable`;
- * neither is derived from the percent. A ring at 100% over "Congrats! You
- * have completed this course." with an affidavit outstanding is the failure
- * this branch is about.
+ * (Awaiting affidavit) is NOT complete: the exam is submitted, the pass
+ * status and the grade are saved, and the certificate is withheld until the
+ * post-exam affidavit is signed. `completedView` here reads the rung's own
+ * `complete`, and the certificate reads its own `certificateAvailable`;
+ * neither is derived from the percent. A congratulation over an outstanding
+ * affidavit is the failure this branch is about.
+ *
+ * ⚠ AND THE RING STOPS AT 99 THERE (2026-12-02, Jillienne: "the 100% is not
+ * achievable until the Certificate is issued"). 100 belongs to the stage
+ * that has the certificate; see the ladder.
  *
  * ⚠ THE STEPS ARE FOUR, not three. Compass treats exam prep as its own step,
  * so Prep Review and the State Exam Simulators leave Step 1 for a Step 2 of

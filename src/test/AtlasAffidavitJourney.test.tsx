@@ -139,9 +139,12 @@ describe('the overview, stage by stage', () => {
     expect(screen.queryByText('Estimated completion')).toBeNull()
   })
 
-  it('Awaiting affidavit — 100%, still "Current course", and NO certificate', () => {
+  it('Awaiting affidavit — 99%, still "Current course", and NO certificate', () => {
     atStage('awaiting-affidavit')
-    expect(ring()).toBe('Course progress 100% complete')
+    /* ⚠ 99, NOT 100 (2026-12-02, Jillienne: "the 100% is not achievable
+       until the Certificate is issued"). The last percent is the
+       certificate's. */
+    expect(ring()).toBe('Course progress 99% complete')
     expect(screen.getByText('Current course')).toBeTruthy()
     expect(primary()).toBe('Sign Affidavit')
     /* ⚠ THE THREE THINGS THAT MUST NOT APPEAR AT 100%. */
@@ -222,7 +225,7 @@ describe('the affidavit after the exam', () => {
 
   it('leaves the Home behind it at stage 5 — the affidavit is the only way forward', () => {
     submitExam()
-    expect(ring()).toBe('Course progress 100% complete')
+    expect(ring()).toBe('Course progress 99% complete')
     expect(primary()).toBe('Sign Affidavit')
     expect(screen.queryByRole('button', { name: 'View Certificate' })).toBeNull()
   })

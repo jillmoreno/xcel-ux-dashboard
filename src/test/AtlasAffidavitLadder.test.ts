@@ -58,12 +58,21 @@ describe('the affidavit ladder', () => {
   })
 })
 
-describe('100% is not completion', () => {
-  it('reaches 100% one stage before it is complete', () => {
+describe('the last percent belongs to the certificate', () => {
+  it('stops the ring at 99 while the affidavit is owed', () => {
+    /* 2026-12-02, Jillienne: "the 100% is not achievable until the
+       Certificate is issued." The affidavit is the last thing the course
+       asks for, so a dial reading 100 beside it would be claiming the same
+       thing the congratulation claims. */
     const awaiting = atlasAffidavitRungFor('awaiting-affidavit')
-    expect(awaiting.percent).toBe(100)
+    expect(awaiting.percent).toBe(99)
     expect(awaiting.complete).toBe(false)
     expect(awaiting.certificateAvailable).toBe(false)
+  })
+
+  it('gives 100 to the stage that has the certificate, and to no other', () => {
+    expect(ATLAS_AFFIDAVIT_LADDER.filter((r) => r.percent === 100).map((r) => r.key)).toEqual(['complete'])
+    expect(atlasAffidavitRungFor('complete').certificateAvailable).toBe(true)
   })
 
   it('withholds the certificate exactly while an affidavit is owed', () => {
@@ -72,13 +81,23 @@ describe('100% is not completion', () => {
     }
   })
 
-  it('never lets either flow from the percent', () => {
-    /* Both 100% rungs, and they disagree — so no `percent === 100` rule can
-       produce this column. Same for the pair at 80. */
-    const hundreds = ATLAS_AFFIDAVIT_LADDER.filter((r) => r.percent === 100)
-    expect(hundreds.map((r) => r.complete)).toEqual([false, true])
+  it('keeps the column declared even where the percent agrees with it', () => {
+    /* ⚠ `percent === 100` IS A TRAP NOW, NOT A SHORTCUT. Until 2026-12-02
+       stage 5 was 100% and disagreed with `complete`, so a derivation was
+       impossible by construction; at 99 the two happen to line up on all six
+       rungs, and a `percent === 100` rule would pass every case in this file
+       and break the first time a stage reaches 100 before its certificate.
+       The pair at 80 is what still cannot be derived — two rungs, one
+       figure, and the exam in a different place on each. */
     const eighties = ATLAS_AFFIDAVIT_LADDER.filter((r) => r.percent === 80)
     expect(eighties.map((r) => r.exam)).toEqual(['cover', 'open'])
+    expect(eighties.map((r) => r.key)).toEqual(['exam-door', 'in-exam'])
+    /* And the column is a field on every rung rather than a rule over the
+       percent — read off the data, so deleting it cannot pass. */
+    for (const rung of ATLAS_AFFIDAVIT_LADDER) {
+      expect(typeof rung.complete).toBe('boolean')
+      expect(typeof rung.certificateAvailable).toBe('boolean')
+    }
   })
 
   it('is complete on exactly one stage, and it is the last', () => {
@@ -160,6 +179,10 @@ describe('the lesson count follows the stage', () => {
     expect(at('not-started')).toBe('Pre-Licensing Education (0 of 36 completed)')
     expect(at('in-progress')).toBe('Pre-Licensing Education (16 of 36 completed)')
     expect(at('exam-door')).toBe('Pre-Licensing Education (36 of 36 completed)')
+    /* ⚠ 99 READS AS FINISHED HERE, and that is right: the count clamps at
+       the Education row's own finish line (80), so the last percent moving
+       off 100 does not take a lesson back off the row. */
+    expect(at('awaiting-affidavit')).toBe('Pre-Licensing Education (36 of 36 completed)')
     expect(at('complete')).toBe('Pre-Licensing Education (36 of 36 completed)')
   })
 
