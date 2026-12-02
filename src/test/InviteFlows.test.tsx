@@ -122,6 +122,15 @@ describe('the checkout audience flag', () => {
          are all panel-only now. */
       // …and Breakpoint left it too, "for now" (same day). The XCEL logo control (Old / New) was its one control from
       // 2026-11-19 until Jillienne retired it on 2026-11-24; her own card controls carry `versions` of their own.
+      /* ⚠ AND IT IS EMPTY AGAIN (2026-12-02). The affidavit journey's three
+         controls sat here for a day: the stage and the survey have moved to
+         the DEMO bar (they state what the product is doing, not what a
+         designer is still choosing), and the journey switch names
+         `atlas:home`, so an UNDECLARED surface no longer carries it —
+         `DesignBarScope.test.tsx` is where it is pinned to the page it
+         belongs on.
+         ⚠ STILL AN EXACT LIST, not a loosened one: one control appearing on
+         an undeclared learner bar by accident still fails here. */
       expect(onAtlas).toEqual([])
     })
 

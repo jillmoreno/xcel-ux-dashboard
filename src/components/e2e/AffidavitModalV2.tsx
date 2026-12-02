@@ -423,6 +423,7 @@ function WhoBanner({ who, form, signs }: { who?: 'student' | 'proctor'; form: Af
 
 export function AffidavitModalV2({
   onClose,
+  onAgree,
   moment: momentProp,
   state: stateProp,
   language: languageProp,
@@ -432,6 +433,29 @@ export function AffidavitModalV2({
    *  which affidavit shows (see the header). */
   kind?: AffidavitKind
   onClose: () => void
+  /**
+   * SIGNING IS NOT THE SAME EVENT AS LEAVING — 2026-12-01,
+   * `feat/atlas-affidavit-stages`.
+   *
+   * The form's own button (I Agree, Attest, Acepto…) fired `onClose`, which
+   * a caller cannot tell from the ✕ or Escape. The affidavit journey needs
+   * them apart: attesting opens the exam, walking away leaves the learner at
+   * the door.
+   *
+   * ⚠ OPTIONAL, AND ABSENT IS WHAT THIS MODAL ALWAYS DID — it falls back to
+   * `onClose`, so every existing call site is unchanged by construction.
+   */
+  onAgree?: () => void
+  /* ⚠ A `dismissible` PROP LIVED HERE FOR A DAY (2026-12-01 to 2026-12-02)
+     and is gone. It hid the ✕ and stopped Escape, for the reading that the
+     post-exam affidavit being "the only way forward" meant the modal itself
+     had to be the wall. Jillienne, 2026-12-02: "there should be an X in all
+     of the forms to be able to close out. it will not progress them forward,
+     they will still be blocked." The wall is the STAGE — closing returns the
+     learner to a Home that still withholds the certificate — so EVERY
+     affidavit closes, and this modal is back to one way out and one way on.
+     Nothing in it was kept: the ✕ and the Escape listener are
+     unconditional again. */
   /** Overrides for the Design bar's controls — tests and the handoff. */
   moment?: AffidavitMoment
   state?: string
@@ -521,7 +545,7 @@ export function AffidavitModalV2({
             form={form}
             state={state}
             pattern={pattern}
-            onAgree={onClose}
+            onAgree={onAgree ?? onClose}
             ref={body}
           />
         ) : (
@@ -538,7 +562,7 @@ export function AffidavitModalV2({
                     } ${MOMENTS.find((m) => m.id === moment)?.label.toLowerCase()}. Pick another state or moment on the Design bar.`}
             </div>
             <div className="aff2-foot">
-              <button type="button" className="aff2-btn" disabled>I Agree</button>
+              <button type="button" className="aff2-btn" disabled>Confirm</button>
             </div>
           </>
         )}
@@ -635,7 +659,12 @@ function AffidavitBody({
     return flatList(form.pages.filter((p) => p.who !== 'proctor').flatMap((p) => p.fields ?? []).concat(form.fields))
   }
   const filled = (list?: AffField[]) => isFilled(required(list), vals)
-  const agreeLabel = form.agreeLabel ?? 'I Agree'
+  /* ⚠ `Confirm` IS THE WORD (2026-11-13, decided in the affidavit review).
+     It was `I Agree`, with six variations carried per form; the attestation
+     is already made by the checkboxes above the button, so the button is the
+     act of submitting and says so once. `agreeLabel` survives for the three
+     Spanish forms, which name their own button in their own text. */
+  const agreeLabel = form.agreeLabel ?? 'Confirm'
 
   if (pattern === 'link') {
     const hasFields = flatFields(form).length > 0
@@ -738,7 +767,11 @@ function AffidavitBody({
             title={nextOk ? undefined : reached[page] ? 'Fill the required fields on this page to continue' : 'Scroll to the end of this page to continue'}
             onClick={() => setPage(page + 1)}
           >
-            Next
+            {/* ⚠ `Continue`, NOT `Next` (2026-11-13). Page one of a two-page
+                form submits nothing — it hands the form to the proctor — and
+                `Next` reads as pagination rather than as passing a sworn
+                document on. */}
+            Continue
           </button>
         ) : (
           <button type="button" className="aff2-btn" disabled={!(reached[page] && filled())} onClick={onAgree}>

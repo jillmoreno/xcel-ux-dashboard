@@ -46,6 +46,7 @@ import { AtlasNoCoursesState } from '@/components/courses/AtlasNoCoursesState'
 import { AtlasCourseErrorState } from '@/components/courses/AtlasCourseErrorState'
 import { InlineStudyCalendar } from '@/components/learning/study-calendar/InlineStudyCalendar'
 import { useCeStudyPlanEnabled, useCourseDemo, useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
+import { useDeclareDesignSurface } from '@/context/designSurface'
 import { StudyWeekSummary } from '@/components/learning/study-calendar/StudyWeekSummary'
 import { LoFiWidgetBody } from '@/components/lo-fi/LoFiPlaceholders'
 import { useTheme, type NavVariant } from '@/context/ThemeContext'
@@ -290,6 +291,39 @@ function PlatformShellBody() {
      conditional return is the `rules-of-hooks` trap three notes in
      `LearnerFocusedBand` already record. */
   const launcherStyle = useFeatureFlag('course-launcher-style').variant ?? 'lo-fi'
+  /*
+   * WHICH PAGE THE DESIGN BAR IS ON — 2026-12-02, Jillienne: "the design
+   * controls … should be showing based on the page the user is currently on.
+   * The Home page should never be showing the Courses card toggles, or the
+   * Certs & Transcripts rows."
+   *
+   * ⚠ THE MECHANISM WAS ALREADY THERE and had simply never been taught about
+   * these pages: a flag names `surfaces`, a surface declares itself, and
+   * `designControlsFor` is exclusive in both directions. Compass, the invite
+   * flow and Atlas Admin all declared themselves; the dashboard's own pages
+   * never did, so every control naming no surface showed on all of them.
+   *
+   * ⚠ ONE DECLARATION, HERE, rather than three in three pages. This is where
+   * `active` is resolved, so navigation moves the surface for free and the
+   * certificates page's two routes land on one id.
+   *
+   * ⚠ NULL WHILE THE LAUNCHER IS UP. Compass opens INSIDE this shell with the
+   * section still `dashboard`, and its own pages declare their surfaces
+   * deeper in the tree; two declarations for one context means the deeper one
+   * clears the value when it unmounts and Home is left with no controls at
+   * all. Standing down is what keeps Compass's own scoping working.
+   */
+  useDeclareDesignSurface(
+    launcherOpen
+      ? null
+      : active === 'dashboard'
+        ? 'atlas:home'
+        : active === 'courses'
+          ? 'atlas:courses'
+          : active === 'certificates' || active === 'transcripts'
+            ? 'atlas:transcripts'
+            : null,
+  )
   /* Which course page Resume opens — see the branch below. Named
      `courseNavVariant` because `navVariant` is already this file's RAIL style;
      two different navigations, and the shorter name was taken. Read with the

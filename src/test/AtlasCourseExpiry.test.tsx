@@ -408,7 +408,15 @@ describe('an expired course has been studied', () => {
     /* ⚠ ONE `ff`, COMMA-SEPARATED — the parser reads `get('ff')` and splits
        on commas, so a second `ff=` in the query is silently dropped and the
        case would test the default rung instead of a picked one. */
-    renderHome('?demo=1&ff=dashboard-course-expiry:-3,atlas-v3-progress:milestone')
+    /* ⚠ AND THE AFFIDAVIT JOURNEY PINNED OFF (2026-12-01,
+       `feat/atlas-affidavit-stages`). That flag defaults ON on its branch —
+       the rule for product work — and its Home reads its own six-stage
+       ladder rather than `atlas-v3-progress`, so on the branch build this
+       case pinned a rung the Home on screen does not read and landed back on
+       the default. The case is about THIS Home's Progress axis, so it names
+       the Home it is about. `AtlasAffidavitJourney.test.tsx` carries the
+       same guarantee for the fork's own ladder. */
+    renderHome('?demo=1&ff=dashboard-course-expiry:-3,atlas-v3-progress:milestone,atlas-affidavit-journey:off')
     expect(screen.getByLabelText('Course progress 75% complete')).toBeTruthy()
   })
 })

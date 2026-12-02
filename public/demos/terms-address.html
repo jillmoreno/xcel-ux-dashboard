@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>The home address, at the course gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS. The page's own chrome — warm paper, the product's San Juan as
+   the one accent. The SPECIMENS below do not use these: they carry the
+   modal's real values, pinned, so a modal on this page is the modal in the
+   build. See .xc. Same chrome as demos/my-courses-card.html.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--faint); margin:0;
+}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted)}
+
+/* --- masthead ----------------------------------------------------------- */
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:17ch}
+.meta{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:26px;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint);
+}
+.meta b{color:var(--muted); font-weight:500}
+
+/* --- nav ---------------------------------------------------------------- */
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule); margin-bottom:0;
+}
+.jump a{
+  font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none;
+  color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent;
+}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+
+/* --- the specimen canvas ------------------------------------------------ */
+.canvas{
+  background:var(--panel-2); border:1px solid var(--rule); border-radius:3px;
+  padding:28px; overflow-x:auto;
+}
+.canvas-label{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:22px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+.phases{display:grid; grid-template-columns:repeat(auto-fit,minmax(500px,1fr)); gap:40px 34px; align-items:start}
+@media (max-width:600px){ .phases{grid-template-columns:1fr} }
+.spec{display:flex; flex-direction:column; gap:14px; min-width:0}
+.spec-head{display:flex; align-items:center; gap:10px}
+.tag{
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 8px; border-radius:2px;
+}
+.tag.was{background:var(--was-soft); color:var(--was)}
+.tag.now{background:var(--now-soft); color:var(--now)}
+.tag.ph{background:var(--accent-soft); color:var(--accent-ink)}
+.spec-head .name{font-size:13px; font-weight:700}
+.spec-sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5}
+.spec-sub b{color:var(--muted); font-weight:500}
+
+/* --- tables ------------------------------------------------------------- */
+.tablewrap{overflow-x:auto; border:1px solid var(--rule); border-radius:3px; background:var(--panel)}
+table{border-collapse:collapse; width:100%; min-width:620px; font-size:13.5px}
+th,td{text-align:left; padding:13px 16px; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{
+  font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--faint); background:var(--panel-2); white-space:nowrap;
+  position:sticky; top:0;
+}
+tbody tr:last-child td{border-bottom:none}
+td b{font-weight:700}
+td .mono{font-size:12px}
+.col-k{width:22%; font-weight:700}
+
+/* --- callout / hazard --------------------------------------------------- */
+.hazard{
+  display:flex; gap:14px; padding:18px 20px; border-radius:3px;
+  background:var(--was-soft); border:1px solid color-mix(in srgb, var(--was) 28%, transparent);
+  font-size:13.5px; line-height:1.6;
+}
+.hazard .mark{font-weight:700; color:var(--was); flex:none; font-size:15px}
+.hazard b{color:var(--ink)}
+.grid-2{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:26px}
+blockquote{
+  margin:0; padding:2px 0 2px 20px; border-left:2px solid var(--accent);
+  font-size:15px; line-height:1.6; color:var(--muted);
+}
+blockquote cite{display:block; margin-top:7px; font-style:normal; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint)}
+
+/* ===========================================================================
+   .xc — THE MODAL'S OWN TOKENS, pinned. Read out of src/styles/tokens.css:
+   the --color-aff-* set the house-style affidavit modal uses, the error and
+   success ramps, the two radii. The modal inside .xc is drawn from these and
+   from nothing in the page's palette, so it holds in both themes — as the
+   modal itself does over Home.
+   ======================================================================== */
+.xc{
+  --ink:#3a3a3a; --hint:#56636f; --muted:#34414c;
+  --line:#e2e5e8; --input-rule:#c9ced3; --disabled:#b9c3cc; --chip:#f1f3f5;
+  --cta:#3d5a73; --cta-hover:#2d5872; --link:#2d5872; --row:#ececec;
+  --receipt:#e8f4ec; --receipt-ink:#1e5b34;
+  --error-100:#f4cccc; --error-300:#df6666; --error-500:#cb0000; --error-600:#a20000; --error-700:#790000;
+  --success-500:#018937; --success-600:#006d2c;
+  --focus:#f2a900; --white:#ffffff;
+  --radius-md:8px; --radius-xl:16px;
+  --font-body:'Open Sans',system-ui,sans-serif;
+  --font-serif:'DM Serif Display',Georgia,serif;
+  color:var(--ink); font-family:var(--font-body);
+}
+
+/* ---- the modal (TermsModalPhased.tsx · termsModalPhased.css) ------------ */
+.tcm{
+  position:relative; width:100%; max-width:560px;
+  display:flex; flex-direction:column;
+  border:1px solid var(--line); border-radius:var(--radius-xl);
+  background:var(--white); color:var(--ink);
+  box-shadow:0 4px 6px rgb(0 0 0 / .05), 0 12px 32px rgb(0 0 0 / .12);
+  font-size:14px; line-height:1.5; overflow:hidden;
+}
+.tcm-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:30px 30px 0}
+.tcm-head h2{margin:0; font:400 20px/28px var(--font-serif); color:var(--ink); text-wrap:initial}
+.tcm-close{
+  flex:none; display:grid; place-items:center; width:36px; height:36px; margin:-4px -9px 0 0;
+  border:0; border-radius:50%; background:transparent; color:var(--hint); cursor:pointer;
+}
+.tcm-close svg{width:18px; height:18px}
+.tcm-body{padding:16px 30px 0}
+.tcm-intro{margin:0 0 16px; font-size:14px; line-height:1.5}
+.tcm-doc{
+  display:flex; align-items:center; gap:12px; width:100%; margin:0 0 10px; padding:12px 14px;
+  border:1px solid var(--line); border-radius:var(--radius-md); background:var(--row);
+  font:600 14px var(--font-body); color:var(--link); text-align:left; cursor:pointer;
+}
+.tcm-doc span{flex:1; text-decoration:underline}
+.tcm-doc svg{flex:none}
+.tcm-doc.is-live{outline:2px solid var(--focus); outline-offset:2px}
+.tcm-doc.is-opened{font-weight:500}
+.tcm-doc.is-inert{opacity:.5; cursor:not-allowed}
+.tcm-receipt{
+  display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:10px 14px;
+  border-radius:var(--radius-md); background:var(--receipt); color:var(--receipt-ink);
+  font-size:13px; font-weight:600;
+}
+.tcm-receipt time{font-weight:400}
+.tcm-chk{
+  display:flex; align-items:flex-start; gap:10px; min-height:40px; margin:0; padding:4px 0;
+  font-size:14px; font-weight:600; line-height:1.45; color:var(--ink); cursor:pointer;
+}
+.tcm-chk .box{
+  flex:none; width:18px; height:18px; margin-top:1px; border-radius:3px;
+  border:1.5px solid var(--input-rule); background:var(--white);
+  display:grid; place-items:center; color:var(--white);
+}
+.tcm-chk .box svg{width:12px; height:12px; display:none}
+.tcm-chk.is-on .box{background:var(--link); border-color:var(--link)}
+.tcm-chk.is-on .box svg{display:block}
+.tcm-chk.is-live .box{outline:2px solid var(--focus); outline-offset:2px}
+.tcm-chk.is-inert{opacity:.45; cursor:not-allowed}
+.tcm-chk.is-accuracy{margin-top:4px}
+.tcm-identity{display:flex; flex-direction:column; gap:14px; margin-top:10px; padding:16px 0 8px; border-top:1px solid var(--line)}
+.tcm-identity.no-rule{border-top:0; margin-top:6px; padding-top:0}
+.tcm-identity.is-inert{opacity:.45}
+.tcm-identity.is-inert .in{background:var(--chip); color:var(--muted)}
+.tcm-lead{margin:0; font-size:13px; color:var(--hint)}
+.tcm-address{display:flex; flex-direction:column; gap:14px}
+.tcm-row{display:grid; gap:14px 12px}
+.tcm-row.is-names{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tcm-row.is-address{grid-template-columns:2fr 1.4fr 1fr}
+.tcm-field{display:flex; flex-direction:column; min-width:0}
+.tcm-field label{margin-bottom:6px; font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tcm-field label .opt{font-weight:400; color:var(--hint)}
+.tcm-field .in{
+  display:flex; align-items:center; width:100%; height:40px; padding:0 12px;
+  border:1px solid var(--input-rule); border-radius:var(--radius-md); background:var(--white);
+  font:14px var(--font-body); color:#111; white-space:nowrap; overflow:hidden;
+}
+.tcm-field .in.is-select{justify-content:space-between}
+.tcm-field .in.is-select svg{width:12px; height:12px; color:var(--hint); flex:none}
+.tcm-field .in.is-empty{color:#6b7680}
+.tcm-field .in.is-focus{outline:2px solid var(--link); outline-offset:1px}
+.tcm-field .in.is-error{border-color:var(--error-500)}
+.tcm-field .err{margin-top:5px; font-size:12px; color:var(--error-600)}
+.tcm.is-locked .tcm-field .in{background:var(--chip); color:var(--muted)}
+.tcm.is-locked .tcm-chk{opacity:.45}
+.tcm-helper{
+  display:flex; align-items:center; gap:8px; min-height:20px; margin:10px 30px 0;
+  font-size:13px; line-height:20px; color:var(--hint);
+}
+.tcm-helper.is-ready{color:var(--receipt-ink)}
+.tcm-foot{display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:16px 30px 30px}
+.tcm-btn{
+  height:40px; padding:0 22px; border:0; border-radius:var(--radius-md);
+  background:var(--cta); font:700 15px var(--font-body); color:var(--white); cursor:pointer;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.tcm-btn.is-disabled{background:var(--disabled); cursor:not-allowed}
+.tcm-btn.is-sec{border:1px solid var(--input-rule); background:var(--white); font-weight:600; color:var(--muted)}
+.tcm-btn.is-busy{opacity:.7; cursor:progress}
+.tcm-banner{
+  display:flex; align-items:flex-start; gap:10px; margin:0 0 16px; padding:10px 12px;
+  border:1px solid var(--error-300); border-radius:var(--radius-md); background:var(--error-100);
+  color:var(--error-700); font-size:13px; line-height:1.45;
+}
+.tcm-banner svg{flex:0 0 16px; margin-top:2px}
+.tcm-spin{
+  display:inline-block; width:14px; height:14px; flex:none;
+  border:2px solid currentColor; border-right-color:transparent; border-radius:50%;
+  animation:tcm-spin .8s linear infinite;
+}
+@keyframes tcm-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .tcm-spin{animation-duration:2s} }
+.tcm-opening .tcm-body{padding-bottom:30px}
+.tcm-opening .tcm-helper{margin:18px 0 0}
+.tcm-skel{display:grid; gap:12px}
+.tcm-skel i{display:block; height:14px; border-radius:7px; background:var(--chip)}
+.tcm-done{display:flex; flex-direction:column; align-items:center; padding:48px 30px 44px; text-align:center}
+.tcm-done .mark{
+  display:grid; place-items:center; width:64px; height:64px; margin-bottom:18px;
+  border:2px solid var(--success-500); border-radius:50%; color:var(--success-600);
+}
+.tcm-done h2{margin:0 0 6px; font:400 20px/28px var(--font-serif); color:var(--ink)}
+.tcm-done p{margin:0; font-size:14px; color:var(--hint)}
+.tcm-leave{position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; padding:24px; background:rgb(255 255 255 / .72)}
+.tcm-leave .card{
+  width:400px; max-width:100%; padding:24px; border:1px solid var(--line); border-radius:var(--radius-xl);
+  background:var(--white); box-shadow:0 4px 6px rgb(0 0 0 / .05), 0 12px 32px rgb(0 0 0 / .12);
+}
+.tcm-leave h3{margin:0 0 8px; font:400 18px/26px var(--font-serif); color:var(--ink)}
+.tcm-leave p{margin:0 0 18px; font-size:14px; line-height:1.5}
+.tcm-leave .foot{display:flex; justify-content:flex-end; gap:12px}
+.tcm-leave .tcm-btn.is-sec{outline:2px solid var(--focus); outline-offset:2px}
+.tcm-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.tcm-doc.is-opened-doc{display:none}
+
+/* --- the opened document, over the modal (phase 1 → 2) -------------------- */
+.tcm-docview{position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; background:var(--white)}
+.tcm-docview .tab{flex:none; display:flex; align-items:center; padding:10px 14px; border-bottom:1px solid var(--input-rule); background:#e6e8ea; font-size:12.5px; color:var(--muted)}
+.tcm-docview .tab b{max-width:80%; padding:6px 12px; border-radius:6px 6px 0 0; background:var(--white); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tcm-docview .docbody{flex:1; min-height:0; overflow:hidden; padding:28px 30px; font-family:'Times New Roman',Times,serif; color:#111}
+.tcm-docview .dt{margin:0 0 8px; text-align:center; font-family:var(--font-body); font-size:15px; font-weight:700}
+.tcm-docview h3{margin:20px 0 10px; font:700 17px/1.3 'Times New Roman',Times,serif}
+.tcm-docview p{margin:0 0 12px; font-size:16px; line-height:1.4}
+.tcm-docview .docfoot{flex:none; display:flex; justify-content:flex-end; padding:14px 30px 20px; border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL · Atlas Home · the gate before a course opens</p>
+  <h1>The home address, at the course gate</h1>
+  <p class="lede">Eight states print the learner’s home address on the certificate itself — AR, CO, CT, FL, GA, KY, MN and OH.
+  The profile is the source of truth, and nothing is asked twice: the address is collected at whichever of three points
+  comes first, and for most learners that is the same moment they accept the terms. These are the two shapes that moment
+  takes, drawn as the modal itself.</p>
+  <div class="meta">
+    <span><b>Doc</b> <a href="https://claude.ai/artifact/QCNcigD3v4qTXUSncdxfPg">XCEL T&amp;C Modal — Phases</a> · Home address</span>
+    <span><b>Source</b> Chi’s Certificate template fields, “Jill – addresses to collect”</span>
+    <span><b>Learner</b> Jordan Lee Navarro</span>
+    <span><b>Companion</b> <a href="terms-modal.html">The Terms and Conditions modal, phase by phase</a></span>
+  </div>
+</header>
+
+<nav class="jump">
+  <a href="#ways">The two ways</a>
+  <a href="#when">When it is asked</a>
+  <a href="#rules">Validation</a>
+  <a href="#careful">Handle with care</a>
+</nav>
+
+<!-- =====================================================================
+     1 · THE TWO WAYS
+     ================================================================== -->
+<section id="ways">
+  <div class="sechead">
+    <p class="eyebrow">01 · The same moment</p>
+    <h2>The home address, two ways</h2>
+    <p class="note">Where the state has a document to accept, the address block is part of phase 4 of the terms modal —
+    under the names, pre-filled from the profile and editable, covered by the same accuracy tick. Where it has none, a
+    “Before you begin” modal opens at this same gate with the address alone. Both specimens are drawn from the modal’s own
+    measurements and the product’s pinned token values — 560 wide in the build, the house style of the affidavit modal.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>Atlas Home · first landing on the course · the course-launch shade behind</span></div>
+    <div class="phases" id="address-specs"></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     2 · WHEN IT IS ASKED
+     ================================================================== -->
+<section id="when">
+  <div class="sechead">
+    <p class="eyebrow">02 · Three points, whichever comes first</p>
+    <h2>When the address is asked, and where</h2>
+    <p class="note">The start-of-course modal opens where the terms modal opens — first landing on Home for the course — only
+    when the certificate template carries <code>needsAddress</code> and the profile’s home address is incomplete. Confirm
+    saves to the profile; Not now closes it. The course is not blocked, because the certificate gate still catches it at
+    the end.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Case</th><th>When it is asked</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">State has a pre-course affidavit or T&amp;C</td><td>Inside that modal, pre-filled from the profile — phase 4, under the names</td><td>CO, CT, MN, OH (post-exam affidavit), FL (before-exam affidavit), KY (enrollment agreement already asks)</td></tr>
+        <tr><td class="col-k">State has no affidavit, certificate prints the address</td><td>A “Before you begin” modal at this same gate, in place of the T&amp;C modal</td><td>AR, GA</td></tr>
+        <tr><td class="col-k">Learner reaches the certificate with the profile still empty</td><td>A “Before your certificate is issued” modal on My Certificates; not dismissable. Not drawn on this page.</td><td>Any of the eight</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <blockquote style="margin-top:34px">
+    For AR and GA there is no T&amp;C document to open, so phases 1–3 do not exist; the modal starts at phase 4 with the
+    address, then Ready, Submitting, Confirmed.
+    <cite>XCEL T&amp;C Modal — Phases · Where it sits in the phases</cite>
+  </blockquote>
+</section>
+
+<!-- =====================================================================
+     3 · VALIDATION
+     ================================================================== -->
+<section id="rules">
+  <div class="sechead">
+    <p class="eyebrow">03 · Validation timing</p>
+    <h2>The one block, and what the helper line says</h2>
+    <p class="note">Address Line 1 (required), Address Line 2 (optional), City · State (select, pre-selected from the course)
+    · ZIP (numeric, 5 or ZIP+4), with browser autocomplete on each. Nothing is red until a field has been touched; on
+    Confirm with gaps, focus moves to the first empty required field. The accuracy tick covers the address as it covers
+    the names: editing any address field after it was ticked unticks it.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Shape</th><th>Helper line at phase 4</th><th>What moves it forward</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">With the terms</td><td>Check your name and address are correct, then confirm</td><td>The learner reviews name and address, ticks accuracy</td></tr>
+        <tr><td class="col-k">Before you begin</td><td>Add your home address, then confirm</td><td>The block is complete — Ready, then Confirm saves it to the profile</td></tr>
+        <tr><td class="col-k">Either, on Confirm with gaps</td><td>Unchanged; the first empty required field takes focus and shows its one inline error</td><td>The gap is filled</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- =====================================================================
+     4 · HANDLE WITH CARE
+     ================================================================== -->
+<section id="careful">
+  <div class="sechead">
+    <p class="eyebrow">04 · Before you build</p>
+    <h2>Handle with care</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="hazard">
+      <span class="mark">⚠</span>
+      <div><b>The profile is the source of truth.</b> Whatever is confirmed here is saved to the profile, and nothing on any
+      later surface asks for it again. A copy kept on the attestation record alone would be asked twice at the certificate.</div>
+    </div>
+    <div class="hazard">
+      <span class="mark">⚠</span>
+      <div><b>Not now is not a dismiss of the course.</b> The start-of-course modal closes and the course opens; the
+      certificate gate on My Certificates is what still stands between the learner and the document.</div>
+    </div>
+    <div class="hazard">
+      <span class="mark">⚠</span>
+      <div><b>The accuracy tick re-arms itself.</b> With the terms, it vouches for the address as much as the names: any edit
+      after it was ticked must untick it.</div>
+    </div>
+    <div class="hazard">
+      <span class="mark">⚠</span>
+      <div><b>State is pre-selected from the course, not the profile.</b> The certificate is the state’s; a learner moving
+      between states still gets the course’s state first, and can change it.</div>
+    </div>
+  </div>
+
+  <h3 style="margin:48px 0 18px">Still open</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Question</th><th>Where it stands</th><th>Owner</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">After Not now, do we re-ask on the next course launch, or wait for the certificate gate?</td><td>Re-asking every launch would nag; never re-asking means most learners meet it at the end, which the gate handles.</td><td>Business</td></tr>
+        <tr><td class="col-k">Minnesota’s post-exam form already has Business and Mailing address blocks.</td><td>The home address goes in as a third, headed block ahead of them — confirm with compliance that the state wants all three.</td><td>Compliance</td></tr>
+        <tr><td class="col-k">The “Before your certificate is issued” gate on My Certificates.</td><td>The third case in the table above. Named in the doc, not yet drawn.</td><td>Design</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note" style="margin-top:44px; padding-top:22px; border-top:1px solid var(--rule); max-width:72ch">
+  Specimens are hand-built from the modal’s own measurements and the product’s pinned token values — faithful to the
+  design, not screenshots of a build. The terms modal’s nine phases are on the <a href="terms-modal.html">companion page</a>.</p>
+
+</section>
+</div>
+
+<script>
+/* The icons: FA-shaped strokes, drawn inline so the page carries no assets. */
+const I = {
+  x:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+  file:'<svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h7l4 4V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1z"/><path d="M13 2.5v4h4M8 11h6M8 14.5h6"/></svg>',
+  ext:'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H3.5A1.5 1.5 0 0 0 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8a1.5 1.5 0 0 0 1.5-1.5V9M9 2h5v5M14 2L7 9"/></svg>',
+  check:'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>',
+  tick:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>',
+  bigcheck:'<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l6 6 12-14"/></svg>',
+  alert:'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.8v4.2" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".9" fill="currentColor" stroke="none"/></svg>',
+  chev:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>',
+};
+
+const TITLE = 'XCEL Generic Terms and Conditions';
+const INTRO = 'Before you begin, you must open the link below to review the terms and conditions, then confirm that you have read them.';
+const RECEIPT = '30 Nov 2026, 3:56 PM';
+const READY = 'Ready to submit — we’ll record that Jordan Lee Navarro accepted the XCEL Generic Terms and Conditions on 30 Nov 2026';
+
+function field(label, value, opts){
+  opts = opts || {};
+  const cls = 'in' + (opts.select ? ' is-select' : '') + (value ? '' : ' is-empty') + (opts.focus ? ' is-focus' : '') + (opts.error ? ' is-error' : '');
+  const inner = opts.select ? '<span>' + (value || 'Choose a state') + '</span>' + I.chev : (value || opts.placeholder || '');
+  return '<div class="tcm-field"><label>' + label + (opts.optional ? '<span class="opt"> (optional)</span>' : '') + '</label>' +
+    '<div class="' + cls + '">' + inner + '</div>' +
+    (opts.error ? '<div class="err">' + opts.error + '</div>' : '') + '</div>';
+}
+function chk(text, state, extra){
+  return '<label class="tcm-chk' + (extra || '') + (state === 'on' ? ' is-on' : state === 'live' ? ' is-live' : state === 'inert' ? ' is-inert' : '') + '">' +
+    '<span class="box">' + I.tick + '</span><span>' + text + '</span></label>';
+}
+function identity(f){
+  const a = f.address || 'none';
+  let s = '<div class="tcm-identity' + (f.noDoc ? ' no-rule' : '') + (!f.noDoc && f.attest !== 'on' ? ' is-inert' : '') + '">';
+  if(!f.noDoc){
+    s += '<p class="tcm-lead">Your legal name, as it will appear on your certificate.</p>' +
+      '<div class="tcm-row is-names">' +
+        field('First name', f.first === undefined ? 'Jordan' : f.first, {focus:f.focus === 'first', error:f.firstError}) +
+        field('Middle name', 'Lee', {optional:true}) +
+        field('Last name', 'Navarro') +
+      '</div>';
+  }
+  if(a !== 'none'){
+    const filled = a === 'filled';
+    s += '<div class="tcm-address">' +
+      (!f.noDoc ? '<p class="tcm-lead">Your home address, as it will appear on your certificate.</p>' : '') +
+      field('Address line 1', filled ? '1420 Maple Avenue' : '', {focus:f.noDoc && !filled}) +
+      field('Address line 2', filled ? 'Apt 3B' : '', {optional:true}) +
+      '<div class="tcm-row is-address">' +
+        field('City', filled ? 'Tallahassee' : '') +
+        field('State', filled ? 'Florida' : 'Georgia', {select:true}) +
+        field('ZIP', filled ? '32301' : '') +
+      '</div></div>';
+  }
+  if(!f.noDoc) s += chk('I confirm that the information above is accurate', f.accurate, ' is-accuracy');
+  return s + '</div>';
+}
+function helper(f){
+  if(!f.helper) return '';
+  return '<p class="tcm-helper' + (f.helperTone === 'ready' ? ' is-ready' : '') + '">' +
+    (f.helperTone === 'busy' ? '<span class="tcm-spin"></span>' : '') + f.helper + '</p>';
+}
+function modal(f){
+  if(f.opening){
+    return '<div class="tcm tcm-opening" role="dialog" aria-busy="true">' +
+      '<div class="tcm-head"><h2>Opening your course</h2></div>' +
+      '<div class="tcm-body"><div class="tcm-skel" aria-hidden="true"><i style="width:82%"></i><i style="width:100%;height:46px"></i><i style="width:64%"></i></div>' +
+      '<p class="tcm-helper"><span class="tcm-spin"></span> Checking your course’s terms…</p></div></div>';
+  }
+  if(f.done){
+    return '<div class="tcm" role="dialog"><div class="tcm-done"><span class="mark">' + I.bigcheck + '</span><h2>' + f.done + '</h2><p>Opening your course…</p></div></div>';
+  }
+  let s = '<div class="tcm' + (f.locked ? ' is-locked' : '') + '" role="dialog">';
+  s += '<div class="tcm-head"><h2>' + (f.noDoc ? 'Before you begin' : TITLE) + '</h2>' +
+    (f.locked ? '' : '<button type="button" class="tcm-close" aria-label="Close">' + I.x + '</button>') + '</div>';
+  s += '<div class="tcm-body">';
+  if(f.banner) s += '<div class="tcm-banner" role="alert">' + I.alert + '<span><b>We couldn’t save your confirmation.</b> Nothing you entered is lost — try again, or close this and come back later.</span></div>';
+  if(f.noDoc){
+    s += '<p class="tcm-intro">Your state and license type require a home address on your certificate. Add it now and we’ll have it ready when you finish. This is saved to your profile, so you won’t be asked again.</p>';
+  } else {
+    s += '<p class="tcm-intro">' + INTRO + '</p>';
+    s += '<button type="button" class="tcm-doc' + (f.doc === 'live' ? ' is-live' : f.doc === 'opened' ? ' is-opened' : f.doc === 'inert' ? ' is-inert' : '') + '">' + I.file + '<span>' + TITLE + '</span>' + I.ext + '</button>';
+    if(f.receipt) s += '<div class="tcm-receipt" role="status">' + I.check + '<span>Document opened · <time datetime="2026-11-30T15:56">' + RECEIPT + '</time></span></div>';
+    s += chk('I have read the ' + TITLE + ' and swear the statements above are true', f.attest);
+  }
+  s += identity(f);
+  s += '</div>';
+  s += helper(f);
+  s += '<div class="tcm-foot">' +
+    (f.notNow ? '<button type="button" class="tcm-btn is-sec">Not now</button>' : '') +
+    '<button type="button" class="tcm-btn' + (f.button === 'disabled' ? ' is-disabled' : f.button === 'secondary' ? ' is-sec' : f.button === 'busy' ? ' is-busy' : '') + '"' + (f.button === 'disabled' ? ' disabled' : '') + '>' +
+    (f.button === 'busy' ? '<span class="tcm-spin"></span>Confirming…' : f.buttonLabel || 'Confirm') + '</button></div>';
+  if(f.docview){
+    s += '<div class="tcm-docview" role="document"><div class="tab"><b>' + TITLE + '</b></div><div class="docbody">' +
+      '<p class="dt">XCEL Generic Terms and Conditions (Non-State Specific)</p>' +
+      '<h3>Acknowledgement of Terms and Conditions of Pre-licensing Course Completion</h3>' +
+      '<p>I understand and acknowledge that the pre-licensing insurance course final exam must be a proctored, closed-book exam with no assistance provided. A disinterested third party must proctor the exam. <strong>The disinterested third-party proctor or monitor is an individual who has <u>none</u> of the following: </strong>family relationship with the student; is a direct supervisor of the student; or a person directly supervised by the student.</p>' +
+      '<p>A certificate of course completion is to be presented to the student who successfully passes the exam with a score of 70% or better within 2 days of the completion date. The pre-licensing course completion date is the date the proctor signs and dates the exam.</p>' +
+      '</div><div class="docfoot"><button type="button" class="tcm-btn">Back to the terms</button></div></div>';
+  }
+  if(f.leave){
+    s += '<div class="tcm-leave" role="alertdialog"><div class="card"><h3>Leave without confirming?</h3>' +
+      '<p>Your course stays locked until you’ve confirmed the terms. Leaving now takes you back to your course list; you can come back any time.</p>' +
+      '<div class="foot"><button type="button" class="tcm-btn is-sec">Keep going</button><button type="button" class="tcm-btn">Leave</button></div></div></div>';
+  }
+  return s + '</div>';
+}
+
+
+const ADDRESS = [
+  { tag:'4 · with the terms', name:'CO · CT · MN · OH · FL', sub:'The address block is part of phase 4, under the names, pre-filled from the profile and editable. The accuracy tick covers it; editing any address field unticks it again.<br>Helper: <b>Check your name and address are correct, then confirm</b>.',
+    f:{doc:'opened', receipt:true, attest:'on', identity:true, address:'filled', accurate:'live', helper:'Check your name and address are correct, then confirm', button:'secondary'} },
+  { tag:'before you begin', name:'AR · GA', sub:'No T&amp;C document to open, so phases 1–3 do not exist: the modal opens at 4 with the address, State pre-selected from the course, then Ready, Submitting, Confirmed. Not now closes it without blocking the course.',
+    f:{noDoc:true, address:'empty', helper:'Add your home address, then confirm', button:'secondary', notNow:true} },
+];
+
+function spec(p){
+  return '<div class="spec"><div class="spec-head"><span class="tag ph">' + p.tag + '</span><span class="name">' + p.name + '</span></div>' +
+    '<p class="spec-sub">' + p.sub + '</p><div class="xc">' + modal(p.f) + '</div></div>';
+}
+document.getElementById('address-specs').innerHTML = ADDRESS.map(spec).join('');
+</script>
+</body>
+</html>
