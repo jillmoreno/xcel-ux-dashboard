@@ -3607,13 +3607,29 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
      them. */
   {
     key: 'atlas-affidavit-journey',
-    surfaces: ['atlas:home'],
-    surface: 'design',
+    /* ⚠ ON THE DEMO BAR TOO — 2026-12-02, Jillienne: "now move the affidavit
+       journey toggle to the demo tools too." It was the last design control
+       on the learner side, kept there as the comparison switch when the
+       stage and the survey moved; with it gone the learner bar is Eric's
+       2026-11-19 ruling again ("on the learner side hide all design
+       controls, except for breakpoint"), and the open question in the branch
+       notes is answered.
+
+       ⚠ WHICH IS DEFENSIBLE RATHER THAN JUST TIDY. This switch does not
+       choose between two treatments a designer is weighing — it swaps the
+       whole Home a stakeholder is looking at, and it decides what the bar's
+       own Progress MEANS (the six stages, or the ten rungs). A control that
+       changes the meaning of the control beside it belongs beside it.
+
+       ⚠ NO `surface`, AND NO `surfaces` EITHER. The page scoping was doing
+       its job — Home alone — but both fields are read by the DESIGN bar;
+       the demo bar is hand-built JSX and gates on `versions`, which stays as
+       the record of where this applies. */
     versions: ['jill-atlas-main'],
     group: 'Widgets',
     label: 'Affidavit journey',
     description:
-      'Colorado’s two affidavits as a journey, on Jill/Atlas-Main’s Home. On: the forked Home — four steps (Complete Coursework · Exam Prep · Pass State Exam · Get Licensed), the Affidavit row directly after the Certification Exam, a cover page for the course exam, and a Stage control beside this one. Off: the Home as it is on main, three steps, the demo bar’s Progress.',
+      'Colorado’s two affidavits as a journey, on Jill/Atlas-Main’s Home. On: the forked Home — four steps (Complete Coursework · Exam Prep · Pass State Exam · Get Licensed), the Affidavit row directly after the Certification Exam, a cover page for the course exam, and the demo bar’s Progress drawing the six stages with a Survey control beside it. Off: the Home as it is on main, three steps, and Progress back to its ten rungs.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },

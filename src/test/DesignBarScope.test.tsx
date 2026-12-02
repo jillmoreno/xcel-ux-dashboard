@@ -26,19 +26,22 @@ const onBar = (versionId: string, owner: 'jill' | 'eric', surface: string | null
   designControlsFor(versionId, owner, surface).map((f) => f.key)
 
 describe('every page carries its own controls', () => {
-  it('Home carries the journey switch and neither other page’s controls', () => {
+  it('Home carries neither other page’s controls — nor anything else', () => {
+    /* ⚠ EMPTY, AND THAT IS THE RULING (2026-12-02). The journey switch was
+       the last design control on the learner side and moved to the demo bar
+       with the stage and the survey, which puts Home back where Eric left it
+       on 2026-11-19: "on the learner side hide all design controls, except
+       for breakpoint". What this case still catches is the regression that
+       started all of it — another page's control arriving here. */
     const home = onBar('jill-atlas-main', 'jill', 'atlas:home')
-    expect(home).toContain('atlas-affidavit-journey')
+    expect(home).toEqual([])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')
-    expect(home).not.toContain('transcripts-cell-columns')
   })
 
-  it('My Courses carries the card control and nothing from Home', () => {
+  it('My Courses carries the card control and nothing from the other pages', () => {
     const courses = onBar('jill-atlas-main', 'jill', 'atlas:courses')
-    expect(courses).toContain('atlas-courses-card-prd-fields')
-    expect(courses).not.toContain('atlas-affidavit-journey')
-    expect(courses).not.toContain('transcripts-row-sheet')
+    expect(courses).toEqual(['atlas-courses-card-prd-fields'])
   })
 
   it('Certificates & Transcript carries its four and nothing else', () => {
@@ -51,14 +54,13 @@ describe('every page carries its own controls', () => {
     ]) {
       expect(transcripts, key).toContain(key)
     }
-    expect(transcripts).not.toContain('atlas-affidavit-journey')
     expect(transcripts).not.toContain('atlas-courses-card-prd-fields')
   })
 
   it('and Compass still carries none of the dashboard’s', () => {
     /* The other direction, which is what the surface rule was built for. */
     const compass = onBar('jill-atlas-main', 'jill', 'compass:overview')
-    expect(compass).not.toContain('atlas-affidavit-journey')
+    expect(compass).not.toContain('atlas-courses-card-prd-fields')
     expect(compass).not.toContain('transcripts-row-sheet')
   })
 })
@@ -101,24 +103,23 @@ describe('the skin is not a page', () => {
 describe('the two bars', () => {
   const def = (key: string) => FEATURE_FLAGS.find((f) => f.key === key)
 
-  it('keeps the stage and the survey OFF the design bar', () => {
-    /* 2026-12-02: "I think we need to move the Affidavit stage to the demo
-       tools". What a learner is in the middle of is a statement about the
-       product for a stakeholder; whether a course asks for a survey is a fact
-       about the course, like the bar's own Course and Expires. Neither is a
-       decision a designer still has open. `surface` is the field that means
-       "draw me on the design bar", so its absence is the move. */
-    expect(def('atlas-affidavit-stage')?.surface).toBeUndefined()
-    expect(def('atlas-survey-required')?.surface).toBeUndefined()
-    /* …and the version list stays as the record of where they apply — the
-       demo bar gates on the same list. */
-    expect(def('atlas-affidavit-stage')?.versions).toEqual(['jill-atlas-main'])
-    expect(def('atlas-survey-required')?.versions).toEqual(['jill-atlas-main'])
-  })
-
-  it('keeps the journey switch ON it — which Home renders is a design choice', () => {
-    expect(def('atlas-affidavit-journey')?.surface).toBe('design')
-    expect(def('atlas-affidavit-journey')?.surfaces).toEqual(['atlas:home'])
+  it('keeps all three of the journey’s controls OFF the design bar', () => {
+    /* 2026-12-02, in two steps: "move the Affidavit stage to the demo tools",
+       then "now move the affidavit journey toggle to the demo tools too".
+       What a learner is in the middle of, whether their course asks for a
+       survey, and which Home a stakeholder is being shown are all statements
+       about the PRODUCT — none of them is a detail a designer is still
+       choosing between. `surface` is the field that means "draw me on the
+       design bar", so its absence is the move. */
+    for (const key of ['atlas-affidavit-journey', 'atlas-affidavit-stage', 'atlas-survey-required']) {
+      expect(def(key)?.surface, key).toBeUndefined()
+      /* …and no `surfaces` either: both fields are the design bar's, and a
+         page scope on a demo control is a rule nothing reads. */
+      expect(def(key)?.surfaces, key).toBeUndefined()
+      /* The version list stays as the record of where they apply — the demo
+         bar gates on the same list. */
+      expect(def(key)?.versions, key).toEqual(['jill-atlas-main'])
+    }
   })
 
   it('names the survey’s arms something `?ff=` can actually pin', () => {

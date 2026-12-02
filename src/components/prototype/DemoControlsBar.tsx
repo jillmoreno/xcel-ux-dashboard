@@ -649,8 +649,13 @@ export function DemoControlsBar({
    */
   const affidavitJourneyFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-affidavit-journey')
   const affidavitJourneyState = useFeatureFlag('atlas-affidavit-journey')
-  const affidavitJourneyOn =
-    affidavitJourneyState.enabled && versionInScope(affidavitJourneyFlag?.versions, activeVersionId)
+  /* ⚠ TWO FACTS, NOT ONE. `affidavitJourneyVersion` is whether this version
+     has the journey at all — which decides whether the bar draws the switch;
+     `affidavitJourneyOn` is whether it is turned on, which decides what
+     Progress draws. Folding them into one boolean is how the switch would
+     disappear the moment a reviewer turned it off. */
+  const affidavitJourneyVersion = versionInScope(affidavitJourneyFlag?.versions, activeVersionId)
+  const affidavitJourneyOn = affidavitJourneyVersion && affidavitJourneyState.enabled
   const affidavitStageFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-affidavit-stage')
   const affidavitStageState = useFeatureFlag('atlas-affidavit-stage')
   const surveyFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-required')
@@ -1373,6 +1378,51 @@ export function DemoControlsBar({
                        watches it and navigates. Doing the navigation here too
                        would be two sources of truth for one jump. */
                     setVariant('demo-start-point', opt.value)
+                    close()
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{opt.label}</span>
+                  {active && <Check size={15} aria-hidden />}
+                </button>
+              )
+            })}
+          </DemoDropdown>
+        )}
+        {/* THE AFFIDAVIT JOURNEY — 2026-12-02, Jillienne: "now move the
+            affidavit journey toggle to the demo tools too."
+
+            ⚠ BEFORE PROGRESS, because it decides what Progress MEANS: on, the
+            dropdown below is the six stages; off, it is the ten rungs. A
+            control that changes the meaning of the next one along reads
+            wrong anywhere but in front of it. */}
+        {affidavitJourneyVersion && (
+          <DemoDropdown
+            id="atlas-affidavit-journey"
+            square
+            hidden={!show('progress')}
+            label={affidavitJourneyOn ? 'On' : 'Off'}
+            eyebrow="Affidavit journey"
+            openId={openId}
+            onToggle={toggle}
+            panelRole="radiogroup"
+            panelLabel="Colorado’s affidavit journey"
+            panelMinWidth={200}
+          >
+            {[
+              { value: true, label: 'On', note: 'Four steps, the two affidavits, the six stages' },
+              { value: false, label: 'Off', note: 'Home as it is on main' },
+            ].map((opt) => {
+              const active = opt.value === affidavitJourneyOn
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setEnabled('atlas-affidavit-journey', opt.value)
                     close()
                   }}
                 >
