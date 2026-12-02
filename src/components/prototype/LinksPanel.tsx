@@ -64,7 +64,7 @@ import {
   User,
 } from '@/icons'
 import { type ActionMenuItem } from '@/components/ui/ActionMenu'
-import { HubRow, type HubRowTag } from './HubRow'
+import { HubRow, HubRowTrailingButton, type HubRowTag } from './HubRow'
 import { hubListStyle, hubTagStyle } from './hubRowStyles'
 import { Modal } from '@/components/ui/Modal'
 import {
@@ -82,6 +82,7 @@ import {
   hostOf,
   isLive,
   knownFeatures,
+  designHref,
   latestChunkFor,
   linkProductLabel,
   linkTypeLabel,
@@ -286,6 +287,15 @@ const searchIconStyle: CSSProperties = {
 }
 
 const fieldWrapStyle: CSSProperties = { marginBottom: 12 }
+
+/** What the Design build box says when it is empty — the address the row would
+ *  use anyway, so the common case reads as "already handled" rather than as a
+ *  blank the author has to think about. Falls back to a prompt on the rows
+ *  where nothing can be derived. */
+function designPlaceholder(url: string): string {
+  const derived = designHref({ url, designUrl: '' })
+  return derived ? `${derived}  — derived, leave blank to use it` : 'https://…  — no build to derive from this address'
+}
 
 const btnStyle: CSSProperties = {
   display: 'inline-flex',
@@ -496,6 +506,7 @@ const EMPTY_DRAFT: LinkDraft = {
   title: '',
   url: '',
   note: '',
+  designUrl: '',
   addedBy: '',
   type: '',
   product: DEFAULT_PRODUCT,
@@ -747,6 +758,28 @@ function LinkFormModal({
             value={draft.url}
             onChange={(e) => onChange({ url: e.target.value })}
             placeholder="https://…"
+            style={fieldStyle}
+          />
+        </div>
+
+        {/* THE BUILD, beside the address (2026-12-01). Optional, and the
+            placeholder says what happens when it is left alone: a row on a
+            branch build already resolves to its own product page, so the
+            common case is to type nothing here at all. The field exists for
+            the rows the derivation cannot serve — a Figma file or a document
+            whose design still lives on a branch — and for pointing at an
+            entry point other than the default. */}
+        <div style={fieldWrapStyle}>
+          <label style={labelStyle} htmlFor="link-design-url">
+            Design build <span style={optionalStyle}>— optional</span>
+          </label>
+          <input
+            id="link-design-url"
+            type="url"
+            inputMode="url"
+            value={draft.designUrl ?? ''}
+            onChange={(e) => onChange({ designUrl: e.target.value })}
+            placeholder={designPlaceholder(draft.url)}
             style={fieldStyle}
           />
         </div>
@@ -1177,6 +1210,7 @@ export function LinkBoardPanel({
       title: link.title,
       url: link.url,
       note: link.note,
+      designUrl: link.designUrl,
       addedBy: link.addedBy,
       type: link.type,
       product: link.product,
@@ -1262,12 +1296,25 @@ export function LinkBoardPanel({
    * `safeHref` first, so a record with an address this build will not render as
    * a link cannot be handed to someone as if it were one.
    */
-  const share = async (link: StoredLink) => {
-    const href = safeHref(link.url)
+  /**
+   * COPY ONE OF THE ROW'S TWO ADDRESSES (2026-12-01, Jillienne: "add a Share
+   * Link to Design, Share Link to Notes").
+   *
+   * A row points at two different things and people want to paste either: the
+   * NOTES — `url`, the branch's write-up, what the card itself opens — or the
+   * DESIGN, the build those notes are about, which is `designUrl` when set and
+   * derived from `url` when it is not (`designHref`).
+   *
+   * The confirmation names which one went to the clipboard. "Link copied" was
+   * unambiguous when there was one link; with two it would be the one thing
+   * the reader needs to know and does not.
+   */
+  const shareAddress = async (link: StoredLink, which: 'design' | 'notes') => {
+    const href = which === 'design' ? designHref(link) : (safeHref(link.url) ?? '')
     if (!href) return
     try {
       await navigator.clipboard.writeText(href)
-      setShared({ id: link.id, label: 'Link copied' })
+      setShared({ id: link.id, label: which === 'design' ? 'Design copied' : 'Notes copied' })
       window.setTimeout(() => setShared(null), 1800)
     } catch {
       /* clipboard blocked — nothing was changed, and no false confirmation */
@@ -1313,12 +1360,24 @@ export function LinkBoardPanel({
         onSelect: () => beginEdit(link),
       })
     }
+    /* TWO SHARE ENTRIES, each present only when it has somewhere to go
+       (2026-12-01). A Figma row has no build, so it offers "Share Link to
+       Notes" alone rather than a Design entry that would copy nothing — a
+       menu item that silently does nothing is worse than an absent one. */
+    if (designHref(link)) {
+      items.push({
+        id: 'share-design',
+        label: 'Share Link to Design',
+        icon: <Share2 size={13} aria-hidden />,
+        onSelect: () => void shareAddress(link, 'design'),
+      })
+    }
     if (safeHref(link.url)) {
       items.push({
-        id: 'share',
-        label: 'Share Link',
+        id: 'share-notes',
+        label: 'Share Link to Notes',
         icon: <Share2 size={13} aria-hidden />,
-        onSelect: () => void share(link),
+        onSelect: () => void shareAddress(link, 'notes'),
       })
     }
     // Offered to READERS as well, for the same reason Share is: copying takes
@@ -1408,8 +1467,13 @@ export function LinkBoardPanel({
             },
           ]
         : []),
+      /* THE STAMP ALONE, no "Updated " (2026-12-01, Jillienne: "remove the
+         'updated' text in the tags"). The column is the row's dates and
+         nothing else, so the word was spent on every row to say what the
+         position already said. "Archived" keeps its word — that one is a
+         STATE, not a date, and a bare stamp could not be told from this. */
       ...(p.showUpdated && link.updatedAt
-        ? [{ key: 'updated', text: `Updated ${formatUpdated(link.updatedAt)}` }]
+        ? [{ key: 'updated', text: formatUpdated(link.updatedAt) }]
         : link.addedDate
           ? [{ key: 'added', text: `Added ${link.addedDate}` }]
           : []),
@@ -1428,6 +1492,7 @@ export function LinkBoardPanel({
           : []),
     ]
     const actions = rowActions(link)
+    const design = designHref(link)
     return (
       <li key={link.id} style={{ listStyle: 'none' }}>
         <HubRow
@@ -1455,6 +1520,18 @@ export function LinkBoardPanel({
           titleSr={href ? ' — opens in a new tab' : ' — address cannot be opened'}
           description={link.note.trim() || undefined}
           caption={href ? hostOf(link.url) : `${hostOf(link.url)} · not a linkable address`}
+          /* The branch host reads directly under the title (2026-12-01),
+             above the note rather than under it. */
+          captionAbove
+          trailing={
+            design ? (
+              <HubRowTrailingButton
+                href={design}
+                label={`View Design for ${link.title}`}
+                text="View Design"
+              />
+            ) : undefined
+          }
           tags={tags}
           // Wide enough for the longer of the two confirmations.
           statusWidth={116}

@@ -47,6 +47,7 @@ const link = (over: Partial<StoredLink> = {}): StoredLink => ({
   title: 'FinServ Learner Brief',
   url: 'https://example.com/brief',
   note: '',
+  designUrl: '',
   addedBy: '',
   type: '',
   product: 'both',

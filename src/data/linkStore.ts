@@ -356,6 +356,22 @@ export type StoredLink = {
   url: string
   /** '' when there is none — an absent note and a cleared one are one state. */
   note: string
+  /** The BUILD this row's notes are about — what "View Design" opens
+   *  (2026-12-01, Jillienne: "a secondary style button to left of the chevron
+   *  that is 'View Design' that opens the branch").
+   *
+   *  '' means NOT SET, which is every record written before this field and
+   *  most of them after: it is not a backfill, it is a fallback. `designHref`
+   *  derives the address from `url` whenever the row sits on a branch-build
+   *  host, so the 13 rows that were already branch links got the button
+   *  without anybody editing them. Set it by hand when the row's own link is
+   *  somewhere else — a Figma file, a Google Doc — and the build still wants
+   *  a button, or when the branch's entry point is not the default.
+   *
+   *  ⚠ A ROW IS NOT REQUIRED TO HAVE ONE. Figma and document rows have no
+   *  build to open; `designHref` returns '' and the button is simply absent,
+   *  which is why it is a fallback chain and not a required column. */
+  designUrl: string
   /** Who put it here. '' when unset, same rule as `note`. A typed LABEL, not an
    *  identity: nothing authenticates this endpoint, so a name the server claimed
    *  to know would be a guess dressed as a fact. */
@@ -399,6 +415,8 @@ export type StoredLink = {
  *  or claim it was just saved. `isPublic` is
  *  optional on the way IN because only one board has the control for it. */
 export type LinkDraft = Pick<StoredLink, 'title' | 'url' | 'note' | 'addedBy' | 'type'> & {
+  /** The build this row's notes are about; '' or absent leaves it derived. */
+  designUrl?: string
   /** Optional on the way IN because only one board has the control for it. */
   product?: LinkProduct
   /** The archive state, Refinement only. `archived` is the intent; the server
@@ -469,6 +487,46 @@ export function hostOf(url: string): string {
   }
 }
 
+/** The branch-build hosts this project deploys to — `<branch>--<site>.netlify.app`.
+ *  A row on one of these is a build of THIS repo, so its design surface is at a
+ *  known path and can be derived. Anything else (figma.com, docs.google.com,
+ *  a customer's site) is somebody else's address and is never guessed at. */
+const BRANCH_BUILD_HOST = /^[a-z0-9-]+--[a-z0-9-]+\.netlify\.app$/i
+
+/** Where the product itself lives on a build of this repo. */
+const DESIGN_PATH = '/dashboard-rebrand?demo=1'
+
+/**
+ * What "View Design" opens for a row — the BUILD, as opposed to `url`, which
+ * on most Design rows is the branch's notes page (2026-12-01).
+ *
+ * The chain, in order:
+ *   1. `designUrl`, when someone set one. Always wins, including over a row
+ *      whose own link is already a build — that is how a row points at a
+ *      specific entry point rather than the default one.
+ *   2. Derived from `url`, when the row sits on a `<branch>--<site>.netlify.app`
+ *      host: that origin + `/dashboard-rebrand?demo=1`. This is what gives the
+ *      existing rows the button with no backfill and no edit.
+ *   3. '' — no button. A Figma file and a Google Doc have no build to open,
+ *      and inventing one would send reviewers to a 404 that looks like a
+ *      broken branch.
+ *
+ * ⚠ RETURNS '' RATHER THAN `url` when there is nothing to derive. A fallback
+ * to the row's own link would be worse than no button: two controls on the
+ * card that look like they go to different places and do not.
+ */
+export function designHref(link: Pick<StoredLink, 'url' | 'designUrl'>): string {
+  const explicit = link.designUrl?.trim()
+  if (explicit) return safeHref(explicit) ?? ''
+  try {
+    const parsed = new URL(link.url)
+    if (!BRANCH_BUILD_HOST.test(parsed.host)) return ''
+    return safeHref(new URL(DESIGN_PATH, parsed.origin).toString()) ?? ''
+  } catch {
+    return ''
+  }
+}
+
 /* ── validation, client side ──────────────────────────────────────────────── */
 
 /**
@@ -534,6 +592,10 @@ function normalise(v: StoredLink): StoredLink {
     title: v.title,
     url: v.url,
     note: typeof v.note === 'string' ? v.note : '',
+    // Absent on every row written before 2026-12-01 — and deliberately left
+    // absent on most rows after it, since `designHref` derives the build from
+    // `url`. '' is the normal value, not a gap to be filled.
+    designUrl: typeof v.designUrl === 'string' ? v.designUrl : '',
     // Absent on every record written before the field existed, which is exactly
     // the case `normalise` is here for — those rows read as "no author", not as
     // a broken page.
