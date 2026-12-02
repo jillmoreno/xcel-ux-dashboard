@@ -319,7 +319,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 
   <p class="meta">
     <span><b>Branch</b> feat/atlas-affidavit-stages</span>
-    <span><b>Flags</b> atlas-affidavit-journey · on &nbsp;·&nbsp; atlas-affidavit-stage · Not started &nbsp;·&nbsp; atlas-survey-required · off</span>
+    <span><b>Flags</b> atlas-affidavit-journey · on (design bar, Home) &nbsp;·&nbsp; atlas-affidavit-stage · Not started (demo bar, as Progress) &nbsp;·&nbsp; atlas-survey-required · none (demo bar)</span>
     <span><b>Built from</b> AtlasHomeAffidavitJourney.tsx</span>
     <span><b>Updated</b> 2026-12-02</span>
     <span><b>Jill</b></span>
@@ -650,18 +650,19 @@ section{padding-top:72px; scroll-margin-top:52px}
   </table>
 
   <div class="sub">
-    <h3>For reviewers: the design bar</h3>
-    <p class="note">Three switches. Learners never see these.</p>
+    <h3>For reviewers: the two bars</h3>
+    <p class="note">Three switches, on the bar each belongs to. Learners never see them.</p>
   </div>
   <table class="clicks three">
     <thead><tr><th>Switch</th><th>Positions</th><th>What you see</th></tr></thead>
     <tbody>
-      <tr><td>Affidavit journey</td><td>On · Off</td><td>This Home, or the Home as it is on main — three steps and the demo bar's own Progress.</td></tr>
-      <tr><td>Affidavit stage</td><td>Six positions</td><td>Which stage Home opens on. Section 04 is the list.</td></tr>
-      <tr><td>Survey required</td><td>Off · On</td><td>Whether Step 1 carries a Survey row above Certificate Issued.</td></tr>
+      <tr><td>Affidavit journey <span class="note">(design bar)</span></td><td>On · Off</td><td>This Home, or the Home as it is on main — three steps, "Survey &amp; Certificate" as one row, and Progress back to its ten rungs. The comparison switch: everything on this page is on one side of it.</td></tr>
+      <tr><td>Progress <span class="note">(demo bar)</span></td><td>The six stages</td><td>Which stage Home opens on — section 04 is the list. It <b>is</b> Progress while the journey is on, in place of the ten-rung ladder, so there is one Progress on the bar and it always drives what is on screen.</td></tr>
+      <tr><td>Survey <span class="note">(demo bar)</span></td><td>Not required · Required</td><td>Whether this course asks for a completion survey, and so whether Step 1 carries a Survey row above Certificate Issued.</td></tr>
     </tbody>
   </table>
-  <p class="note" style="margin-top:14px; max-width:72ch">Affidavit stage and Survey required do nothing while Affidavit journey is off — the bar cannot express that dependency, so it is said here and in each switch's own description.</p>
+  <p class="note" style="margin-top:14px; max-width:72ch">Which bar a switch sits on is the two-bar rule, not a filing decision: the <b>demo</b> controls say what the product is doing for a learner — a stage, a course's requirements — and the <b>design</b> controls say what is still open inside one exploration. Turn the journey off and Progress and Survey leave the demo bar with it, because neither names anything the Home on screen can draw.</p>
+  <p class="note" style="margin-top:14px; max-width:72ch">The design bar also only shows what belongs to the page you are on — Home's one switch here, the card control on My Courses, the row and cell controls on Certificates &amp; Transcript. The bar names the page it is scoped to, beside the version.</p>
 </section>
 
 <!-- ====================================================================== -->
@@ -848,8 +849,8 @@ section{padding-top:72px; scroll-margin-top:52px}
     </div>
 
     <div class="lrow">
-      <div class="d"><b>Should these switches be on the learner-side design bar at all?</b></div>
-      <div class="why">Every other design control was taken off the learner side in November. These three are there so the stages can be stepped through; that is a decision for merge time.</div>
+      <div class="d"><b>Should the journey switch be on the learner-side design bar at all?</b></div>
+      <div class="why">Two of the three have moved to the demo bar, where they belong. The journey switch is the one left: every other design control came off the learner side in November, and this one is there so the before and after can be compared. A decision for merge time.</div>
       <div class="owner">Jill</div>
       <div class="why">—</div>
     </div>
