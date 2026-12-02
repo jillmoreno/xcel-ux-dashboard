@@ -141,6 +141,19 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
       'Turn `transcripts-certificate-statuses` off (`src/context/FeatureFlagContext.tsx`) to draw `src/components/account/TranscriptsPanel.tsx` again, search, filters and Download Transcript included. To carry one of them onto the PRD page, lift its block from that file into `src/components/account/TranscriptsPanelV2.tsx`; the data helpers it needs are still exported from `src/data/transcriptFixtures.ts`.',
   },
   {
+    id: 'transcripts-voided-status',
+    name: 'Certificates & Transcript — the Voided status',
+    what: 'A sixth certificate status on the PRD page: a row marked voided read "Voided" with the circled x over the day it was voided, with an empty Certificate column, a sheet saying "This certificate was voided on 3/15/2026." with no footer, and "Voided 3/15/2026" on the print. The Florida P&C demo row carried it as a switch.',
+    location:
+      'Whole in git: `git show 10180827:src/data/transcriptFixtures.ts` (the `voided` and `voidedOn` fields, the `voided` arm of `certificateStatus` and `certificateStatusLabel`) and `git show 10180827:src/components/account/TranscriptsPanelV2.tsx` (the `voided` cases of `StatusCell`, `CertificateCell` and `statusLabel`, and the sheet’s voided sentence).',
+    flag: 'None — a status value, not a flag.',
+    dateRemoved: '2026-12-02',
+    reason:
+      'Jillienne, with the PRD’s updated status table (Ready, Expired, Not required): "Remove Voided". The PRD never defined what voids a certificate, and the treatment had been a draft since 2026-11-25.',
+    restoreNote:
+      'Put `voided?: boolean` and `voidedOn?: string` back on `TranscriptRecord` in `src/data/transcriptFixtures.ts`, add `voided` to `CertificateStatus` and `if (row.voided) return \'voided\'` as the first line of `certificateStatus`, and restore the `voided` cases in `certificateStatusLabel` there and in `StatusCell`, `CertificateCell` and `statusLabel` in `src/components/account/TranscriptsPanelV2.tsx` (with `CircleXRegular` re-imported from `@/icons`); the Florida P&C row (`t-xcel-pl-fl-pc`) takes `voided: true, voidedOn: \'2026-03-15\'` again. Tests: the `voided` cases in `src/test/TranscriptsV2.test.tsx` and `src/test/StateCertificateRules.test.ts`.',
+  },
+  {
     id: 'transcripts-row-inline-actions',
     name: 'Certificates & Transcripts — the inline row (the actions in the Certificate cell)',
     what: 'The 2026-11-25 transcript row on the PRD page: no sheet, the row not a target, and the Certificate cell carrying the actions — the certificate icon as a Download button beside "Valid until 7/14/2026", "Expired 4/18/2026 · Retake the course to sit the exam", "Add your home address to release the certificate" as a text action, "Voided" alone. From 2026-11-30 the design bar’s "Certificates & Transcripts — rows" control offered it as a third choice, "Actions in the row", beside the sheet and the sheet with the certificate.',

@@ -92,10 +92,6 @@ describe('the status over time', () => {
     expect(certificateStatus(row('Georgia', '2026-03-02'), new Date(2026, 4, 11))).toBe('ready') // absent counts as on file
     expect(certificateStatus(row('Ohio', '2026-01-15', { homeAddressOnFile: false }), new Date(2026, 4, 11))).toBe('ready')
   })
-
-  it('puts Voided first, whatever else is true', () => {
-    expect(certificateStatus(row('Texas', '2015-01-01', { voided: true }), new Date(2040, 0, 1))).toBe('voided')
-  })
 })
 
 describe('the countdown (2026-12-01)', () => {

@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarExclamation, ChevronDown, ChevronRight, CircleCheckRegular, CircleXRegular, DownloadRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
+import { CalendarExclamation, ChevronDown, ChevronRight, CircleCheckRegular, DownloadRegular, FileCertificateRegular, TriangleExclamation, X } from '@/icons'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
@@ -48,7 +48,7 @@ import {
  *   3. ONE EMPTY STATE, before the first completion, linking to My Courses —
  *      the "no results" case left with the search and the filters.
  *   4. FIVE CERTIFICATE STATUSES in the Certificate cell (§3b's three plus
- *      Address required and Voided), derived by `certificateStatus`. Valid
+ *      Address required and None Issued; Voided until 2026-12-02), derived by `certificateStatus`. Valid
  *      until stays INSIDE the cell as Eric drew it on 2026-11-19 — a deliberate
  *      divergence from §3a field 8's separate column, flagged on the handoff.
  *   5. REAL EXPIRY from the states' rules (`stateCertificateRules.ts`) in place
@@ -534,7 +534,7 @@ function CertificateSheetBody({
     ['Hours', String(hoursOf(row))],
     ['Completed', formatTranscriptDate(row.completedDate)],
     ['Final score', `${scoreOf(row)}%`],
-    [twoColumns ? 'Certificate Status' : 'Certificate', status === 'voided' && row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : withCue(statusLabel(status, until), row)],
+    [twoColumns ? 'Certificate Status' : 'Certificate', withCue(statusLabel(status, until), row)],
     ...(twoColumns && status === 'none-issued' ? ([['Certificate', 'None Issued']] as [string, string][]) : []),
   ]
   const explanation =
@@ -548,13 +548,8 @@ function CertificateSheetBody({
           ? `Your certificate of completion is ready and doesn’t expire. ${row.state} doesn’t ask for one to license you, so keep it for your records.`
           : status === 'address-required'
             ? `${row.state} releases the certificate against a home address, and there isn’t one on file yet. Add your address to release it.`
-            : status === 'none-issued'
-              ? /* DRAFT (2026-12-01) — what leads to no certificate is undefined; see the handoff. */
-                'No certificate was issued for this completion.'
-              : /* DRAFT — the PRD does not define what voids a certificate; see the handoff. */
-              row.voidedOn
-                ? `This certificate was voided on ${formatTranscriptDate(row.voidedOn)}.`
-                : 'This certificate has been voided.'
+            : /* None Issued: the state does not require a certificate for this license (the PRD, 2026-12-01). */
+              'No certificate was issued for this completion.'
   return (
     <div className="cre-account-actions" style={{ display: 'contents' }}>
       <header style={SHEET_HEADER}>
@@ -669,7 +664,7 @@ const BOX_HEAD: CSSProperties = { margin: 0, display: 'inline-flex', alignItems:
 const BOX_LINE: CSSProperties = { margin: '0 0 6px', fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: '20px', color: 'var(--color-text-primary)' }
 /* The Action Required word and glyph in the table and the one-column cell, the amber box's ink (2026-12-01). */
 const ACTION_INK = 'var(--color-warning-700)'
-/* The Valid word and glyph, the success ramp's 600 — 6.5:1 on white (2026-12-01). */
+/* The Ready word and glyph ("Valid" until 2026-12-02), the success ramp's 600 — 6.5:1 on white (2026-12-01). */
 const VALID_INK = 'var(--color-success-600)'
 const BOX_SOON = { ink: ACTION_INK, box: { background: 'var(--color-warning-100)', borderColor: 'var(--color-warning-300)' } }
 const BOX_ENDED = { ink: 'var(--color-neutral-800)', box: { background: 'var(--color-neutral-100)', borderColor: 'var(--color-neutral-200)' } }
@@ -706,15 +701,13 @@ function withCue(label: string, row: TranscriptRecord): string {
 function statusLabel(status: ReturnType<typeof certificateStatus>, until: string | null): string {
   switch (status) {
     case 'ready':
-      return until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration'
+      return until ? `Ready · Valid until ${formatTranscriptDate(until)}` : 'Ready · No Expiration' // "Ready" is the PRD's word (2026-12-02)
     case 'expired':
       return `Expired ${until ? formatTranscriptDate(until) : ''}`.trim()
     case 'not-required':
-      return 'No Expiration' // the certificate of completion, which the state does not ask for and which never lapses (2026-11-30)
+      return 'Ready · No Expiration' // the certificate of completion, which the state does not ask for and which never lapses (2026-11-30)
     case 'address-required':
       return 'Action Required' // the cell's word (2026-11-30, Jillienne); the box in the sheet says which action
-    case 'voided':
-      return 'Voided'
     case 'none-issued':
       return 'None Issued'
   }
@@ -790,7 +783,8 @@ function StatusCell({ row, inline }: { row: TranscriptRecord; inline?: boolean }
     case 'ready':
       /* GREEN (2026-12-01, Jillienne: "make valid a green success color"): Success 600, which passes contrast on white
          where the ramp's 500 sits at the line. The word and the glyph; the date stays in the row's ink. */
-      return stack(lead(CircleCheckRegular, 'Valid', VALID_INK), until ? withCue(`Until ${formatTranscriptDate(until)}`, row) : 'No Expiration')
+      /* "Ready", the PRD's word (2026-12-02, Jillienne: "Change Valid to Ready"); "Valid" from 2026-12-01 until then. */
+      return stack(lead(CircleCheckRegular, 'Ready', VALID_INK), until ? withCue(`Until ${formatTranscriptDate(until)}`, row) : 'No Expiration')
     case 'expired':
       return stack(lead(CalendarExclamation, 'Expired'), until ? formatTranscriptDate(until) : null)
     case 'not-required':
@@ -798,14 +792,12 @@ function StatusCell({ row, inline }: { row: TranscriptRecord; inline?: boolean }
          status - change to Valid"): the same green word and check as a no-expiry state, over "No Expiration" — the
          certificate of completion is hers and never lapses, whether or not the state licenses against it. The status
          stays its own value underneath, since the sheet's sentence still says the state does not ask for one. */
-      return stack(lead(CircleCheckRegular, 'Valid', VALID_INK), 'No Expiration')
+      return stack(lead(CircleCheckRegular, 'Ready', VALID_INK), 'No Expiration')
     case 'address-required':
       /* AMBER (2026-12-01, Jillienne: "make this an amber Color - accessible. there should be one already used for the
          Warning messages"): the sheet's amber box's own ink, Warning 700 — the warning tone's 500 is the toast's icon on a
          tinted bar and too light for a word on white. The word and the glyph; the small text stays in the row's ink. */
       return stack(lead(TriangleExclamation, 'Action Required', ACTION_INK), 'Add home address')
-    case 'voided':
-      return stack(lead(CircleXRegular, 'Voided'), row.voidedOn ? formatTranscriptDate(row.voidedOn) : null)
     case 'none-issued':
       return <span aria-label="No status" style={{ color: 'var(--color-text-secondary)' }}>—</span>
   }
@@ -875,7 +867,7 @@ function CertificateCell({
           <span style={CELL_STACK}>
             {/* THE COUNTDOWN (2026-12-01, the audit's eighth finding): the absolute date, and "· 22 days left" beside it only
                 inside the last EXPIRY_CUE_DAYS — Ohio's 180 days and Indiana's six months are the windows that need it. */}
-            {lead(CircleCheckRegular, withCue(until ? `Valid until ${formatTranscriptDate(until)}` : 'No Expiration', row))}
+            {lead(CircleCheckRegular, withCue(until ? `Ready · Valid until ${formatTranscriptDate(until)}` : 'Ready · No Expiration', row))}
             {viewLink(LINK_UNDER)}
           </span>
         )
@@ -891,7 +883,7 @@ function CertificateCell({
            status - change to Valid"); for a morning it led with "Not required" so Texas read differently from New York. */
         return (
           <span style={CELL_STACK}>
-            {lead(CircleCheckRegular, 'No Expiration')}
+            {lead(CircleCheckRegular, 'Ready · No Expiration')}
             {viewLink(LINK_UNDER)}
           </span>
         )
@@ -904,13 +896,6 @@ function CertificateCell({
               Action Required
             </span>
             <span style={SUBTEXT}>Add home address</span>
-          </span>
-        )
-      case 'voided':
-        return (
-          <span style={CELL_STACK}>
-            {lead(CircleXRegular, 'Voided')}
-            {row.voidedOn ? <span style={SUBTEXT}>{formatTranscriptDate(row.voidedOn)}</span> : null}
           </span>
         )
       case 'none-issued':
@@ -942,18 +927,6 @@ function CertificateCell({
        same font style, since "Not required" is not clickable); only the link above is SemiBold. */
     /* …each with its glyph before it (2026-11-30, Jillienne: "add an appropriate icon in front of these statuses") — the
        triangle for an action owed, the circled x for a voided one — in the row's ink, the link's 14. */
-    /* VOIDED, with the day it was voided under it (2026-11-30, Jillienne: "add the Date Voided below the status"). */
-    if (status === 'voided') {
-      return (
-        <span style={CELL_STACK}>
-          <span style={STATUS_LINE}>
-            <CircleXRegular size={14} aria-hidden />
-            Voided
-          </span>
-          {row.voidedOn ? <span style={SUBTEXT}>{formatTranscriptDate(row.voidedOn)}</span> : null}
-        </span>
-      )
-    }
     if (status === 'address-required') {
       return (
         <span style={STATUS_LINE}>

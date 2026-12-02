@@ -91,12 +91,6 @@ export type TranscriptRecord = {
    *  is "Address required". Absent counts as on file. A learner-level fact
    *  carried per row for the demo's sake — see the handoff. */
   homeAddressOnFile?: boolean
-  /** The certificate has been voided. ⚠ THE PRD DOES NOT SAY WHAT VOIDS ONE;
-   *  this is a demo switch for the cell treatment, nothing more. */
-  voided?: boolean
-  /** ISO yyyy-mm-dd — the day it was voided, under the status on the row
-   *  (2026-11-30). ⚠ INVENTED on the demo row, listed on the handoff. */
-  voidedOn?: string
   /** `false`: no certificate was issued for this completion — "None Issued"
    *  (2026-12-01). ⚠ WHAT LEADS HERE IS NOT DEFINED; a demo switch for the
    *  cell treatment, an open question on the handoff. Absent counts as issued. */
@@ -281,7 +275,7 @@ const _XCEL_TRANSCRIPT: readonly TranscriptRecord[] = [
  * Eight rows, every certificate status at least once: Ready with an expiry
  * (Florida, four years), Ready with none (New York), Expired (Ohio Health, 180
  * days gone), Not required (Texas, unregulated), Address required (Georgia, no
- * home address on file), Voided (Florida P&C, the demo switch) and None Issued
+ * home address on file) and None Issued
  * (Indiana, the other demo switch). The Ohio
  * pair is PRD §3a field 3 — one course, two licence lines, two rows, two
  * completion dates.
@@ -321,9 +315,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     enrolledDate: '2025-11-03',
     completedDate: '2026-02-10',
     score: 81,
-    homeAddressOnFile: true,
-    voided: true, // → Voided (DRAFT — the PRD does not define the trigger)
-    voidedOn: '2026-03-15',
+    homeAddressOnFile: true, // → Ready until 2/10/2030 (Florida: 4 years). Voided until 2026-12-02; see the Archive.
   },
   {
     id: 't-xcel-pl-tx-pc',
@@ -419,7 +411,6 @@ export function prelicensingTranscriptsFor(brand: Brand): TranscriptRecord[] {
  *   expired           the day after valid-until
  *   not-required      an unregulated state: no certificate; the row is the record
  *   address-required  one of the five home-address states, and no address on file
- *   voided            ⚠ the PRD does not define this; a demo switch on the row
  *   none-issued       ⚠ nor this — no certificate was issued; a demo switch on the row (2026-12-01)
  *
  * `today` defaults to `FIXTURE_TODAY` — never `new Date()`, or the Demo bar's
@@ -427,10 +418,9 @@ export function prelicensingTranscriptsFor(brand: Brand): TranscriptRecord[] {
  * "Pacific Time" is the day boundary; a calendar-date comparison cannot land
  * on the wrong side of it.
  */
-export type CertificateStatus = 'ready' | 'expired' | 'not-required' | 'address-required' | 'voided' | 'none-issued'
+export type CertificateStatus = 'ready' | 'expired' | 'not-required' | 'address-required' | 'none-issued'
 
 export function certificateStatus(row: TranscriptRecord, today: Date = FIXTURE_TODAY): CertificateStatus {
-  if (row.voided) return 'voided'
   if (row.certificateIssued === false) return 'none-issued'
   if (!stateCertificateRule(row.state)) return 'not-required'
   if (HOME_ADDRESS_STATES.has(row.state) && row.homeAddressOnFile === false) return 'address-required'
@@ -480,18 +470,17 @@ export function certificateStatusLabel(row: TranscriptRecord, today: Date = FIXT
   const until = certificateValidUntilFor(row)
   switch (status) {
     case 'ready': {
-      if (!until) return 'No Expiration'
+      /* "Ready" is the PRD's word (2026-12-02, Jillienne: "Change Valid to Ready"); the date it is valid until follows. */
+      if (!until) return 'Ready · No Expiration'
       const cue = certificateExpiryCue(row, today)
-      return `Valid until ${formatTranscriptDate(until)}${cue ? ` · ${cue}` : ''}`
+      return `Ready · Valid until ${formatTranscriptDate(until)}${cue ? ` · ${cue}` : ''}`
     }
     case 'not-required':
-      return 'No Expiration' // reads as a no-expiry state (2026-12-01, Jillienne: "Not required should not be a status - change to Valid")
+      return 'Ready · No Expiration' // reads as a no-expiry state (2026-12-01, Jillienne: "Not required should not be a status - change to Valid")
     case 'expired':
       return until ? `Expired ${formatTranscriptDate(until)}` : 'Expired'
     case 'address-required':
       return 'Action Required'
-    case 'voided':
-      return row.voidedOn ? `Voided ${formatTranscriptDate(row.voidedOn)}` : 'Voided'
     case 'none-issued':
       return 'None Issued'
   }

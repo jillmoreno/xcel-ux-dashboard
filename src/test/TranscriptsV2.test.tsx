@@ -114,7 +114,7 @@ describe('the program opens the course (PRD §3a field 1)', () => {
 describe('the five certificate statuses (PRD §3b)', () => {
   it('covers every status at least once in the demo rows', () => {
     const statuses = new Set(prelicensingTranscriptsFor('xcel').map((r) => certificateStatus(r)))
-    expect([...statuses].sort()).toEqual(['address-required', 'expired', 'none-issued', 'not-required', 'ready', 'voided'])
+    expect([...statuses].sort()).toEqual(['address-required', 'expired', 'none-issued', 'not-required', 'ready'])
   })
 
   it('is the Ohio pair — one course, two licence lines, two rows, two completion dates (PRD §3a field 3)', () => {
@@ -199,9 +199,9 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate Status', 'Certificate', 'Open details'])
     const statusOf = (r: HTMLTableRowElement) => r.querySelectorAll('td')[5]
     const certOf = (r: HTMLTableRowElement) => r.querySelectorAll('td')[6]
-    // Ready: "Valid" over the date (the countdown inside the window), and the link beside it.
+    // Ready: "Ready" over the date (the countdown inside the window), and the link beside it.
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
-    expect(statusOf(fl).textContent).toBe('ValidUntil 10/4/2028')
+    expect(statusOf(fl).textContent).toBe('ReadyUntil 10/4/2028')
     expect(statusOf(fl).querySelector('svg')).toBeTruthy()
     // Green (2026-12-01): the word and its glyph in the success ink; the date stays in the row's.
     expect((statusOf(fl).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-success-600)')
@@ -210,13 +210,13 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(view.getAttribute('href')).toBe('/print/certificate/t-xcel-pl-fl-lh')
     expect(view.getAttribute('target')).toBe('_blank')
     const ohLife = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Life' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
-    expect(statusOf(ohLife).textContent).toBe('ValidUntil 6/2/2026 · 22 days')
-    // No expiry: "Valid" over "No Expiration"; an unregulated state reads the same (2026-12-01, "Not required should not
+    expect(statusOf(ohLife).textContent).toBe('ReadyUntil 6/2/2026 · 22 days')
+    // No expiry: "Ready" over "No Expiration"; an unregulated state reads the same (2026-12-01, "Not required should not
     // be a status - change to Valid"), in the same green, with the same link.
     const ny = rowFor('Life, Accident & Health Pre-License Course', 'New York')
-    expect(statusOf(ny).textContent).toBe('ValidNo Expiration')
+    expect(statusOf(ny).textContent).toBe('ReadyNo Expiration')
     const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
-    expect(statusOf(tx).textContent).toBe('ValidNo Expiration')
+    expect(statusOf(tx).textContent).toBe('ReadyNo Expiration')
     expect(statusOf(tx).textContent).not.toContain('Not required')
     expect((statusOf(tx).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-success-600)')
     expect(within(certOf(tx)).getByTestId('transcript-view-certificate').getAttribute('href')).toBe('/print/certificate/t-xcel-pl-tx-pc')
@@ -225,16 +225,17 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(statusOf(oh).textContent).toBe('Expired4/18/2026')
     expect(statusOf(oh).querySelector('svg')).toBeTruthy()
     expect(within(certOf(oh)).getByTestId('transcript-view-certificate')).toBeTruthy()
-    // Owed or voided: the status says so, the Certificate column is empty.
+    // Owed: the status says so, the Certificate column is empty.
     const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
     expect(statusOf(ga).textContent).toBe('Action RequiredAdd home address')
     // Amber (2026-12-01): the word and its glyph in the warning box's ink; the small text stays in the row's.
     expect((statusOf(ga).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-warning-700)')
     expect(certOf(ga).textContent).toBe('')
     expect(within(ga).queryByTestId('transcript-add-address')).toBeNull()
-    const voided = rowFor('Property & Casualty Pre-License Course', 'Florida')
-    expect(statusOf(voided).textContent).toBe('Voided3/15/2026')
-    expect(certOf(voided).textContent).toBe('')
+    // The Florida P&C row read Voided until 2026-12-02; with Voided gone it is Ready for Florida's four years.
+    const flpc = rowFor('Property & Casualty Pre-License Course', 'Florida')
+    expect(statusOf(flpc).textContent).toBe('ReadyUntil 2/10/2030')
+    expect(within(certOf(flpc)).getByTestId('transcript-view-certificate')).toBeTruthy()
     // None Issued: a dash for the status, the word with its glyph in the Certificate column, no link.
     const none = rowFor('Life & Health Pre-License Course', 'Indiana')
     expect(none.getAttribute('data-certificate-status')).toBe('none-issued')
@@ -246,7 +247,7 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     // The sheet's facts split the same way: a Status row, and a Certificate row only where none was issued.
     fireEvent.click(ohLife)
     const facts = within(screen.getByRole('dialog')).getByTestId('certificate-sheet-facts').textContent
-    expect(facts).toContain('Certificate StatusValid until 6/2/2026 · 22 days')
+    expect(facts).toContain('Certificate StatusReady · Valid until 6/2/2026 · 22 days')
     expect(facts).not.toContain('CertificateNone Issued')
     cleanup()
     renderSection()
@@ -258,13 +259,13 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     renderSection('section=certificates&ff=transcripts-cell-columns:status-first')
     expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).toContain('Certificate')
     expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).not.toContain('Certificate Status')
-    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('No ExpirationView Certificate')
+    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('Ready · No ExpirationView Certificate')
     expect(rowFor('Life & Health Pre-License Course', 'Georgia').querySelectorAll('td')[5].textContent).toBe('Action RequiredAdd home address')
-    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('Valid until 10/4/2028View Certificate')
+    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('Ready · Valid until 10/4/2028View Certificate')
     cleanup()
     renderSection('section=certificates&ff=transcripts-cell-columns:link-first')
-    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('View CertificateValid until 10/4/2028')
-    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('View CertificateNo Expiration')
+    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('View CertificateReady · Valid until 10/4/2028')
+    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('View CertificateReady · No Expiration')
     expect(rowFor('Life & Health Pre-License Course', 'Georgia').querySelectorAll('td')[5].textContent).toBe('Action Required')
   })
 
@@ -288,7 +289,7 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(within(dialog).getByRole('heading', { name: 'Life & Health Pre-License Course' })).toBeTruthy()
     expect(within(dialog).getByText('Life & Health · Florida · Completed 10/4/2024')).toBeTruthy()
     const facts = within(dialog).getByTestId('certificate-sheet-facts').textContent
-    for (const s of ['License line', 'Florida', 'Hours40', 'Final score92%', 'Certificate StatusValid until 10/4/2028']) expect(facts).toContain(s)
+    for (const s of ['License line', 'Florida', 'Hours40', 'Final score92%', 'Certificate StatusReady · Valid until 10/4/2028']) expect(facts).toContain(s)
     expect(within(dialog).getByTestId('certificate-sheet-status').textContent).toContain('valid 4 years from completion')
     // Ready: Download Certificate as the one button, and the course as a text link — moved into the sheet (2026-11-30:
     // "Move into the sheet"; "should only show a primary button").
@@ -316,7 +317,7 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(screen.getByRole('dialog').querySelector('footer')).toBeNull()
     expect(within(screen.getByTestId('certificate-action-box')).getByTestId('certificate-action').textContent).toBe('Add Home Address')
     expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual(['Download Certificate']) // the completion certificate
-    expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual([]) // voided
+    expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual(['Download Certificate']) // Ready since Voided went (2026-12-02)
     expect(buttonsFor('Life & Health Pre-License Course', 'Indiana')).toEqual([]) // none issued
     expect(screen.getByTestId('certificate-sheet-status').textContent).toBe('No certificate was issued for this completion.')
     // Expired — the Ohio HEALTH row (the Life row is Ready): still downloadable, and the retake in a neutral box, whose
@@ -365,11 +366,11 @@ describe('the sheet with the certificate (2026-11-30) — the third choice', () 
     expect(preview.textContent).toContain('Expired 4/18/2026')
   })
 
-  it('draws no certificate where there is none — Address required, Voided — and none on the plain sheet', () => {
+  it('draws no certificate where there is none — Address required, None Issued — and none on the plain sheet', () => {
     renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
     for (const [title, state] of [
       ['Life & Health Pre-License Course', 'Georgia'],
-      ['Property & Casualty Pre-License Course', 'Florida'],
+      ['Life & Health Pre-License Course', 'Indiana'],
     ] as const) {
       cleanup()
       renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
@@ -395,7 +396,7 @@ describe('the phone (2026-12-01) — a card list in the table’s order', () => 
     const oh = cards.find((c) => c.textContent?.includes('Life · Ohio'))!
     expect(oh.getAttribute('data-certificate-status')).toBe('ready')
     // The program first, then the record on two lines, then the status, with the link last (2026-12-01, the afternoon).
-    expect(oh.textContent).toBe('Life & Health Pre-License CourseLife · Ohio · 20 hrsCompleted 12/4/2025 · 88%Valid· Until 6/2/2026 · 22 daysView Certificate')
+    expect(oh.textContent).toBe('Life & Health Pre-License CourseLife · Ohio · 20 hrsCompleted 12/4/2025 · 88%Ready· Until 6/2/2026 · 22 daysView Certificate')
     expect(within(oh).getByTestId('transcript-program-link').textContent).toBe('Life & Health Pre-License Course')
     const none = cards.find((c) => c.getAttribute('data-certificate-status') === 'none-issued')!
     expect(none.textContent?.endsWith('—None Issued')).toBe(true)
@@ -427,7 +428,7 @@ describe('the pre-licensing transcript’s print view (/print/transcript/prelice
     expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate Status', 'Certificate'])
     expect(table.querySelectorAll('tbody tr').length).toBe(prelicensingTranscriptsFor('xcel').length)
     const text = table.textContent ?? ''
-    for (const s of ['Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'Voided 3/15/2026', 'None Issued', 'No Expiration', 'Issued']) expect(text).toContain(s)
+    for (const s of ['Ready · Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'None Issued', 'Ready · No Expiration', 'Issued']) expect(text).toContain(s)
     expect(text).not.toContain('Not required')
     // Newest first, as the page sorts by default.
     expect(table.querySelector('tbody tr td:nth-of-type(4)')?.textContent).toBe('3/2/2026')
@@ -480,7 +481,7 @@ describe('the action box (2026-11-30) — the course sheet’s deadline box, for
     expect(dialog.querySelector('footer')).toBeNull()
   })
 
-  it('draws no box on Ready, an unregulated state or Voided', () => {
+  it('draws no box on Ready, an unregulated state or None Issued', () => {
     for (const [title, state] of [
       ['Life & Health Pre-License Course', 'Florida'],
       ['Property & Casualty Pre-License Course', 'Texas'],
