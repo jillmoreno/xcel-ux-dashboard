@@ -19,7 +19,7 @@ import { AtlasCourseDetailsSheetV2 } from './AtlasCourseDetailsSheetV2'
 /**
  * THE ATLAS COURSE CARD, TO THE MY COURSES PRD — 2026-11-23, Jillienne. Section 3 of the My Courses PRD (Chi Wang,
  * 2026-11-16), on a COPY of `AtlasCourseCardFigma` as Eric left it on 2026-11-18. The original is never edited; the flag
- * `atlas-courses-card-prd-fields` chooses between the two in `MyCoursesSection`, so nobody collides with his card.
+ * `MyCoursesSection` draws this one outright since 2026-12-02 (the `atlas-courses-card-prd-fields` flag that chose between the two is retired), and his card is kept unreferenced, so nobody collides with it.
  *
  * WHAT THIS CARD ADDS, every one of them a field the PRD confirms:
  *   · FL | Category | Line of authority BACK ON THE CARD as one ruled row (the sheet still has them, with the package paragraph);

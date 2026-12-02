@@ -4824,47 +4824,6 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
-    key: 'atlas-courses-card-prd-fields',
-    /* THE MY COURSES CARD, TO THE PRD (section 3 of the My Courses PRD, Chi
-       Wang, 2026-11-16) — 2026-11-23, Jillienne.
-
-       On: `AtlasCourseCardFigmaV2`, a copy of the Figma 706:2416 card that
-       draws everything section 3 confirms on every card — the description (or
-       "Description coming soon"), the three labels (state, category, line of
-       authority) back on the card, the status as text, the 0–100 progress
-       figure and bar, and ONE date line per status: "Access ends [date] · N
-       days left", "Expired: [date]", "Completed: [date] · Score N%" — with a
-       failed course's score and an expired course's last progress under it.
-       And the Completed card's button WORKS: "View Certificate", a link to the
-       course's certificate (the certificates page when none is issued — "No
-       dead ends"), where the card before it drew a disabled "Completed".
-
-       Off: `AtlasCourseCardFigma` as Eric left it on 2026-11-18 — the facts in
-       the Course Details sheet, no description, no date line, the disabled
-       Completed button. The original is NOT edited; the flag chooses at the
-       call site in `MyCoursesSection`.
-
-       ⚠ THE BASELINE ONLY, like `atlas-courses-card-style`, and only on its
-       Atlas arm — the shared card is unaffected. The CE package card
-       (`demo-ny-pclh-refresher-ce`) was out of scope for the Jan 12 release
-       and is off the page since 2026-11-24 (`ATLAS_CE_PACKAGE_CARD`). */
-    /* ON THE DESIGN BAR AS "Old card / New card" (2026-11-23, Jillienne: "add a design toggle that shows old card / new
-       card"). Two named arms rather than a bare on/off switch so the bar says what each side IS. `?ff=…:off` still
-       reaches the old card — the call site reads enabled AND the arm. */
-    surface: 'design',
-    group: 'Widgets',
-    label: 'My Courses card — PRD fields',
-    description:
-      'The Atlas My Courses card with everything section 3 of the My Courses PRD (2026-11-16) confirms: the description under the title ("Description coming soon" when there is none), State \u00b7 Category \u00b7 Line of authority back on the card, a date line per status \u2014 "Access ends [date] \u00b7 N days left", "Expired: [date]", "Completed: [date] \u00b7 Score" \u2014 the failed score and the expired course\u2019s last progress, and a WORKING "View Certificate" button on a completed course in place of the disabled "Completed". Off: the card as of 2026-11-18, facts in the Course Details sheet and no date line.',
-    defaultEnabled: true,
-    defaultVariant: 'new',
-    variants: [
-      { value: 'new', label: 'New card' },
-      { value: 'old', label: 'Old card' },
-    ],
-    page: 'dashboard-rebrand',
-  },
-  {
     key: 'atlas-courses-from-library',
     /* MY COURSES READS THE LEARNER'S LIBRARY. On (`atlasCoursesFor`), the page
        renders the same fixtures `/my-learning/courses` reads, so the Demo
@@ -4977,73 +4936,6 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     description:
       'The account pages (Profile, Notifications, Transcripts, My Purchases) carry the Figma 754:2026 Profile nav down their left side \u2014 a \u201cMy Account\u201d title over the four pages, the current one tinted with a chevron. Off, they follow the Quick Links control.',
     defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'transcripts-row-sheet',
-    /* THE TRANSCRIPT ROW OPENS A SHEET (2026-11-30, Jillienne: "explore the concept of using a sheet view for this table.
-       Look at the my purchases table, and mirror this table to follow the same hover ui/ux"). The My Purchases ledger's
-       pattern on the PRD page: the whole row the target, its hover wash and left accent, a trailing chevron, a right sheet
-       with the record's facts and the status's one action; the program's course link moves into the sheet (her call,
-       2026-11-30: "Move into the sheet"). A design-bar control: the plain sheet, or the sheet with the certificate rendered
-       above the facts. ⚠ THE INLINE ROW IS RETIRED (2026-12-01, Jillienne: "remove this option") — the 2026-11-25 row
-       with the actions in the Certificate cell; Archive row `transcripts-row-inline-actions`. */
-    group: 'Widgets',
-    label: 'Certificates & Transcript — rows',
-    description:
-      'Sheet (default): a transcript row opens a right-hand sheet, as a My Purchases order does \u2014 the row is the target, with the ledger\u2019s hover and chevron; the certificate\u2019s action and the course link live in the sheet. With the certificate: the same sheet with a rendering of the certificate above the facts, as the receipt sheet renders the receipt.',
-    defaultEnabled: true,
-    defaultVariant: 'sheet',
-    variants: [
-      { value: 'sheet', label: 'Open a sheet' },
-      { value: 'certificate', label: 'Sheet with the certificate' },
-    ],
-    surface: 'design',
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'transcripts-cell-columns',
-    /* STATUS AND CERTIFICATE AS TWO COLUMNS (2026-12-01, Jillienne, on the
-       status-first cell: "I want to separate the status and the link.
-       Certificate column should be titled 'Status', this will include the
-       status, dates etc. … New Column next to that will be Certificate, and
-       the column will contain a 'View Certificate' link. If there is a none
-       issued, that will be in that column as text only"). Status: the word
-       and its glyph over the date or the action. Certificate: the link, or
-       "None Issued" as text, or nothing. The two earlier cells — one column
-       with the status first (the audit's third finding, earlier the same
-       day), and the 2026-11-30 cell with the link over the date — stay as the
-       other two choices for comparison. */
-    group: 'Widgets',
-    label: 'Certificates & Transcript — cell',
-    description:
-      'Two columns (default): a Status column — "Ready" over "Until 6/2/2026 · 22 days" or "No Expiration" (an unregulated state reads Ready too), "Expired" over its date, "Action Required" over "Add home address" — each with its glyph, and a Certificate column with the "View Certificate" link where a document exists, "None Issued" as text where none was, and nothing otherwise. Status first: one Certificate column leading with the status, the link under it. Link first: the 2026-11-30 cell, the link over the date as small text.',
-    defaultEnabled: true,
-    defaultVariant: 'two-columns',
-    variants: [
-      { value: 'two-columns', label: 'Status and Certificate' },
-      { value: 'status-first', label: 'One column, status first' },
-      { value: 'link-first', label: 'One column, link first' },
-    ],
-    surface: 'design',
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'transcripts-download-link',
-    /* DOWNLOAD TRANSCRIPT, AS A QUIET LINK (2026-12-01, Jillienne, on the
-       audit's second finding — the page's name promised a transcript it no
-       longer handed over: "option 1, build it … have the link be hidden behind
-       a toggle, with it ON on default"). A text link beside the count, in the
-       View Certificate style, opening the pre-licensing transcript's print view
-       in a new tab with the green toast. Not the 2026-11-19 Download
-       Transcript button with its export sheet and filters — those stay with
-       the PRD's "later". Off: the count alone. */
-    group: 'Widgets',
-    label: 'Certificates & Transcript — Download Transcript',
-    description:
-      'On: a quiet "Download Transcript" link beside the count, in the View Certificate style, opening the pre-licensing transcript’s print view in a new tab — the whole history with the PRD’s columns and each certificate’s status — with the green toast. Off: the count alone, as the page stood from 2026-11-25.',
-    defaultEnabled: true,
-    surface: 'design',
     page: 'dashboard-rebrand',
   },
   {

@@ -21,7 +21,6 @@ import { CatalogPage } from '@/pages/CatalogPage'
 import { MyCoursesPage } from '@/pages/MyCoursesPage'
 import { AtlasAccountLinksCard, AtlasJourneyLinksCard, QUICK_LINKS_W } from '@/components/compass/AtlasJourneyLinksCard'
 import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
-import { AtlasCourseCardFigma } from '@/components/compass/AtlasCourseCardFigma'
 import { AtlasCourseCardFigmaV2 } from '@/components/compass/AtlasCourseCardFigmaV2'
 import {
   ATLAS_COURSE_CARD_W,
@@ -2780,11 +2779,6 @@ function MyCoursesSection() {
      short-circuits the hook, so switching versions in the picker would change
      the hook COUNT between renders — React throws, and the page goes white. */
   const cardStyle = useFeatureFlag('atlas-courses-card-style').variant
-  /* WHICH ATLAS CARD (2026-11-23): the PRD-fields copy (`AtlasCourseCardFigmaV2`) or Eric's 2026-11-18 card, untouched.
-     Read unconditionally, like the rest — see the note above. */
-  const prdFieldsFlag = useFeatureFlag('atlas-courses-card-prd-fields')
-  // The design bar's "Old card / New card" (2026-11-23); `:off` in a link is the old card too.
-  const prdFields = prdFieldsFlag.enabled && (prdFieldsFlag.variant ?? 'new') !== 'old'
   /* VIEW CERTIFICATE STAYS IN THE SHELL (2026-11-23). The card's `certificateHref` is the product route,
      /my-learning/certificates — and `AppLayout`'s guard blocks exactly that from inside the rebrand with a toast ("the two
      are kept apart"), which would make the PRD's one working button a dead end. So this page re-points it to the shell's
@@ -2906,9 +2900,11 @@ function MyCoursesSection() {
             {cards.map((c, i) =>
               /* Figma 706:2416's card (2026-11-12, Eric: "rework the course cards to match") — `AtlasCourseCard`, the 213:3619
                  card, is kept unreferenced for the way back (White's Primary 100 fill was its `activeFill`; this card is Primary
-                 100 already). Since 2026-11-23 the flag picks its PRD-fields copy (`atlas-courses-card-prd-fields`); the
-                 original is drawn untouched when the flag is off. */
-              prdFields ? (
+                 100 already). Its PRD-fields copy, `AtlasCourseCardFigmaV2`, has been THE card since 2026-12-02, when the
+                 "Old card / New card" flag (`atlas-courses-card-prd-fields`, 2026-11-23) was retired with the new card
+                 decided; `AtlasCourseCardFigma`, the 2026-11-18 card, is kept unreferenced — Archive row
+                 `atlas-courses-card-2026-11-18`. */
+              (
                 <AtlasCourseCardFigmaV2
                   key={c.id}
                   data={c}
@@ -2916,13 +2912,6 @@ function MyCoursesSection() {
                   onAction={actionFor(i)}
                   onOpen={() => openHomeFor(c)}
                   certificateTo={c.completed ? certificateTo(c) : undefined}
-                />
-              ) : (
-                <AtlasCourseCardFigma
-                  key={c.id}
-                  data={c}
-                  onAction={actionFor(i)}
-                  onOpen={() => openHomeFor(c)}
                 />
               ),
             )}

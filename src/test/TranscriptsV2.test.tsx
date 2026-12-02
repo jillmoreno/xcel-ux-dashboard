@@ -147,9 +147,6 @@ describe('the archive', () => {
 describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () => {
   it('is the default: the row is the target, with the ledger’s class, focus and chevron, and the program is text', () => {
     renderSection()
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'transcripts-row-sheet')!
-    expect(flag.surface).toBe('design')
-    expect(flag.defaultVariant).toBe('sheet')
     const rows = bodyRows()
     for (const r of rows) {
       expect(r.className).toContain('cre-gift-table-row')
@@ -162,10 +159,8 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(screen.getByText('Open details')).toBeTruthy()
   })
 
-  it('offers Download Transcript beside the count — a link to the pre-licensing print view, with its toast — on by default', () => {
+  it('offers Download Transcript beside the count — a link to the pre-licensing print view, with its toast — always (2026-12-02)', () => {
     renderSection()
-    // The flag's default (2026-12-01: "ON on default").
-    expect(FEATURE_FLAGS.find((f) => f.key === 'transcripts-download-link')?.defaultEnabled).toBe(true)
     const link = screen.getByTestId('transcript-download-link')
     expect(link.textContent).toBe('Download Transcript')
     expect(link.getAttribute('href')).toBe('/print/transcript/prelicensing')
@@ -173,9 +168,6 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(link.className).toContain('cre-transcript-link')
     fireEvent.click(link)
     expect(screen.getByRole('status').textContent).toContain('Transcript opened in a new tab')
-    cleanup()
-    renderSection('section=certificates&ff=transcripts-download-link:off')
-    expect(screen.queryByTestId('transcript-download-link')).toBeNull()
     expect(screen.getByText('Showing 8 Results')).toBeTruthy()
   })
 
@@ -253,20 +245,6 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     renderSection()
     fireEvent.click(rowFor('Life & Health Pre-License Course', 'Indiana'))
     expect(within(screen.getByRole('dialog')).getByTestId('certificate-sheet-facts').textContent).toContain('CertificateNone Issued')
-  })
-
-  it('keeps the two one-column cells on the design bar — status first, and the 2026-11-30 link over the date', () => {
-    renderSection('section=certificates&ff=transcripts-cell-columns:status-first')
-    expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).toContain('Certificate')
-    expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).not.toContain('Certificate Status')
-    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('Ready · No ExpirationView Certificate')
-    expect(rowFor('Life & Health Pre-License Course', 'Georgia').querySelectorAll('td')[5].textContent).toBe('Action RequiredAdd home address')
-    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('Ready · Valid until 10/4/2028View Certificate')
-    cleanup()
-    renderSection('section=certificates&ff=transcripts-cell-columns:link-first')
-    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelectorAll('td')[5].textContent).toBe('View CertificateReady · Valid until 10/4/2028')
-    expect(rowFor('Property & Casualty Pre-License Course', 'Texas').querySelectorAll('td')[5].textContent).toBe('View CertificateReady · No Expiration')
-    expect(rowFor('Life & Health Pre-License Course', 'Georgia').querySelectorAll('td')[5].textContent).toBe('Action Required')
   })
 
   it('opens the certificate’s print view from the link without opening the sheet, and the program link likewise', () => {
@@ -349,39 +327,6 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-})
-
-describe('the sheet with the certificate (2026-11-30) — the third choice', () => {
-  it('renders the certificate above the facts on a Ready row, and an Expired band on an Expired one', () => {
-    renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
-    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
-    let preview = within(screen.getByRole('dialog')).getByTestId('certificate-preview')
-    for (const s of ['Certificate of Completion', 'Life & Health Pre-License Course', 'Life & Health · 40 hours · Florida', 'Completed 10/4/2024', 'Valid until 10/4/2028'])
-      expect(preview.textContent).toContain(s)
-    expect(preview.textContent).not.toContain('Expired')
-    cleanup()
-    renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
-    fireEvent.click(bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!)
-    preview = within(screen.getByRole('dialog')).getByTestId('certificate-preview')
-    expect(preview.textContent).toContain('Expired 4/18/2026')
-  })
-
-  it('draws no certificate where there is none — Address required, None Issued — and none on the plain sheet', () => {
-    renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
-    for (const [title, state] of [
-      ['Life & Health Pre-License Course', 'Georgia'],
-      ['Life & Health Pre-License Course', 'Indiana'],
-    ] as const) {
-      cleanup()
-      renderSection('section=certificates&ff=transcripts-row-sheet:certificate')
-      fireEvent.click(rowFor(title, state))
-      expect(within(screen.getByRole('dialog')).queryByTestId('certificate-preview')).toBeNull()
-    }
-    cleanup()
-    renderSection()
-    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
-    expect(within(screen.getByRole('dialog')).queryByTestId('certificate-preview')).toBeNull()
-  })
 })
 
 describe('the phone (2026-12-01) — a card list in the table’s order', () => {

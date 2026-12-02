@@ -16,7 +16,8 @@ import { myCoursesFor } from '@/data/myCoursesFixtures'
 
 /**
  * THE MY COURSES CARD, TO THE PRD — 2026-11-23, section 3 of the My Courses
- * PRD (Chi Wang, 2026-11-16), behind `atlas-courses-card-prd-fields`.
+ * PRD (Chi Wang, 2026-11-16). The card outright since 2026-12-02 — its Old card /
+ * New card flag was retired with the new card decided.
  *
  * Four things the PRD makes non-negotiable, pinned here: the Completed card's
  * button is a LINK to a certificate and is not disabled ("No dead ends"); every
@@ -30,7 +31,7 @@ const BASELINE = 'jill-atlas-main'
 /* The Atlas card, the PRD copy of it. Library on or off is each test's own. */
 /* The card has no button and no links — the decision of 2026-11-23, and the only state since the Shown / Hidden control was
    retired on 2026-11-25 ("decision made, ctas will be hidden, remove the flag"). Its Certificate link lives at the foot. */
-const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas,atlas-courses-card-prd-fields:on'
+const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas'
 
 function renderShell(rawQuery: string) {
   const query = rawQuery.includes('ff=') ? rawQuery.replace('ff=', `ff=${PINS},`) : `${rawQuery}&ff=${PINS}`
@@ -81,24 +82,6 @@ const dateLines = () =>
     while (walker.nextNode()) parts.push(walker.currentNode.textContent ?? '')
     return parts.join(' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim()
   })
-
-describe('the flag', () => {
-  it('is in the catalog, on by default on this branch, and on the Widgets group of dashboard-rebrand', () => {
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-courses-card-prd-fields')!
-    expect(flag).toBeTruthy()
-    expect(flag.defaultEnabled).toBe(true)
-    expect(flag.group).toBe('Widgets')
-    expect(flag.page).toBe('dashboard-rebrand')
-    expect(flag.description).toMatch(/2026-11-16/)
-  })
-
-  it('is on the design bar as Old card / New card (2026-11-23)', () => {
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-courses-card-prd-fields')!
-    expect(flag.surface).toBe('design')
-    expect(flag.defaultVariant).toBe('new')
-    expect(flag.variants!.map((v) => v.label)).toEqual(['New card', 'Old card'])
-  })
-})
 
 describe('the Completed card', () => {
   it('draws Certificate as a live link at the foot, not a disabled Completed button', () => {
@@ -635,31 +618,3 @@ describe('Details →', () => {
   })
 })
 
-describe('the flag off', () => {
-  it('draws the 2026-11-18 card untouched — the disabled Completed button and no date line', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:off`)
-    for (const b of screen.getAllByRole('button', { name: 'Completed' })) expect(b.hasAttribute('disabled')).toBe(true) // two completed cards since 2026-11-24
-    expect(screen.queryByRole('link', { name: 'View Certificate' })).toBeNull()
-    expect(screen.queryByTestId('atlas-card-date')).toBeNull()
-  })
-
-  it('is also reached by the bar’s Old card arm, not only by :off', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:old`)
-    for (const b of screen.getAllByRole('button', { name: 'Completed' })) expect(b.hasAttribute('disabled')).toBe(true)
-    expect(screen.queryByTestId('atlas-card-date')).toBeNull()
-  })
-
-  it('keeps Course Details under the title (the 2026-11-18 card)', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:off`)
-    const card = screen.getByRole('article', { name: 'Florida Life and Health Pre-licensing' })
-    const button = within(card).getByRole('button', { name: 'Resume Course' })
-    const details = within(card).getByRole('button', { name: 'Course Details' })
-    expect(details.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('keeps the Expired pill on Error 100 — the pill catalog is untouched', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:off`)
-    const pill = screen.getByText('Expired', { selector: 'span' }).parentElement!
-    expect(pill.style.background).toContain('--color-error-100')
-  })
-})

@@ -25,7 +25,8 @@ import type { PrototypeFeature } from '../prototypeFeatures'
  * blurbs, the first decision and the card component below are corrected
  * inline, the old wording quoted where it stood. The same day the card was
  * taken to section 3 of the My Courses PRD (Chi Wang, 2026-11-16) on a copy,
- * `AtlasCourseCardFigmaV2`, behind `atlas-courses-card-prd-fields`.
+ * `AtlasCourseCardFigmaV2` — the card outright since 2026-12-02, when its
+ * "Old card / New card" flag was retired with the new card decided.
  *
  * ⚠ THE CE PACKAGE CARD (`demo-ny-pclh-refresher-ce`) was out of scope for
  * Jan 12 — a different product shape, several courses sold as one purchase —
@@ -87,17 +88,12 @@ const feature: PrototypeFeature = {
     {
       label: 'My Courses — the PRD card, every status at once',
       note: 'The seven design cards under the PRD card: In Progress inside its last week (the countdown pill, the amber bar) and In Progress well outside it (no pill, the blue bar), Not Started, Completed with its Certificate link, Completed with its certificate pending, Expired, and Failed. The three labels, the access line on the live courses, the status and the bar at the foot, "Details →" on every card.',
-      to: '/dashboard-rebrand?demo=1&section=courses&ff=atlas-courses-card-style:atlas,atlas-courses-from-library:off,atlas-courses-card-prd-fields:on',
+      to: '/dashboard-rebrand?demo=1&section=courses&ff=atlas-courses-card-style:atlas,atlas-courses-from-library:off',
     },
     {
       label: 'My Courses on a phone — the design-time layout',
       note: 'The 402 × 874 breakpoint frame the review bar’s Mobile icon draws, with the page inside it: the cards in one column, each on its side, the sheet at the phone’s full width. The same layout switches on by itself when the live page’s window is 640 wide or narrower — see the decisions.',
-      to: '/dashboard-rebrand?demo=1&section=courses&ff=atlas-courses-card-style:atlas,atlas-courses-from-library:off,atlas-courses-card-prd-fields:on,home-breakpoint:mobile',
-    },
-    {
-      label: 'My Courses — the card before the PRD, for comparison',
-      note: 'The card as of 2026-11-18: the facts in the Course Details sheet, no description, no date line, the disabled "Completed" button. The control turned off.',
-      to: '/dashboard-rebrand?demo=1&section=courses&ff=atlas-courses-card-style:atlas,atlas-courses-from-library:off,atlas-courses-card-prd-fields:off',
+      to: '/dashboard-rebrand?demo=1&section=courses&ff=atlas-courses-card-style:atlas,atlas-courses-from-library:off,home-breakpoint:mobile',
     },
     {
       label: 'My Courses with the shared card — the control turned over',
@@ -111,7 +107,6 @@ const feature: PrototypeFeature = {
     { id: 'atlas-pages-quick-links', label: 'Quick Links on the learning pages', note: 'Hidden, which is what this page shows. Shown puts the side rail back on both learning pages and re-centres the content. Hiding it also takes away the only route to My Certificates that does not pass through Home.' },
     // Corrected 2026-11-23 (it read: "Shared is the card documented here. Atlas draws the earlier card instead").
     { id: 'atlas-courses-card-style', label: 'My Courses card', note: 'Atlas (the default since 2026-11-03) is the card documented here — Figma 706:2416 with a full-width button. Shared draws the LMS dashboard’s CourseCard instead, serif title and no button.' },
-    { id: 'atlas-courses-card-prd-fields', label: 'My Courses card — PRD fields', note: 'On (2026-11-23): the Atlas card to section 3 of the My Courses PRD — description, the three labels on the card, a date line per status, the failed score and expired progress, and a working View Certificate on a completed course. Off: the card as of 2026-11-18, with the disabled Completed button. Only matters when the card control is set to Atlas.' },
     { id: 'atlas-courses-from-library', label: 'My Courses list', note: 'Only does anything when the card control is set to Atlas. Off shows three fixed example courses in place of the learner’s own.' },
     { id: 'atlas-courses-open-course', label: 'My Courses buttons open the course', note: 'Whether the card opens the course. Off, the title links out of the learning shell instead, and the earlier card’s button is drawn disabled.' },
   ],
@@ -179,7 +174,7 @@ const feature: PrototypeFeature = {
         name: 'Course card — the Atlas card to the PRD',
         tabLabel: 'Course card (PRD)',
         location:
-          'src/components/compass/AtlasCourseCardFigmaV2.tsx, a copy of AtlasCourseCardFigma.tsx (the 2026-11-18 card, never edited). The flag atlas-courses-card-prd-fields chooses between them in MyCoursesSection, src/components/layout/PlatformShell.tsx. The data — one date line per status, the labels, the score, the certificate link — is built in src/data/atlasCourseCards.ts (dateLine, atlasCourseCardFor); the card only draws it.',
+          'src/components/compass/AtlasCourseCardFigmaV2.tsx, a copy of AtlasCourseCardFigma.tsx (the 2026-11-18 card, never edited). MyCoursesSection in src/components/layout/PlatformShell.tsx draws it outright since 2026-12-02; the Old card / New card flag that chose between them is retired, and the 2026-11-18 card is on the Archive. The data — one date line per status, the labels, the score, the certificate link — is built in src/data/atlasCourseCards.ts (dateLine, atlasCourseCardFor); the card only draws it.',
         summary:
           'Section 3 of the My Courses PRD (Chi Wang, 2026-11-16), field by field. A 120px image (a default when the course has none) with the status pill straddling its top-left corner — half on the card, half on the photo, the title in the heading serif inside a fixed 60px box — three lines of 20 at most, then an ellipsis, a shorter title centred in it; charcoal at rest and black when the card is hovered — no description (see the decisions), the status pill, then State | Category | Line of authority as one row in the shared card’s meta style — the state abbreviated ("FL"), values only, 12px, hairlines between — the status as text beside the 0–100 figure over a bar on a light grey track (aria-valuenow, min 0, max 100), one access line while the course is live, nothing under it — and, by default, no button: the card is the one action and opens Home, where the buttons are (decided 2026-11-23). "Details →" at the bottom right opens the Course Details sheet either way. Per status: Not Started: "Access Ends: mm/dd/yyyy, (N days)". In Progress: the same line. Failed: the same line. Expired: no date line — "Expired - mm/dd/yyyy" is the pill, the last progress the bar’s marker. Completed: the same access line (access ends whether or not the course is finished); the pill carries the score and the status row the completion date, and the foot carries the Certificate link, where the card before it drew a disabled "Completed". (A control that drew one full-width button per status was retired on 2026-11-25.) The days are usableDaysLeft — expiry minus one, the figure the study plan is built on — so the two never disagree. The line is drawn in the status row’s own clothes — 11px in the secondary ink, the label at 400 and the date and count at 700, like "In Progress" and "45%" over the bar — so the card has one body ink; the hairline sits under the title block rather than around the line (2026-11-24).',
         variants: [
@@ -302,7 +297,7 @@ const feature: PrototypeFeature = {
         {
           question: 'What does the Completed card’s button do?',
           decision:
-            'It works: "View Certificate", a link to the course’s certificate, or to the certificates page when none is issued. Section 3 of the My Courses PRD (Chi Wang, 2026-11-16) names the button, and its "No dead ends" rules out the disabled "Completed" the card drew before. Inside the learning shell the link is re-pointed to the shell’s own Certificates & Transcripts page, because the shell blocks the product route with a toast — the same re-point the title link already gets. Behind atlas-courses-card-prd-fields on a copy of the card; the original is untouched. 2026-11-23.',
+            'It works: "View Certificate", a link to the course’s certificate, or to the certificates page when none is issued. Section 3 of the My Courses PRD (Chi Wang, 2026-11-16) names the button, and its "No dead ends" rules out the disabled "Completed" the card drew before. Inside the learning shell the link is re-pointed to the shell’s own Certificates & Transcripts page, because the shell blocks the product route with a toast — the same re-point the title link already gets. On a copy of the card, AtlasCourseCardFigmaV2, which is the card outright since 2026-12-02 (its flag retired, the new card decided); the original is untouched and on the Archive. 2026-11-23.',
           status: 'Decided',
         },
         {

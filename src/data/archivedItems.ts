@@ -141,6 +141,45 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
       'Turn `transcripts-certificate-statuses` off (`src/context/FeatureFlagContext.tsx`) to draw `src/components/account/TranscriptsPanel.tsx` again, search, filters and Download Transcript included. To carry one of them onto the PRD page, lift its block from that file into `src/components/account/TranscriptsPanelV2.tsx`; the data helpers it needs are still exported from `src/data/transcriptFixtures.ts`.',
   },
   {
+    id: 'transcripts-sheet-certificate-rendering',
+    name: 'Certificates & Transcript — the sheet with the certificate rendered above the facts',
+    what: 'The row sheet’s third choice (2026-11-30): a paper card drawn from the record — the eyebrow, the learner’s name, the program, the line, hours and state, the completion date and score, the issuer’s seal, and an Expired band once it had lapsed — above the facts, on Ready, Expired and an unregulated state’s row. The design bar’s "Sheet with the certificate" arm.',
+    location:
+      'In the repo, unreferenced: `src/components/account/CertificatePreview.tsx`. Its call site was the `showCertificate` block at the top of `CertificateSheetBody` in `src/components/account/TranscriptsPanelV2.tsx` — `git show d075307f:src/components/account/TranscriptsPanelV2.tsx`.',
+    flag: 'transcripts-row-sheet — retired; its "sheet" arm (the plain sheet) is the row.',
+    dateRemoved: '2026-12-02',
+    reason:
+      'Jillienne, on the design bar’s rows control: "decision is open a sheet, do NOT show certificate. Retire this flag". A preview of what a certificate carries was never the state’s form, which no one has drawn.',
+    restoreNote:
+      'Re-import `CertificatePreview` in `src/components/account/TranscriptsPanelV2.tsx`, give `CertificateSheetBody` its `showCertificate` prop back and render `<CertificatePreview row learner expired until />` above the facts `dl` (the `learner` came from `profileFor(brand, membership === \'member\').personal.name` via `useAccount`); put the `transcripts-row-sheet` flag back in `FEATURE_FLAGS` and `REBRAND_FLAGS` (`git show d075307f:src/context/FeatureFlagContext.tsx`) with its `sheet` / `certificate` variants, and the panel reads `variant === \'certificate\'`. Tests: the "the sheet with the certificate" describe in `src/test/TranscriptsV2.test.tsx` at d075307f.',
+  },
+  {
+    id: 'transcripts-one-column-certificate-cell',
+    name: 'Certificates & Transcript — the one-column Certificate cell (status first, and link first)',
+    what: 'The two one-column cells the design bar offered beside the two columns: status first (the word and its glyph with View Certificate as the small link under it, 2026-12-01 morning) and link first (the 2026-11-30 cell — View Certificate over the date as small text). The "Certificates & Transcript — cell" control.',
+    location:
+      'Whole in git: `CertificateCell` in `git show d075307f:src/components/account/TranscriptsPanelV2.tsx`, with `LINK_UNDER`, the `twoColumns` / `statusFirst` conditionals in the header, the body, `PhoneCards` and `CertificateSheetBody`, and the flag entry in `git show d075307f:src/context/FeatureFlagContext.tsx`.',
+    flag: 'transcripts-cell-columns — retired; its "two-columns" arm (Certificate Status and Certificate) is the table.',
+    dateRemoved: '2026-12-02',
+    reason:
+      'Jillienne, on the design bar’s cell control: "decision is status and certificate, retire this flag".',
+    restoreNote:
+      'Restore `CertificateCell` and `LINK_UNDER` from d075307f in `src/components/account/TranscriptsPanelV2.tsx`, the `cellMode` / `twoColumns` / `statusFirst` reads and the four conditionals that chose between the cells (the header, the body row, the phone card’s foot, the sheet’s facts label), and the `transcripts-cell-columns` entry in `FEATURE_FLAGS` and `REBRAND_FLAGS`. Tests: "keeps the two one-column cells on the design bar" in `src/test/TranscriptsV2.test.tsx` at d075307f.',
+  },
+  {
+    id: 'atlas-courses-card-2026-11-18',
+    name: 'My Courses — the card before the PRD fields (the 2026-11-18 Atlas card)',
+    what: 'The Figma 706:2416 My Courses card as Eric left it on 2026-11-18: the facts in the Course Details sheet, no description, no date line, and a disabled "Completed" button. The design bar’s "Old card / New card" control drew it as Old card.',
+    location:
+      'In the repo, unreferenced: `src/components/compass/AtlasCourseCardFigma.tsx`. Its call site was the `prdFields` conditional in `MyCoursesSection`, `src/components/layout/PlatformShell.tsx` — see `git show d075307f:src/components/layout/PlatformShell.tsx`.',
+    flag: 'atlas-courses-card-prd-fields — retired; its "new" arm (`AtlasCourseCardFigmaV2`) is the card.',
+    dateRemoved: '2026-12-02',
+    reason:
+      'Jillienne, on the design bar’s Old card / New card control: "decision is new card, retire this flag". The PRD-fields card had been the default since 2026-11-23.',
+    restoreNote:
+      'Put the flag back in `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`, `git show d075307f:src/context/FeatureFlagContext.tsx` has the entry) and in `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`); in `MyCoursesSection` re-import `AtlasCourseCardFigma` and restore the `prdFields` conditional around the card; restore the "the flag" and "the flag off" describes in `src/test/AtlasCourseCardPrdFields.test.tsx` and the `atlas-courses-card-prd-fields:on` pin. The handoff `src/data/handoffs/xcel-atlas-my-courses.ts` had a "card before the PRD" preview and a flag row for it.',
+  },
+  {
     id: 'transcripts-voided-status',
     name: 'Certificates & Transcript — the Voided status',
     what: 'A sixth certificate status on the PRD page: a row marked voided read "Voided" with the circled x over the day it was voided, with an empty Certificate column, a sheet saying "This certificate was voided on 3/15/2026." with no footer, and "Voided 3/15/2026" on the print. The Florida P&C demo row carried it as a switch.',

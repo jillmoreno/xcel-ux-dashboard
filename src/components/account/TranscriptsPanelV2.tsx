@@ -6,11 +6,9 @@ import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
 import { useAccount } from '@/context/AccountContext'
 import { useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
-import { profileFor } from '@/data/accountProfileFixtures'
 import { ATLAS_HOME_COURSE_PARAM, atlasCoursesFor, atlasHomeStateFor } from '@/data/atlasCourseCards'
 import { EXPIRY_FLAG_KEY } from '@/data/courseFixtures'
 import { stateCertificateRule, type CertificateTerm } from '@/data/stateCertificateRules'
-import { CertificatePreview } from './CertificatePreview'
 import { TranscriptsEmptyStateV2 } from './TranscriptsEmptyStateV2'
 import { useAtlasAccountPages } from './useAtlasAccountPages'
 import { usePhoneLayout } from '@/components/layout/usePhoneLayout'
@@ -63,8 +61,9 @@ import {
  *
  * THE ROW OPENS A SHEET (2026-11-30, Jillienne: "explore the concept of using a
  * sheet view for this table. Look at the my purchases table, and mirror this
- * table to follow the same hover ui/ux") — the design bar's
- * `transcripts-row-sheet`. On Sheet, the My Purchases ledger's pattern
+ * table to follow the same hover ui/ux") — the row, outright since 2026-12-02 (the design bar's
+ * `transcripts-row-sheet` control, with its "Sheet with the certificate" arm, is retired; the rendering is on the Archive
+ * as transcripts-sheet-certificate-rendering). The My Purchases ledger's pattern
  * (`PurchasesLedgerPanel`): the whole row is the target, with its hover wash,
  * left accent, focus ring and trailing chevron; the row shows the status only;
  * the sheet carries the record's facts, the status's explanation and its one
@@ -81,13 +80,9 @@ export function TranscriptsPanelV2() {
      column titles sitting on the header's bottom line, and that line 1px rather than 2. */
   const atlasFrame = useAtlasAccountPages()
   const cell = atlasFrame ? ATLAS_TD : BODY_CELL
-  // The design bar's row control (2026-11-30) — see the file note.
-  const rowMode = useFeatureFlag('transcripts-row-sheet').variant
   /* THE EMPTY STATE ON A TOGGLE (2026-12-01, Jillienne) — the design bar shows the page as a new learner sees it, without
      emptying the demo rows. */
   const forceEmpty = useFeatureFlag('transcripts-empty-state').enabled
-  // The sheet with a rendering of the certificate above the facts (2026-11-30, the third choice) — to compare.
-  const showCertificate = rowMode === 'certificate'
   const [openId, setOpenId] = useState<string | null>(null)
   /* THE CERTIFICATE OPENED IN A NEW TAB (2026-12-01, Jillienne, on the shell's red "You're in the Dashboard Rebrand"
      toast catching the link: "Change this to a Certificate will open in a new tab as a pdf. also change the toaster to
@@ -96,13 +91,11 @@ export function TranscriptsPanelV2() {
   /* DOWNLOAD TRANSCRIPT, QUIETLY (2026-12-01, Jillienne, on the audit's second finding: "option 1, build it") — a text link
      beside the count, opening the pre-licensing transcript's print view in a new tab, so the "Transcripts" half of the
      page's name has a document behind it again. Not the 2026-11-19 button with its export sheet (Archive row
-     transcripts-search-filters-export); on the design bar, on by default. */
-  const downloadLink = useFeatureFlag('transcripts-download-link').enabled
+     transcripts-search-filters-export). Always shown since 2026-12-02 (Jillienne: "show link always"); the design-bar
+     toggle `transcripts-download-link` that hid it is retired. */
   /* STATUS AND CERTIFICATE AS TWO COLUMNS (2026-12-01, Jillienne: "separate the status and the link") — `StatusCell` and
-     `CertificateLinkCell`; the two one-column cells stay on the design bar as the other choices — see `CertificateCell`. */
-  const cellMode = useFeatureFlag('transcripts-cell-columns').variant
-  const twoColumns = cellMode !== 'status-first' && cellMode !== 'link-first'
-  const statusFirst = cellMode === 'status-first'
+     `CertificateLinkCell`, the columns outright since 2026-12-02; the two one-column cells that stood beside them on the
+     design bar (`transcripts-cell-columns`) are retired — Archive row transcripts-one-column-certificate-cell. */
   /* THE PHONE GETS A CARD LIST (2026-12-01, Jillienne, on the audit's ninth finding — "The table renders at 924 px inside a
      247 px frame, so the Certificate column is the last thing a learner scrolls to, and a learner at an exam site is on a
      phone … A card list with status first on narrow widths is the fix": "yes option 1"). The same switch as Home's — the
@@ -178,20 +171,18 @@ export function TranscriptsPanelV2() {
               which lets /print/ through. */}
           <div style={COUNT_ROW}>
             <span style={countStyle}>{showingLabel(rows.length)}</span>
-            {downloadLink ? (
-              <a
-                href="/print/transcript/prelicensing"
-                target="_blank"
-                rel="noreferrer"
-                className="cre-transcript-link"
-                style={VIEW_LINK}
-                onClick={() => setOpened('transcript')}
-                data-testid="transcript-download-link"
-              >
-                <DownloadRegular size={14} aria-hidden />
-                Download Transcript
-              </a>
-            ) : null}
+            <a
+              href="/print/transcript/prelicensing"
+              target="_blank"
+              rel="noreferrer"
+              className="cre-transcript-link"
+              style={VIEW_LINK}
+              onClick={() => setOpened('transcript')}
+              data-testid="transcript-download-link"
+            >
+              <DownloadRegular size={14} aria-hidden />
+              Download Transcript
+            </a>
           </div>
           {/* AS WIDE AS ITS COLUMNS (2026-11-19, Eric) — the card hugs the table, the table hugs its columns; never wider than
               the page. */}
@@ -200,8 +191,6 @@ export function TranscriptsPanelV2() {
           {phone ? (
             <PhoneCards
               rows={rows}
-              twoColumns={twoColumns}
-              statusFirst={statusFirst}
               courseTo={homeTo}
               onCourse={presetHomeFor}
               onOpen={setOpenId}
@@ -243,22 +232,14 @@ export function TranscriptsPanelV2() {
                     )
                   })}
                   {/* STATUS, THEN CERTIFICATE (2026-12-01, Jillienne): the status with its date in one column, the link in the
-                      next. One-column modes keep 2026-11-19's single Certificate column. Neither is sortable. */}
-                  {twoColumns ? (
-                    <>
-                      <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...STATUS_COLUMN } : { ...HEADER_CELL, ...STATUS_COLUMN }}>
-                        {/* "Certificate Status" (2026-12-01, Jillienne, on the "Status" header) — the status is the certificate's, not the row's. */}
-                        Certificate Status
-                      </th>
-                      <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...LINK_COLUMN } : { ...HEADER_CELL, ...LINK_COLUMN }}>
-                        Certificate
-                      </th>
-                    </>
-                  ) : (
-                    <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...fit(COLUMNS.length) } : { ...HEADER_CELL, ...fit(COLUMNS.length) }}>
-                      Certificate
-                    </th>
-                  )}
+                      next. Neither is sortable. */}
+                  <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...STATUS_COLUMN } : { ...HEADER_CELL, ...STATUS_COLUMN }}>
+                    {/* "Certificate Status" (2026-12-01, Jillienne, on the "Status" header) — the status is the certificate's, not the row's. */}
+                    Certificate Status
+                  </th>
+                  <th scope="col" style={atlasFrame ? { ...ATLAS_TH, verticalAlign: 'bottom', ...LINK_COLUMN } : { ...HEADER_CELL, ...LINK_COLUMN }}>
+                    Certificate
+                  </th>
                   {/* The chevron column has no label — it is an affordance, and a header over it would imply something
                       sortable (the ledger's own note). */}
                   <th scope="col" style={{ ...(atlasFrame ? ATLAS_TH : HEADER_CELL), paddingLeft: 0, paddingRight: LAST_CELL_PAD }}>
@@ -321,20 +302,12 @@ export function TranscriptsPanelV2() {
                     <td style={{ ...cell, ...NUMERIC_CELL, ...fit(5) }}>
                       <span style={SCORE_UNDER_LABEL}>{scoreOf(row)}%</span>
                     </td>
-                    {twoColumns ? (
-                      <>
-                        <td style={{ ...cell, ...STATUS_COLUMN }} data-testid="transcript-status-cell">
-                          <StatusCell row={row} />
-                        </td>
-                        <td style={{ ...cell, ...LINK_COLUMN }} data-testid="transcript-certificate-cell">
-                          <CertificateLinkCell row={row} onView={() => setOpened('certificate')} />
-                        </td>
-                      </>
-                    ) : (
-                      <td style={{ ...cell, ...fit(COLUMNS.length) }}>
-                        <CertificateCell row={row} statusFirst={statusFirst} onView={() => setOpened('certificate')} />
-                      </td>
-                    )}
+                    <td style={{ ...cell, ...STATUS_COLUMN }} data-testid="transcript-status-cell">
+                      <StatusCell row={row} />
+                    </td>
+                    <td style={{ ...cell, ...LINK_COLUMN }} data-testid="transcript-certificate-cell">
+                      <CertificateLinkCell row={row} onView={() => setOpened('certificate')} />
+                    </td>
                     <td style={{ ...cell, paddingLeft: 0, paddingRight: LAST_CELL_PAD, textAlign: 'right' }}>
                       <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)' }} />
                     </td>
@@ -364,11 +337,9 @@ export function TranscriptsPanelV2() {
             <CertificateSheetBody
               row={openRow}
               onClose={() => setOpenId(null)}
-              showCertificate={showCertificate}
               courseTo={openRow.courseId ? homeTo(openRow.courseId) : null}
               onCourse={openRow.courseId ? () => presetHomeFor(openRow.courseId!) : undefined}
               onView={() => setOpened('certificate')}
-              twoColumns={twoColumns}
             />
           )}
         </Sheet>
@@ -388,16 +359,12 @@ export function TranscriptsPanelV2() {
  */
 function PhoneCards({
   rows,
-  twoColumns,
-  statusFirst,
   courseTo,
   onCourse,
   onOpen,
   onView,
 }: {
   rows: readonly TranscriptRecord[]
-  twoColumns: boolean
-  statusFirst: boolean
   courseTo: (courseId: string) => string
   onCourse: (courseId: string) => void
   onOpen: (id: string) => void
@@ -447,18 +414,12 @@ function PhoneCards({
             Completed {formatTranscriptDate(row.completedDate)} · {scoreOf(row)}%
           </span>
           <div style={PHONE_CARD_FOOT}>
-            {twoColumns ? (
-              /* The two columns as the card's last two lines: the status and its date on one line, then the link (or
-                 None Issued) on the next, at the card's bottom right. */
-              <>
-                <StatusCell row={row} inline />
-                <span style={PHONE_CARD_LINK}>
-                  <CertificateLinkCell row={row} onView={onView} />
-                </span>
-              </>
-            ) : (
-              <CertificateCell row={row} statusFirst={statusFirst} onView={onView} />
-            )}
+            {/* The two columns as the card's last two lines: the status and its date on one line, then the link (or
+                None Issued) on the next, at the card's bottom right. */}
+            <StatusCell row={row} inline />
+            <span style={PHONE_CARD_LINK}>
+              <CertificateLinkCell row={row} onView={onView} />
+            </span>
           </div>
         </li>
       ))}
@@ -489,26 +450,19 @@ function PhoneCards({
 function CertificateSheetBody({
   row,
   onClose,
-  showCertificate = false,
   courseTo,
   onCourse,
   onView,
-  twoColumns = false,
 }: {
   row: TranscriptRecord
   onClose: () => void
-  showCertificate?: boolean
   /** Home with this course active — the panel builds it; `null` when the row has no course. */
   courseTo: string | null
   /** Sets the demo bar's presets for that course on the way, as the card's open does. */
   onCourse?: () => void
   /** Download Certificate was followed — the panel shows its toast. */
   onView?: () => void
-  /** The facts split as the table does (2026-12-01): a Status row, and a Certificate row only where there is no document. */
-  twoColumns?: boolean
 }) {
-  const { brand, membership } = useAccount()
-  const learner = useMemo(() => profileFor(brand, membership === 'member').personal.name, [brand, membership])
   const status = certificateStatus(row)
   const until = certificateValidUntilFor(row)
   const rule = stateCertificateRule(row.state)
@@ -534,8 +488,10 @@ function CertificateSheetBody({
     ['Hours', String(hoursOf(row))],
     ['Completed', formatTranscriptDate(row.completedDate)],
     ['Final score', `${scoreOf(row)}%`],
-    [twoColumns ? 'Certificate Status' : 'Certificate', withCue(statusLabel(status, until), row)],
-    ...(twoColumns && status === 'none-issued' ? ([['Certificate', 'None Issued']] as [string, string][]) : []),
+    /* The facts split as the table does (2026-12-01): a Certificate Status row, and a Certificate row only where there is
+       no document. */
+    ['Certificate Status', withCue(statusLabel(status, until), row)],
+    ...(status === 'none-issued' ? ([['Certificate', 'None Issued']] as [string, string][]) : []),
   ]
   const explanation =
     status === 'ready'
@@ -564,11 +520,6 @@ function CertificateSheetBody({
       </header>
       <div aria-hidden style={{ height: 1, background: 'var(--color-border-subtle)' }} />
       <div style={SHEET_BODY}>
-        {/* THE CERTIFICATE, RENDERED (2026-11-30, the design bar's third choice) — where there is one: Ready and Expired. A
-            preview drawn from the record, not a document: there is no certificate PDF in this repo. */}
-        {showCertificate && (status === 'ready' || status === 'expired' || status === 'not-required') ? (
-          <CertificatePreview row={row} learner={learner} expired={status === 'expired'} until={until} />
-        ) : null}
         <dl style={FACTS} data-testid="certificate-sheet-facts">
           {facts.map(([term, value]) => (
             <div key={term} style={FACT_ROW}>
@@ -823,132 +774,9 @@ function CertificateLinkCell({ row, onView }: { row: TranscriptRecord; onView?: 
   return null
 }
 
-/**
- * THE CERTIFICATE CELL, BY STATUS (PRD §3b) — the status only (2026-11-30, Jillienne: "Sheet carries every action, row =
- * status only"): the word and its date, the icon as a glyph where there is a document, no control in the cell beyond the
- * View Certificate link — the sheet carries the actions and the sentence, and nothing competes with the row's click.
- * Valid until sits inside the cell under the link, not in §3a's separate column.
- *
- * The 2026-11-25 cell — the download icon as a button, "Valid until" beside it, "Add your home address" as a text action,
- * " · Retake the course to sit the exam" after Expired — was the design bar's Inline choice until 2026-12-01 (Jillienne:
- * "remove this option"); Archive row `transcripts-row-inline-actions` says where it is.
- */
-function CertificateCell({
-  row,
-  statusFirst = false,
-  onView,
-}: {
-  row: TranscriptRecord
-  /** The status leads and the link sits under it (2026-12-01); off, the 2026-11-30 cell with the link over the date. */
-  statusFirst?: boolean
-  /** The View Certificate link was followed — the panel shows its toast. */
-  onView?: () => void
-}) {
-  const status = certificateStatus(row)
-  const until = certificateValidUntilFor(row)
-  const viewLink = (style: CSSProperties) => <ViewCertificateLink row={row} style={style} onView={onView} />
-  /* STATUS FIRST (2026-12-01, Jillienne, on the audit's third finding — "the Certificate column mixes an action with five
-     states … Lead every cell with the status word and put View Certificate under it as the link"; her call: "option 1,
-     build it behind a feature flag and set it as the default"). Every cell opens with a word and a glyph in the row's
-     ink; the link, where a document exists, is the small line under it. Her words kept: Action Required, Voided, None
-     Issued (not the audit's "Address needed" / "Not issued"), with the date or the action as the subtext. This answers
-     the audit's fourth and sixth findings at once: Expired gets a glyph and the lead line; Action Required says what
-     the action is. (The fifth — Not required reading differently from a no-expiry state — was reversed the same day.) */
-  if (statusFirst) {
-    const lead = (Glyph: typeof CircleCheckRegular, text: string) => (
-      <span style={STATUS_LINE}>
-        <Glyph size={14} aria-hidden />
-        {text}
-      </span>
-    )
-    switch (status) {
-      case 'ready':
-        return (
-          <span style={CELL_STACK}>
-            {/* THE COUNTDOWN (2026-12-01, the audit's eighth finding): the absolute date, and "· 22 days left" beside it only
-                inside the last EXPIRY_CUE_DAYS — Ohio's 180 days and Indiana's six months are the windows that need it. */}
-            {lead(CircleCheckRegular, withCue(until ? `Ready · Valid until ${formatTranscriptDate(until)}` : 'Ready · No Expiration', row))}
-            {viewLink(LINK_UNDER)}
-          </span>
-        )
-      case 'expired':
-        return (
-          <span style={CELL_STACK}>
-            {lead(CalendarExclamation, `Expired ${until ? formatTranscriptDate(until) : ''}`.trim())}
-            {viewLink(LINK_UNDER)}
-          </span>
-        )
-      case 'not-required':
-        /* The unregulated state reads as a no-expiry state does (2026-12-01, Jillienne: "Not required should not be a
-           status - change to Valid"); for a morning it led with "Not required" so Texas read differently from New York. */
-        return (
-          <span style={CELL_STACK}>
-            {lead(CircleCheckRegular, 'Ready · No Expiration')}
-            {viewLink(LINK_UNDER)}
-          </span>
-        )
-      case 'address-required':
-        /* The action named under the word (the audit's sixth finding): the sheet asks for the address. */
-        return (
-          <span style={CELL_STACK}>
-            <span style={{ ...STATUS_LINE, color: ACTION_INK }}>
-              <TriangleExclamation size={14} aria-hidden />
-              Action Required
-            </span>
-            <span style={SUBTEXT}>Add home address</span>
-          </span>
-        )
-      case 'none-issued':
-        return (
-          <span style={STATUS_LINE}>
-            <FileXmarkGlyph />
-            None Issued
-          </span>
-        )
-    }
-  }
-    /* VIEW CERTIFICATE, where there is one (2026-11-30, Jillienne: "This should be a View Certificate link style.
-       clicking it will open up the pdf view of the certificate. The Valid until line will be a subtext underneath the
-       link. smaller text."). The link opens the certificate's print view in a new tab — `/print/certificate/:id`, the
-       transcript's own pattern, standing in for the PDF until there is one — and stops the click so the row's sheet does
-       not open with it. The date, or "Expired …", as small text under it. */
-    /* …and an UNREGULATED STATE's row links too (2026-11-30, Jillienne, with Texas selected: "this should still be a
-       clickable certificate link for the user to view it, Subtext = No Expiration"): the state does not ask for the
-       certificate, but the completion earned one and it never lapses. A divergence from PRD §3b's blank, on the handoff. */
-    if (status === 'ready' || status === 'expired' || status === 'not-required') {
-      return (
-        <span style={CELL_STACK}>
-          {viewLink(VIEW_LINK)}
-          <span style={SUBTEXT}>{statusLabel(status, until)}</span>
-        </span>
-      )
-    }
-    /* THE REST ARE WORDS, NOT LINKS — in the cell's own weight, as the score beside them (2026-11-30, Jillienne: the
-       same font style, since "Not required" is not clickable); only the link above is SemiBold. */
-    /* …each with its glyph before it (2026-11-30, Jillienne: "add an appropriate icon in front of these statuses") — the
-       triangle for an action owed, the circled x for a voided one — in the row's ink, the link's 14. */
-    if (status === 'address-required') {
-      return (
-        <span style={STATUS_LINE}>
-          <TriangleExclamation size={14} aria-hidden />
-          {statusLabel(status, until)}
-        </span>
-      )
-    }
-    /* NONE ISSUED (2026-12-01, Jillienne: "the status in the certificate color that is None Issued (same styling as Action
-       Required), add a document icon with an x in it") — the word in the row's ink with a document-and-x glyph before it. */
-    if (status === 'none-issued') {
-      return (
-        <span style={STATUS_LINE}>
-          <FileXmarkGlyph />
-          {statusLabel(status, until)}
-        </span>
-      )
-    }
-    return <span>{statusLabel(status, until)}</span>
-}
+/* `CertificateCell`, the one-column Certificate cell (status first, or the 2026-11-30 link over the date), stood here until
+   2026-12-02 — retired with the two columns decided; Archive row transcripts-one-column-certificate-cell. */
 
-/** The licence line (PRD §3a field 3), falling back to the profession the CE rows carry. */
 function lineOf(row: TranscriptRecord): string {
   return row.licenseLine ?? row.profession
 }
@@ -1072,7 +900,6 @@ const VIEW_LINK: CSSProperties = {
 const STATUS_LINE: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }
 /* The link under the status (2026-12-01): the View Certificate link at the subtext's size, no glyph — the status line
    carries the cell's one glyph. */
-const LINK_UNDER: CSSProperties = { ...VIEW_LINK, fontSize: 12, lineHeight: '16px' }
 const SUBTEXT: CSSProperties = { fontFamily: 'var(--font-body)', fontSize: 11, lineHeight: '16px', color: 'var(--color-text-primary)' } // black, as the row (2026-11-30)
 
 /* THE SHEET'S DRESS — the receipt sheet's (PurchasesLedgerPanel), by value, so the two read as one component. */
