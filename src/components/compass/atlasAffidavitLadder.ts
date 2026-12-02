@@ -111,7 +111,13 @@ export type AtlasAffidavitRung = {
 }
 
 /** Step 1's rows — Pre-Licensing Education, Certification Exam, Affidavit,
- *  Survey & Certificate. */
+ *  Certificate Issued.
+ *
+ *  ⚠ WITHOUT THE OPTIONAL SURVEY ROW, which `atlas-survey-required` adds
+ *  above the certificate (2026-12-02) and which is off by default. Every
+ *  rung's `step1Done` counts rows ABOVE it, so the number is the same with
+ *  the survey row present or absent — `step1DoneFor` is what reconciles the
+ *  one rung that ticks the whole step. */
 export const AFFIDAVIT_STEP1_ROWS = 4
 /** Step 2's — Prep Review, State Exam Simulators. */
 export const AFFIDAVIT_STEP2_ROWS = 2
@@ -239,6 +245,25 @@ export const AFFIDAVIT_WITHHELD_CERTIFICATE_ID = 'cert-xcel-lh-prelicense'
  *  true at Not started, where there is nothing to withhold. */
 export function affidavitWithholdsCertificate(key: string | undefined): boolean {
   return atlasAffidavitRungFor(key).affidavit === 'post'
+}
+
+/**
+ * HOW MANY OF STEP 1'S ROWS CARRY A CHECK, given how many rows the step
+ * actually has.
+ *
+ * ⚠ THE SURVEY ROW IS OPTIONAL, so the step is four rows long or five, and
+ * `step1Done` cannot be read straight off the rung at the one stage that
+ * ticks the whole step. Every other stage ticks rows ABOVE where the survey
+ * sits, so their counts are unaffected — which is why this is a single
+ * `complete` arm rather than a second column on every rung.
+ *
+ * ⚠ AND IT IS NOT `done={complete}` COMING BACK. The baseline's bug was
+ * ticking all six rows at 100% and NONE before it; the per-stage counts are
+ * untouched. This only says that a finished course has nothing left
+ * unticked, however many rows the step turned out to have.
+ */
+export function step1DoneFor(rung: AtlasAffidavitRung, rowCount: number): number {
+  return rung.complete ? rowCount : rung.step1Done
 }
 
 /** The rung a stored variant names, falling back to the first. */

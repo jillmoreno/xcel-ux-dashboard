@@ -103,6 +103,51 @@ describe('the four steps', () => {
   })
 })
 
+describe('the optional Survey row', () => {
+  it('is off by default — the certificate row stands alone', () => {
+    atStage('not-started')
+    expect(rows('Study journey')).toEqual([
+      'Pre-Licensing Education (0 of 36 completed)',
+      'Certification Exam',
+      'Affidavit',
+      'Certificate Issued',
+    ])
+  })
+
+  it('sits above the certificate when the course asks for one', () => {
+    /* The survey is the last thing a learner does; the certificate is what
+       it produces. */
+    renderHome('atlas-affidavit-stage:not-started,atlas-survey-required:on')
+    expect(rows('Study journey')).toEqual([
+      'Pre-Licensing Education (0 of 36 completed)',
+      'Certification Exam',
+      'Affidavit',
+      'Survey',
+      'Certificate Issued',
+    ])
+  })
+
+  it('is ticked with the rest of the step once the course is complete', () => {
+    /* ⚠ THE COUNT HAS TO FOLLOW THE ROW COUNT. Every stage but Complete
+       ticks rows ABOVE the survey, so only this one could get it wrong —
+       and a finished course with one unticked row in Step 1 is the symptom.
+       The green check is the mark; `DONE_MARK` is the only thing on a row
+       carrying the success token. */
+    renderHome('atlas-affidavit-stage:complete,atlas-survey-required:on')
+    const journey = screen.getByRole('region', { name: 'Study journey' })
+    expect(journey.querySelectorAll('li').length).toBe(5)
+    expect(journey.querySelectorAll('li svg[style*="success"]').length).toBe(5)
+  })
+
+  it('leaves the earlier stages’ counts where they were', () => {
+    renderHome('atlas-affidavit-stage:awaiting-affidavit,atlas-survey-required:on')
+    const journey = screen.getByRole('region', { name: 'Study journey' })
+    /* Education and the Certification Exam, and nothing else — the affidavit
+       is the current row whether or not a survey follows it. */
+    expect(journey.querySelectorAll('li svg[style*="success"]').length).toBe(2)
+  })
+})
+
 describe('the overview, stage by stage', () => {
   it('Not started — Begin Course, nothing checked, 0%', () => {
     atStage('not-started')

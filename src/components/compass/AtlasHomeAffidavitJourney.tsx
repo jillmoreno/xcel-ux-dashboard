@@ -123,6 +123,7 @@ import {
   affidavitJourneyTitle,
   atlasAffidavitRungFor,
   isAffidavitLessonRow,
+  step1DoneFor,
 } from './atlasAffidavitLadder'
 import { CompassExamCover } from './CompassExamCover'
 import { paceStandingMessage, type PaceStanding } from './paceStanding'
@@ -272,6 +273,27 @@ const AFFIDAVIT_ROW = 'Affidavit'
  */
 const ROW_RENAMES: Record<string, string> = { 'Survey & Certificate': 'Certificate Issued' }
 
+/**
+ * THE OPTIONAL SURVEY ROW — 2026-12-02, Jillienne: "add a separate row for
+ * the survey but only if there is a survey required feature toggle checked
+ * on, (keep it off on default)".
+ *
+ * ⚠ ABOVE THE CERTIFICATE, because that is the order: the survey is the last
+ * thing a learner does and the certificate is what it produces. It is
+ * inserted BEFORE the titles are turned into rows, so it is sequenced,
+ * locked and ticked by exactly the same rules as every other row — a row
+ * spliced in afterwards would be the one stop in the list with no padlock on
+ * a regulated course.
+ *
+ * ⚠ "Survey" IS A PROPOSAL, like the other labels on this branch. The shared
+ * list's name for the pair is "Survey & Certificate"; splitting it leaves
+ * each half naming its own step.
+ */
+const SURVEY_ROW = 'Survey'
+/** The shared list's name for the pair — the marker the survey is inserted
+ *  above, read before `ROW_RENAMES` has split it. */
+const CERTIFICATE_ROW_SOURCE = 'Survey & Certificate'
+
 /** V3's course tabs — off on 2026-10-08, back on the same day (Eric's
  *  request: "add the course tabs back to the top"). */
 const SHOW_COURSE_TABS: boolean = true
@@ -369,6 +391,17 @@ const NO_LINK = () => {}
  * `paceFit.days` cannot be negative, so the completion date only ever uses
  * the first arm.
  */
+/** Step 1's titles with the Survey row in them, or exactly as they came.
+ *  See `SURVEY_ROW`. */
+function withSurveyRow(titles: string[], required: boolean): string[] {
+  if (!required) return titles
+  const at = titles.indexOf(CERTIFICATE_ROW_SOURCE)
+  /* ⚠ APPENDED IF THE MARKER EVER MOVES, rather than dropped. The shared
+     list has been reordered twice; a survey the toggle asked for and the
+     journey silently did not draw is the worse failure. */
+  return at < 0 ? [...titles, SURVEY_ROW] : [...titles.slice(0, at), SURVEY_ROW, ...titles.slice(at)]
+}
+
 function inDaysNote(days: number): string {
   if (days < 0) return '(date has passed)'
   if (days === 0) return '(today)'
@@ -464,6 +497,9 @@ export function AtlasHomeAffidavitJourney({
      how the product behaves for different learners — the line the two bars
      are split on. */
   const stagePickRaw = useFeatureFlag('atlas-affidavit-stage').variant ?? 'not-started'
+  /* Whether this course asks for a completion survey — off by default, on
+     the direct ask. See `atlas-survey-required`. */
+  const surveyRequired = useFeatureFlag('atlas-survey-required').enabled
   // White's course-head panel, measured so Quick Links can take its height
   // (2026-10-14, Eric's request).
   const [headEl, setHeadEl] = useState<HTMLDivElement | null>(null)
@@ -888,7 +924,10 @@ export function AtlasHomeAffidavitJourney({
      it worth keeping. */
   const shownStops: readonly JourneyStop[] = applyJourneySequencing(
     onWhite && stops.length
-      ? whiteJourneyTitles(stops[0], { stateExamSimulators: true, preCourseAffidavit: false, xcelFlow: true }).map((title, i) => ({
+      ? withSurveyRow(
+          whiteJourneyTitles(stops[0], { stateExamSimulators: true, preCourseAffidavit: false, xcelFlow: true }),
+          surveyRequired,
+        ).map((title, i) => ({
           ...stops[0],
           id: `white-${i}`,
           title,
@@ -969,7 +1008,7 @@ export function AtlasHomeAffidavitJourney({
     0,
     journeyStops.findIndex((s) => isAffidavitLessonRow(s.title)),
   )
-  const doneRows = lessonRowIdx + rung.step1Done
+  const doneRows = lessonRowIdx + step1DoneFor(rung, journeyStops.length - lessonRowIdx)
   /* ⚠ NOTHING IS "CURRENT" WHEN EVERYTHING IS DONE. A filled current-dot
      among green checks would say the learner is still on that row. */
   const currentRowIdx = doneRows < journeyStops.length ? doneRows : -1

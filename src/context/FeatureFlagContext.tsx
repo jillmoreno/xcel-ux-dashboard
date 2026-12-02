@@ -3601,6 +3601,39 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-survey-required',
+    /* DOES THIS COURSE ASK FOR A SURVEY? — 2026-12-02, Jillienne: "add a
+       separate row for the survey but only if there is a survey required
+       feature toggle checked on, (keep it off on default)".
+
+       The shared journey carries ONE row for two steps ("Survey &
+       Certificate"), which is fine while they always happen together and
+       wrong as soon as a course has no survey — the row then names a step
+       the learner will never be asked for. The affidavit journey splits
+       them: the certificate row is "Certificate Issued" and the survey is
+       its own row above it, because the survey is the last thing a learner
+       does BEFORE the certificate is issued.
+
+       ⚠ OFF BY DEFAULT, against the "flags default ON on your branch" rule
+       and on the direct ask. The rule is about showing a branch's WORK on
+       its own build; this toggle is not a design being explored, it is a
+       fact about a course — and the course this demo renders does not ask
+       for a survey. On is the exception the control exists to show.
+
+       ⚠ NO `variants`, so the design bar draws it as an ON/OFF rather than a
+       radiogroup — the sanctioned way onto that bar, and why it edits no bar
+       file. It only does anything while Affidavit journey is on; the bar
+       cannot express that dependency (see `atlas-affidavit-stage`). */
+    surface: 'design',
+    versions: ['jill-atlas-main'],
+    group: 'Widgets',
+    label: 'Survey required',
+    description:
+      'Whether this course asks for a completion survey. On: Step 1 carries a Survey row of its own, above Certificate Issued — the survey is the last thing before the certificate. Off (default): no survey row, and the certificate row stands alone. Needs Affidavit journey on.',
+    defaultEnabled: false,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-home-long-title',
     /* A REFERENCE TOGGLE beside Headings on the Design bar (2026-10-07, Eric's
        request: "add another toggle … to show this long title for reference").

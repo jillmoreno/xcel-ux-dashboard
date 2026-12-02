@@ -211,6 +211,7 @@ const REBRAND_FLAGS = [
      them findable in the panel as well. */
   'atlas-affidavit-journey',
   'atlas-affidavit-stage',
+  'atlas-survey-required',
   'atlas-home-long-title',
   'atlas-v3-progress',
   'atlas-v3-link-tiles',
