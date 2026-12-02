@@ -13,7 +13,12 @@ import { CertificateCard } from '@/components/certificates/CertificateCard'
 import { AtlasCertificateCard } from '@/components/certificates/AtlasCertificateCard'
 import { CertificateActionPanel } from '@/components/certificates/CertificateActionPanel'
 import { useAccount } from '@/context/AccountContext'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { certificatesFor, type CertificateStatus } from '@/data/certificateFixtures'
+import {
+  AFFIDAVIT_WITHHELD_CERTIFICATE_ID,
+  affidavitWithholdsCertificate,
+} from '@/components/compass/atlasAffidavitLadder'
 
 type Tab = CertificateStatus
 
@@ -88,7 +93,32 @@ export function CertificatesPage({
   sharedCardSerif?: boolean
 } = {}) {
   const { brand } = useAccount()
-  const all = useMemo(() => certificatesFor(brand), [brand])
+  /*
+   * THE CERTIFICATE AN OUTSTANDING AFFIDAVIT WITHHOLDS — 2026-12-01,
+   * `feat/atlas-affidavit-stages`.
+   *
+   * Colorado's post-exam affidavit is signed BEFORE the results: the pass
+   * status and the grade are saved, and the certificate is not released
+   * until it is signed — Chi's note, which says so for Learner Home, My
+   * Courses and this page alike. The Home draws its half by offering no
+   * View Certificate button; without this, Quick Links' My Certificates
+   * still handed over the very certificate the Home had just withheld.
+   *
+   * ⚠ IT CHANGES NOTHING WITH THE FLAG OFF. `atlas-affidavit-journey` is a
+   * design control on `jill-atlas-main` alone, and only the one stage that
+   * owes an affidavit withholds — so on main, and at the other five stages,
+   * this page is the page it was.
+   */
+  const affidavitJourney = useFeatureFlag('atlas-affidavit-journey').enabled
+  const affidavitStage = useFeatureFlag('atlas-affidavit-stage').variant
+  const withheld = affidavitJourney && affidavitWithholdsCertificate(affidavitStage)
+  const all = useMemo(
+    () =>
+      withheld
+        ? certificatesFor(brand).filter((c) => c.id !== AFFIDAVIT_WITHHELD_CERTIFICATE_ID)
+        : certificatesFor(brand),
+    [brand, withheld],
+  )
   const [params, setParams] = useSearchParams()
   const [detailId, setDetailId] = useState<string | null>(null)
 

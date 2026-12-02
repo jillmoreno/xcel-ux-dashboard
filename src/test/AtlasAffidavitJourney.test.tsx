@@ -1,0 +1,309 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { AccountProvider } from '@/context/AccountContext'
+import { FeatureFlagProvider } from '@/context/FeatureFlagContext'
+import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsPanelContext'
+import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
+import { PlatformShell } from '@/components/layout/PlatformShell'
+
+/**
+ * THE AFFIDAVIT JOURNEY — 2026-12-01, `feat/atlas-affidavit-stages`.
+ *
+ * Colorado's two affidavits as six stages on Jill/Atlas-Main's Home. What is
+ * pinned here is the OVERVIEW per stage — the eyebrow, the primary button,
+ * the ring and the certificate — plus the walk itself, because the walk is
+ * the only thing that proves the two affidavits are gates rather than
+ * decoration.
+ *
+ * ⚠ THE CASE THIS FILE EXISTS FOR is "100% is not complete". Stage 5 draws a
+ * ring at 100% with the exam passed and the grade saved, and it must carry
+ * NO congratulation and NO View Certificate — the affidavit is outstanding.
+ * On the baseline one boolean drives all three, so the Home could not say
+ * it; `AtlasAffidavitLadder.test.ts` pins the data side of the same rule.
+ *
+ * ⚠ `?ff=` GOES ON `window.location`, NOT ON THE MemoryRouter ENTRY —
+ * `readUrlFlagOverrides` reads `window.location.search`. A pin passed only to
+ * the router is silently ignored and every stage renders as Not started,
+ * which looks like a broken fork rather than a broken test.
+ */
+afterEach(cleanup)
+/* ⚠ THE STAGE IS WRITTEN BY THE WALK, and `setVariant` persists. Without
+   this, a case that does not pin a stage inherits whatever the last walk
+   left in storage — the "signs it" case ends on Complete, so the expiry
+   cases below read 100% and the failure looks like a broken substitution
+   rather than a dirty sandbox. */
+beforeEach(() => localStorage.clear())
+
+function renderHome(ff = '') {
+  const query = `?demo=1&version=jill-atlas-main${ff ? `&ff=${ff}` : ''}`
+  window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
+  return render(
+    <MemoryRouter initialEntries={[`/dashboard-rebrand${query}`]}>
+      <AccountProvider>
+        <FeatureFlagProvider>
+          <LearningPathsPanelProvider>
+            <JumpBackInPanelProvider>
+              <PlatformShell />
+            </JumpBackInPanelProvider>
+          </LearningPathsPanelProvider>
+        </FeatureFlagProvider>
+      </AccountProvider>
+    </MemoryRouter>,
+  )
+}
+
+const atStage = (stage: string) => renderHome(`atlas-affidavit-stage:${stage}`)
+const rows = (label: string) =>
+  within(screen.getByRole('region', { name: label }))
+    .getAllByRole('listitem')
+    .map((li) => li.textContent?.replace(/\s+/g, ' ').trim())
+const ring = () => screen.getByRole('img', { name: /Course progress \d+% complete/ }).getAttribute('aria-label')
+const primary = () =>
+  screen
+    .getAllByRole('button')
+    .map((b) => b.textContent?.trim())
+    .find((t) => ['Begin Course', 'Resume Course', 'Return to Exam', 'Sign Affidavit', 'Review Course'].includes(t ?? ''))
+
+describe('the four steps', () => {
+  it('heads Step 1 Complete Coursework, with the affidavit straight after the exam', () => {
+    atStage('not-started')
+    expect(rows('Study journey')).toEqual([
+      'Pre-Licensing Education (0 of 36 completed)',
+      'Certification Exam',
+      'Affidavit',
+      'Survey & Certificate',
+    ])
+  })
+
+  it('gives Exam Prep a step of its own', () => {
+    atStage('not-started')
+    expect(screen.getByText('Exam Prep')).toBeTruthy()
+    expect(rows('Exam Prep')).toEqual(['Prep Review (23)', 'State Exam Simulators (3)'])
+  })
+
+  it('renumbers the state exam and the licence to 3 and 4, and changes nothing else about them', () => {
+    atStage('not-started')
+    const stepNumbers = screen.getAllByText(/^Step \d/).map((p) => p.textContent?.trim())
+    expect(stepNumbers).toEqual(['Step 1', 'Step 2', 'Step 3', 'Step 4'])
+    expect(screen.getByText('Pass State Exam')).toBeTruthy()
+    expect(screen.getByText('Get Licensed in Florida')).toBeTruthy()
+    /* Step 3 keeps the whole exam question — the STATE exam's, which none of
+       these stages touches. */
+    expect(screen.getByText('When is your exam?')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add Date' })).toBeTruthy()
+  })
+
+  it('never draws a Pre-course Affidavit row — Colorado has none', () => {
+    for (const stage of ['not-started', 'exam-door', 'awaiting-affidavit', 'complete']) {
+      atStage(stage)
+      expect(screen.queryByText('Pre-course Affidavit')).toBeNull()
+      cleanup()
+    }
+  })
+})
+
+describe('the overview, stage by stage', () => {
+  it('Not started — Begin Course, nothing checked, 0%', () => {
+    atStage('not-started')
+    expect(screen.getByText('Current course')).toBeTruthy()
+    expect(primary()).toBe('Begin Course')
+    expect(ring()).toBe('Course progress 0% complete')
+  })
+
+  it('In progress — Resume Course, part of the lessons behind her', () => {
+    atStage('in-progress')
+    expect(primary()).toBe('Resume Course')
+    expect(ring()).toBe('Course progress 36% complete')
+    expect(rows('Study journey')[0]).toContain('16 of 36')
+  })
+
+  it('At the exam door — 80%, the Certification Exam the current stop', () => {
+    atStage('exam-door')
+    expect(primary()).toBe('Resume Course')
+    expect(ring()).toBe('Course progress 80% complete')
+    expect(rows('Study journey')[0]).toContain('36 of 36')
+    /* The live row is a button only where it has somewhere to go, which is
+       how we know THIS row is the current stop and that it leads to the
+       exam cover. */
+    expect(screen.getByRole('button', { name: 'Certification Exam' })).toBeTruthy()
+  })
+
+  it('In the exam — Return to Exam, and nothing left to pace', () => {
+    atStage('in-exam')
+    expect(primary()).toBe('Return to Exam')
+    expect(ring()).toBe('Course progress 80% complete')
+    /* ⚠ THE STUDY PACE SECTION GOES, not just the figure. Every line under
+       the dial is advice about coursework that is finished. */
+    expect(screen.queryByText(/Week Goal/)).toBeNull()
+    expect(screen.queryByText('Estimated completion')).toBeNull()
+  })
+
+  it('Awaiting affidavit — 100%, still "Current course", and NO certificate', () => {
+    atStage('awaiting-affidavit')
+    expect(ring()).toBe('Course progress 100% complete')
+    expect(screen.getByText('Current course')).toBeTruthy()
+    expect(primary()).toBe('Sign Affidavit')
+    /* ⚠ THE THREE THINGS THAT MUST NOT APPEAR AT 100%. */
+    expect(screen.queryByText('Congrats! You have completed this course.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'View Certificate' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Review Course' })).toBeNull()
+    /* Quick Links keeps My Certificates — the row stays; what it must yield
+       for THIS course is the certificates page's own rule. */
+    expect(screen.getByRole('button', { name: 'My Certificates' })).toBeTruthy()
+  })
+
+  it('Complete — the congratulation replaces the eyebrow, and the certificate arrives', () => {
+    atStage('complete')
+    expect(screen.getByText('Congrats! You have completed this course.')).toBeTruthy()
+    expect(primary()).toBe('Review Course')
+    expect(screen.getByRole('button', { name: 'View Certificate' })).toBeTruthy()
+    expect(ring()).toBe('Course progress 100% complete')
+    expect(rows('Study journey')).toHaveLength(4)
+  })
+})
+
+describe('the exam cover, and the attestation that gates it', () => {
+  const openCover = () => fireEvent.click(screen.getByRole('button', { name: 'Certification Exam' }))
+
+  it('stands between her and Start Exam', () => {
+    atStage('exam-door')
+    openCover()
+    const cover = screen.getByRole('region', { name: 'Certification Exam' })
+    expect(within(cover).getByText(/Colorado requires an attestation before this exam/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Start Exam' }))
+    expect(screen.getByRole('dialog', { name: 'Colorado Pre-Exam Attestation' })).toBeTruthy()
+  })
+
+  it('blocks her again when she closes it — nothing is remembered', () => {
+    atStage('exam-door')
+    openCover()
+    fireEvent.click(screen.getByRole('button', { name: 'Start Exam' }))
+    /* The PRE-exam one can be dismissed; that is the product's rule. */
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Start Exam' })).toBeTruthy()
+    /* …and going back to Home leaves the stage where it was. */
+    fireEvent.click(screen.getByRole('button', { name: 'Back to course home' }))
+    expect(primary()).toBe('Resume Course')
+    expect(ring()).toBe('Course progress 80% complete')
+  })
+
+  it('opens the exam once she attests, and that is a different event from closing', () => {
+    atStage('exam-door')
+    openCover()
+    fireEvent.click(screen.getByRole('button', { name: 'Start Exam' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Colorado Pre-Exam Attestation' }))
+    for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box)
+    fireEvent.click(screen.getByRole('button', { name: 'I Attest and Confirm' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText(/Your attempt is open/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Submit Exam' })).toBeTruthy()
+  })
+})
+
+describe('the affidavit after the exam', () => {
+  /** Submit the exam from the cover, which is what opens `CO_POST`. */
+  function submitExam() {
+    atStage('in-exam')
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Exam' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Exam' }))
+  }
+
+  it('opens before the results, and cannot be dismissed', () => {
+    submitExam()
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.textContent).toContain('Affidavit of Personal Responsibility')
+    /* ⚠ GONE, NOT DISABLED. A greyed ✕ still promises a way out. */
+    expect(within(dialog).queryByRole('button', { name: 'Close' })).toBeNull()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
+
+  it('leaves the Home behind it at stage 5 — the affidavit is the only way forward', () => {
+    submitExam()
+    expect(ring()).toBe('Course progress 100% complete')
+    expect(primary()).toBe('Sign Affidavit')
+    expect(screen.queryByRole('button', { name: 'View Certificate' })).toBeNull()
+  })
+
+  it('releases the certificate when it is signed, and not before', () => {
+    submitExam()
+    /* The modal's own review shortcut fills a page's required fields; this
+       walks its three pages the way a reviewer does. */
+    for (let i = 0; i < 6; i += 1) {
+      fireEvent.click(screen.getByRole('dialog').querySelector('.aff2-head')!)
+      const next = screen.queryByRole('button', { name: 'Next' })
+      if (!next) break
+      fireEvent.click(next)
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'I Agree' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('Congrats! You have completed this course.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'View Certificate' })).toBeTruthy()
+  })
+})
+
+describe('what My Certificates yields', () => {
+  /** Quick Links' own row — the route a learner takes from Home. */
+  const certificates = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'My Certificates' }))
+    return document.body.textContent ?? ''
+  }
+
+  it('hands over nothing for this course while the affidavit is owed', () => {
+    /* ⚠ THE HOME WITHHOLDING IT IS HALF THE RULE. Chi's note says the
+       certificate is withheld at Learner Home, My Courses and Transcripts &
+       Certificates alike — so a page one click away that still hands it over
+       would undo the stage the Home has just drawn. */
+    atStage('awaiting-affidavit')
+    expect(certificates()).not.toContain('Life & Health Pre-Licensing — Completion')
+  })
+
+  it('hands it over once the affidavit is signed', () => {
+    atStage('complete')
+    expect(certificates()).toContain('Life & Health Pre-Licensing — Completion')
+  })
+
+  it('leaves the page alone at every other stage', () => {
+    for (const stage of ['not-started', 'exam-door', 'in-exam']) {
+      atStage(stage)
+      expect(certificates()).toContain('Life & Health Pre-Licensing — Completion')
+      cleanup()
+    }
+  })
+})
+
+describe('expiry', () => {
+  it('shows a learner who had started, and moves the whole stage with it', () => {
+    /* The baseline's rule, carried into the fork (2026-10-20, Jillienne:
+       "when expired, lets show some sort of progress as most users would
+       have at least started the course before expiration") — substituted at
+       the STAGE, so the ring, the lesson count and the journey move
+       together rather than the ring alone. `AtlasCourseExpiry.test.tsx`
+       pins the same rule on the Home this one forked from. */
+    renderHome('dashboard-course-expiry:-3,atlas-affidavit-stage:not-started')
+    expect(ring()).toBe('Course progress 36% complete')
+    expect(rows('Study journey')[0]).not.toContain('(0 of 36')
+  })
+
+  it('leaves an explicit stage alone — expiry supplies a default, not an override', () => {
+    renderHome('dashboard-course-expiry:-3,atlas-affidavit-stage:exam-door')
+    expect(ring()).toBe('Course progress 80% complete')
+  })
+})
+
+describe('the flag', () => {
+  it('leaves the Home as it is on main when it is off', () => {
+    renderHome('atlas-affidavit-journey:off')
+    /* The baseline's three steps, and its six-row Step 1 with Prep Review
+       and the simulators still inside it. */
+    expect(screen.getAllByText(/^Step \d/).map((p) => p.textContent?.trim())).toEqual([
+      'Step 1',
+      'Step 2',
+      'Step 3',
+    ])
+    expect(screen.queryByText('Exam Prep')).toBeNull()
+    expect(rows('Study journey')).toHaveLength(6)
+  })
+})

@@ -18,6 +18,7 @@ import { isTestingGateway } from '@/data/gatewayMode'
    real cycle. */
 import { versionInScope } from '@/data/dashboardVersions'
 import { ATLAS_PROGRESS_LADDER } from '@/components/compass/atlasProgressLadder'
+import { ATLAS_AFFIDAVIT_LADDER } from '@/components/compass/atlasAffidavitLadder'
 import {
   COURSE_FLAG_KEY,
   EXPIRY_FLAG_KEY,
@@ -3548,6 +3549,55 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     ],
     defaultVariant: 'Life & Health',
     defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  /* ── THE AFFIDAVIT JOURNEY — 2026-12-01, `feat/atlas-affidavit-stages` ──
+     Colorado's two affidavits as stages: `CO_EXAM` before the course exam,
+     `CO_POST` after it and before the results. Both default ON, the "flags
+     default ON on your branch" rule, so the branch link shows the work;
+     whether either stays is Ship's flag review, not this branch's.
+
+     ⚠ SCOPED TO `jill-atlas-main` ALONE. The fork it chooses is a fork of
+     THAT version's Home — `AtlasHomeAffidavitJourney` — and no other
+     version renders it. The four `affidavit-v2-*` controls are untouched:
+     this Home writes Moment and State from the stage rather than reading
+     them. */
+  {
+    key: 'atlas-affidavit-journey',
+    surface: 'design',
+    versions: ['jill-atlas-main'],
+    group: 'Widgets',
+    label: 'Affidavit journey',
+    description:
+      'Colorado’s two affidavits as a journey, on Jill/Atlas-Main’s Home. On: the forked Home — four steps (Complete Coursework · Exam Prep · Pass State Exam · Get Licensed), the Affidavit row directly after the Certification Exam, a cover page for the course exam, and a Stage control beside this one. Off: the Home as it is on main, three steps, the demo bar’s Progress.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-affidavit-stage',
+    /* WHICH OF THE SIX STAGES. The design bar's, not the demo bar's: it
+       shows a DESIGNER the decisions still open inside one exploration,
+       which is the line the two bars are split on. The demo bar's Progress
+       (`atlas-v3-progress`) still drives every other Home.
+
+       ⚠ BUILT FROM THE LADDER, NOT TYPED — the same rule the demo bar's
+       Progress follows. The stages were nearly listed here AND in the Home
+       AND in the ladder; adding one is an edit to `atlasAffidavitLadder.ts`
+       alone, and nothing can list a stage the Home cannot draw.
+
+       ⚠ IT DOES NOTHING WHILE Affidavit journey IS OFF, and the bar cannot
+       hide it for that: `hiddenWhen` keys on another control's VARIANT, and
+       Affidavit journey is a toggle. Said in the description instead rather
+       than reshaping the toggle into two variants to buy one hidden row. */
+    surface: 'design',
+    versions: ['jill-atlas-main'],
+    group: 'Widgets',
+    label: 'Affidavit stage',
+    description:
+      'Which of the six stages the Home shows — Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. ⚠ Awaiting affidavit is 100% and NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so there is no congratulation and no View Certificate. Needs Affidavit journey on. ⚠ The percentages are the demo ladder’s invented figures.',
+    defaultEnabled: true,
+    defaultVariant: 'not-started',
+    variants: ATLAS_AFFIDAVIT_LADDER.map((r) => ({ value: r.key, label: r.label })),
     page: 'dashboard-rebrand',
   },
   {

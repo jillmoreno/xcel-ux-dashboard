@@ -206,6 +206,11 @@ const REBRAND_FLAGS = [
   'affidavit-v2-pattern',
   'affidavit-v2-middle',
   'affidavit-v2-loa',
+  /* The affidavit JOURNEY — the Colorado stages, 2026-12-01. Both are
+     `surface: 'design'` on `jill-atlas-main`; these two lines are what make
+     them findable in the panel as well. */
+  'atlas-affidavit-journey',
+  'atlas-affidavit-stage',
   'atlas-home-long-title',
   'atlas-v3-progress',
   'atlas-v3-link-tiles',
