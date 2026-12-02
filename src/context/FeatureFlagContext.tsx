@@ -3493,7 +3493,6 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'IL', label: 'Illinois' },
       { value: 'KY', label: 'Kentucky' },
       { value: 'MN', label: 'Minnesota' },
-      { value: 'MS', label: 'Mississippi' },
       { value: 'NV', label: 'Nevada' },
       { value: 'NY', label: 'New York' },
       { value: 'OH', label: 'Ohio' },
@@ -3511,9 +3510,12 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     variantsHiddenWhen: {
       flag: 'affidavit-v2-moment',
       hide: {
-        pre: ['CO', 'CT', 'MS', 'NY', 'WI', 'WV', 'PA'],
-        exam: ['CA', 'IL', 'KY', 'NV', 'NY', 'OH', 'OR'],
-        post: ['FL', 'KY', 'MS', 'NV', 'OR', 'GEN', 'PA'],
+        pre: ['CO', 'CT', 'NY', 'WI', 'WV', 'PA'],
+        /* ⚠ OHIO LEFT THIS LIST ON 2026-11-16 — it signs its one final
+           affidavit before the exam as well as after (the combined Life &
+           Health exam), so the state has to be offered at that moment. */
+        exam: ['CA', 'IL', 'KY', 'NV', 'NY', 'OR'],
+        post: ['FL', 'KY', 'NV', 'OR', 'GEN', 'PA'],
       },
     },
     defaultVariant: 'FL',
@@ -3575,7 +3577,17 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        Health) and Ohio after it (Property). The arms are every line those
        forms name. A state that has no form for the chosen line shows its
        first one, as the explorer's own picker falls back, and every state
-       that signs one form for all lines ignores this. */
+       that signs one form for all lines ignores this.
+
+       ⚠ FLORIDA IS THE ONLY ONE LEFT (2026-11-13, decided in the affidavit
+       review). California's and Ohio's post-exam affidavits were keyed to
+       Life & Health and Property, which implied a split compliance's
+       inventory does not have — there is one post-exam affidavit per state
+       and every line signs it. Both are plain forms now, so this control
+       changes what opens for Florida's pre-course notices and for nothing
+       else. The `Property` arm is kept: it is stored in `?ff=` pins and
+       saved flag state, and dropping it would silently move anyone holding
+       it to Life & Health. */
     // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
     // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
@@ -3584,7 +3596,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Affidavit line of authority',
     description:
-      'For the states with a form per line of authority — Florida before the course begins (Life & Health or Property & Casualty), California and Ohio after the course exam. A state without a form for the chosen line shows its own; every other state ignores this.',
+      'Which of Florida\u2019s two pre-course study-manual notices opens — Life & Health or Property & Casualty. It is the only place a line of authority changes the document: California\u2019s and Ohio\u2019s post-exam affidavits are one form for every line (2026-11-13), and every other state signs one form whatever the line.',
     variants: [
       { value: 'Life & Health', label: 'Life & Health' },
       { value: 'Property & Casualty', label: 'Property & Casualty' },

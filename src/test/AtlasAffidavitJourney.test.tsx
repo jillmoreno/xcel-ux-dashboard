@@ -252,7 +252,7 @@ describe('the exam cover, and the attestation that gates it', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start Exam' }))
     fireEvent.click(screen.getByRole('button', { name: 'Colorado Pre-Exam Attestation' }))
     for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box)
-    fireEvent.click(screen.getByRole('button', { name: 'I Attest and Confirm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText(/Your attempt is open/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Submit Exam' })).toBeTruthy()
@@ -320,11 +320,11 @@ describe('the affidavit after the exam', () => {
        walks its three pages the way a reviewer does. */
     for (let i = 0; i < 6; i += 1) {
       fireEvent.click(screen.getByRole('dialog').querySelector('.aff2-head')!)
-      const next = screen.queryByRole('button', { name: 'Next' })
+      const next = screen.queryByRole('button', { name: 'Continue' })
       if (!next) break
       fireEvent.click(next)
     }
-    fireEvent.click(screen.getByRole('button', { name: 'I Agree' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText('Congrats! You have completed this course.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'View Certificate' })).toBeTruthy()

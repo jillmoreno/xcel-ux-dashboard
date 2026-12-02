@@ -562,7 +562,7 @@ export function AffidavitModalV2({
                     } ${MOMENTS.find((m) => m.id === moment)?.label.toLowerCase()}. Pick another state or moment on the Design bar.`}
             </div>
             <div className="aff2-foot">
-              <button type="button" className="aff2-btn" disabled>I Agree</button>
+              <button type="button" className="aff2-btn" disabled>Confirm</button>
             </div>
           </>
         )}
@@ -659,7 +659,12 @@ function AffidavitBody({
     return flatList(form.pages.filter((p) => p.who !== 'proctor').flatMap((p) => p.fields ?? []).concat(form.fields))
   }
   const filled = (list?: AffField[]) => isFilled(required(list), vals)
-  const agreeLabel = form.agreeLabel ?? 'I Agree'
+  /* ⚠ `Confirm` IS THE WORD (2026-11-13, decided in the affidavit review).
+     It was `I Agree`, with six variations carried per form; the attestation
+     is already made by the checkboxes above the button, so the button is the
+     act of submitting and says so once. `agreeLabel` survives for the three
+     Spanish forms, which name their own button in their own text. */
+  const agreeLabel = form.agreeLabel ?? 'Confirm'
 
   if (pattern === 'link') {
     const hasFields = flatFields(form).length > 0
@@ -762,7 +767,11 @@ function AffidavitBody({
             title={nextOk ? undefined : reached[page] ? 'Fill the required fields on this page to continue' : 'Scroll to the end of this page to continue'}
             onClick={() => setPage(page + 1)}
           >
-            Next
+            {/* ⚠ `Continue`, NOT `Next` (2026-11-13). Page one of a two-page
+                form submits nothing — it hands the form to the proctor — and
+                `Next` reads as pagination rather than as passing a sworn
+                document on. */}
+            Continue
           </button>
         ) : (
           <button type="button" className="aff2-btn" disabled={!(reached[page] && filled())} onClick={onAgree}>
