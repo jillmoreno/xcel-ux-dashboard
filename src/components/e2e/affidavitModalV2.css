@@ -448,11 +448,11 @@
 
 /* An 18px square in San Juan, as the exploration draws it. */
 .aff2-modal.is-house .aff2-chk { gap: 10px; font-size: 14px; }
-.aff2-modal.is-house .aff2-fld .aff2-chk input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-aff-house-link);
-}
+/* ⚠ THE SIZE IS NOT THE SKIN'S TO SET (2026-12-03). This block pinned 18px,
+   which outranked the 24px the width study asked for — a 24px minimum is a
+   target-size decision, not a house-style one, so it belongs to both arms.
+   What stays here is the colour, which is what the skin is for. */
+.aff2-modal.is-house .aff2-fld .aff2-chk input { accent-color: var(--color-aff-house-link); }
 .aff2-modal.is-house .aff2-fld .aff2-radio input { accent-color: var(--color-aff-house-link); }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -563,6 +563,13 @@
   -webkit-appearance: none;
   width: 24px;
   height: 24px;
+  /* ⚠ AND THE FIELD'S PADDING HAS TO GO. `.aff2-fld input` sets the text
+     box — 44px tall, `padding: 0 12px` — and the checkbox rules only ever
+     overrode width and height. Under `box-sizing: border-box` a 24px box
+     cannot be narrower than its own 24px of padding plus 2px of border, so
+     every checkbox in the modal rendered 26 wide against 24 tall. It was
+     26 × 18 before this pass and nobody had looked at it straight on. */
+  padding: 0;
   border: 1px solid var(--color-aff-input-rule-req);
   border-radius: 6px;
   background: var(--color-fixed-light);
@@ -587,7 +594,7 @@
 }
 /* The radio's control grows with it, and its row to the 44px the
    checkbox's already had — a proctor filling it may be standing. */
-.aff2-fld .aff2-radio input { width: 24px; height: 24px; }
+.aff2-fld .aff2-radio input { width: 24px; height: 24px; padding: 0; }
 .aff2-fld .aff2-radio label { min-height: 44px; }
 
 /* ── THE SIGNING DATE IS A STATEMENT, NOT A QUESTION ─────────────────────

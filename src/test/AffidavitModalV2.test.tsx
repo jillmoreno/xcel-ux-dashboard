@@ -1235,6 +1235,31 @@ describe('the width study’s form-definition pass', () => {
     }
   })
 
+  /* ⚠ THE CHECKBOX WAS NOT A SQUARE (Jillienne, 2026-12-03, pointing at the
+     Ohio form). `.aff2-fld input` draws the text box — 44px tall,
+     `padding: 0 12px` — and the checkbox rules had only ever overridden
+     width and height. Under `box-sizing: border-box` a box cannot be
+     narrower than its own padding plus its border, so every checkbox in the
+     modal rendered 26 wide against the height it was given: 26 × 18 before
+     this pass, and it would have been 26 × 24 after it.
+
+     ⚠ AND THE HOUSE SKIN WAS STILL PINNING 18px, which outranked the 24
+     the study asked for. A 24px minimum is a target-size decision, not a
+     house-style one, so the skin keeps the colour and gives up the size. */
+  it('draws the checkbox and the radio square-on at 24px, in both skins', () => {
+    const css = readFileSync(resolve(__dirname, '../components/e2e/affidavitModalV2.css'), 'utf8')
+    const box = css.match(/\.aff2-fld \.aff2-chk input\[type='checkbox'\] \{([^}]*)\}/)?.[1] ?? ''
+    expect(box).toMatch(/width: 24px/)
+    expect(box).toMatch(/height: 24px/)
+    // The field's padding cleared — this is what made it a rectangle.
+    expect(box).toMatch(/padding: 0;/)
+    expect(css).toMatch(/\.aff2-fld \.aff2-radio input \{[^}]*padding: 0;/)
+    // Neither skin may set the size: the house block keeps colour only.
+    const house = css.match(/\.aff2-modal\.is-house \.aff2-fld \.aff2-chk input \{([^}]*)\}/)?.[1] ?? ''
+    expect(house).not.toMatch(/width|height/)
+    expect(house).toMatch(/accent-color/)
+  })
+
   /* About a hundred of them said what the label above already said. The ones
      that show a format or give examples stay — and a <select>'s "placeholder"
      is its empty option, which is the unselected state, not a repeat. */
