@@ -164,6 +164,45 @@ const ATLAS_VARIANT_RENDERS: Record<string, VariantRenders> = {
           onCustomize: NOOP,
         }),
       ),
+    /* ⚠ THE ACCESS ARM AND THE WINDOW LADDER, BOTH FROM THE REAL MODEL
+       (2026-12-03). Every one of these four is `pacePreviewProps` against a
+       date the Expires picker actually offers, so the figures are the
+       product's arithmetic rather than a claim typed into a render — which is
+       the defect the `standing` note in that file was written after.
+
+       The two refusals carry NO standing: there is no plan for a sentence to
+       measure against, and `pacePreviewProps` leaves `standingMessage`
+       undefined whenever nothing fits. The two window states carry one,
+       because both sit above 0% and the Home shows the starting-point line
+       only while Progress is Not Started. */
+    'Study pace — no plan fits, access ends today': () =>
+      inPanel(
+        createElement(AtlasPaceRingCard, {
+          ...pacePreviewProps({ accessExpiresAt: '2026-05-12', percent: 18 }),
+          onCustomize: NOOP,
+        }),
+      ),
+    'Study pace — no plan fits, access counting down': () =>
+      inPanel(
+        createElement(AtlasPaceRingCard, {
+          ...pacePreviewProps({ accessExpiresAt: '2026-05-14', percent: 18 }),
+          onCustomize: NOOP,
+        }),
+      ),
+    'Study pace — a short access window': () =>
+      inPanel(
+        createElement(AtlasPaceRingCard, {
+          ...pacePreviewProps({ accessExpiresAt: '2026-05-18', percent: 42, standing: 'on-track' }),
+          onCustomize: NOOP,
+        }),
+      ),
+    'Study pace — a long access window': () =>
+      inPanel(
+        createElement(AtlasPaceRingCard, {
+          ...pacePreviewProps({ accessExpiresAt: '2026-08-09', percent: 42, standing: 'on-track' }),
+          onCustomize: NOOP,
+        }),
+      ),
     /* The three exam-date states, computed by the real model against the
        committed access window (10 June) so the pacing difference between them
        is the product's arithmetic and not a claim.
