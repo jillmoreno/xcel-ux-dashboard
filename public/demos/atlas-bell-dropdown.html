@@ -415,6 +415,7 @@ section{padding-top:72px; scroll-margin-top:52px}
       <h4>The axis is what it is about, not how it looks</h4>
       <p>&ldquo;3 tasks are overdue&rdquo; and &ldquo;your licence renews in 45 days&rdquo; are both <code>warning</code>. A learner plainly wants to mute the first without muting the second: one is study nagging, the other is a state deadline.</p>
       <p style="margin-top:10px">So tone is how a notification <b>looks</b>; category is what it is <b>about</b>, and only the second is a thing anybody would want a switch for.</p>
+      <p style="margin-top:10px"><b>This is also what added the sixth.</b> Orders and refunds are not study, not readiness, not compliance and <em>not offers</em> &mdash; so <b>Purchases &amp; receipts</b> is a category rather than a tone, and the sheet gained a switch instead of the feed gaining a colour.</p>
     </div>
     <div class="rule">
       <h4>One category cannot be switched off</h4>
@@ -425,7 +426,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 
   <div class="sub">
     <h3>The gap</h3>
-    <p class="note">Four of the five categories hold. What has not kept up is the set of events that feed them: the ones in the bell were written in September, and four surfaces built since raise nothing at all. The fifth, <b>Messages</b>, leaves the bell entirely &mdash; see the row below.</p>
+    <p class="note">Four of the five categories hold. What has not kept up is the set of events that feed them: the ones in the bell were written in September, and four surfaces built since raise nothing at all. The fifth, <b>Messages</b>, leaves the bell entirely &mdash; see the row below. A <b>sixth</b> was added on this branch, in the last row.</p>
   </div>
 
   <div class="ledger cat">
@@ -435,6 +436,7 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="lrow"><div class="d"><b>Licence &amp; renewals</b></div><div class="why">A renewal countdown and one certificate-ready. Nothing from the four certificate statuses, the affidavit, or course expiry.</div><div class="why">Email only &mdash; in&#8209;app is locked on</div></div>
     <div class="lrow"><div class="d"><b>Messages</b> <span class="dead">out of the bell</span></div><div class="why">An instructor reply, and no inbox behind it. With every row but two inert, a message in the bell is a message delivered by losing it: there is nothing to open and nothing to do, so it marks itself read and is never seen again. It comes out of the panel. <b>The full Notifications page still carries it</b>, where the reply has room to be read in place.</div><div class="why">Email only, in the bell&rsquo;s absence</div></div>
     <div class="lrow"><div class="d"><b>Offers &amp; promotions</b></div><div class="why">One CE renewal promo. See <a href="#open">Still open</a>.</div><div class="why">In&#8209;app &middot; email</div></div>
+    <div class="lrow"><div class="d"><b>Purchases &amp; receipts</b> <span class="tag now">new</span></div><div class="why">Added 3 December 2026, with the fourth gap. The newest order and the newest refund, derived from the receipts themselves. <b>Nothing from gifts</b> &mdash; that data is empty for every brand &mdash; and nothing from extensions, which have no flow to report on.</div><div class="why">In&#8209;app &middot; email</div></div>
   </div>
 
   <div class="sub">
@@ -481,9 +483,20 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="change">
       <p class="n">04</p>
       <div>
-        <h3>Purchases, gifts and extensions</h3>
-        <p>My Purchases is a page you have to go to. A purchase, a gift sent to a recipient, or an extension on a course is a thing that happened to your account, and the bell is where the durable record of that belongs.</p>
-        <p class="prevents"><b>Prevents:</b> the only record of a transaction being a page nobody visits twice &mdash; and a gift recipient&rsquo;s status changing with nothing to mark it.</p>
+        <h3>Purchases, gifts and extensions <span class="tag now">built, in part</span></h3>
+        <p>My Purchases is a page you have to go to. A purchase, a gift sent to a recipient, or an extension on a course is a thing that happened to your account, and the bell is where the durable record of that belongs. <b>Built on this branch</b>, behind <code>purchase-notifications</code> &mdash; but it turned out to be three things with data for only one of them, and the other two are findings rather than rows.</p>
+
+        <p>⚠ <b>Purchases: built.</b> Two rows &mdash; <b>the newest order</b>, because that is the receipt anybody is looking for, and <b>the newest refund</b>, because money coming back is the one a learner chases. Derived from the same <code>PurchaseRecord</code> the receipt card renders, through the same <code>formatMoney</code>, so a catalog edit moves both or neither. The founding purchase stays silent: three months old, and the order she certainly remembers. Four receipts in an eight-row feed would make the bell a billing page.</p>
+
+        <p>⚠ <b>Gifts: nothing to derive.</b> <code>giftRecipientsFor('xcel')</code> returns an empty list. Gift Recipients went dark for every brand when STC was removed on <b>8 September 2026</b> &mdash; a side effect of that strip, not a decision &mdash; and the component, the table, the claimed/unclaimed filter and the reminder action are all still sitting there waiting for fixture data. No data means no row, and an authored one would be the first invented figure in this whole feature. <a href="#open">A question in Still open.</a></p>
+
+        <p>⚠ <b>Extensions: there is no flow.</b> <em>Purchase Extension</em> is a button that is drawn and goes nowhere &mdash; which this branch already knew, because the course-expiry rows point at it as one of the only two live destinations in the feed. Nothing records an extension being bought, so there is nothing to report. When that flow exists, the row that confirms it belongs here.</p>
+
+        <p><b>It brought a sixth category with it: Purchases &amp; receipts.</b> A receipt is not an offer, and that is the rule above doing its job &mdash; a promotion is somebody selling to you, a receipt is a record of what you already bought. They look alike (both are money, both come from billing) and nobody who mutes discount emails wants to lose the refund confirmation. It sits beside <b>Licence &amp; renewals</b> rather than beside Offers, and unlike that one it is switchable on both channels: every order is on My Purchases whether or not the bell mentioned it, so muting this loses a reminder rather than the fact.</p>
+
+        <p>⚠ <b>And both rows are READ on the default day.</b> The newest order a learner has actually placed is thirty-nine days old. A receipt is a record, not a demand &mdash; an unread badge that will not clear until somebody opens a two-month-old receipt is a worse lie than a quiet feed. The flag&rsquo;s <b>Every order (review)</b> arm is how the shape is seen.</p>
+
+        <p class="prevents"><b>Prevents:</b> the only record of a transaction being a page nobody visits twice &mdash; and a gift recipient&rsquo;s status changing with nothing to mark it. The second half of that is still true, and now has a name.</p>
       </div>
     </div>
   </div>
@@ -566,7 +579,7 @@ section{padding-top:72px; scroll-margin-top:52px}
         <td><b>The only two rows in the feed that travel.</b> Both are cases where the thing named is genuinely at the other end &mdash; a certificate to open, an extension to buy. Rendered as real links.</td>
       </tr>
       <tr>
-        <td>Every other row <span class="dead">drawn, not wired</span></td>
+        <td>Every other row <span class="dead">drawn, not wired</span><br><span class="dead">&mdash; View receipt included</span></td>
         <td>Marks it read, <b>panel stays open</b></td>
         <td>&ldquo;Open Study Plan&rdquo;, &ldquo;See what to review&rdquo;, &ldquo;Browse CE packages&rdquo; and the rest keep their action label and go nowhere. A destination that disappoints is worse than one that waits: &ldquo;See what to review&rdquo; would land a learner on Readiness with nothing highlighted. They are inert until there is something honest at the end of each.</td>
       </tr>
@@ -734,7 +747,7 @@ section{padding-top:72px; scroll-margin-top:52px}
   <div class="sechead">
     <p class="eyebrow">05 &middot; Before you build</p>
     <h2>Handle with care</h2>
-    <p class="note">Five things that are right in the prototype and would be wrong in a build.</p>
+    <p class="note">Six things that are right in the prototype and would be wrong in a build.</p>
   </div>
 
   <div class="logic">
@@ -749,6 +762,11 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="rule">
       <h4>The badge says 3, the control says 3, and both can be right</h4>
       <p>The demo control is called &ldquo;Unread&nbsp;&middot;&nbsp;3&rdquo; and the bell now reads <b>2</b> &mdash; Messages left the panel and took an unread row with it. Turn the certificate events on and it reads <b>4</b>. The label describes the September fixture list, not the feed; if either decision becomes main&rsquo;s default, the label has to move with it. The control is on the demo bar, which is not this branch&rsquo;s to edit.</p>
+    </div>
+    <div class="rule">
+      <h4>Two fixture files disagree about what day it is</h4>
+      <p>The feed, the Home and the course cards all believe it is <b>11 May 2026</b>. The newest order in <code>purchasesFixtures.ts</code> is dated <b>14 September 2026</b> &mdash; four months ahead. It is visible on the account page today: My Purchases heads its newest group &ldquo;September, 2026&rdquo; while the Home counts down from May.</p>
+      <p style="margin-top:10px">This branch <b>refuses to report it</b> rather than papering over it: an order dated after the anchor has not happened, and a row about it would carry a negative age and sort above everything in the feed. The order number is a named constant so the skip is a documented fact rather than an empty list nobody can explain &mdash; and the review arm does not relax it. ⚠ <b>Not corrected here.</b> That September order carries the discount row and the bundled &ldquo;Included&rdquo; lines, and the section collapses every month group but the newest, so moving it changes what the account page demonstrates. <a href="#open">A question in Still open.</a></p>
     </div>
     <div class="rule">
       <h4>&ldquo;Finished studying&rdquo; is declared, not derived</h4>
@@ -766,7 +784,7 @@ section{padding-top:72px; scroll-margin-top:52px}
   <div class="sechead">
     <p class="eyebrow">06 &middot; Still open</p>
     <h2>Still open</h2>
-    <p class="note">Questions, not answers somebody guessed. Five of the six were decided on <b>3 December 2026</b> and are recorded here with what they were asked, so a reader can see what was weighed rather than only what won. The sixth is still open, and still Chi&rsquo;s.</p>
+    <p class="note">Questions, not answers somebody guessed. Five of the first six were decided on <b>3 December 2026</b> and are recorded here with what they were asked, so a reader can see what was weighed rather than only what won. <b>Three more opened the same day</b>, raised by building the fourth gap. Four of the nine are still open.</p>
   </div>
 
   <div class="ledger qs">
@@ -798,6 +816,27 @@ section{padding-top:72px; scroll-margin-top:52px}
       <div class="why">The instructor reply has no destination &mdash; it marks itself read and that is all, because there is no inbox to open. Either a message thread existed somewhere, or the category was a notification type that could not be followed up.</div>
       <div class="owner">Jill</div>
       <div class="why"><b>Nothing behind it, so it leaves the bell.</b> The full Notifications page keeps it, where the reply has room to be read in place. Four categories in the panel, five on the page.</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should <em>View receipt</em> travel, when My Purchases is a real page?</b></div>
+      <div class="why">The dead-link rule is <b>two doors</b> &mdash; View Certificate and Purchase Extension &mdash; and everything else stays drawn, not wired. The purchase rows are the first built since that rule where the destination genuinely exists and genuinely answers the row: My Purchases is built, it is hers, and the receipt is on it. The row carries a working <code>href</code> today and <b>the bell drops it</b>, which is the rule honoured rather than a decision made. The full Notifications page is not behind the rule and uses it, so the two surfaces already differ here. UX&rsquo;s view: this is the third door if there is one.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><span class="dead">still open</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Which clock is right &mdash; May or September?</b></div>
+      <div class="why">Every surface but one believes it is 11 May 2026. The newest order is dated 14 September 2026, so the account page heads a month group four months in the future while the Home counts down from May. The bell refuses to report that order; the disagreement itself is untouched. Two ways out: re-date the September order into the spring, which changes what the My Purchases month grouping and collapse demonstrate, or move the whole fixture clock, which touches far more. Not a bell decision either way.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><span class="dead">still open</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does Gift Recipients come back for XCEL?</b></div>
+      <div class="why">It went dark on 8 September 2026 as a side effect of removing STC, not as a decision &mdash; <code>supportsGiftRecipients</code> is defined as &ldquo;has records&rdquo;, so with no XCEL records the account row hides itself and the panel renders its empty state. The component, the table, the claimed/unclaimed filter and the reminder action are all untouched; it needs fixture data and nothing else. It is also the only surface in the app modelling claimed and unclaimed seats, which is the shape an agency buying pre-licensing seats for recruits actually has. Until it has records the bell has nothing to say about gifts, and inventing a recipient would be the first invented figure in this feature.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><span class="dead">still open</span></div>
     </div>
 
     <div class="lrow">

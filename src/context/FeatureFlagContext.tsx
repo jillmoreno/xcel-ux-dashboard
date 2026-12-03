@@ -6558,6 +6558,35 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* ORDERS AND REFUNDS IN THE BELL (2026-12-03) — the fourth and last of the
+       four gaps the branch notes name, and the one that turned out to be three
+       things with data for only one of them. See `purchaseNotifications.ts`:
+       gifts are dark for every brand since the 2026-09-08 strip, and there is
+       no extension flow to report on at all. */
+    key: 'purchase-notifications',
+    group: 'Widgets',
+    label: 'Orders and refunds in the bell',
+    description:
+      'Put what happened to the ACCOUNT in the notification feed — the newest order and the newest refund, derived live from the same `PurchaseRecord` the receipt card renders, through the same `formatMoney`. They carry a sixth notification category, **Purchases & receipts**, which appears in the preferences sheet: a receipt is not a promotion, and nobody who mutes discount emails wants to lose the refund confirmation. ⚠ BOTH ROWS READ ON THE DEFAULT DAY — the newest order a learner has actually placed is thirty-nine days old, and a receipt is a record rather than a demand. ⚠ THE SEPTEMBER ORDER IS NEVER REPORTED: it is dated four months AFTER the day every other surface believes it is, which is a disagreement between two fixture files and not this feature’s to correct.',
+    defaultEnabled: true,
+    defaultVariant: 'newest',
+    variants: [
+      {
+        value: 'newest',
+        label: 'Newest order and refund',
+        description:
+          'Two rows. The newest order, because that is the receipt anybody is looking for, and the newest refund, because money coming back is the one a learner chases. The founding purchase stays silent — three months old, and the order she certainly remembers.',
+      },
+      {
+        value: 'all-orders',
+        label: 'Every order (review)',
+        description:
+          '⚠ A REVIEW ARM. One row per order that has actually happened — three, not four, because the September order is still refused. It is how the shape is seen; four receipts in an eight-row feed make the bell a billing page, which is why it is not the default.',
+      },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
     // The Readiness section's demo axis. Variant-only, like
     // `dashboard-progress-state` — the Demo Controls bar exposes it as a
     // Readiness dropdown, so it is deliberately NOT in the flag panel's

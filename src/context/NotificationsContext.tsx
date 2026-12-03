@@ -23,6 +23,7 @@ import {
 } from '@/data/notificationsFixtures'
 import { allRungsDay, courseExpiryNotifications } from '@/data/courseExpiryNotifications'
 import { affidavitNotifications } from '@/data/affidavitNotifications'
+import { purchaseNotifications } from '@/data/purchaseNotifications'
 
 /**
  * Read state for the notification centre, lifted so its TWO surfaces cannot
@@ -90,12 +91,19 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const journeyOn = useFeatureFlag('atlas-affidavit-journey').enabled
   const affidavitStage = useFeatureFlag('atlas-affidavit-stage').variant
 
+  /* Orders and refunds. The only axis here that is about the ACCOUNT rather
+     than the studying, which is why it brought a sixth category with it. */
+  const purchaseFlag = useFeatureFlag('purchase-notifications')
+  const withPurchases = purchaseFlag.enabled
+  const everyOrder = purchaseFlag.variant === 'all-orders'
+
   const seed = useMemo(() => {
     const authored = notificationsFor(brand, state)
     if (state === 'empty') return authored
     const derived = [
       ...(withExpiry ? courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined) : []),
       ...(withAffidavit ? affidavitNotifications(affidavitStage, journeyOn) : []),
+      ...(withPurchases ? purchaseNotifications(brand, everyOrder) : []),
     ]
     if (derived.length === 0) return authored
     const merged = [...authored, ...derived].sort((a, b) => a.hoursAgo - b.hoursAgo)
@@ -103,14 +111,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     // feed, with the badge cleared", and a derived row that stayed unread
     // through it would leave a badge the control cannot clear.
     return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
-  }, [brand, state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage])
+  }, [brand, state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
   // The flag joins the reset key: turning it on or off changes which rows
   // exist, and read state carried across would mark the new ones read.
   useEffect(
     () => setReadIds(new Set()),
-    [state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage],
+    [state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder],
   )
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)

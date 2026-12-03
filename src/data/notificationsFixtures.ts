@@ -54,6 +54,18 @@ export type NotificationCategory =
   | 'study-plan'
   | 'readiness'
   | 'licence'
+  /**
+   * THE SIXTH, 2026-12-03 — orders, refunds and anything else that happened
+   * to the ACCOUNT rather than to the studying.
+   *
+   * \u26a0 IT IS NOT `offers`, AND THE DIFFERENCE IS THE WHOLE RULE ABOVE. A
+   * promotion is somebody selling to you and a receipt is a record of what
+   * you already bought; they look alike (both are money, both come from
+   * billing) and nobody who mutes the first wants to lose the second. A
+   * learner who switches off discount emails and then cannot find the refund
+   * confirmation has been failed by a category, not by a preference.
+   */
+  | 'purchases'
   | 'messages'
   | 'offers'
 
@@ -80,10 +92,13 @@ export type NotificationCategoryDef = {
 }
 
 /**
- * The five categories, in the order the sheet lists them: the two about the
- * work, then the one that is compliance, then the two that are other people
- * talking to you. Offers is last because it is the one most people are
- * looking for the switch for.
+ * The six categories, in the order the sheet lists them: the two about the
+ * work, then the two about your standing and your account, then the two that
+ * are other people talking to you. Offers is last because it is the one most
+ * people are looking for the switch for.
+ *
+ * `purchases` joined on 2026-12-03 and sits beside `licence` rather than
+ * beside `offers` \u2014 see the note on the type.
  */
 export const NOTIFICATION_CATEGORIES: NotificationCategoryDef[] = [
   {
@@ -101,6 +116,17 @@ export const NOTIFICATION_CATEGORIES: NotificationCategoryDef[] = [
     label: 'Licence & renewals',
     description: 'CE hour totals and state renewal deadlines.',
     requiredInApp: true,
+  },
+  {
+    id: 'purchases',
+    label: 'Purchases & receipts',
+    description: 'Orders, refunds and extensions on your account.',
+    /* \u26a0 ADJUSTABLE, UNLIKE `licence`, and it was close. The argument for
+       locking it is that a refund is money; the argument against is that the
+       record does not depend on the notification \u2014 every order is on My
+       Purchases whether or not the bell mentioned it, so muting this loses a
+       reminder rather than the fact. `licence` is locked because a missed
+       renewal has a consequence nothing else can undo. */
   },
   {
     id: 'messages',

@@ -39,6 +39,7 @@ function seedState(state: NotificationState) {
          surfaces agreeing, not how many rows there are. Their own coverage is
          `CourseExpiryNotifications.test.ts`. */
       'course-expiry-notifications': { enabled: false },
+      'purchase-notifications': { enabled: false },
     }),
   )
 }

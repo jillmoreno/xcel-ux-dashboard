@@ -195,6 +195,26 @@ describe('the feed inside it', () => {
     expect(within(panel()).getByText(/Purchase Extension/)).toBeInTheDocument()
   })
 
+  it('the receipt row does NOT travel, even though My Purchases is a real page', async () => {
+    /* \u26a0 THE RULE IS TWO DOORS, NOT "a destination that exists" (2026-12-03,
+       Jillienne: only View Certificate and Purchase Extension travel, the
+       rest stay dead links for now). The purchase rows carry a working
+       `href` \u2014 `PurchaseNotifications.test.ts` pins it, and the full
+       Notifications page uses it \u2014 and the BELL drops it. This is the
+       first row built since the rule where the destination is genuinely
+       there, which is why it is pinned here rather than assumed. */
+    seed({ 'purchase-notifications': { enabled: true } })
+    renderMenu()
+    await userEvent.click(bell())
+    // Both rows: the order and the refund.
+    expect(within(panel()).getAllByText(/View receipt/)).toHaveLength(2)
+    const links = within(panel())
+      .getAllByRole('link')
+      .filter((el) => !/View all/.test(el.textContent ?? ''))
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveAccessibleName(/Certificate ready/)
+  })
+
   it('an inert row KEEPS its action label — drawn, not wired', async () => {
     // "Open Study Plan" still reads as the named door. Taking the label away
     // too would hide the proposal rather than park it.
