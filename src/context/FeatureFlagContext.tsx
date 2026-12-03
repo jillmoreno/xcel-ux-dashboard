@@ -4137,7 +4137,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Eric’s product page (V3)',
     description:
       'Invite Flow V3 opens Eric’s multi-product page — Products picks Multi-product, Premier, Standard, California or Multi-product (Old) — and Purchase goes on into V3’s checkout. Off: V3’s own product page.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {
@@ -4619,7 +4619,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Atlas Admin',
     description:
       'The Atlas Admin app at /atlas-admin \u2014 Students, Invites, Reports, Notifications, Resources and Settings, rebuilt from the colibri-b2b reference on demo data. Off: the route says the flag is off.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
     owner: 'eric',
   },
@@ -4638,7 +4638,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Left Nav',
     description:
       'Atlas Admin\u2019s sidebar. Standard: the reference\u2019s white sidebar with its rule. Lite: Home\u2019s Quick Links card, outlined, on the page colour.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     variants: [
       { value: 'standard', label: 'Standard' },
       { value: 'lite', label: 'Lite' },
@@ -4685,7 +4685,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Navigation',
     label: 'Background',
     description: 'The page behind every Atlas Admin page: Toned (the admin\u2019s off-white) or White.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     variants: [
       { value: 'toned', label: 'Toned' },
       { value: 'white', label: 'White' },
@@ -5084,7 +5084,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     // Atlas on Eric's feat/quick-links (2026-11-03) — the cards his
     // breakpoints row draws. Shared is Jillienne's baseline on main; which
     // ships is decided at merge.
-    defaultVariant: 'atlas',
+    defaultVariant: 'shared',
     variants: [
       { value: 'shared', label: 'Shared (LMS)' },
       { value: 'atlas', label: 'Atlas' },
@@ -5234,7 +5234,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Account group on the Quick Links rail',
     description:
       'Adds an Account row (circle-user) under State Licensing Requirements on the Quick Links rail, with the profile dropdown\u2019s links as sub-items that slide open while an account page is open. The account pages draw this rail instead of their own account card. Off, no Account row, and the account pages keep their card.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {

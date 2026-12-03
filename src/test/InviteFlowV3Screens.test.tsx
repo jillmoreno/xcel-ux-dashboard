@@ -140,6 +140,8 @@ describe('Invite Flow V3 — B2B opening screens', () => {
 const CHECKOUT = '/end-to-end-demo/checkout'
 
 describe('Invite Flow V3 — Eric’s product page (2026-11-17)', () => {
+  /* His page is pinned ON here (2026-12-03): the flag is off on main since the ship's flag review (Jillienne left it off), and
+     this describe is the spec of the page itself. */
   const DIRECT = 'invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:direct-email'
   /* His page measures wrapped lines with `Range.getClientRects`, which jsdom
      does not implement — no lines is "fits on one", which is all these need. */
@@ -152,7 +154,7 @@ describe('Invite Flow V3 — Eric’s product page (2026-11-17)', () => {
   })
 
   it('asks the QR code’s course first, then opens Eric’s page on it', async () => {
-    renderAt('/end-to-end-demo', V3_B2B)
+    renderAt('/end-to-end-demo', `${V3_B2B},invite-v3-eric-pdp:on`)
     await userEvent.type(screen.getByRole('combobox', { name: /State/ }), 'texas')
     await userEvent.click(screen.getByRole('radio', { name: 'Life and Health' }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -169,7 +171,7 @@ describe('Invite Flow V3 — Eric’s product page (2026-11-17)', () => {
     ['california', 'premier'],
   ] as const) {
     it(`Purchase on Products ${products} goes on into V3’s checkout with ${pkg}`, async () => {
-      renderAt('/end-to-end-demo', `${DIRECT},pdp-products:${products}`)
+      renderAt('/end-to-end-demo', `${DIRECT},pdp-products:${products},invite-v3-eric-pdp:on`)
       const buttons = screen.getAllByRole('button', { name: new RegExp(`^Purchase ${pkg}`, 'i') })
       await userEvent.click(buttons[0])
       const where = screen.getByTestId('where').textContent!
@@ -181,19 +183,19 @@ describe('Invite Flow V3 — Eric’s product page (2026-11-17)', () => {
   }
 
   it('opens on Standard — Products’ default in V3', () => {
-    renderAt('/end-to-end-demo', DIRECT)
+    renderAt('/end-to-end-demo', `${DIRECT},invite-v3-eric-pdp:on`)
     expect(screen.getAllByRole('button', { name: /^Purchase standard/i }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /^Purchase premier/i })).not.toBeInTheDocument()
   })
 
   it('Direct Email: Purchase Standard opens the checkout’s email step', async () => {
-    renderAt('/end-to-end-demo', `${DIRECT},pdp-products:standard`)
+    renderAt('/end-to-end-demo', `${DIRECT},pdp-products:standard,invite-v3-eric-pdp:on`)
     await userEvent.click(screen.getAllByRole('button', { name: /^Purchase standard/i })[0])
     expect(screen.getByRole('dialog', { name: /email/i })).toBeInTheDocument()
   })
 
   it('Change state/line of authority opens the QR step’s card, on the current course', async () => {
-    renderAt('/end-to-end-demo', DIRECT)
+    renderAt('/end-to-end-demo', `${DIRECT},invite-v3-eric-pdp:on`)
     await userEvent.click(screen.getByRole('button', { name: /Change state\/line of authority/ }))
     const dialog = screen.getByRole('dialog', { name: 'Select your state and line of authority' })
     expect(screen.queryByRole('dialog', { name: 'What are you licensing for?' })).not.toBeInTheDocument()
@@ -209,7 +211,7 @@ describe('Invite Flow V3 — Eric’s product page (2026-11-17)', () => {
   })
 
   it('Change state/line of authority closes on the ✕ without changing the course', async () => {
-    renderAt('/end-to-end-demo', DIRECT)
+    renderAt('/end-to-end-demo', `${DIRECT},invite-v3-eric-pdp:on`)
     await userEvent.click(screen.getByRole('button', { name: /Change state\/line of authority/ }))
     const dialog = screen.getByRole('dialog', { name: 'Select your state and line of authority' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
