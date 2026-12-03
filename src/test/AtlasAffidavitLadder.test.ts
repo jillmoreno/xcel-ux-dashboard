@@ -4,11 +4,17 @@ import {
   AFFIDAVIT_STEP2_ROWS,
   ATLAS_AFFIDAVIT_LADDER,
   ATLAS_AFFIDAVIT_ORDER,
+  affidavitHasStep1Row,
   affidavitJourneyTitle,
+  affidavitMomentsFor,
+  affidavitWithholdsCertificate,
+  atlasAffidavitLadderFor,
+  atlasAffidavitOrderFor,
   atlasAffidavitRungFor,
+  atlasAffidavitStagesHiddenByState,
 } from '@/components/compass/atlasAffidavitLadder'
 import { ATLAS_PROGRESS_LADDER } from '@/components/compass/atlasProgressLadder'
-import { ENTRIES } from '@/data/affidavitForms'
+import { ENTRIES, STATES } from '@/data/affidavitForms'
 
 /**
  * THE AFFIDAVIT LADDER — 2026-12-01, `feat/atlas-affidavit-stages`.
@@ -29,8 +35,12 @@ import { ENTRIES } from '@/data/affidavitForms'
  * is the data alone.
  */
 describe('the affidavit ladder', () => {
-  it('has the six stages, in order', () => {
+  it('has the seven stages, in order', () => {
+    /* ⚠ SEVEN SINCE 2026-12-03, and `pre-course` is the new one. This is the
+       FULL ladder — every stage any state can reach. What a given state
+       offers is `atlasAffidavitLadderFor`, below. */
     expect(ATLAS_AFFIDAVIT_ORDER).toEqual([
+      'pre-course',
       'not-started',
       'in-progress',
       'exam-door',
@@ -156,22 +166,111 @@ describe('the count per step', () => {
   })
 })
 
-describe('the two affidavits are Colorado’s own', () => {
-  it('asks for one before the course exam and one after it, and none before the course', () => {
+describe('the gates are the state’s, and only the state’s', () => {
+  it('asks at all three moments across the ladder', () => {
     const asked = ATLAS_AFFIDAVIT_LADDER.filter((r) => r.affidavit).map((r) => r.affidavit)
-    expect(asked).toEqual(['exam', 'post'])
+    expect(asked).toEqual(['pre', 'exam', 'post'])
   })
 
-  it('names moments Colorado actually has a form for', () => {
-    /* ⚠ THE CHECK THAT STOPS AN INVENTED AFFIDAVIT. Colorado has no
-       pre-course entry in `affidavitForms.ts`, which is why this journey
-       draws no Pre-course Affidavit row — and why a stage must never ask for
-       one. */
-    const co = ENTRIES.filter((e) => e.st === 'CO').map((e) => e.m)
-    expect(co.sort()).toEqual(['exam', 'post'])
-    for (const rung of ATLAS_AFFIDAVIT_LADDER) {
-      if (rung.affidavit) expect(co).toContain(rung.affidavit)
+  /*
+   * ⚠ THE CHECK THAT STOPS AN INVENTED AFFIDAVIT — the brief's own rule
+   * ("never invent a step"), widened on 2026-12-03 from Colorado to all
+   * fifteen. It used to read: Colorado has no pre-course entry, so no rung
+   * may ask for one. Now every state's ladder is derived, so the rule is
+   * that NO state's ladder may ask for a moment that state has no entry
+   * for — which is the same guarantee for fifteen states instead of one,
+   * and it fails the moment someone hand-writes a stage list again.
+   */
+  it('never puts a gate on a state that has no document at that moment', () => {
+    for (const state of Object.keys(STATES)) {
+      const has = ENTRIES.filter((e) => e.st === state).map((e) => e.m)
+      for (const rung of atlasAffidavitLadderFor(state)) {
+        if (rung.affidavit) expect(has, `${state} / ${rung.key}`).toContain(rung.affidavit)
+      }
     }
+  })
+
+  it('and never drops a gate a state DOES have', () => {
+    /* The other direction: a derivation that returned the three common rungs
+       and nothing else would pass the case above on every state. */
+    for (const state of Object.keys(STATES)) {
+      const asked = atlasAffidavitLadderFor(state)
+        .map((r) => r.affidavit)
+        .filter(Boolean)
+      expect([...asked].sort(), state).toEqual([...affidavitMomentsFor(state)].sort())
+    }
+  })
+
+  it('keeps Not started, In progress and Complete in every state', () => {
+    for (const state of Object.keys(STATES)) {
+      const keys = atlasAffidavitOrderFor(state)
+      for (const always of ['not-started', 'in-progress', 'in-exam', 'complete']) {
+        expect(keys, state).toContain(always)
+      }
+    }
+  })
+
+  it('is six stages in Colorado, seven in Ohio and five in Kentucky', () => {
+    /* The three shapes named in the ask, pinned by name rather than by count
+       alone so a wrong stage cannot pass by arriving in the right number. */
+    expect(atlasAffidavitOrderFor('CO')).toEqual([
+      'not-started',
+      'in-progress',
+      'exam-door',
+      'in-exam',
+      'awaiting-affidavit',
+      'complete',
+    ])
+    expect(atlasAffidavitOrderFor('OH')).toEqual(ATLAS_AFFIDAVIT_ORDER)
+    for (const state of ['KY', 'NV', 'OR']) {
+      expect(atlasAffidavitOrderFor(state), state).toEqual([
+        'pre-course',
+        'not-started',
+        'in-progress',
+        'in-exam',
+        'complete',
+      ])
+    }
+    /* Florida gates the exam door and asks for nothing after it, so it has
+       no 99% at all — there is nothing being waited on. */
+    expect(atlasAffidavitOrderFor('FL')).not.toContain('awaiting-affidavit')
+    /* New York signs only after the exam, so it walks into one ungated. */
+    expect(atlasAffidavitOrderFor('NY')).not.toContain('exam-door')
+    expect(atlasAffidavitOrderFor('NY')).toContain('awaiting-affidavit')
+  })
+
+  it('withholds a certificate only where there is something to sign for it', () => {
+    expect(affidavitWithholdsCertificate('awaiting-affidavit', 'CO')).toBe(true)
+    for (const state of ['FL', 'KY', 'NV', 'OR']) {
+      expect(affidavitWithholdsCertificate('awaiting-affidavit', state), state).toBe(false)
+    }
+  })
+
+  it('lands a stage the state cannot draw on that state’s first rung', () => {
+    /* Switching the State control with a stage pinned — the one way to hold
+       a key the new state has no rung for. */
+    expect(atlasAffidavitRungFor('awaiting-affidavit', 'KY').key).toBe('pre-course')
+    expect(atlasAffidavitRungFor('exam-door', 'NY').key).toBe('not-started')
+  })
+
+  it('only Step 1 states carry the Affidavit row', () => {
+    for (const state of Object.keys(STATES)) {
+      expect(affidavitHasStep1Row(state), state).toBe(affidavitMomentsFor(state).includes('post'))
+    }
+    expect(affidavitHasStep1Row('CO')).toBe(true)
+    expect(affidavitHasStep1Row('KY')).toBe(false)
+  })
+
+  it('hides exactly the stages a state cannot reach', () => {
+    /* The map the Stage dropdown is narrowed with — the control's half of
+       the same rule the Home draws. */
+    const hidden = atlasAffidavitStagesHiddenByState()
+    expect(hidden.CO).toEqual(['pre-course'])
+    expect([...hidden.KY].sort()).toEqual(['awaiting-affidavit', 'exam-door'])
+    expect(hidden.OH).toEqual([])
+    /* Every state is answered for, GEN and PA included — both are on the
+       Affidavit state control, so both have to be in this map. */
+    expect(Object.keys(hidden).sort()).toEqual(Object.keys(STATES).sort())
   })
 })
 

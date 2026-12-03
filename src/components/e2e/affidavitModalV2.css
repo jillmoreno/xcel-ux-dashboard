@@ -339,13 +339,22 @@
 /* No coloured header: the serif title on white, sharing one row with the
    close, as every other XCEL surface does. 28px on the right matches the
    footer so the close's glyph and the primary button line up. */
-/* THE FRAME. ⚠ 560 AND CONTENT-SIZED OVERRIDES THE ONE-SIZE RULE above
-   (Jill, 2026-11-10, asked for knowingly): Afsana pinned 720 x 688 so CA did
-   not stand shorter than CT. Under this skin heights differ by form again and
-   the long state documents are narrower. `max-height: 100%` keeps the cap, so
-   a long form still scrolls inside rather than running off the screen. */
+/* THE FRAME. ⚠ CONTENT-SIZED OVERRIDES THE ONE-SIZE RULE above (Jill,
+   2026-11-10, asked for knowingly): Afsana pinned 720 x 688 so CA did not
+   stand shorter than CT. Under this skin heights differ by form again.
+   `max-height: 100%` keeps the cap, so a long form still scrolls inside
+   rather than running off the screen.
+
+   ⚠ 560 → 720 ON 2026-12-03 (Jillienne, asking for "the larger modals"). The
+   WIDTH goes back to Afsana's; only the height stays the form's. 560 was set
+   when the forms were short — since then CO, CT, WV and WI after the exam
+   became two pages, the learner's address block arrived with City · State ·
+   ZIP on one row, and the bilingual documents doubled their own length. At
+   560 those rows wrapped and the long documents scrolled almost
+   continuously. The house style's 30px padding is unchanged, so the
+   document's measure grows with the frame. */
 .aff2-modal.is-house {
-  width: 560px;
+  width: 720px;
   height: auto;
   max-height: 100%;
   border: 1px solid var(--color-aff-line);
