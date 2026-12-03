@@ -220,6 +220,85 @@ describe('the overview, stage by stage', () => {
   })
 })
 
+describe('where the study advice stops', () => {
+  /**
+   * IS THERE ANY STUDYING LEFT? — 2026-12-03. The ladder's third declared
+   * column, `courseworkDone`, and the only reason it exists.
+   *
+   * ⚠ THE SYMPTOM WAS THAT THE PACE ADVICE CAME BACK AFTER THE EXAM. The
+   * two call sites below each inferred "coursework finished" from something
+   * else — the dial read `exam === 'open'`, the meta row read `complete` —
+   * so the Study pace section vanished DURING the exam and returned at
+   * Awaiting affidavit, where the course is 99% done and the only thing left
+   * is a signature. A card telling a learner to study five hours a week, and
+   * counting down the days she has left to finish, at the stage where there
+   * is nothing to finish.
+   *
+   * The boundary is the EXAM DOOR (Jillienne, shown both arms drawn): the
+   * education row reads "36 of 36" there, so the plan has already been met.
+   * The arm not taken kept the advice one stage longer on the reading that
+   * she may still be revising.
+   *
+   * Two surfaces, pinned per stage, because they are two call sites and the
+   * bug was that they disagreed:
+   *   - the ring card's **Study pace** section (`progressOnly`)
+   *   - the meta row's **days to complete** count (`complete`)
+   * The access DATE is NOT in this list. It survives every stage — what goes
+   * is the "to complete" claim, never the fact of when access ends.
+   *
+   * \u26a0 THE WHITE META ROW IS WHAT THIS VERSION DRAWS, so the strings
+   * pinned here are `WhiteCourseMeta`'s — "Course Access Ends: 06/10/2026,
+   * 29 days to complete", one line. The non-white arm in this file says
+   * "Expires:" and "Days to complete:" and takes the same two booleans; it
+   * is not reachable from `jill-atlas-main`, which is why it is not pinned.
+   */
+  const studyPace = () => screen.queryByRole('region', { name: 'Study pace' })
+  /** The count's trailing label — the only part of the row that goes. */
+  const daysToComplete = () => screen.queryByText(/^(left )?to complete$/)
+  const accessEnds = () => screen.queryByText(/^Course Access End(s|ed):$/)
+
+  it('is there while there are lessons left', () => {
+    atStage('in-progress')
+    expect(studyPace()).toBeTruthy()
+    expect(daysToComplete()).toBeTruthy()
+  })
+
+  it('— THE BOUNDARY — is gone at the exam door, where the lessons are all behind her', () => {
+    atStage('exam-door')
+    /* 36 of 36. The pace card is a plan to finish studying by a date; here it
+       would be advising her toward a goal she has already met. */
+    expect(rows('Study journey')[0]).toContain('36 of 36')
+    expect(studyPace()).toBeNull()
+    expect(daysToComplete()).toBeNull()
+    /* ⚠ AND THE DATE STAYS. Access still ends when it ends. */
+    expect(accessEnds()).toBeTruthy()
+  })
+
+  it('stays gone in the exam', () => {
+    atStage('in-exam')
+    expect(studyPace()).toBeNull()
+    expect(daysToComplete()).toBeNull()
+    expect(accessEnds()).toBeTruthy()
+  })
+
+  it('— THE CASE THIS FIX EXISTS FOR — does NOT come back while the affidavit is outstanding', () => {
+    /* 99%, exam passed, grade saved, one signature left. On the baseline the
+       dial read `exam === 'open'` and the exam is closed again by this stage,
+       so every line under it returned. */
+    atStage('awaiting-affidavit')
+    expect(ring()).toBe('Course progress 99% complete')
+    expect(studyPace()).toBeNull()
+    expect(daysToComplete()).toBeNull()
+    expect(accessEnds()).toBeTruthy()
+  })
+
+  it('is gone at Complete, as it always was', () => {
+    atStage('complete')
+    expect(studyPace()).toBeNull()
+    expect(daysToComplete()).toBeNull()
+  })
+})
+
 describe('the exam cover, and the attestation that gates it', () => {
   const openCover = () => fireEvent.click(screen.getByRole('button', { name: 'Certification Exam' }))
 

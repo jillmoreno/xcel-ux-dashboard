@@ -788,6 +788,13 @@ export function AtlasHomeAffidavitJourney({
      certificate is not released), which is why Stage 5 draws no View
      Certificate button under a ring reading 100%. */
   const certificateAvailable = rung.certificateAvailable
+  /* ⚠ IS THERE ANY STUDYING LEFT? — 2026-12-03, the ladder's third column.
+     It was inferred in two places and the two disagreed: `progressOnly` read
+     `exam === 'open'`, so the pace advice vanished DURING the exam and came
+     back at `awaiting-affidavit`; the access count read `complete`, so "29
+     days to complete" sat over a course with nothing left to complete. One
+     declared column, read by both. */
+  const noStudyLeft = rung.courseworkDone
   const ringAtZero = paceCard === 'ring' && atZeroProgress
   /* ⚠ THE LAST USABLE DAY, NOT THE DAYS UNTIL THE DATE — 2026-10-20. This read
      `Math.max(0, daysUntil(accessIso, today))`, one more than the number the
@@ -889,7 +896,7 @@ export function AtlasHomeAffidavitJourney({
           endsOn={expiresOn}
           days={accessDays}
           tier={expiryTier}
-          complete={completedView}
+          complete={noStudyLeft}
         />
       ) : (
         <div style={{ ...META_ROW, ...(expiryTone ? { color: expiryTone } : null) }}>
@@ -911,7 +918,9 @@ export function AtlasHomeAffidavitJourney({
               <span aria-hidden style={META_DIVIDER} />
               <span style={META_VALUE}>Congrats! You have completed this course.</span>
             </span>
-          ) : expiryTier === 'expired' ? null : (
+          ) : /* ⚠ `noStudyLeft`, NOT `completedView`. The congratulation above
+                 is still Complete's alone — only the COUNT goes early. */
+          expiryTier === 'expired' || noStudyLeft ? null : (
             <>
               <span aria-hidden style={META_DIVIDER} />
               <span style={META_PAIR}>
@@ -1315,7 +1324,7 @@ export function AtlasHomeAffidavitJourney({
          the booked-exam row with it — that row lives inside the Study pace
          section — which only shows when a reviewer has entered a STATE exam
          date. */
-      progressOnly={completedView || rung.exam === 'open'}
+      progressOnly={completedView || noStudyLeft}
       /* The ladder carries the figure for every state now,
          including 0 — see the note there. The `percent` prop is the
          persona's and only stands in for a state with no figure. */

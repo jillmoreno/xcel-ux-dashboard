@@ -460,6 +460,8 @@ section{padding-top:72px; scroll-margin-top:52px}
         <p><b>One rung, not six.</b> Only <code>awaiting-affidavit</code> speaks. The exam-door attestation is asked for while she is standing at the exam door &mdash; that is the flow, not a record of something that happened while she was not looking &mdash; and <em>Complete</em> already shouts: the congratulation, the ring at 100, the View Certificate button. The gap is the state where the product says nothing.</p>
         <p>It reads the stage through <code>affidavitWithholdsCertificate</code>, the same predicate the certificates page uses to yield nothing for this course, so the bell and that page cannot disagree about whether something is being held. The percent in the copy is the rung&rsquo;s own, so if 99 ever becomes 100 the row&rsquo;s argument fails loudly rather than quietly.</p>
         <p>⚠ <b>Drawn, not wired.</b> The affidavit opens as a modal on Home, not at a route, so a link would land her on Home with nothing open. The row carries <b>Sign the affidavit</b> as a label and no destination &mdash; the same test the other inert rows failed. When the affidavit has an address, this is the first row that should get one.</p>
+        <p>⚠ <b>And building it found a bug on the card the row points at.</b> At 99% the Home was still telling her to study: <b>Study pace</b> under the dial &mdash; a weekly goal, a standing sentence, an estimated completion date &mdash; and <b>&ldquo;29 days to complete&rdquo;</b> beside the access date. The course is 99% done and the only thing outstanding is a signature. Fixed on this branch, and the fix is a third column on the ladder rather than a patch: <code>courseworkDone</code>, declared per rung. The two surfaces had each been inferring it from something else &mdash; the dial read <em>&ldquo;is the exam open?&rdquo;</em>, the meta row read <em>&ldquo;is the course complete?&rdquo;</em> &mdash; so the advice vanished <em>during</em> the exam and came back after it.</p>
+        <p>The boundary is the <b>exam door</b>: the education row reads &ldquo;36 of 36&rdquo; there, so from that stage on a plan to finish studying by a date is advising her toward a goal she has already met. The access <em>date</em> survives every stage &mdash; it is only the &ldquo;to complete&rdquo; claim that goes.</p>
         <p class="prevents"><b>Prevents:</b> a course that looks finished and is not. 99% with no explanation reads as a progress bug rather than as a step she still owes &mdash; and the Home draws the withheld certificate by <em>not</em> offering a button, which explains nothing to the person looking for it.</p>
       </div>
     </div>
@@ -732,7 +734,7 @@ section{padding-top:72px; scroll-margin-top:52px}
   <div class="sechead">
     <p class="eyebrow">05 &middot; Before you build</p>
     <h2>Handle with care</h2>
-    <p class="note">Four things that are right in the prototype and would be wrong in a build.</p>
+    <p class="note">Five things that are right in the prototype and would be wrong in a build.</p>
   </div>
 
   <div class="logic">
@@ -747,6 +749,10 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="rule">
       <h4>The badge says 3, the control says 3, and both can be right</h4>
       <p>The demo control is called &ldquo;Unread&nbsp;&middot;&nbsp;3&rdquo; and the bell now reads <b>2</b> &mdash; Messages left the panel and took an unread row with it. Turn the certificate events on and it reads <b>4</b>. The label describes the September fixture list, not the feed; if either decision becomes main&rsquo;s default, the label has to move with it. The control is on the demo bar, which is not this branch&rsquo;s to edit.</p>
+    </div>
+    <div class="rule">
+      <h4>&ldquo;Finished studying&rdquo; is declared, not derived</h4>
+      <p>The affidavit ladder now carries three booleans that used to be one: <code>complete</code>, <code>certificateAvailable</code> and <code>courseworkDone</code>. They differ on three of the six rungs, and every one of those is a real state the product can be in. Anything that re-derives one of them from the percent, or from where the exam is, puts study advice over a finished course &mdash; which is the bug this branch fixed. <code>AtlasAffidavitLadder.test.ts</code> and <code>AtlasAffidavitJourney.test.tsx</code> pin all three per stage.</p>
     </div>
     <div class="rule">
       <h4>The panel is not the preferences</h4>

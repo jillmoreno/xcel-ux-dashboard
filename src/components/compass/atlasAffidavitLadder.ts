@@ -54,6 +54,28 @@ export type AtlasAffidavitRung = {
   label: string
   /** The ring. ⚠ IT IS NOT A STATEMENT ABOUT COMPLETION — see `complete`. */
   percent: number
+  /**
+   * IS THERE ANY STUDYING LEFT? — 2026-12-03, the THIRD job `complete` was
+   * quietly doing.
+   *
+   * The fork split `complete` from `certificateAvailable` because a
+   * congratulation and a certificate button are different claims. This is the
+   * one that was missed: "the coursework is finished" is a different claim
+   * again, and two surfaces were each inferring it from something else.
+   *
+   * ⚠ THE SYMPTOM WAS THAT THE PACE ADVICE CAME BACK AFTER THE EXAM. The
+   * Home hung `progressOnly` on `exam === 'open'`, so Study Pace, the week
+   * goal and Estimated completion vanished DURING the exam and returned at
+   * `awaiting-affidavit`, where the course is 99% done and the only thing
+   * outstanding is a signature. The card's "29 days to complete" did the
+   * same, hanging on `complete`. The page was predicting a completion date
+   * for a course she had already finished.
+   *
+   * Declared per rung, never derived — for the reason the two columns above
+   * it are: a derivation from `percent` or `exam` is a rule that happens to
+   * agree today and breaks on the first stage that does not fit.
+   */
+  courseworkDone: boolean
   /** The Readiness card's band: 0 Beginner … 3 Ready. Off by default on this
    *  Home (`atlas-readiness-section`); carried so the card is right if a
    *  reviewer turns it on. */
@@ -138,6 +160,8 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
     stage: 'zero',
     step1Done: 0,
     step2Done: 0,
+    /* Nothing studied yet. */
+    courseworkDone: false,
     complete: false,
     certificateAvailable: false,
   },
@@ -149,6 +173,8 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
     stage: 'current',
     step1Done: 0,
     step2Done: 0,
+    /* Mid-course. */
+    courseworkDone: false,
     complete: false,
     certificateAvailable: false,
   },
@@ -166,6 +192,19 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
        current stop — that is what she is standing in front of. */
     step1Done: 1,
     step2Done: 0,
+    /* ⚠ THE BOUNDARY, AND IT WAS A DECISION RATHER THAN A FACT —
+       2026-12-03, Jillienne, shown both arms drawn. The education row reads
+       "36 of 36" here: she has finished studying and is standing in front of
+       the exam. The pace card is a plan to finish studying by a date, so at
+       this stage it is advising her toward a goal she has already met, and
+       "29 days to complete" counts down to something she is no longer doing.
+       Both go.
+
+       The arm not taken kept them one stage longer, on the reading that she
+       may still be revising. Revision is not what a week goal measures, and
+       the access DATE survives either way — it is only the "to complete"
+       claim that goes. */
+    courseworkDone: true,
     complete: false,
     certificateAvailable: false,
     affidavit: 'exam',
@@ -182,6 +221,8 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
        exist yet. */
     step1Done: 1,
     step2Done: 0,
+    /* The exam is running. Unarguable. */
+    courseworkDone: true,
     complete: false,
     certificateAvailable: false,
     exam: 'open',
@@ -204,6 +245,9 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
     step2Done: 0,
     /* ⚠ NOT COMPLETE, AND THE RING NO LONGER SAYS OTHERWISE. Read the file
        header before changing either of these two lines. */
+    /* ⚠ THE ONE THAT WAS WRONG. Exam passed, grade saved, one signature
+       outstanding — and the page was offering a four-week study goal. */
+    courseworkDone: true,
     complete: false,
     certificateAvailable: false,
     affidavit: 'post',
@@ -216,6 +260,8 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
     stage: 'complete',
     step1Done: AFFIDAVIT_STEP1_ROWS,
     step2Done: 0,
+    /* Finished. */
+    courseworkDone: true,
     complete: true,
     certificateAvailable: true,
   },

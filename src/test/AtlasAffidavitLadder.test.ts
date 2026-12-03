@@ -105,6 +105,54 @@ describe('the last percent belongs to the certificate', () => {
   })
 })
 
+describe('is there any studying left', () => {
+  /**
+   * `courseworkDone` — 2026-12-03, the THIRD job `complete` was quietly
+   * doing, and the one that was never named.
+   *
+   * The fork split "the course is finished" from "the certificate is here".
+   * It did not split off "there are no lessons left", so the two surfaces
+   * that need it each inferred it from something else and disagreed: the
+   * pace dial read `exam === 'open'` and the meta row read `complete`. The
+   * study advice therefore vanished DURING the exam and came back at
+   * Awaiting affidavit, where the only thing outstanding is a signature.
+   * `AtlasAffidavitJourney.test.tsx` pins what the page does with it.
+   */
+  it('is true from the exam door on, and false before it', () => {
+    /* THE BOUNDARY (Jillienne, shown both arms drawn): the education row
+       reads "36 of 36" at the exam door, so the plan has already been met
+       and a plan to meet it is advice about finished work. The arm not taken
+       kept it one stage longer, on the reading that she may still be
+       revising. */
+    expect(ATLAS_AFFIDAVIT_LADDER.filter((r) => r.courseworkDone).map((r) => r.key)).toEqual([
+      'exam-door',
+      'in-exam',
+      'awaiting-affidavit',
+      'complete',
+    ])
+  })
+
+  it('is NOT the same column as complete, and that is the whole point', () => {
+    /* Three rungs where they differ. If these ever collapse into one
+       another, the third column has stopped earning its keep — and the bug
+       it fixed is one `complete` away from returning. */
+    const differ = ATLAS_AFFIDAVIT_LADDER.filter((r) => r.courseworkDone !== r.complete)
+    expect(differ.map((r) => r.key)).toEqual(['exam-door', 'in-exam', 'awaiting-affidavit'])
+  })
+
+  it('is declared on every rung rather than derived from one', () => {
+    /* ⚠ READ OFF THE DATA, so deleting the field cannot pass. The two rungs
+       at 80% are the pair no percent rule can separate — and they agree
+       here, which is exactly why `exam` could not stand in for this. */
+    for (const rung of ATLAS_AFFIDAVIT_LADDER) {
+      expect(typeof rung.courseworkDone).toBe('boolean')
+    }
+    expect(atlasAffidavitRungFor('in-exam').courseworkDone).toBe(true)
+    expect(atlasAffidavitRungFor('exam-door').courseworkDone).toBe(true)
+    expect(atlasAffidavitRungFor('in-progress').courseworkDone).toBe(false)
+  })
+})
+
 describe('the count per step', () => {
   /* Step 1's rows, in the order the journey draws them — the last one
      renamed on this Home (2026-12-02, Jillienne: "Survey & Certificate" →
