@@ -59,9 +59,80 @@ import { unreadBadgeLabel } from '@/data/notificationsFixtures'
  * `href` — the instructor message — marks itself read and the panel stays
  * open, which is what makes "read the three new ones" a single gesture
  * rather than three round trips to the bell.
+ *
+ * ## Only two rows go anywhere, on purpose (2026-12-03)
+ *
+ * Every row still carries its named action — "Open Study Plan", "See what to
+ * review" — and all but two of them are INERT: they mark themselves read and
+ * the panel stays open. Only the certificate's **View certificate** and the
+ * proposed course-expiry row's **Purchase Extension** actually travel.
+ *
+ * The reason is that a feed is a claim about the product, and most of those
+ * claims have nowhere honest to land yet. "See what to review" would drop a
+ * learner on the Readiness section with nothing highlighted; a promo link
+ * leaves the app for a catalogue. A destination that disappoints is worse
+ * than one that waits, and the two that survive are the two where the thing
+ * named is genuinely at the other end — a certificate to open, an extension
+ * to buy.
+ *
+ * It is done HERE rather than by emptying `href` in the fixtures, because
+ * those fixtures also feed the full Notifications page, which is not behind
+ * this flag and is not this branch's to change.
+ *
+ * ## Messages does not ride in the bell (2026-12-03)
+ *
+ * The instructor reply was the one row with nothing behind it — no inbox, no
+ * thread, nothing to open. With the rule above in force it would have been a
+ * row that marks itself read and is never seen again, which is a message
+ * delivered by losing it. The category comes OUT of the feed rather than
+ * sitting in it inert; the full Notifications page still carries it, because
+ * that page is not this flag's to change.
+ *
+ * ## The action links are ALREADY the account blue, and no rule was added
+ *
+ * Asked on 2026-12-03 whether the bell should opt into the primary blue the
+ * way `.cre-account-actions` does, because `--color-action` resolves to
+ * `--color-cta-500`, which on `[data-brand='xcel']` is the Brick red.
+ *
+ * It does not here. The Atlas palette re-points the WHOLE CTA ramp to the
+ * Atlas blue — `--color-cta-500: #3d5a73` — and the bell only ever renders
+ * inside the Atlas header, which carries `data-atlas-palette`. The links,
+ * `Mark all read`, `View all` and the badge are all #3d5a73 already.
+ *
+ * ⚠ An opt-in rule was written and then taken out again, which is worth
+ * recording so it is not written a second time. `--color-atlas-cta` — the
+ * header's own ink, every control beside the bell — reads `--color-cta-500`
+ * too. Pinning the panel to `--color-primary-500` would hold it at San Juan
+ * if the Atlas palette ever came off, while the header around it went Brick:
+ * a rule whose only effect is to break the agreement it was meant to create.
+ * The panel follows the ramp with everything else.
  */
+
+/**
+ * The only two destinations the bell honours. Everything else is drawn and
+ * inert — see the note above, and section 03 of the branch notes.
+ */
+const LIVE_DESTINATIONS: ReadonlySet<string> = new Set([
+  'certificate-ready',
+  // The three rungs of the proposed course-expiry event. Only `soon` and
+  // `urgent` can still be saved by an extension; `expired` is listed because
+  // the purchase is what un-expires it.
+  'course-expiring-soon',
+  'course-expiring-urgent',
+  'course-expired',
+])
+
+/** Out of the bell, still on the full page. See the note above. */
+const SILENT_CATEGORIES: ReadonlySet<string> = new Set(['messages'])
+
 export function AtlasNotificationsMenu() {
-  const { items, unread, markRead, markAllRead } = useNotifications()
+  const { items: allItems, markRead, markAllRead } = useNotifications()
+
+  // The count on the bell has to be the count of what the panel will show —
+  // a badge that promises five and opens on four is the defect this whole
+  // surface exists to avoid.
+  const items = allItems.filter((n) => !SILENT_CATEGORIES.has(n.category))
+  const unread = items.filter((n) => !n.read).length
 
   return (
     <AtlasHeaderMenu
@@ -115,18 +186,26 @@ export function AtlasNotificationsMenu() {
             </div>
           ) : (
             <ul style={LIST}>
-              {items.map((n) => (
-                <li key={n.id}>
-                  <NotificationRow
-                    notification={n}
-                    onOpen={() => {
-                      markRead(n.id)
-                      // Only a row that GOES somewhere closes the panel.
-                      if (n.href) close()
-                    }}
-                  />
-                </li>
-              ))}
+              {items.map((n) => {
+                // The row keeps its action label and loses its destination
+                // unless it is one of the two that travel. `NotificationRow`
+                // then renders it as a button rather than an <a href="#">,
+                // so nothing in the panel is a dead link in the DOM sense.
+                const live = LIVE_DESTINATIONS.has(n.id)
+                const row = live ? n : { ...n, href: undefined }
+                return (
+                  <li key={n.id}>
+                    <NotificationRow
+                      notification={row}
+                      onOpen={() => {
+                        markRead(n.id)
+                        // Only a row that GOES somewhere closes the panel.
+                        if (row.href) close()
+                      }}
+                    />
+                  </li>
+                )
+              })}
             </ul>
           )}
 

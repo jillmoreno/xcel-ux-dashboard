@@ -37,6 +37,14 @@ function renderMenu() {
   )
 }
 
+/**
+ * What the BELL shows, which is not the whole fixture list: Messages does not
+ * ride in the panel (2026-12-03), so every count here is taken after the
+ * category is dropped rather than from `notificationsFor` raw.
+ */
+const inTheBell = (state: 'unread' | 'all-read' = 'unread') =>
+  notificationsFor('xcel', state).filter((n) => n.category !== 'messages')
+
 const bell = () => screen.getByRole('button', { name: /^Notifications/ })
 const panel = () => screen.getByRole('dialog', { name: 'Notifications' })
 
@@ -47,8 +55,11 @@ describe('the trigger', () => {
     // A coloured pip is colour-and-position alone, which announces nothing.
     seed()
     renderMenu()
-    expect(bell()).toHaveAccessibleName(
-      `Notifications, ${unreadCount(notificationsFor('xcel', 'unread'))} unread`,
+    expect(bell()).toHaveAccessibleName(`Notifications, ${unreadCount(inTheBell())} unread`)
+    // And it is genuinely fewer than the fixture holds — the filter is doing
+    // something, so this test cannot pass by accident if it ever stops.
+    expect(unreadCount(inTheBell())).toBeLessThan(
+      unreadCount(notificationsFor('xcel', 'unread')),
     )
   })
 
@@ -112,22 +123,66 @@ describe('the feed inside it', () => {
     await userEvent.click(bell())
     const rows = within(panel()).getAllByText(/./, { selector: '.cre-notification-row *' })
     expect(rows.length).toBeGreaterThan(0)
-    for (const n of notificationsFor('xcel', 'unread')) {
+    for (const n of inTheBell()) {
       expect(within(panel()).getByText(n.title)).toBeInTheDocument()
     }
   })
 
-  it('MARKING READ DOES NOT CLOSE IT — only a row that goes somewhere does', async () => {
-    // The instructor message has no href, so clicking it marks read in place.
-    // This is the whole reason the panel takes a close render-prop instead of
-    // closing on any click, the way the menu mode does.
+  it('leaves MESSAGES out of the panel — there is no inbox behind it', async () => {
+    // 2026-12-03, Jillienne. With every row but two inert, an instructor
+    // reply in the bell would be a message delivered by losing it. The full
+    // Notifications page still carries the category.
     seed()
     renderMenu()
     await userEvent.click(bell())
-    const before = unreadCount(notificationsFor('xcel', 'unread'))
-    await userEvent.click(within(panel()).getByRole('button', { name: /^Message:/ }))
+    const messages = notificationsFor('xcel', 'unread').filter((n) => n.category === 'messages')
+    expect(messages.length).toBeGreaterThan(0)
+    for (const n of messages) {
+      expect(within(panel()).queryByText(n.title)).toBeNull()
+    }
+  })
+
+  it('MARKING READ DOES NOT CLOSE IT — only a row that goes somewhere does', async () => {
+    // An inert row marks itself read in place. This is the whole reason the
+    // panel takes a close render-prop instead of closing on any click, the
+    // way the menu mode does — and since 2026-12-03 it covers nearly every
+    // row in the feed rather than only the one without an href.
+    seed()
+    renderMenu()
+    await userEvent.click(bell())
+    const before = unreadCount(inTheBell())
+    await userEvent.click(
+      within(panel()).getByRole('button', { name: /3 study tasks are overdue/ }),
+    )
     expect(bell()).toHaveAttribute('aria-expanded', 'true')
     expect(bell()).toHaveAccessibleName(`Notifications, ${before - 1} unread`)
+  })
+
+  it('ONLY the certificate row travels — every other row is drawn and inert', async () => {
+    // 2026-12-03, Jillienne: the only destinations the bell honours are View
+    // certificate and (once it is built) Purchase Extension. The rest keep
+    // their action label and go nowhere, because a destination that
+    // disappoints is worse than one that waits.
+    seed()
+    renderMenu()
+    await userEvent.click(bell())
+    const links = within(panel())
+      .getAllByRole('link')
+      .filter((el) => !/View all/.test(el.textContent ?? ''))
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveAccessibleName(/Certificate ready/)
+  })
+
+  it('an inert row KEEPS its action label — drawn, not wired', async () => {
+    // "Open Study Plan" still reads as the named door. Taking the label away
+    // too would hide the proposal rather than park it.
+    seed()
+    renderMenu()
+    await userEvent.click(bell())
+    expect(within(panel()).getByText(/Open Study Plan/)).toBeInTheDocument()
+    expect(
+      within(panel()).getByRole('button', { name: /3 study tasks are overdue/ }),
+    ).toBeInTheDocument()
   })
 
   it('Mark all read clears the badge and then takes itself away', async () => {

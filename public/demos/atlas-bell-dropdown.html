@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Notifications &mdash; what belongs in the bell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS — the notes page's own chrome. Same values as
+   demos/transcripts-certificate-statuses.html and demos/my-courses-card.html,
+   on purpose: every notes page should look like the last one. The SPECIMENS
+   below do not use these — see .xc.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --open:#8a3a2a; --open-soft:#f6e6e1;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --open:#d79a86; --open-soft:#2a1b16;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --open:#d79a86; --open-soft:#2a1b16;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+h4{font-family:'Open Sans',sans-serif; font-size:13px; font-weight:700; letter-spacing:.02em; margin:0 0 10px}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase; color:var(--faint); margin:0}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted); max-width:72ch}
+
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:24ch}
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.btn{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:'Open Sans',sans-serif; font-size:14px; font-weight:600;
+  text-decoration:none; padding:11px 20px; border-radius:3px;
+  border:1px solid var(--accent); color:var(--accent-ink); background:transparent;
+}
+.btn.primary{background:var(--accent); color:var(--paper); border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+button.btn{cursor:pointer; line-height:normal}
+.btn.done{border-color:var(--now); color:var(--now)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint)}
+.meta b{color:var(--muted); font-weight:500}
+
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--rule);
+}
+.jump a{font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none; color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+.sub{margin:44px 0 18px; display:flex; flex-direction:column; gap:6px; max-width:72ch}
+.sub h3{font-size:22px}
+
+.canvas{background:var(--panel-2); border:1px solid var(--rule); border-radius:3px; padding:34px; overflow-x:auto}
+.canvas + .canvas{margin-top:22px}
+.canvas-label{display:flex; align-items:baseline; gap:10px; margin-bottom:22px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint)}
+.twoup{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:34px; align-items:start}
+.spec{display:flex; flex-direction:column; gap:14px}
+.spec-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.tag{font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; padding:3px 8px; border-radius:2px}
+.tag.was{background:var(--was-soft); color:var(--was)}
+.tag.now{background:var(--now-soft); color:var(--now)}
+.tag.open{background:var(--open-soft); color:var(--open)}
+.spec-head .name{font-size:13px; font-weight:700}
+
+.changes{display:flex; flex-direction:column; border-top:1px solid var(--rule)}
+.change{display:grid; grid-template-columns:36px 1fr; gap:0 18px; padding:22px 0; border-bottom:1px solid var(--rule); max-width:92ch}
+.change .n{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--faint); padding-top:4px}
+.change h3{margin:0 0 7px; font-size:19px}
+.change .prevents{margin-top:9px; padding-left:15px; border-left:2px solid var(--rule-strong); font-size:14px; line-height:1.6; color:var(--muted)}
+.change .prevents b{color:var(--ink); font-weight:700}
+
+.ledger{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden}
+.lrow{display:grid; grid-template-columns:1fr 1.5fr; gap:1px; background:var(--rule)}
+.lrow>div{background:var(--panel); padding:18px 20px; font-size:14px; line-height:1.6}
+.lrow.h>div{background:var(--panel-2); padding:11px 20px}
+.lrow.h span{font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--faint)}
+.lrow .d b{font-weight:700}
+.lrow .why{color:var(--muted); font-size:13.5px}
+.lrow .why em{font-style:normal; font-weight:700; color:var(--ink)}
+.ledger.qs .lrow{grid-template-columns:1fr 1.5fr .32fr 1.5fr}
+.ledger.qs .owner{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted)}
+.ledger.cat .lrow{grid-template-columns:.8fr 1.4fr .7fr}
+@media (max-width:760px){ .lrow, .ledger.qs .lrow, .ledger.cat .lrow{grid-template-columns:1fr} }
+@media (max-width:560px){ .canvas{padding:20px 14px} }
+
+.clicks{width:100%; border-collapse:collapse; max-width:96ch}
+.clicks th{text-align:left; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:500; padding:0 20px 10px 0; border-bottom:1px solid var(--rule-strong)}
+.clicks td{padding:16px 20px 16px 0; border-bottom:1px solid var(--rule); vertical-align:top; font-size:14.5px; line-height:1.58}
+.clicks td:first-child{font-weight:700; width:27%}
+.clicks td:nth-child(2){color:var(--muted)}
+.clicks.three td:first-child{width:22%}
+.clicks.three td:nth-child(2){width:26%; color:var(--ink); font-weight:400}
+.clicks.three td:nth-child(3){color:var(--muted)}
+.dead{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--open); background:var(--open-soft); padding:2px 7px; border-radius:2px; margin-left:8px; vertical-align:2px}
+@media (max-width:640px){.clicks.three td:first-child,.clicks.three td:nth-child(2){width:auto}}
+
+.statuses{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:30px 26px}
+.status{display:flex; flex-direction:column; gap:12px}
+.status .when{font-size:13.5px; line-height:1.58; color:var(--muted)}
+.status .why{font-size:13px; line-height:1.58; color:var(--muted); padding-left:13px; border-left:2px solid var(--rule-strong)}
+
+.logic{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:26px}
+.rule{background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:20px 22px; font-size:13.5px; line-height:1.6; color:var(--muted)}
+.rule h4{color:var(--ink)}
+.rule ol,.rule ul{margin:0; padding-left:20px}
+.rule li{margin:4px 0}
+.rule li b{color:var(--ink); font-weight:600}
+.rule .mono{font-size:12px; color:var(--ink)}
+.rule.wide{grid-column:1 / -1}
+
+/* =========================================================================
+   THE XCEL SPECIMEN SCOPE — the real brand values, pinned, so a row drawn
+   here is the row in the build. The tone stops come from the shared ramps in
+   src/styles/tokens.css; ALERT_TONES takes the -300 stop for the rail and the
+   -500 for the glyph.
+
+   ⚠ PRIMARY, CTA AND THE TEXT STOPS ARE THE ATLAS PALETTE'S, NOT
+   [data-brand='xcel']'s. The bell only ever renders inside the Atlas header,
+   which carries `data-atlas-palette`, and that block re-points the whole CTA
+   ramp to the Atlas blue. Reading the brand block instead gives Brick red
+   #9a1b1e and a near-black #202020 — neither of which the build ever draws
+   here. Read back off the running build on 2026-12-03, not off the file.
+   ====================================================================== */
+.xc{
+  --primary-300:#9eadb9; --primary-500:#3d5a73;
+  --success-300:#66b887; --success-500:#018937;
+  --error-300:#df6666;   --error-500:#cb0000;
+  --warning-300:#fbd27e; --warning-500:#f9b428;
+  --info-300:#78d7e4;    --info-500:#1fbdd2;
+  --neutral-50:#ffffff; --neutral-extra-light:#f5f5f5; --neutral-200:#d9d9d9;
+  --text-primary:#3a3a3a; --text-secondary:#666666; --text-tertiary:#737373;
+  /* `.cre-alert-action` resolves to --color-action -> --color-cta-500, which
+     under the Atlas palette is the Atlas blue. The badge is the same ink. */
+  --action:#3d5a73;
+  --atlas-hdr-rule:#e2e8f0; --atlas-hdr-surface:#ffffff; --atlas-hdr-badge:#3d5a73;
+  font-family:'Open Sans',system-ui,sans-serif; color:var(--text-primary);
+  font-size:13px; line-height:1.5;
+}
+
+/* the dropdown, at its real 380 */
+.npanel{
+  width:380px; background:var(--neutral-50);
+  border:1px solid var(--atlas-hdr-rule); border-radius:6px; overflow:hidden;
+  box-shadow:0 6px 20px rgb(15 23 42 / .13); display:flex; flex-direction:column;
+}
+.nhead{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px 10px 16px; border-bottom:1px solid var(--atlas-hdr-rule)}
+.nhead h4{margin:0; font-size:15px; font-weight:700; color:var(--text-primary); font-family:'Open Sans',sans-serif; letter-spacing:0}
+.nclear{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--action); background:none; border:0; padding:6px 8px}
+.nlist{margin:0; padding:0; list-style:none}
+.nfoot{display:flex; justify-content:center; padding:10px; border-top:1px solid var(--atlas-hdr-rule)}
+.nfoot a{font-size:13px; font-weight:600; color:var(--action); text-decoration:none}
+
+/* a row — padding, rail, glyph and type as NotificationRow draws them */
+.nrow{position:relative; display:flex; gap:10px; align-items:flex-start; padding:12px 16px 12px 19px; border-bottom:1px solid var(--neutral-200); background:transparent}
+.nrow.unread{background:var(--neutral-extra-light)}
+.nrow .rail{position:absolute; left:0; top:0; bottom:0; width:3px; background:transparent}
+.nrow .gl{display:inline-flex; align-items:center; flex-shrink:0; margin-top:2px}
+.nrow .gl svg{width:18px; height:18px; display:block}
+.nrow .col{flex:1; min-width:0}
+.nrow .top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.nrow .t{font-size:14px; line-height:20px; color:var(--text-primary); font-weight:600}
+.nrow.unread .t{font-weight:700}
+.nrow .age{flex-shrink:0; font-size:12px; font-weight:600; color:var(--text-tertiary); white-space:nowrap}
+.nrow .from{display:block; margin-top:2px; font-size:12px; font-weight:600; color:var(--text-secondary)}
+.nrow .b{display:block; margin-top:2px; font-size:13px; line-height:19px; color:var(--text-secondary)}
+.nrow .act{display:inline-block; margin-top:6px; font-size:13px; font-weight:600; color:var(--action)}
+.nrow.full{gap:12px; padding:16px 20px 16px 23px}
+
+.t-success .rail{background:var(--success-300)} .t-success .gl{color:var(--success-500)}
+.t-error   .rail{background:var(--error-300)}   .t-error   .gl{color:var(--error-500)}
+.t-warning .rail{background:var(--warning-300)} .t-warning .gl{color:var(--warning-500)}
+.t-info    .rail{background:var(--info-300)}    .t-info    .gl{color:var(--info-500)}
+.t-message .rail{background:var(--primary-300)} .t-message .gl{color:var(--primary-500)}
+.t-promo   .rail{background:var(--primary-300)} .t-promo   .gl{color:var(--primary-500)}
+.nrow.read .rail{background:transparent}
+
+/* the bell, as the Atlas header draws it */
+.bellbox{display:inline-flex; align-items:center; gap:8px; padding:10px 14px; background:var(--atlas-hdr-surface); border:1px solid var(--atlas-hdr-rule); border-radius:4px}
+.bell{position:relative; display:inline-flex; align-items:center; justify-content:center; width:38px; height:32px; border:1px solid var(--atlas-hdr-rule); border-radius:4px; background:var(--atlas-hdr-surface); color:var(--text-primary)}
+.bell svg{width:19.25px; height:22px; display:block}
+.bell .badge{
+  position:absolute; top:-1px; left:16px; display:flex; align-items:center; justify-content:center;
+  min-width:16px; height:16px; padding:0 1px; font-size:10px; line-height:16px; font-weight:700;
+  color:var(--atlas-hdr-surface); background:var(--atlas-hdr-badge);
+  border:2px solid var(--atlas-hdr-surface); border-radius:9999px;
+}
+.emptyst{display:flex; flex-direction:column; align-items:center; gap:6px; padding:32px 24px; text-align:center}
+.emptyst .et{margin:0; font-size:14px; font-weight:700; color:var(--text-primary)}
+.emptyst .eb{margin:0; font-size:13px; line-height:1.5; color:var(--text-secondary); max-width:260px}
+.emptyst .gl{color:#818181}
+.emptyst .gl svg{width:28px; height:28px}
+
+/* proposed rows are drawn dimmed with a rule, so nobody mistakes them for built */
+.proposed{position:relative}
+.proposed .nrow{opacity:.95}
+.propmark{font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--open); background:var(--open-soft); padding:2px 7px; border-radius:2px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-bell" viewBox="0 0 448 512"><path fill="currentColor" d="M224 0c-17.7 0-32 14.3-32 32v19.2C119 66 64 130.6 64 208v25.4c0 45.4-15.5 89.5-43.8 124.9L5.3 377c-5.8 7.2-6.9 17.1-2.9 25.4S14.8 416 24 416H424c9.2 0 17.6-5.3 21.6-13.6s2.9-18.2-2.9-25.4l-14.9-18.6C399.5 322.9 384 278.8 384 233.4V208c0-77.4-55-142-128-156.8V32c0-17.7-14.3-32-32-32zm0 96c61.9 0 112 50.1 112 112v25.4c0 47.9 13.9 94.6 39.7 134.6H72.3C98.1 328 112 281.3 112 233.4V208c0-61.9 50.1-112 112-112zm64 352H160c0 17 6.7 33.3 18.7 45.3S207 512 224 512s33.3-6.7 45.3-18.7S288 465 288 448z"/></symbol>
+  <symbol id="g-tri" viewBox="0 0 512 512"><path fill="currentColor" d="M256 32c11.4 0 21.9 6.1 27.6 15.9l216 368c5.8 9.9 5.8 22.1 .1 32s-16.3 16.1-27.7 16.1H40c-11.5 0-22.1-6.2-27.7-16.1s-5.7-22.1 .1-32l216-368C234.1 38.1 244.6 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></symbol>
+  <symbol id="g-check" viewBox="0 0 512 512"><path fill="currentColor" d="M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-111 111-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L369 209z"/></symbol>
+  <symbol id="g-info" viewBox="0 0 512 512"><path fill="currentColor" d="M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm-40-176c-13.3 0-24 10.7-24 24s10.7 24 24 24h80c13.3 0 24-10.7 24-24s-10.7-24-24-24h-8V248c0-13.3-10.7-24-24-24H216c-13.3 0-24 10.7-24 24s10.7 24 24 24h24v64H216zm40-168a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/></symbol>
+  <symbol id="g-xc" viewBox="0 0 512 512"><path fill="currentColor" d="M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm0-384c-13.3 0-24 10.7-24 24V264c0 13.3 10.7 24 24 24s24-10.7 24-24V152c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></symbol>
+  <symbol id="g-msg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 448c141.4 0 256-93.1 256-208S397.4 32 256 32S0 125.1 0 240c0 49.6 21.4 95.1 57 130.7c-3.3 19.4-15.1 37.5-27.6 51.4c-6.9 7.7-13.9 13.8-19.1 17.9c-2.6 2.1-4.8 3.6-6.2 4.6c-.7 .5-1.3 .8-1.6 1l-.3 .2c-4.6 2.6-6.9 8-5.6 13.2S6.7 468 12 468c25.5 0 51.2-6.7 73.1-15c21.9-8.3 40.4-18.5 52-26.1c35.9 13.6 76.2 21.1 118.9 21.1z"/></symbol>
+  <symbol id="g-mega" viewBox="0 0 512 512"><path fill="currentColor" d="M480 32c0-12.9-7.8-24.6-19.8-29.6s-25.7-2.2-34.9 6.9L381.7 53c-48 48-113.1 75-181 75H64c-35.3 0-64 28.7-64 64v96c0 35.3 28.7 64 64 64l0 128c0 17.7 14.3 32 32 32h64c17.7 0 32-14.3 32-32V352h8.7c67.9 0 133 27 181 75l43.6 43.6c9.2 9.2 22.9 11.9 34.9 6.9s19.8-16.6 19.8-29.6V32z"/></symbol>
+</svg>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL &middot; Atlas header</p>
+  <h1>Notifications &mdash; what belongs in the bell</h1>
+  <p class="lede">The bell now opens the feed instead of walking you to a page. This is a proposal for what should be in it: the rule that decides, the seven it raises today, and the four places it has stopped telling the learner anything.</p>
+
+  <div class="actions">
+    <a class="btn primary" href="https://feat-atlas-bell-dropdown--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&amp;journey=full">Open the build&nbsp;&rarr;</a>
+    <button class="btn" type="button" id="share" aria-live="polite">Copy link to these notes</button>
+  </div>
+
+  <p class="meta">
+    <span><b>Branch</b> feat/atlas-bell-dropdown</span>
+    <span><b>Flag</b> atlas-header-bell-dropdown &middot; on</span>
+    <span><b>Built from</b> AtlasNotificationsMenu.tsx, notificationsFixtures.ts</span>
+    <span><b>Updated</b> 2026-12-03</span>
+    <span><b>Jill</b></span>
+  </p>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#panel">The dropdown</a>
+  <a href="#why">What belongs in it</a>
+  <a href="#clicks">Where to click</a>
+  <a href="#states">Every state</a>
+  <a href="#care">Handle with care</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<!-- ====================================================================== -->
+<section id="panel">
+  <div class="sechead">
+    <p class="eyebrow">01 &middot; The dropdown</p>
+    <h2>What the bell opens</h2>
+    <p class="note">The panel on the demo day, 11 May 2026, with the seven notifications the bell raises. 380&nbsp;px, anchored under the bell. Drawn at real size from <code>AtlasNotificationsMenu.tsx</code> and <code>NotificationRow.tsx</code>. Seven and not eight because <b>Messages does not ride in the bell</b> &mdash; see <a href="#why">What belongs in it</a>.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>AtlasNotificationsMenu &middot; 380 wide &middot; notification-state: unread</span></div>
+    <div class="xc">
+      <div class="npanel">
+    <div class="nhead"><h4>Notifications</h4><button class="nclear" type="button"><svg style="width:14px;height:14px" aria-hidden><use href="#g-check"/></svg>Mark all read</button></div>
+    <ul class="nlist">
+      <li><div class="nrow t-warning unread">
+        <span class="rail"></span>
+        <span class="gl"><svg><use href="#g-tri"/></svg></span>
+        <span class="col">
+          <span class="top"><span class="t">3 study tasks are overdue</span><span class="age">2h ago</span></span>
+          <span class="b">Chapters 6 and 7 were due Friday. Your plan still gets you to exam day if you clear them this week.</span>
+          <span class="act">Open Study Plan &rarr;</span>
+        </span>
+      </div></li>
+      <li><div class="nrow t-info unread">
+        <span class="rail"></span>
+        <span class="gl"><svg><use href="#g-info"/></svg></span>
+        <span class="col">
+          <span class="top"><span class="t">Your exam readiness moved to 64%</span><span class="age">20h ago</span></span>
+          <span class="b">Two more chapters answered correctly. Health insurance basics is still your weakest section.</span>
+          <span class="act">See what to review &rarr;</span>
+        </span>
+      </div></li>
+      <li><div class="nrow t-success read">
+        <span class="rail"></span>
+        <span class="gl"><svg><use href="#g-check"/></svg></span>
+        <span class="col">
+          <span class="top"><span class="t">Exam Simulator 2 scored 78%</span><span class="age">Yesterday</span></span>
+          <span class="b">Above the 70% pass mark. Your review list has been updated with the questions you missed.</span>
+        </span>
+      </div></li>
+      <li><div class="nrow t-warning read">
+        <span class="rail"></span>
+        <span class="gl"><svg><use href="#g-tri"/></svg></span>
+        <span class="col">
+          <span class="top"><span class="t">Your Florida licence renews in 45 days</span><span class="age">2 days ago</span></span>
+          <span class="b">You have 6 of 24 required CE hours. Renewals filed after the deadline carry a state late fee.</span>
+        </span>
+      </div></li>
+      <li><div class="nrow t-success read">
+        <span class="rail"></span>
+        <span class="gl"><svg><use href="#g-check"/></svg></span>
+        <span class="col">
+          <span class="top"><span class="t">Certificate ready &mdash; Ethics for Insurance Professionals</span><span class="age">3 days ago</span></span>
+          <span class="b">Your completion certificate has been filed and is ready to download.</span>
+          <span class="act">View certificate &rarr;</span>
+        </span>
+      </div></li>
+      <li><div class="nrow t-promo read">
+        <span class="rail"></span>
+        <span class="gl"><svg><use href="#g-mega"/></svg></span>
+        <span class="col">
+          <span class="top"><span class="t">20% off your CE renewal package</span><span class="age">4 days ago</span></span>
+          <span class="b">Renewal season pricing on the Florida 2-15 CE bundle. Use code RENEW20 at checkout before 06/30/2026.</span>
+          <span class="act">Browse CE packages &rarr;</span>
+        </span>
+      </div></li>
+      <li><div class="nrow t-error read">
+        <span class="rail"></span>
+        <span class="gl"><svg><use href="#g-xc"/></svg></span>
+        <span class="col">
+          <span class="top"><span class="t">We couldn't save your last practice attempt</span><span class="age">5 days ago</span></span>
+          <span class="b">Your connection dropped partway through Practice Exam 1. Nothing was scored, and the attempt does not count against you.</span>
+        </span>
+      </div></li>
+    </ul>
+    <div class="nfoot"><a href="#">View all &rarr;</a></div>
+  </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The bell itself</h3>
+    <p class="note">Was a button that walked you to the Notifications page. Now it opens the panel above, and the page is still one press away at the foot of it.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The header&rsquo;s utilities cluster &middot; AtlasHeader.tsx</span></div>
+    <div class="xc twoup">
+      <div class="spec">
+        <div class="spec-head"><span class="tag was">Was</span><span class="name">Navigates to <code>?section=notifications</code></span></div>
+        <div class="bellbox"><span class="bell"><svg><use href="#g-bell"/></svg><span class="badge">3</span></span></div>
+        <p class="note" style="font-size:12.5px">The whole panel was unreachable on every Atlas build. Before 18 Nov the bell had no click at all.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">Now</span><span class="name">Opens the feed, in place</span></div>
+        <div class="bellbox"><span class="bell"><svg><use href="#g-bell"/></svg><span class="badge">3</span></span></div>
+        <p class="note" style="font-size:12.5px">Same glyph, same badge, same position. Only what it opens changed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="why">
+  <div class="sechead">
+    <p class="eyebrow">02 &middot; The reasoning</p>
+    <h2>What belongs in it</h2>
+    <p class="note">Three rules already decide this, and they are good ones. The problem is not the rules &mdash; it is that the events feeding them stopped being added in September, while the product kept growing.</p>
+  </div>
+
+  <div class="sub">
+    <h3>The rule that decides</h3>
+  </div>
+
+  <div class="logic">
+    <div class="rule">
+      <h4>A notification is not a toast</h4>
+      <p>A <b>toast</b> is feedback on something you just did &mdash; &ldquo;Statement saved.&rdquo; It is transient because its job ends the moment you have seen it. A <b>notification</b> is a record of something that happened to you <em>while you were not looking</em>. It is durable because you have not seen it yet, and might not for days.</p>
+      <p style="margin-top:10px"><b>Only the second belongs in the bell.</b> They share a card, which is why it is easy to conclude they are one thing.</p>
+    </div>
+    <div class="rule">
+      <h4>The axis is what it is about, not how it looks</h4>
+      <p>&ldquo;3 tasks are overdue&rdquo; and &ldquo;your licence renews in 45 days&rdquo; are both <code>warning</code>. A learner plainly wants to mute the first without muting the second: one is study nagging, the other is a state deadline.</p>
+      <p style="margin-top:10px">So tone is how a notification <b>looks</b>; category is what it is <b>about</b>, and only the second is a thing anybody would want a switch for.</p>
+    </div>
+    <div class="rule">
+      <h4>One category cannot be switched off</h4>
+      <p><b>Licence &amp; renewals</b> is locked on in the app. A learner who mutes their renewal and then misses it has a real-world problem &mdash; a lapsed licence, a state late fee &mdash; that no other category here can cause.</p>
+      <p style="margin-top:10px">The <em>email</em> switch stays adjustable even there: &ldquo;do not email me&rdquo; is a reasonable ask about a channel; &ldquo;never tell me at all&rdquo; is the one being refused.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The gap</h3>
+    <p class="note">Four of the five categories hold. What has not kept up is the set of events that feed them: the ones in the bell were written in September, and four surfaces built since raise nothing at all. The fifth, <b>Messages</b>, leaves the bell entirely &mdash; see the row below.</p>
+  </div>
+
+  <div class="ledger cat">
+    <div class="lrow h"><div><span>Category</span></div><div><span>What raises it today</span></div><div><span>Switchable</span></div></div>
+    <div class="lrow"><div class="d"><b>Study plan</b></div><div class="why">Tasks overdue. Nothing for pace slipping against the exam date.</div><div class="why">In&#8209;app &middot; email</div></div>
+    <div class="lrow"><div class="d"><b>Exam readiness</b></div><div class="why">Score moved, simulator scored, a failed attempt. The best-covered of the five.</div><div class="why">In&#8209;app &middot; email</div></div>
+    <div class="lrow"><div class="d"><b>Licence &amp; renewals</b></div><div class="why">A renewal countdown and one certificate-ready. Nothing from the four certificate statuses, the affidavit, or course expiry.</div><div class="why">Email only &mdash; in&#8209;app is locked on</div></div>
+    <div class="lrow"><div class="d"><b>Messages</b> <span class="dead">out of the bell</span></div><div class="why">An instructor reply, and no inbox behind it. With every row but two inert, a message in the bell is a message delivered by losing it: there is nothing to open and nothing to do, so it marks itself read and is never seen again. It comes out of the panel. <b>The full Notifications page still carries it</b>, where the reply has room to be read in place.</div><div class="why">Email only, in the bell&rsquo;s absence</div></div>
+    <div class="lrow"><div class="d"><b>Offers &amp; promotions</b></div><div class="why">One CE renewal promo. See <a href="#open">Still open</a>.</div><div class="why">In&#8209;app &middot; email</div></div>
+  </div>
+
+  <div class="sub">
+    <h3>Four things the product knows and never says</h3>
+    <p class="note">Each one is a state the product already derives, on a surface a learner has to go and look at. Each is proposed as an event, with the failure it stops.</p>
+  </div>
+
+  <div class="changes">
+    <div class="change">
+      <p class="n">01</p>
+      <div>
+        <h3>The certificate statuses</h3>
+        <p>Certificates &amp; Transcript derives four statuses &mdash; <b>Valid</b>, <b>Action&nbsp;Required</b>, <b>Expired</b>, <b>None&nbsp;Issued</b>. Three of them change without the learner doing anything. Proposed: one notification each for Action Required, the expiry countdown, and Expired. None Issued raises nothing &mdash; an unregulated state never had a certificate to lose, so saying so is a fact about the page, not an event.</p>
+        <p class="prevents"><b>Prevents:</b> a certificate sitting held on a step she has never been asked for. Georgia&rsquo;s is waiting on a home address; the only place that says so is a table she has no reason to open.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">02</p>
+      <div>
+        <h3>The affidavit, at 99%</h3>
+        <p>The affidavit ladder&rsquo;s fifth rung is literally <code>Awaiting affidavit 99%</code> &mdash; the course is done, the certificate is not, and the thing in between is a signature. The stage is modelled, drawn on Home and walkable on the design bar. It raises nothing.</p>
+        <p class="prevents"><b>Prevents:</b> a course that looks finished and is not. 99% with no explanation reads as a progress bug rather than as a step she still owes.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">03</p>
+      <div>
+        <h3>Course access running out</h3>
+        <p><code>courseExpiryState</code> already grades every course <b>normal &rarr; soon</b> (7 days) <b>&rarr; urgent</b> (2 days) <b>&rarr; expired</b>, and the course card draws the countdown. <b>Decided: an event at each of the three</b> &mdash; <em>soon</em>, <em>urgent</em>, <em>expired</em>. The grading already exists, so the third costs nothing to emit, and a second warning two days out is the last moment an extension still saves the course rather than restores it.</p>
+        <p>Its action is <b>Purchase Extension</b> &mdash; one of the only two destinations in the whole feed that travels (see <a href="#clicks">Where you can click</a>). The thing named is genuinely at the other end: an extension to buy, on a course she already owns.</p>
+        <p class="prevents"><b>Prevents:</b> access lapsing between visits. The countdown only exists on a card belonging to a course she has stopped opening &mdash; which is exactly the learner it is for.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">04</p>
+      <div>
+        <h3>Purchases, gifts and extensions</h3>
+        <p>My Purchases is a page you have to go to. A purchase, a gift sent to a recipient, or an extension on a course is a thing that happened to your account, and the bell is where the durable record of that belongs.</p>
+        <p class="prevents"><b>Prevents:</b> the only record of a transaction being a page nobody visits twice &mdash; and a gift recipient&rsquo;s status changing with nothing to mark it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>What the first of the four looks like</h3>
+    <p class="note">The three certificate notifications are built on <code>feat/certificates-transcript-changes</code>, behind <code>transcript-notifications</code>. Drawn here in place, merged into the feed by age. Every date and count is what the table renders for that row.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>Proposed &middot; certificate events &middot; feat/certificates-transcript-changes</span><span class="propmark">Built, on a sibling branch</span></div>
+    <div class="xc">
+      <div class="npanel" style="width:380px">
+        <ul class="nlist">
+          <li><div class="nrow t-warning unread">
+            <span class="rail"></span>
+            <span class="gl"><svg><use href="#g-tri"/></svg></span>
+            <span class="col">
+              <span class="top"><span class="t">Your Georgia certificate is waiting on your home address</span><span class="age">9h ago</span></span>
+              <span class="b">Georgia asks for a home address before it issues a certificate. Your Life &amp; Health hours are complete and recorded &mdash; the certificate is the only thing held.</span>
+              <span class="act">Complete the missing step &rarr;</span>
+            </span>
+          </div></li>
+          <li><div class="nrow t-warning unread">
+            <span class="rail"></span>
+            <span class="gl"><svg><use href="#g-tri"/></svg></span>
+            <span class="col">
+              <span class="top"><span class="t">Your Ohio certificate expires in 22 days</span><span class="age">Yesterday</span></span>
+              <span class="b">Ohio certificates run 180 days from the day you finish. Yours is valid until 6/2/2026 &mdash; after that the course has to be taken again.</span>
+            </span>
+          </div></li>
+          <li><div class="nrow t-info read">
+            <span class="rail"></span>
+            <span class="gl"><svg><use href="#g-info"/></svg></span>
+            <span class="col">
+              <span class="top"><span class="t">Your Indiana certificate has expired</span><span class="age">Dec 20</span></span>
+              <span class="b">Indiana certificates run six months from completion. Yours expired 12/20/2025. Your hours are still on your transcript &mdash; it is the certificate that lapsed.</span>
+            </span>
+          </div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="logic" style="margin-top:26px">
+    <div class="rule">
+      <h4>Why Expired is not red</h4>
+      <p>The table gives Expired no alarm colour at all &mdash; it is a fact. Action Required gets the amber, because that is the one that wants her. The bell follows the table rather than the dictionary, so the two surfaces agree about which of the two is urgent.</p>
+    </div>
+    <div class="rule">
+      <h4>Why the expired one has no button</h4>
+      <p>Its answer is <b>Retake the Course</b>, which goes to the storefront. A notification claims to be about your account, so its link stays in the app &mdash; the row lands on the page, and the outbound link is one press further on, where it belongs.</p>
+    </div>
+    <div class="rule">
+      <h4>Why both live ones are unread</h4>
+      <p>Georgia and Ohio are things she owes or is losing <em>now</em>; Indiana lapsed in December. That takes the badge from 2 to 4, which is the point of a badge &mdash; but see <a href="#care">Handle with care</a>, because the demo control still says &ldquo;Unread&nbsp;&middot;&nbsp;3&rdquo;.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="clicks">
+  <div class="sechead">
+    <p class="eyebrow">03 &middot; Interaction</p>
+    <h2>Where you can click</h2>
+    <p class="note">Every control in the panel and on the bell. The inert ones are marked &mdash; a reviewer will click them, nothing will happen, and it will be filed as a bug. <b>Two rows travel and the rest do not</b>, which is a decision rather than an omission: see the first two lines of this table.</p>
+  </div>
+
+  <table class="clicks three">
+    <thead><tr><th>Control</th><th>What it does</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>The bell</td>
+        <td>Opens and closes the panel</td>
+        <td>Its accessible name carries the count &mdash; &ldquo;Notifications, 5 unread&rdquo; &mdash; because a coloured pip announces nothing. Clicking it again closes.</td>
+      </tr>
+      <tr>
+        <td><b>View certificate</b><br><b>Purchase Extension</b></td>
+        <td>Mark the row read, close the panel, go there</td>
+        <td><b>The only two rows in the feed that travel.</b> Both are cases where the thing named is genuinely at the other end &mdash; a certificate to open, an extension to buy. Rendered as real links.</td>
+      </tr>
+      <tr>
+        <td>Every other row <span class="dead">drawn, not wired</span></td>
+        <td>Marks it read, <b>panel stays open</b></td>
+        <td>&ldquo;Open Study Plan&rdquo;, &ldquo;See what to review&rdquo;, &ldquo;Browse CE packages&rdquo; and the rest keep their action label and go nowhere. A destination that disappoints is worse than one that waits: &ldquo;See what to review&rdquo; would land a learner on Readiness with nothing highlighted. They are inert until there is something honest at the end of each.</td>
+      </tr>
+      <tr>
+        <td>The row&rsquo;s action link</td>
+        <td>The same as the row</td>
+        <td>It is the same door as the row, named &mdash; never a second one. On an inert row it is a label, not a button: the row is a <code>&lt;button&gt;</code> that marks itself read, so nothing in the panel is an <code>&lt;a href=&quot;#&quot;&gt;</code>. Screen readers are told the same thing the eye is.</td>
+      </tr>
+      <tr>
+        <td>Mark all read</td>
+        <td>Clears every unread row on screen, panel stays open</td>
+        <td>Only shown when there is something to clear. It clears what is <em>visible</em> &mdash; a muted category is not silently marked read behind the sheet.</td>
+      </tr>
+      <tr>
+        <td>View all &rarr;</td>
+        <td>Goes to the Notifications page, closes the panel</td>
+        <td>Always there, even on an empty list: a route that appears and disappears is one the learner cannot learn. It carries no count &mdash; the bell above already has one.</td>
+      </tr>
+      <tr>
+        <td>Escape</td>
+        <td>Closes and puts focus back on the bell</td>
+        <td>The Atlas header&rsquo;s own behaviour, shared with My Courses and the profile menu.</td>
+      </tr>
+      <tr>
+        <td>A click outside</td>
+        <td>Closes</td>
+        <td>Same.</td>
+      </tr>
+      <tr>
+        <td>Tab, inside the panel</td>
+        <td>Moves <b>through</b> the feed</td>
+        <td>Deliberately not the menu behaviour beside it, where Tab leaves. The rows carry their own links and actions.</td>
+      </tr>
+      <tr>
+        <td>Preferences <span class="dead">not in the panel</span></td>
+        <td>&mdash;</td>
+        <td>The category and channel switches live on the <b>Notifications page</b>, reached by View all. The panel has no route to them.</td>
+      </tr>
+      <tr>
+        <td>Arrow keys <span class="dead">drawn, not wired</span></td>
+        <td>Scroll the page behind</td>
+        <td>Correct for a dialog, and worth stating: the menu next to it walks its items with the same keys, so the difference is deliberate rather than missing.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ====================================================================== -->
+<section id="states">
+  <div class="sechead">
+    <p class="eyebrow">04 &middot; State coverage</p>
+    <h2>Every state</h2>
+    <p class="note">The three demo states, the two row states and the six tones. All of them on one canvas, at real size.</p>
+  </div>
+
+  <div class="sub"><h3>The three the demo bar switches between</h3></div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>notification-state &middot; the bell&rsquo;s own demo axis</span></div>
+    <div class="xc statuses">
+      <div class="status">
+        <div class="spec-head"><span class="tag now">Default</span><span class="name">Unread &middot; 3</span></div>
+        <div class="bellbox"><span class="bell"><svg><use href="#g-bell"/></svg><span class="badge">2</span></span></div>
+        <p class="when">Two unread over five read, so the badge, the unread rail and the two type weights are all visible at once. <b>The badge reads 2 while the demo control is still called &ldquo;Unread&nbsp;&middot;&nbsp;3&rdquo;</b> &mdash; the third was the instructor message, which no longer rides in the bell. The count is of what the panel will actually open with: a badge that promises three and shows two is the defect this surface exists to avoid.</p>
+      </div>
+      <div class="status">
+        <div class="spec-head"><span class="tag">&nbsp;</span><span class="name">All caught up</span></div>
+        <div class="bellbox"><span class="bell"><svg><use href="#g-bell"/></svg></span></div>
+        <p class="when">The same seven items with the badge cleared. Mark all read takes itself away.</p>
+      </div>
+      <div class="status">
+        <div class="spec-head"><span class="tag">&nbsp;</span><span class="name">Nothing yet</span></div>
+        <div class="bellbox"><span class="bell"><svg><use href="#g-bell"/></svg></span></div>
+        <p class="when">What a new learner actually sees &mdash; the half of a notification centre that otherwise never gets designed.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The empty state &middot; View all survives it</span></div>
+    <div class="xc">
+      <div class="npanel">
+        <div class="nhead"><h4>Notifications</h4></div>
+        <div class="emptyst">
+          <span class="gl"><svg><use href="#g-bell"/></svg></span>
+          <p class="et">You&rsquo;re all caught up</p>
+          <p class="eb">Reminders about your study plan, exam readiness and licence renewal will show up here.</p>
+        </div>
+        <div class="nfoot"><a href="#">View all &rarr;</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub"><h3>Read and unread</h3>
+    <p class="note">Three signals, never colour alone: the leading rail, the background tint, and the title weight. The accessible name says &ldquo;Unread&rdquo; in words as well.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>NotificationRow &middot; the same component the full page draws</span></div>
+    <div class="xc twoup">
+      <div class="spec">
+        <div class="spec-head"><span class="tag open">Unread</span><span class="name">Rail, tint, 700</span></div>
+        <div class="npanel" style="width:100%; max-width:380px">
+          <ul class="nlist"><li><div class="nrow t-warning unread">
+            <span class="rail"></span><span class="gl"><svg><use href="#g-tri"/></svg></span>
+            <span class="col"><span class="top"><span class="t">3 study tasks are overdue</span><span class="age">2h ago</span></span>
+            <span class="b">Chapters 6 and 7 were due Friday. Your plan still gets you to exam day if you clear them this week.</span>
+            <span class="act">Open Study Plan &rarr;</span></span>
+          </div></li></ul>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag">Read</span><span class="name">No rail, no tint, 600</span></div>
+        <div class="npanel" style="width:100%; max-width:380px">
+          <ul class="nlist"><li><div class="nrow t-warning read">
+            <span class="rail"></span><span class="gl"><svg><use href="#g-tri"/></svg></span>
+            <span class="col"><span class="top"><span class="t">3 study tasks are overdue</span><span class="age">2h ago</span></span>
+            <span class="b">Chapters 6 and 7 were due Friday. Your plan still gets you to exam day if you clear them this week.</span>
+            <span class="act">Open Study Plan &rarr;</span></span>
+          </div></li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub"><h3>The six tones</h3>
+    <p class="note">Four are functional. Two &mdash; Message and Offer &mdash; are the brand navy rather than a functional colour, because a reply from your instructor is not a system state, and borrowing the success or warning ramp would make &ldquo;you have mail&rdquo; read as a verdict on you. <b>Message no longer appears in the bell</b> and is drawn here anyway: the tone is still in <code>ALERT_TONES</code>, the full Notifications page still draws it, and a tone catalogue with a hole in it is how the next person re-invents one.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>ALERT_TONES &middot; rail takes the &minus;300 stop, glyph the &minus;500</span></div>
+    <div class="xc">
+      <div class="npanel" style="width:380px">
+        <ul class="nlist">
+          <li><div class="nrow t-success unread"><span class="rail"></span><span class="gl"><svg><use href="#g-check"/></svg></span><span class="col"><span class="top"><span class="t">Success</span><span class="age">#018937</span></span><span class="b">A thing finished, and it went well.</span></span></div></li>
+          <li><div class="nrow t-error unread"><span class="rail"></span><span class="gl"><svg><use href="#g-xc"/></svg></span><span class="col"><span class="top"><span class="t">Error</span><span class="age">#cb0000</span></span><span class="b">Something the product failed to do for you.</span></span></div></li>
+          <li><div class="nrow t-warning unread"><span class="rail"></span><span class="gl"><svg><use href="#g-tri"/></svg></span><span class="col"><span class="top"><span class="t">Warning</span><span class="age">#f9b428</span></span><span class="b">Something that wants you before a date.</span></span></div></li>
+          <li><div class="nrow t-info unread"><span class="rail"></span><span class="gl"><svg><use href="#g-info"/></svg></span><span class="col"><span class="top"><span class="t">Information</span><span class="age">#1fbdd2</span></span><span class="b">A fact that changed, with nothing to do about it.</span></span></div></li>
+          <li><div class="nrow t-message unread"><span class="rail"></span><span class="gl"><svg><use href="#g-msg"/></svg></span><span class="col"><span class="top"><span class="t">Message</span><span class="age">#3d5a73</span></span><span class="b">A person wrote to you. Carries a &ldquo;from&rdquo; line. Full page only.</span></span></div></li>
+          <li><div class="nrow t-promo unread"><span class="rail"></span><span class="gl"><svg><use href="#g-mega"/></svg></span><span class="col"><span class="top"><span class="t">Offer</span><span class="age">#3d5a73</span></span><span class="b">Marketing. See Still open.</span></span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub"><h3>How an age is told</h3></div>
+  <div class="logic">
+    <div class="rule wide">
+      <h4>Deliberately coarse</h4>
+      <p>A notification centre that says &ldquo;2 hours and 14 minutes ago&rdquo; is answering a question nobody asked. What a learner sorts on is <b>today / not today / a while back</b>.</p>
+      <ul style="margin-top:10px">
+        <li><b>Under an hour</b> &mdash; <span class="mono">Just now</span></li>
+        <li><b>Under a day</b> &mdash; <span class="mono">2h ago</span></li>
+        <li><b>One day</b> &mdash; <span class="mono">Yesterday</span></li>
+        <li><b>Under a week</b> &mdash; <span class="mono">5 days ago</span></li>
+        <li><b>Older</b> &mdash; the date, <span class="mono">Dec 20</span>. Nothing in the seven reaches this; the expired certificate does.</li>
+      </ul>
+      <p style="margin-top:10px">Ages are authored as <b>hours before a fixed clock</b>, not as dates. A hardcoded date would age into &ldquo;8 months ago&rdquo; and make the whole list read as abandoned.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="care">
+  <div class="sechead">
+    <p class="eyebrow">05 &middot; Before you build</p>
+    <h2>Handle with care</h2>
+    <p class="note">Four things that are right in the prototype and would be wrong in a build.</p>
+  </div>
+
+  <div class="logic">
+    <div class="rule">
+      <h4>The feed is a fixture, not a stream</h4>
+      <p>Nothing generates events. They are authored, and <code>raisesToast</code> is documentation rather than behaviour &mdash; it marks which events should <em>also</em> fire a toast at the moment they happen. It is the field that stops the two systems being conflated the first time somebody wires one up.</p>
+    </div>
+    <div class="rule">
+      <h4>Read state does not survive a reload</h4>
+      <p>It lives in React state for the session. Marking all read and refreshing brings everything back. That is right for a demo and obviously wrong for a build.</p>
+    </div>
+    <div class="rule">
+      <h4>The badge says 3, the control says 3, and both can be right</h4>
+      <p>The demo control is called &ldquo;Unread&nbsp;&middot;&nbsp;3&rdquo; and the bell now reads <b>2</b> &mdash; Messages left the panel and took an unread row with it. Turn the certificate events on and it reads <b>4</b>. The label describes the September fixture list, not the feed; if either decision becomes main&rsquo;s default, the label has to move with it. The control is on the demo bar, which is not this branch&rsquo;s to edit.</p>
+    </div>
+    <div class="rule">
+      <h4>The panel is not the preferences</h4>
+      <p>&ldquo;Notifications&rdquo; means two things here &mdash; the <b>feed</b> and the <b>settings</b> &mdash; and the account section was called Notifications before the bell existed. The page is the feed, and the preferences open as a sheet over it. The panel reaches neither directly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="open">
+  <div class="sechead">
+    <p class="eyebrow">06 &middot; Still open</p>
+    <h2>Still open</h2>
+    <p class="note">Questions, not answers somebody guessed. Five of the six were decided on <b>3 December 2026</b> and are recorded here with what they were asked, so a reader can see what was weighed rather than only what won. The sixth is still open, and still Chi&rsquo;s.</p>
+  </div>
+
+  <div class="ledger qs">
+    <div class="lrow h"><div><span>Question</span></div><div><span>UX suggestion / comments</span></div><div><span>Owner</span></div><div><span>Decision</span></div></div>
+
+    <div class="lrow">
+      <div class="d"><b>Do offers and promotions belong in the bell at all?</b></div>
+      <div class="why">UX has not taken a position. The case for: it is the one surface a learner checks, and the preference switch is a real opt-out. The case against: a notification claims to be about <em>your account</em>, and a promo is marketing &mdash; which is also why its link was the only one in the feed pointing at a catalogue rather than at something of yours. A commercial call rather than a UX one. (That link is now inert like the rest, which parks the sharpest objection without answering the question.)</div>
+      <div class="owner">Chi</div>
+      <div class="why"><span class="dead">still open</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Which of the four gaps is worth building first?</b></div>
+      <div class="why">UX&rsquo;s view was: the certificate events, because they are built and because Action Required is the only state in the product where the learner owes something and is told nowhere. The affidavit at 99% was the close second.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><b>All four get built.</b> The order is a plan of its own rather than a ranking &mdash; the question was the wrong shape. <span class="dead">plan to follow</span></div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does course expiry notify once or twice?</b></div>
+      <div class="why">The model has four grades &mdash; normal, soon (7 days), urgent (2 days), expired. The proposal was two events, at <em>soon</em> and at <em>expired</em>. Still not tested with anyone.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><b>Three &mdash; soon, urgent, expired.</b> The grading already exists, so the extra rung costs nothing to emit, and two days out is the last moment an extension saves the course rather than restores it.</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Is there anything behind Messages?</b></div>
+      <div class="why">The instructor reply has no destination &mdash; it marks itself read and that is all, because there is no inbox to open. Either a message thread existed somewhere, or the category was a notification type that could not be followed up.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><b>Nothing behind it, so it leaves the bell.</b> The full Notifications page keeps it, where the reply has room to be read in place. Four categories in the panel, five on the page.</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should the bell&rsquo;s links use the account blue?</b></div>
+      <div class="why"><b>The question had a wrong premise, and it was this page&rsquo;s.</b> It was asked because <code>--color-action</code> resolves to <code>--color-cta-500</code>, which on <code>[data-brand='xcel']</code> is the Brick red &mdash; so the bell looked like the one surface still in it. That is the wrong block. The bell only ever renders inside the Atlas header, which carries <code>data-atlas-palette</code>, and <em>that</em> block re-points the whole CTA ramp to the Atlas blue.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><b>Blue &mdash; and it already is.</b> <code>#3d5a73</code>, read back off the running build: the action links, Mark all read, View all and the badge. <b>No rule was added.</b> One was written and taken out again: <code>--color-atlas-cta</code>, every control beside the bell, reads the same ramp, so pinning the panel to <code>--color-primary-500</code> would hold it at San Juan if the Atlas palette ever came off while the header around it went Brick &mdash; a rule whose only effect is to break the agreement it was meant to make. The specimen scope above was re-pinned to the Atlas values at the same time.</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does the panel need a close button?</b></div>
+      <div class="why">UX&rsquo;s view: no. Escape, the bell and a click outside all close it, and the panel sits 8&nbsp;px under a bell that stays on screen. The older panel on the classic header has one; this one deliberately does not.</div>
+      <div class="owner">Jill</div>
+      <div class="why"><b>No close button.</b> As built. An &times; would also sit in the tab order ahead of the feed, which is the thing the panel opened to show.</div>
+    </div>
+  </div>
+</section>
+
+<footer style="margin-top:72px; padding-top:20px; border-top:1px solid var(--rule)">
+  <p class="meta" style="margin:0">
+    <span>Branch notes &middot; feat/atlas-bell-dropdown</span>
+    <span>Written 2026-12-03</span>
+    <span>The build is the real thing. This page is a drawing of it on that date.</span>
+  </p>
+</footer>
+
+</div>
+
+<script>
+/* The share link: this page's own URL — on the branch build, the link a reviewer pastes to send someone here. Copies
+   to the clipboard; falls back to the device's share sheet, then to a prompt the reader can copy from. */
+(function () {
+  var b = document.getElementById('share'); if (!b) return;
+  var label = b.textContent, url = location.href.split('#')[0], t;
+  function said(text, ok) { b.textContent = text; b.classList.toggle('done', !!ok); clearTimeout(t); t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 2200); }
+  b.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { said('Link copied', true); }, function () { fallback(); });
+    } else { fallback(); }
+  });
+  function fallback() {
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    window.prompt('Copy this link', url);
+  }
+})();
+</script>
+</body>
+</html>
