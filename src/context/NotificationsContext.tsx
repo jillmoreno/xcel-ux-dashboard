@@ -22,6 +22,7 @@ import {
   type NotificationState,
 } from '@/data/notificationsFixtures'
 import { allRungsDay, courseExpiryNotifications } from '@/data/courseExpiryNotifications'
+import { affidavitNotifications } from '@/data/affidavitNotifications'
 
 /**
  * Read state for the notification centre, lifted so its TWO surfaces cannot
@@ -81,21 +82,36 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
      rungs can be seen at once — the Demo day control stops short of `urgent`.
      The rows then disagree with the course cards, deliberately and only here. */
   const allRungs = expiryFlag.variant === 'all-rungs'
+
+  /* The withheld certificate. Derived from the affidavit STAGE rather than
+     from a date — the one state in the product where the learner owes
+     something and is told nowhere. */
+  const withAffidavit = useFeatureFlag('affidavit-notifications').enabled
+  const journeyOn = useFeatureFlag('atlas-affidavit-journey').enabled
+  const affidavitStage = useFeatureFlag('atlas-affidavit-stage').variant
+
   const seed = useMemo(() => {
     const authored = notificationsFor(brand, state)
-    if (!withExpiry || state === 'empty') return authored
-    const derived = courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined)
+    if (state === 'empty') return authored
+    const derived = [
+      ...(withExpiry ? courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined) : []),
+      ...(withAffidavit ? affidavitNotifications(affidavitStage, journeyOn) : []),
+    ]
+    if (derived.length === 0) return authored
     const merged = [...authored, ...derived].sort((a, b) => a.hoursAgo - b.hoursAgo)
     // `all-read` is applied AFTER the merge: the demo control means "this
     // feed, with the badge cleared", and a derived row that stayed unread
     // through it would leave a badge the control cannot clear.
     return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
-  }, [brand, state, withExpiry, allRungs])
+  }, [brand, state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
   // The flag joins the reset key: turning it on or off changes which rows
   // exist, and read state carried across would mark the new ones read.
-  useEffect(() => setReadIds(new Set()), [state, withExpiry, allRungs])
+  useEffect(
+    () => setReadIds(new Set()),
+    [state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage],
+  )
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)
   // Read through a ref in `markAllRead` so that callback keeps a stable

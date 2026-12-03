@@ -6533,6 +6533,31 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* THE WITHHELD CERTIFICATE, IN THE BELL (2026-12-03) — the second of the
+       four gaps the branch notes name, and the sharpest.
+
+       At `awaiting-affidavit` the exam is submitted, the pass is saved and the
+       ring reads 99%, while the certificate is held for the post-exam
+       affidavit. The Home draws that by withholding the View Certificate
+       button — and a missing button explains nothing. This is the row that
+       says what the ninety-ninth percent is waiting for.
+
+       ⚠ ONE RUNG. `exam-door` owes the pre-exam attestation while she is
+       standing at the exam door, which is the flow rather than a
+       notification; `complete` already shouts. Only the silent state speaks.
+
+       ⚠ IT DOES NOT TRAVEL. The affidavit opens as a modal on the Home, so
+       a link would land her there with nothing open. It keeps its action
+       label and goes nowhere, like almost every other row in the feed. */
+    key: 'affidavit-notifications',
+    group: 'Widgets',
+    label: 'The affidavit in the bell',
+    description:
+      'Raise a notification while a certificate is withheld for an outstanding post-exam affidavit — the `Awaiting affidavit 99%` stage. Derived from the stage through `affidavitWithholdsCertificate`, the same predicate the certificates page uses to yield nothing for this course, so the two surfaces cannot disagree about whether something is being held. ⚠ Needs Affidavit journey ON and the stage set to Awaiting affidavit; at every other stage it raises nothing. ⚠ Drawn, not wired — the affidavit is a modal on the Home, so the row carries `Sign the affidavit` as a label and no destination.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     // The Readiness section's demo axis. Variant-only, like
     // `dashboard-progress-state` — the Demo Controls bar exposes it as a
     // Readiness dropdown, so it is deliberately NOT in the flag panel's
