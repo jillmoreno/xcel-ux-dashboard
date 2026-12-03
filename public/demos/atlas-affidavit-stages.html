@@ -224,10 +224,11 @@ section{padding-top:72px; scroll-margin-top:52px}
    ====================================================================== */
 .xc{
   --primary-100:#e9eef2; --primary-200:#c7d4dd; --primary-500:#2d5872; --primary-700:#1d3849;
-  --neutral-50:#ffffff; --neutral-700:#616161; --neutral-800:#404040;
+  --neutral-50:#ffffff; --neutral-200:#d9d9d9; --neutral-700:#616161; --neutral-800:#404040;
+  --secondary-100:#fff8e3;
   --tan-100:#f5f0e9; --tan-300:#d2c2a8;
-  --success-500:#018937;
-  --warning-300:#fbd27e; --warning-700:#956c18;
+  --success-400:#33a05f; --success-500:#018937;
+  --warning-300:#fbd27e; --warning-400:#fac353; --warning-700:#956c18;
   --text-primary:#3a3a3a; --text-secondary:#666666;
   --page-button:#3d5a73; --page-heading:#1f1d18;
   --meta-rule:#cfd6dc; --dial-track:#e0dbcd;
@@ -302,15 +303,58 @@ section{padding-top:72px; scroll-margin-top:52px}
 .xc .seg{display:flex; gap:4px; padding:0 24px 14px}
 .xc .seg i{height:3px; flex:1 1 0; border-radius:2px; background:var(--primary-200); display:block}
 .xc .seg i.on{background:var(--page-button)}
+
+/* ----------------------------------------------------------------------
+   THE MY COURSES CARD — AtlasCourseCardFigmaV2, drawn at its real 265.
+   Every number pinned from the component: 24 padding, 12 corners, a 120
+   image at 6, the pill straddling the image's top-left corner by half its
+   height, a 5-tall Neutral 200 track at 2.5 with the status's strong fill
+   over it. The fill is the card's own mix of Secondary 100 and white.
+   ---------------------------------------------------------------------- */
+.mc-card{
+  width:265px; box-sizing:border-box; padding:24px; border-radius:12px;
+  background:#fffcf1; box-shadow:inset 0 0 0 1px var(--primary-100);
+  display:flex; flex-direction:column; gap:8px;
+}
+.mc-wrap{position:relative}
+.mc-img{display:block; height:120px; border-radius:6px; background:linear-gradient(155deg,#8ec3de 0%,#cfe0e4 45%,#e4d6b6 100%)}
+.mc-pill{
+  position:absolute; top:-10.5px; left:-10px; display:inline-flex; align-items:center; gap:5px;
+  height:21px; padding:0 9px; border-radius:14px; background:#fde9bf; color:var(--text-primary);
+  font-size:10px; line-height:13px; font-weight:600; white-space:nowrap; box-shadow:0 1px 2px rgb(0 0 0 / .12);
+}
+.mc-pill svg{width:10px; height:10px; flex:none}
+.mc-tblock{display:flex; flex-direction:column; gap:8px; padding:4px 0 8px; border-bottom:1px solid var(--primary-100)}
+.mc-ttl{margin:0; font-family:var(--serif); font-weight:700; font-size:18px; line-height:20px; color:var(--neutral-800)}
+.mc-facts{display:flex; gap:8px; font-size:11px; line-height:14px; color:var(--text-secondary)}
+.mc-facts span + span{border-left:1px solid var(--meta-rule); padding-left:8px}
+.mc-ends{font-size:11px; line-height:14px; color:var(--text-secondary)}
+.mc-ends b{color:var(--text-primary); font-weight:600}
+.mc-srow{display:flex; justify-content:space-between; align-items:baseline; font-size:11px; line-height:14px; color:var(--text-secondary); margin-top:6px}
+.mc-srow .pc{font-weight:700; color:var(--text-primary)}
+.mc-track{position:relative; height:5px; border-radius:2.5px; background:var(--neutral-200); overflow:hidden}
+.mc-fill{position:absolute; top:0; bottom:0; left:0; border-radius:2.5px}
+.mc-foot{display:flex; justify-content:space-between; align-items:baseline; margin-top:6px}
+.mc-cert{font-size:11px; line-height:14px; color:var(--page-button); font-weight:600}
+.mc-cert::before{content:"\25CE"; margin-right:5px}
+.mc-det{align-self:flex-end; font-size:11px; line-height:14px; color:var(--page-button); font-weight:600; margin-top:6px}
+/* A SPEC-HEAD IS THE PAGE'S CHROME, NOT A SPECIMEN (2026-12-03). It sits inside
+   .xc so it can label the drawing beneath it, and inherited the brand's pinned
+   Text Primary — a dark grey, which all but disappeared on the dark ground. The
+   page's own ink instead; the drawing below it keeps the brand's values. */
+.xc .spec-head .name{color:var(--ink)}
+.mc-row{display:flex; flex-wrap:wrap; gap:30px 26px; align-items:flex-start}
+.mc-row > .spec{flex:0 0 auto; width:315px; max-width:100%}
+.xc .plate:has(> .mc-card){width:max-content; max-width:100%}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header class="mast">
-  <p class="eyebrow">XCEL · Atlas Home · Colorado</p>
+  <p class="eyebrow">XCEL · Atlas Home &amp; My Courses · Colorado</p>
   <h1>The affidavit journey</h1>
-  <p class="lede">Colorado asks a learner to sign two affidavits: one before the course exam, one after it. This branch puts both on Home as six stages you can step through — including the one the product has never been able to draw, where the course reads finished but the certificate is not hers yet.</p>
+  <p class="lede">Colorado asks a learner to sign two affidavits: one before the course exam, one after it. This branch puts both on Home as six stages you can step through — including the one the product has never been able to draw, where the course reads finished but the certificate is not hers yet. The same six stages now reach <b>My Courses</b>, so the card for the course she is in says what Home says.</p>
 
   <div class="actions">
     <a class="btn primary" href="https://feat-atlas-affidavit-stages--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&amp;version=jill-atlas-main">Open the build&nbsp;→</a>
@@ -319,9 +363,9 @@ section{padding-top:72px; scroll-margin-top:52px}
 
   <p class="meta">
     <span><b>Branch</b> feat/atlas-affidavit-stages</span>
-    <span><b>Flags</b> all three on the demo bar — atlas-affidavit-journey · on &nbsp;·&nbsp; atlas-affidavit-stage · Not started (drawn as Progress) &nbsp;·&nbsp; atlas-survey-required · none</span>
-    <span><b>Built from</b> AtlasHomeAffidavitJourney.tsx</span>
-    <span><b>Updated</b> 2026-12-02</span>
+    <span><b>Flags</b> three on the demo bar — atlas-affidavit-journey · on &nbsp;·&nbsp; atlas-affidavit-stage · Not started (drawn as Progress) &nbsp;·&nbsp; atlas-survey-required · none &nbsp;—&nbsp; one on the design bar, My Courses — atlas-courses-card-affidavit · on</span>
+    <span><b>Built from</b> AtlasHomeAffidavitJourney.tsx · affidavitCourseCard.ts · AtlasCourseCardFigmaV2.tsx</span>
+    <span><b>Updated</b> 2026-12-03</span>
     <span><b>Jill</b></span>
   </p>
 </header>
@@ -339,8 +383,8 @@ section{padding-top:72px; scroll-margin-top:52px}
 <section id="changed">
   <div class="sechead">
     <p class="eyebrow">01 · The journey</p>
-    <h2>What changed on Home</h2>
-    <p class="note">Two parts of the course card move: the head row at the top, and the step list down the right. Everything else on Home — Quick Links, the header, the course tabs, the exam-date question, Course Overview — is untouched. Drawn at the sizes the build uses at 1440: the card is 800 wide, the step column 335.</p>
+    <h2>What changed, on two pages</h2>
+    <p class="note">Most of it is Home: two parts of the course card move, the head row at the top and the step list down the right. Everything else on Home — Quick Links, the header, the course tabs, the exam-date question, Course Overview — is untouched. The fourth part is a page away: the <b>My Courses</b> card for the course she is in, which until 2026-12-02 kept its own record whatever the stage said. Drawn at the sizes the build uses at 1440: the Home card is 800 wide, the step column 335, the My Courses card 265.</p>
   </div>
 
   <div class="canvas">
@@ -495,6 +539,138 @@ section{padding-top:72px; scroll-margin-top:52px}
       </div>
     </div>
   </div>
+
+  <div class="sub">
+    <h3>The card on My Courses</h3>
+    <p class="note">A page away from Home, and the third surface in the note that started this branch: the pass is saved, the grade is saved, and the certificate is withheld until the affidavit is signed — at Learner Home, My Courses and Certificates &amp; Transcript alike. Home and the certificates page were drawn first; the card was the one left saying something else.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>AtlasCourseCardFigmaV2 · 265 wide · the stage at Awaiting affidavit</span></div>
+    <div class="xc twoup">
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag was">was</span><span class="name">The card kept its own record</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.6 1.6"/></svg>Access Ends 5 days</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>In Progress</span><span class="pc">45%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:45%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">45% and <b>In Progress</b>, whatever the stage said — a fixture figure that never moved. Step the demo bar through all six stages and this card does not change once. Home reads 99% and Sign Affidavit; the card a click away reads 45% and In Progress, for the same course on the same screen-full.</p>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">now</span><span class="name">The card follows the stage</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8.6V13A1.5 1.5 0 0 1 12 14.5H3A1.5 1.5 0 0 1 1.5 13V4A1.5 1.5 0 0 1 3 2.5h4.4"/><path d="M11.1 1.9a1.45 1.45 0 0 1 2 2L7.6 9.4l-2.6.6.6-2.6z"/></svg>Awaiting Affidavit</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Awaiting Affidavit</span><span class="pc">99%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:99%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">The rung's percent on the bar, the rung's status in the row, and a seventh pill. <b>Awaiting Affidavit replaces Access Ends 5 days</b> rather than sitting beside it — the access clock is still ticking, but it is not what stands between her and the certificate. Only one card on the page changes.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The same card at the three stages that look different</span></div>
+    <div class="xc mc-row">
+      <div class="spec">
+        <div class="spec-head"><span class="tag">1</span><span class="name">Not started</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.6 1.6"/></svg>Access Ends 5 days</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Not Started</span><span class="pc">0%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:0%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">0%, an empty track, and the access pill back — nothing is owed, so nothing outranks the clock.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag open">5</span><span class="name">Awaiting affidavit</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8.6V13A1.5 1.5 0 0 1 12 14.5H3A1.5 1.5 0 0 1 1.5 13V4A1.5 1.5 0 0 1 3 2.5h4.4"/><path d="M11.1 1.9a1.45 1.45 0 0 1 2 2L7.6 9.4l-2.6.6.6-2.6z"/></svg>Awaiting Affidavit</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Awaiting Affidavit</span><span class="pc">99%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:99%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">99%, never 100. The ring on Home and the bar here stop at the same place, for the same reason.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag">6</span><span class="name">Complete</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#cce7d7"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M5.2 8.2l2 2 3.6-4.1"/></svg>Completed</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Completed - 05/11/2026</span><span class="pc">100%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:100%; background:var(--success-400)"></span></div>
+            <div class="mc-foot"><span class="mc-cert">Certificate</span><span class="mc-det" style="margin:0">Details&nbsp;→</span></div>
+          </div></div>
+        <p class="cap">100%, a green bar, the completion date in the status row, and a <b>Certificate</b> link at the foot beside Details — the only stage where the card grows a second link. The certificate exists now, so the page behind Quick Links yields it too.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px; max-width:72ch">Stages 2, 3 and 4 — In progress, At the exam door, In the exam — all draw as <b>In Progress</b> at 36%, 80% and 80%, with the access pill back. They are not drawn separately because the card has nothing to say about where the exam is; that is Home's half of the story.</p>
+    <p class="note" style="margin-top:10px; max-width:72ch">⚠ <b>The bar takes its colour from the pill, not from the progress.</b> This demo course is five days from expiry, so it is Due Soon on every stage that is not the affidavit or the finish — which is why its bar is amber at 36% while the card beside it is navy at 30%. Nothing on this branch changed that; it is worth knowing before you read the amber at 99% as the affidavit's own colour. The two happen to be the same Warning 400, which is deliberate in the pill catalog and a coincidence here.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>Which card · the one Home is on</span></div>
+    <div class="xc mc-row">
+      <div class="spec">
+        <div class="spec-head"><span class="name">The course she is in</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8.6V13A1.5 1.5 0 0 1 12 14.5H3A1.5 1.5 0 0 1 1.5 13V4A1.5 1.5 0 0 1 3 2.5h4.4"/><path d="M11.1 1.9a1.45 1.45 0 0 1 2 2L7.6 9.4l-2.6.6.6-2.6z"/></svg>Awaiting Affidavit</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Awaiting Affidavit</span><span class="pc">99%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:99%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="name">Every other card</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Health Insurance Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>03/01/2027, (293 days)</b></p>
+            <div class="mc-srow"><span>In Progress</span><span class="pc">30%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:30%; background:var(--primary-500)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">Untouched, at whatever its own record says. Seven cards on this page; six of them do not know the affidavit exists.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ====================================================================== -->
@@ -615,6 +791,51 @@ section{padding-top:72px; scroll-margin-top:52px}
       </div>
     </div>
 
+    <div class="change">
+      <p class="n">13</p>
+      <div>
+        <h3>My Courses tells the same story as Home</h3>
+        <p class="note">The card for the course she is in reads the same six stages Home does: the rung's percent on its bar, the rung's status in its row, and the certificate only once the affidavit is signed.</p>
+        <p class="prevents"><b>Prevents:</b> two answers for one course, a click apart. Home saying 99% · Sign Affidavit while My Courses says 45% · In Progress is not a stale figure a learner forgives — it is the page she goes to in order to find out where she stands, disagreeing with the page she just left. The whole point of stage 5 is that “passed but not finished” is visible; a card still reading In Progress hides it again.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">14</p>
+      <div>
+        <h3>Awaiting Affidavit is a seventh pill, not a re-labelled one</h3>
+        <p class="note">Added to the status catalog beside Due Soon, Expired, Failed, Not Started, In Progress and Completed. Warning 300 with a pen, because it is the same kind of fact Due Soon is — something owed before the course is done.</p>
+        <p class="prevents"><b>Prevents:</b> changing what In Progress means for the other six cards on the page in order to describe one of them. A status that means “partway through the lessons” on five cards and “passed, graded, waiting on a signature” on the sixth is a status that has stopped carrying information.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">15</p>
+      <div>
+        <h3>The affidavit outranks the access clock</h3>
+        <p class="note">At stage 5 the Awaiting Affidavit pill <b>replaces</b> Access Ends 5 days rather than sitting beside it — the affidavit is tested before the access window in the card's status order.</p>
+        <p class="prevents"><b>Prevents:</b> a card whose one badge names the deadline that is not the problem. Her access does end in five days, and that is worth knowing; but what stands between her and the certificate is a signature, and a pill is one line. The access date is still on the card, two rows down, and the sheet still carries the whole Access ends box with Purchase Extension.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">16</p>
+      <div>
+        <h3>Only the course she is in follows the stage</h3>
+        <p class="note">The card that moves is the one Home is on — the course param Home's Active Courses tabs write, and that a card writes when it opens Home. Absent, the first card. Every other card keeps its own record.</p>
+        <p class="prevents"><b>Prevents:</b> seven cards all claiming to be waiting on the same affidavit, which would make the page a demo of a flag rather than a drawing of a learner. It also means a reviewer can switch courses on Home and watch the badge move, which is the quickest way to see that the card is reading the stage rather than being told to look a certain way.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">17</p>
+      <div>
+        <h3>A mapping over the data, not a second card</h3>
+        <p class="note">One function turns a rung into the fields the card already draws. The card itself learned one new field and one new status; it did not learn about affidavits.</p>
+        <p class="prevents"><b>Prevents:</b> a fork of the My Courses card three weeks after the last one was decided. The card is drawn for the whole page and for the catalog behind it; a copy of it carrying a journey's rules is a second thing to keep in step with the PRD, and the PRD card is already the card.</p>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -623,7 +844,7 @@ section{padding-top:72px; scroll-margin-top:52px}
   <div class="sechead">
     <p class="eyebrow">03 · Interaction</p>
     <h2>Everything you can click</h2>
-    <p class="note">Including the ones that are drawn and do nothing — this demo deliberately refuses to leave Home, so most links are inert, and that is the demo rather than the design.</p>
+    <p class="note">Including the ones that are drawn and do nothing — this demo deliberately refuses to leave Home, so most links are inert, and that is the demo rather than the design. Home first, then the My Courses card, then the reviewer switches.</p>
   </div>
 
   <table class="clicks">
@@ -651,6 +872,23 @@ section{padding-top:72px; scroll-margin-top:52px}
   </table>
 
   <div class="sub">
+    <h3>On My Courses</h3>
+    <p class="note">The card's own buttons are off for every card on this page — decided 2026-11-25, the sheet carries them and the card opens Home. So the stage's action lives in the sheet, not under the bar.</p>
+  </div>
+  <table class="clicks">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>The card <span class="note">(anywhere but Details)</span></td><td>Opens Home on that course, with the demo bar's Progress and Expires set as if picked there. From the affidavit card that lands on stage 5.</td></tr>
+      <tr><td>Details&nbsp;→</td><td>Opens the course details sheet. Its head carries the same status row and bar as the card — Awaiting Affidavit, 99%, amber.</td></tr>
+      <tr><td>Sign Affidavit <span class="note">(in the sheet)</span></td><td><span class="dead">wired, wrong destination</span> It opens the <b>course player</b>, like Resume Course — the sheet's primary button goes to the course whatever its label says. On Home the same words open the affidavit. See section 06.</td></tr>
+      <tr><td>Course Overview <span class="note">(in the sheet)</span></td><td>Unchanged from every other card.</td></tr>
+      <tr><td>Purchase Extension <span class="note">(in the sheet)</span></td><td><span class="dead">drawn, not wired</span> Unchanged. The Access ends box stays on the sheet at stage 5 — the access window is still running even while the affidavit is what blocks.</td></tr>
+      <tr><td>The Outline <span class="note">(in the sheet)</span></td><td><span class="dead">drawn, does not follow the stage</span> It reads the shared ten-rung ladder off the percent, so at 99% it ticks the <b>Affidavit</b> row — the one row stage 5 says is still owed. Section 05.</td></tr>
+      <tr><td>Every other card on the page</td><td>Untouched at every stage, including their pills, bars and sheets.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub">
     <h3>For reviewers: the demo bar</h3>
     <p class="note">Three switches, all on the demo bar. Learners never see them.</p>
   </div>
@@ -662,8 +900,20 @@ section{padding-top:72px; scroll-margin-top:52px}
       <tr><td>Survey</td><td>Not required · Required</td><td>Whether this course asks for a completion survey, and so whether Step 1 carries a Survey row above Certificate Issued. It leaves the bar with the journey, having nothing to say about the Home on main.</td></tr>
     </tbody>
   </table>
+
   <p class="note" style="margin-top:14px; max-width:72ch">All three are on the <b>demo</b> bar and none on the design one, which is the two-bar rule rather than a filing decision: the demo controls say what the product is doing for a learner — which stage they are at, what their course demands, which Home they are being shown — and the design controls say what is still open inside one exploration. None of these three is a detail anyone is still choosing between.</p>
-  <p class="note" style="margin-top:14px; max-width:72ch">So the <b>design</b> bar on Home carries nothing at all, which is where the learner side was left in November. It also only ever shows what belongs to the page you are on: the card control on My Courses, the row and cell controls on Certificates &amp; Transcript, and the bar names the page it is scoped to beside the version.</p>
+
+  <div class="sub" style="margin-top:34px">
+    <h3>For reviewers: the design bar, on My Courses</h3>
+    <p class="note">One switch, and it is only on screen while you are on My Courses.</p>
+  </div>
+  <table class="clicks three">
+    <thead><tr><th>Switch</th><th>Positions</th><th>What you see</th></tr></thead>
+    <tbody>
+      <tr><td>My Courses card: affidavit stage</td><td>On · Off</td><td><b>On</b> — the card for the course Home is on follows the demo bar's stage. <b>Off</b> — it keeps its own record, 45% and In Progress, whatever the stage says. That is the card as it was before 2026-12-02, and it is the comparison this page's Was column draws. It does nothing at all with the Affidavit journey switched off.</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:14px; max-width:72ch">So the <b>design</b> bar on Home carries nothing at all, which is where the learner side was left in November — and the one switch this branch does put on the design bar is on My Courses, because whether the card should follow the stage is exactly the kind of thing still being weighed. The bar only ever shows what belongs to the page you are on: this card control on My Courses, the row and cell controls on Certificates &amp; Transcript, nothing on Home, and the bar names the page it is scoped to beside the version. If you are on Home looking for the card switch, that is why you cannot see it.</p>
 </section>
 
 <!-- ====================================================================== -->
@@ -671,7 +921,7 @@ section{padding-top:72px; scroll-margin-top:52px}
   <div class="sechead">
     <p class="eyebrow">04 · State coverage</p>
     <h2>All six stages</h2>
-    <p class="note">The whole of the overview's behaviour. Anything not named here does not move between stages.</p>
+    <p class="note">The whole of the overview's behaviour, then the same six on the My Courses card. Anything not named here does not move between stages.</p>
   </div>
 
   <div class="canvas">
@@ -753,6 +1003,22 @@ section{padding-top:72px; scroll-margin-top:52px}
     </table>
   </div>
 
+  <div class="canvas">
+    <div class="canvas-label"><span>The same six on the My Courses card</span></div>
+    <table class="clicks three" style="max-width:none">
+      <thead><tr><th>Stage</th><th>Pill · status row · bar</th><th>What else is true</th></tr></thead>
+      <tbody>
+        <tr><td>Not started</td><td>Access Ends 5 days · Not Started · 0%</td><td>An empty track. Nothing is owed, so nothing outranks the access clock.</td></tr>
+        <tr><td>In progress</td><td>Access Ends 5 days · In Progress · 36%</td><td>The percent is the rung's, not the fixture's 45.</td></tr>
+        <tr><td>At the exam door</td><td>Access Ends 5 days · In Progress · 80%</td><td>The card cannot say where the exam is; stages 3 and 4 are identical on it.</td></tr>
+        <tr><td>In the exam</td><td>Access Ends 5 days · In Progress · 80%</td><td>Identical to the stage before it.</td></tr>
+        <tr><td>Awaiting affidavit</td><td>Awaiting Affidavit · Awaiting Affidavit · 99%</td><td>The pill replaces the access one. No Certificate link. The sheet's primary reads Sign Affidavit.</td></tr>
+        <tr><td>Complete</td><td>Completed · Completed - 05/11/2026 · 100%</td><td>Green bar, and a Certificate link joins Details at the foot.</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:14px; max-width:72ch">The <b>pill</b> decides the bar's colour, which is why the first four rows are amber on this course and would be navy on one with more than five days left. The affidavit's own Warning 400 at stage 5 is the same value Due Soon uses — the catalog puts them on one colour deliberately, as two kinds of “owed”.</p>
+  </div>
+
   <div class="sub">
     <h3>Unchanged across all six</h3>
   </div>
@@ -804,6 +1070,22 @@ section{padding-top:72px; scroll-margin-top:52px}
       <h4>The cover page carries no exam figures</h4>
       No question count, time limit, passing score or attempts left. Nothing in the fixtures holds the course exam's, and inventing four numbers for a compliance review is how invented figures get quoted back as fact.
     </div>
+    <div class="rule">
+      <h4>The details sheet's Outline does not follow the stage</h4>
+      It reads the <b>shared</b> ten-rung ladder off the card's percent, so at 99% it ticks every row above the last — including <b>Affidavit</b>, the one row stage 5 exists to say is still owed. It also ticks Prep Review and the State Exam Simulators, which this journey holds at zero on every stage. Home's step list and the sheet's outline are two different pieces of code reading two different ladders. Do not copy the sheet's.
+    </div>
+    <div class="rule">
+      <h4>Sign Affidavit in the sheet opens the course</h4>
+      The sheet's primary button goes to the course player whatever its label says, so at stage 5 it reads <b>Sign Affidavit</b> and behaves like Resume Course. On Home the same two words open the affidavit. One of the two has to change.
+    </div>
+    <div class="rule">
+      <h4>The card's own buttons are off, by decision</h4>
+      Nothing is missing from the card's foot: every card on this page had its button block switched off on 2026-11-25, the sheet carries the actions and the card opens Home. So <code>Sign Affidavit</code> is set on the card's data and drawn only in the sheet. A build that turns the card's buttons back on gets it on the card too, with no further work.
+    </div>
+    <div class="rule">
+      <h4>Only one card knows</h4>
+      The other six read their own fixtures, and three of them are Completed, Expired and Failed regardless of the stage. That is correct — they are other courses — but it means the page cannot be used to check how a cohort looks mid-affidavit.
+    </div>
     <div class="rule wide">
       <h4>The button labels are proposals</h4>
       <b>Return to Exam</b> and <b>Sign Affidavit</b> name actions the product has never had a word for, and the cover page's copy is drafted rather than approved. Nothing inside either affidavit is drafted — those documents are rendered word for word.
@@ -815,7 +1097,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 <section id="open">
   <div class="sechead">
     <p class="eyebrow">06 · Still open</p>
-    <h2>Six questions, one answered</h2>
+    <h2>Ten questions, one answered</h2>
   </div>
 
   <div class="ledger qs">
@@ -851,7 +1133,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 
     <div class="lrow">
       <div class="d"><b>Should any of this be on the learner-side design bar?</b></div>
-      <div class="why">All three went to the demo bar instead — a stage, a course's requirements and which Home is on screen are things the product is doing, not things a designer is weighing. The learner-side design bar is empty again, as it was left in November.</div>
+      <div class="why">All three went to the demo bar instead — a stage, a course's requirements and which Home is on screen are things the product is doing, not things a designer is weighing. The design bar on <b>Home</b> is empty again, as it was left in November. The card switch added the day after is the exception that fits the rule: whether My Courses should follow the stage at all <i>is</i> something still being weighed, so it went to the design bar, on the page it belongs to.</div>
       <div class="owner">Jill</div>
       <div class="why">Decided 2026-12-02 — all three on the demo bar.</div>
     </div>
@@ -862,13 +1144,34 @@ section{padding-top:72px; scroll-margin-top:52px}
       <div class="owner">Jill</div>
       <div class="why">—</div>
     </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should the details sheet's Outline follow the affidavit stage?</b></div>
+      <div class="why">Today it reads the shared ladder off the percent and ticks the Affidavit row at 99% — the opposite of what the card beside it says. Either the sheet reads this journey's ladder, or the outline comes off the sheet while a stage is driving the card.</div>
+      <div class="owner">Jill</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>What should Sign Affidavit do from My Courses?</b></div>
+      <div class="why">It opens the course player today, because the sheet's primary always does. Open the affidavit, like Home's button of the same name — or open Home at stage 5 and let her sign it there, which is one more click but keeps one place where affidavits are signed.</div>
+      <div class="owner">Jill</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does the card follow the stage on main, or stay behind the switch?</b></div>
+      <div class="why">On by default here, on the design bar, so it can be turned off beside the card as it was. The switch is the comparison, not a hedge — it is the kind of thing that gets decided at the flag review rather than left on.</div>
+      <div class="owner">Jillienne</div>
+      <div class="why">—</div>
+    </div>
   </div>
 </section>
 
 <footer style="margin-top:72px; padding-top:20px; border-top:1px solid var(--rule)">
   <p class="meta" style="margin:0">
     <span>Branch notes · feat/atlas-affidavit-stages</span>
-    <span>Written 2026-12-02</span>
+    <span>Written 2026-12-02 · redrawn 2026-12-03 for the My Courses card</span>
     <span>The build is the real thing. This page is a drawing of it on that date.</span>
   </p>
 </footer>
