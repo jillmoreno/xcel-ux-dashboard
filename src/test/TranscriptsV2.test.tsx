@@ -455,6 +455,18 @@ describe('the certificate’s print view (/print/certificate/:id)', () => {
     for (const s of ['Certificate of Completion', 'Life & Health Pre-License Course', 'Florida', 'Valid until 10/4/2028']) expect(preview.textContent).toContain(s)
   })
 
+  /* 2026-12-03: the tab says it is a demo, across the paper — and only where there is paper to stamp. */
+  it('stamps the certificate “This is for demo purposes”, and stamps nothing when there is no certificate', () => {
+    renderPrint('t-xcel-pl-fl-lh')
+    const mark = screen.getByTestId('certificate-demo-watermark')
+    expect(mark.textContent).toBe('This is for demo purposes')
+    // It prints: a browser that drops the tint would hand back an unmarked certificate.
+    expect(mark.style.printColorAdjust || mark.style.getPropertyValue('-webkit-print-color-adjust')).toBe('exact')
+    cleanup()
+    renderPrint('t-xcel-pl-ga-lh')
+    expect(screen.queryByTestId('certificate-demo-watermark')).toBeNull()
+  })
+
   it('says so for a row with no certificate, and for an unknown id', () => {
     renderPrint('t-xcel-pl-ga-lh') // Address required: not released yet
     expect(screen.getByTestId('certificate-print-none').textContent).toContain('no certificate to show')

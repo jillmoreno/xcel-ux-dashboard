@@ -539,6 +539,12 @@ section{padding-top:72px; scroll-margin-top:52px}
     </div>
 
     <div class="lrow">
+      <div class="d">The certificate tab is <b>stamped &ldquo;This is for demo purposes&rdquo;</b>.</div>
+      <div class="why">What opens is a certificate drawn from the record, not the state&rsquo;s form &mdash; but it carries a name, a seal and a valid-until date, which is everything a screenshot needs to be taken for the real document. The stamp lies across it and prints with it, so a saved PDF cannot lose it. It comes off when a real certificate document exists.
+        <span class="heur">honesty of system state &middot; error prevention</span></div>
+    </div>
+
+    <div class="lrow">
       <div class="d"><b>A row opens a panel</b>, the panel carries every action, and there is <b>one primary button</b>.</div>
       <div class="why">Fewer targets on the row, and one clear next step in the panel. The box inside it holds the step that comes first — the address, the retake — as a secondary.
         <span class="heur">Hick's law · Fitts's law</span></div>
@@ -626,7 +632,7 @@ section{padding-top:72px; scroll-margin-top:52px}
       <tr><td>The phone card</td><td>Same as the row.</td></tr>
       <tr><td>The course name</td><td><b>Nothing.</b> It was a link to the course until 3 December; it is plain text now, and the panel carries that link.</td></tr>
       <tr><td>A column heading</td><td>Sorts the list. Click again to flip it. Status and Certificate don't sort.</td></tr>
-      <tr><td>View Certificate</td><td>Opens the certificate in a new tab. A green message confirms it. Only on Valid and Expired rows — the two with a document.</td></tr>
+      <tr><td>View Certificate</td><td>Opens the certificate in a new tab, stamped <span class="mono">This is for demo purposes</span> across it. A green message confirms it. Only on Valid and Expired rows &mdash; the two with a document.</td></tr>
       <tr><td>Download Transcript</td><td>Opens the whole list in a new tab, ready to print or save as a PDF. It carries the XCEL logo at the top and the moment it was made at the foot.</td></tr>
       <tr><td>Download Certificate <span class="note">(in the panel)</span></td><td>Same as View Certificate. Only there when a certificate exists.</td></tr>
       <tr><td>Open the course <span class="note">(in the panel)</span></td><td>Opens that course on Home. Since 3 December this is the only way to the course from this page. Not shown on an Expired row, where Retake the Course stands in for it.</td></tr>
@@ -969,7 +975,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 <section id="open">
   <div class="sechead">
     <p class="eyebrow">05 · Still open</p>
-    <h2>Four open, one settled</h2>
+    <h2>Nothing open &mdash; four settled</h2>
   </div>
 
   <div class="ledger qs">
@@ -977,30 +983,23 @@ section{padding-top:72px; scroll-margin-top:52px}
 
     <div class="lrow">
       <div class="d"><b>Should a course that is nearly finished show here as Action Required?</b></div>
-      <div class="why">The change asks for Action Required "including almost-done courses", and this is the one part not built. Every row on this page is a finished course — a course at 99&#37; waiting on its affidavit has no row to mark. Either the page starts listing courses before they are finished, which changes what a transcript is and what its hours, score and finish date would say, or "almost-done" describes how it feels to owe a step on a course you have finished. Built as the second.</div>
+      <div class="why">The change asks for Action Required "including almost-done courses". Every row on this page is a finished course &mdash; a course at 99&#37; waiting on its affidavit has no row to mark &mdash; so either the page starts listing courses before they are finished, which changes what a transcript is and what its hours, score and finish date would say, or "almost-done" describes owing a step on a course you have finished. Built as the second.</div>
       <div class="owner">Chi</div>
-      <div class="why">—</div>
+      <div class="why"><b>Settled 3 December.</b> No &mdash; a course still in progress belongs on My Courses, where its progress already shows. This page stays a list of completions.</div>
     </div>
 
     <div class="lrow">
       <div class="d"><b>What is the store address Retake the Course should open?</b></div>
-      <div class="why">It leaves for the store to buy the course again, as asked — but no store address exists anywhere in this project, so the link points at a placeholder and goes nowhere. The course it names is right, so one address is the whole of what is missing.</div>
+      <div class="why">It leaves for the store to buy the course again, as asked &mdash; but no store address exists anywhere in this project, so the link points at a placeholder and goes nowhere. The course it names is right, so one address is the whole of what is missing.</div>
       <div class="owner">Chi</div>
-      <div class="why">—</div>
-    </div>
-
-    <div class="lrow">
-      <div class="d"><b>Are 40 hours and 88&#37; right for Ohio's combined row?</b></div>
-      <div class="why">Ohio's two rows became one. The hours are the two lines added together and the score is the surviving row's; neither number was given, and every figure on these rows was invented in the first place.</div>
-      <div class="owner">Chi</div>
-      <div class="why">—</div>
+      <div class="why"><b>Settled 3 December.</b> Development fills it in: the correct Magento link per course. The prototype keeps the placeholder address and the right course key.</div>
     </div>
 
     <div class="lrow">
       <div class="d"><b>When the certificate is available, is it a PDF that opens in a new tab?</b></div>
       <div class="why">View Certificate and Download Certificate open a printable page in a new tab, which saves as a PDF from the browser. There are no real state certificate documents yet, so this stands in for one rather than inventing a form.</div>
       <div class="owner">Chi</div>
-      <div class="why">—</div>
+      <div class="why"><b>Settled 3 December.</b> This is UX&rsquo;s recommendation, and the page now carries a &ldquo;This is for demo purposes&rdquo; stamp so the stand-in cannot be mistaken for the document.</div>
     </div>
 
     <div class="lrow">

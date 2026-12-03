@@ -268,19 +268,25 @@ const feature: PrototypeFeature = {
         {
           question: 'Does "including almost-done courses" put an unfinished course on this page?',
           decision:
-            'Not built — the one part of the 2026-12-03 changes table this branch does not answer, and it needs Product. Every row on this page is a completion: `TranscriptRecord.completedDate` is required, and the comment on it says an incomplete course has no row. A course at 99% awaiting its affidavit — the state the Home card now draws (feat/atlas-affidavit-stages, 2026-12-02) — therefore has nothing here to mark Action Required. Two readings: the page gains a row before completion, which changes what a transcript IS and what its hours, score and completion date would say; or Action Required only ever means a completed course with a step outstanding, and "almost-done" describes how it feels rather than the course’s progress. Built for the second; the first is a bigger change than the table’s one line implies.',
-          status: 'Needs weigh-in',
+            'No — a course still in progress stays on My Courses, where its progress already shows (2026-12-03, Jillienne: "not recommended by UX, this can be found in the My Courses page, not here"). Action Required on this page therefore always means a completed course with a step outstanding, and "almost-done" in the changes table describes owing that step rather than the course’s progress — which is what this branch built. The alternative was the page gaining a row before completion — a course at 99% awaiting its affidavit, the state the Home card now draws (feat/atlas-affidavit-stages, 2026-12-02) — and that would change what a transcript is: `TranscriptRecord.completedDate` is required, and the hours, score and completion date a row carries have no value until the course is finished. Two pages would then both answer "what do I still owe?", and the one with the progress bar on it is the better answer.',
+          status: 'Decided',
         },
         {
           question: 'Where does Retake the Course go?',
           decision:
-            'To Magento, deep linked to the same course to buy again (2026-12-03, Chi’s changes table) — an external anchor in a new tab, not `/courses/:id`. ⚠ The base URL is a placeholder: `MAGENTO_STORE_URL` in `src/data/transcriptFixtures.ts` reads https://REPLACE-ME.magento.example.com and the path shape under it is a guess at Magento’s default catalog route. There is no Magento base URL anywhere in this repo and none came with the change. The deep link’s key is real — the row’s own `courseId` — so filling in the two constants is the whole job. For Product.',
-          status: 'Needs weigh-in',
+            'To Magento, deep linked to the same course to buy again (2026-12-03, Chi’s changes table) — an external anchor in a new tab, not `/courses/:id`. ⚠ The base URL is a placeholder: `MAGENTO_STORE_URL` in `src/data/transcriptFixtures.ts` reads https://REPLACE-ME.magento.example.com and the path shape under it is a guess at Magento’s default catalog route. There is no Magento base URL anywhere in this repo and none came with the change. The deep link’s key is real — the row’s own `courseId` — so filling in the two constants is the whole job. 2026-12-03, Jillienne: development links the correct Magento address per course, so the placeholder stands in the prototype and the real address is a build-time job rather than a design question.',
+          status: 'Decided',
         },
         {
           question: 'What do View Certificate and Download Certificate open?',
           decision:
             'The existing print route, `/print/certificate/{rowId}`, in a new tab (2026-12-03, Jillienne). The changes table asks for "the state’s PDF"; there are no per-state certificate PDFs in this repo, and the print page — the certificate rendered from the record, handing off to the browser’s Save as PDF — is the nearest real document without inventing one. Decided over adding placeholder PDFs under `public/`, which would have put invented state forms in front of a reviewer. Unchanged in behaviour from 2026-12-01; what changed is WHICH statuses offer it — Valid and Expired only, since an unregulated state no longer has a certificate of completion.',
+          status: 'Decided',
+        },
+        {
+          question: 'Does the certificate the new tab opens say it is not a real one?',
+          decision:
+            'Yes, across the paper: "This is for demo purposes", diagonal, in the primary ramp at 16% (2026-12-03, Jillienne). The page it opens is a rendering built from the record, not a state’s form, and it carries a learner’s name, a seal and a valid-until date — everything a screenshot needs to be taken for the document itself. The mark is on `CertificatePrintPage` and not inside `CertificatePreview`, so the component stays a clean rendering for anything that shows it later, and it is set to print rather than drop out of a saved PDF. It comes off with the first real certificate document.',
           status: 'Decided',
         },
         {
