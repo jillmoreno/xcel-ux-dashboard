@@ -6468,6 +6468,26 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* THE ATLAS BELL OPENS THE FEED (2026-12-03) — the panel built on
+       2026-09-10 has had one call site all along, `Header.tsx`, and the Atlas
+       header replaced that header wholesale on 2026-10-13. So the bell has
+       been a navigation (since 2026-11-18) or nothing at all (before it) on
+       every Atlas build, while the dropdown sat unreachable.
+
+       Built on `AtlasHeaderMenu` — the header's OWN dropdown, taught to be a
+       dialog — rather than by rendering `NotificationsMenu` here, which would
+       put a third open/close implementation in one header row. Off is the
+       navigation, unchanged; `NotificationsMenu` is untouched and still ships
+       on the classic header under `atlas-header-v2: off`. */
+    key: 'atlas-header-bell-dropdown',
+    group: 'Navigation',
+    label: 'The Atlas bell opens the feed',
+    description:
+      'The Atlas header\u2019s bell opens the notification panel \u2014 the rows, Mark all read and View all \u2014 instead of navigating to the Notifications page. Built on the Atlas header\u2019s own dropdown, so it takes that header\u2019s positioning, outside-click and Escape; the rows are the same `NotificationRow` the full page draws, so the two cannot drift. Off: the bell navigates, as it has since 2026-11-18. \u26a0 Marking a row read does NOT close the panel \u2014 only a row that goes somewhere does.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     // The Readiness section's demo axis. Variant-only, like
     // `dashboard-progress-state` — the Demo Controls bar exposes it as a
     // Readiness dropdown, so it is deliberately NOT in the flag panel's

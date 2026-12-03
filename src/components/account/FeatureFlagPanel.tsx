@@ -358,6 +358,9 @@ const REBRAND_FLAGS = [
   'dashboard-journey-complete',
   'header-notifications',
   'notification-state',
+  /* The Atlas bell as a dropdown (2026-12-03) — beside its two neighbours
+     because it is the same surface, read from the other header. */
+  'atlas-header-bell-dropdown',
   // How the Study Pace card offers a choice — the clickable week Strip, or
   // three named Options. Variant-only; see the catalog entry.
   'study-pace-chooser',

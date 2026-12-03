@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 
 /**
  * ATLAS HEADER — one dropdown (2026-10-13). The trigger is a header pill; the
@@ -22,6 +22,8 @@ export function AtlasHeaderMenu({
   selected = false,
   panelStyle,
   triggerClassName,
+  popup = 'menu',
+  panelLabel,
   children,
 }: {
   /** What the pill shows. */
@@ -36,8 +38,39 @@ export function AtlasHeaderMenu({
   /** Classes added to the trigger pill — the phone's three-bar menu takes the
    *  icon pill and the class that shows it only at the Mobile breakpoint. */
   triggerClassName?: string
-  children: ReactNode
+  /**
+   * WHAT KIND OF POPUP THIS IS (2026-12-03) — `menu` (default) is every
+   * dropdown this component shipped for: a list of destinations, where the
+   * arrow keys walk the items and Tab leaves. `dialog` is the notification
+   * feed, and it is a genuinely different control.
+   *
+   * ⚠ THE DIFFERENCE IS NOT COSMETIC. A feed is rows of links with their own
+   * buttons inside them — "Mark all read", a close control, "View all". Under
+   * `role="menu"` that markup is invalid (a menu's children must be
+   * menuitems), and the arrow-key model is wrong on top of it: ArrowDown
+   * through a menu moves between destinations, while in a feed the reader
+   * wants Tab to reach the controls INSIDE a row. So `dialog` keeps the
+   * outside-click close and Escape-closes-and-refocuses, and drops
+   * item navigation, focus-the-first-item, and close-on-Tab.
+   *
+   * This exists so the Atlas header has ONE dropdown rather than two: the
+   * classic header's `NotificationsMenu` is a second implementation of
+   * exactly this shell, and porting the bell by copying it again is what
+   * would leave a third to drift.
+   */
+  popup?: 'menu' | 'dialog'
+  /** The dialog's accessible name. Required in practice when `popup` is
+   *  `dialog` — an unlabelled dialog announces as nothing. */
+  panelLabel?: string
+  /**
+   * The panel's contents. As a FUNCTION it is handed the panel's own close,
+   * which is how a `dialog` shuts itself: a menu closes on any menuitem
+   * click, but a feed must stay open when a row is marked read and close when
+   * one is opened, and only the row knows which it did.
+   */
+  children: ReactNode | ((close: () => void) => ReactNode)
 }) {
+  const isDialog = popup === 'dialog'
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -52,14 +85,23 @@ export function AtlasHeaderMenu({
     if (!open) return
     if (focusFirst.current) {
       focusFirst.current = false
-      items()[0]?.focus()
+      // A dialog is not entered at "the first item" — it has no item list.
+      if (!isDialog) items()[0]?.focus()
     }
     const onDown = (e: MouseEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
+  }, [open, isDialog])
+
+  /* THE DIALOG'S OWN CLOSE, handed to a function `children`. Stable, and it
+     reads no ref: `close(false)` would do the same thing, but building that
+     closure during render makes `triggerRef` a render-time ref access. It
+     deliberately does NOT refocus the trigger — a row that closes this panel
+     has just navigated, and pulling focus back to the bell afterwards would
+     undo the move. */
+  const closePanel = useCallback(() => setOpen(false), [])
 
   const close = (refocus: boolean) => {
     setOpen(false)
@@ -67,6 +109,17 @@ export function AtlasHeaderMenu({
   }
 
   const onPanelKey = (e: KeyboardEvent) => {
+    /* A DIALOG TAKES ESCAPE AND NOTHING ELSE. Tab must move WITHIN the feed
+       (a row, then its action, then the next row), and the arrow keys belong
+       to the page behind it — a feed that swallowed ArrowDown would stop the
+       panel scrolling. */
+    if (isDialog) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        close(true)
+      }
+      return
+    }
     const list = items()
     const at = list.indexOf(document.activeElement as HTMLElement)
     const move = (i: number) => {
@@ -89,7 +142,7 @@ export function AtlasHeaderMenu({
         ref={triggerRef}
         type="button"
         className={`cre-atlas-hdr-pill${selected ? ' is-selected' : ''}${triggerClassName ? ` ${triggerClassName}` : ''}`}
-        aria-haspopup="menu"
+        aria-haspopup={popup}
         aria-expanded={open}
         aria-controls={id}
         aria-label={triggerLabel}
@@ -114,11 +167,14 @@ export function AtlasHeaderMenu({
       <div
         ref={panelRef}
         id={id}
-        role="menu"
+        role={popup}
+        aria-label={panelLabel}
         hidden={!open}
         onKeyDown={onPanelKey}
-        // A pick closes the menu.
+        // A pick closes the menu. A dialog closes itself — its rows decide,
+        // because "mark read" must NOT close while "open this" must.
         onClick={(e) => {
+          if (isDialog) return
           if ((e.target as HTMLElement).closest('[role="menuitem"]')) close(false)
         }}
         style={{
@@ -132,7 +188,7 @@ export function AtlasHeaderMenu({
           ...panelStyle,
         }}
       >
-        {children}
+        {typeof children === 'function' ? children(closePanel) : children}
       </div>
     </div>
   )
