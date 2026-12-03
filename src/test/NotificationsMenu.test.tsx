@@ -28,7 +28,31 @@ import {
 function seedState(state: NotificationState) {
   window.localStorage.setItem(
     'cgp.featureFlags',
-    JSON.stringify({ 'notification-state': { enabled: true, variant: state } }),
+    JSON.stringify({
+      'notification-state': { enabled: true, variant: state },
+      /* PINNED OFF (2026-12-03). This suite is about the BELL over the eight
+         `XCEL_NOTIFICATIONS`, and five of its assertions derive their expected
+         numbers from `notificationsFor('xcel', state)` — the flag-off list. The
+         certificate notifications default ON, so without this line the rendered
+         tree held eleven while the expectations counted eight, and the suite
+         failed for a reason that had nothing to do with the bell.
+         ⚠ PIN IT, DO NOT CHASE IT: passing `true` at each call site instead
+         would make this file re-assert a different branch's defaults every time
+         they move. `seedCertificates` below is where the three ARE tested. */
+      'transcript-notifications': { enabled: false },
+    }),
+  )
+}
+
+/** The same seed with the certificate notifications ON — `transcript-notifications`,
+ *  the branch's own default. Only the tests that are about those three use it. */
+function seedCertificates(state: NotificationState = 'unread') {
+  window.localStorage.setItem(
+    'cgp.featureFlags',
+    JSON.stringify({
+      'notification-state': { enabled: true, variant: state },
+      'transcript-notifications': { enabled: true },
+    }),
   )
 }
 
@@ -384,5 +408,59 @@ describe('notification preferences', () => {
     const dialog = await openPrefs()
     expect(within(dialog).queryByRole('combobox')).toBeNull()
     expect(within(dialog).queryByRole('radiogroup')).toBeNull()
+  })
+})
+
+/**
+ * THE CERTIFICATE NOTIFICATIONS, THROUGH THE UI (2026-12-03).
+ *
+ * `CertificateNotifications.test.ts` pins the DATA — that the copy's "22 days"
+ * and "12/20/2025" are the figures the transcript model derives. This is the
+ * other half: that the three actually reach the bell when the flag is on, and
+ * that the badge moves with them. The suite above stays pinned OFF, so these
+ * are the only tests here that know the flag exists.
+ */
+describe('the certificate notifications in the bell', () => {
+  it('reaches the feed and takes the badge from 3 to 5', async () => {
+    seedCertificates('unread')
+    renderMenu()
+    // Georgia and Ohio are unread; Indiana lapsed in December and is not.
+    expect(bell()).toHaveAccessibleName('Notifications — 5 unread')
+    await userEvent.click(bell())
+    expect(within(panel()).getByLabelText(/Georgia certificate is waiting/)).toBeInTheDocument()
+    expect(within(panel()).getByLabelText(/Ohio certificate expires in 22 days/)).toBeInTheDocument()
+    expect(within(panel()).getByLabelText(/Indiana certificate has expired/)).toBeInTheDocument()
+  })
+
+  it('off, the bell is exactly what main ships', async () => {
+    seedState('unread')
+    renderMenu()
+    expect(bell()).toHaveAccessibleName('Notifications — 3 unread')
+    await userEvent.click(bell())
+    expect(within(panel()).queryByLabelText(/Georgia certificate/)).toBeNull()
+  })
+
+  it('lands on the Certificates & Transcript page, not off-site', async () => {
+    seedCertificates('unread')
+    renderMenu()
+    await userEvent.click(bell())
+    const row = within(panel()).getByLabelText(/Georgia certificate is waiting/)
+    expect(row).toHaveAttribute('href', '/dashboard-rebrand?section=certificates')
+  })
+
+  it('survives muting every category a learner is allowed to mute', async () => {
+    // All three are `licence`, which is `requiredInApp` — the one category the
+    // product overrules the switch on, because a missed renewal is a
+    // real-world problem. Muting everything else must not take them away.
+    seedCertificates('unread')
+    renderWith(<NotificationsPanel />)
+    await userEvent.click(screen.getByRole('button', { name: /^Preferences$/ }))
+    const dialog = screen.getByRole('dialog', { name: /Notification preferences/i })
+    for (const c of NOTIFICATION_CATEGORIES) {
+      if (c.requiredInApp) continue
+      const region = within(dialog).getByRole('region', { name: c.label })
+      await userEvent.click(within(region).getByRole('switch', { name: /Show in the app/ }))
+    }
+    expect(screen.getAllByLabelText(/Ohio certificate expires/).length).toBeGreaterThan(0)
   })
 })

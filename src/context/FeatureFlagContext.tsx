@@ -6468,6 +6468,25 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* THE BELL LEARNS THE CERTIFICATE STATUSES (2026-12-03) — the feed had
+       nothing from the Certificates & Transcript page, whose four statuses
+       shipped the same day. Three notifications, one per status that can
+       change WITHOUT the learner looking; None Issued gets none, because an
+       unregulated state never had a certificate to lose.
+
+       ⚠ ADDITIVE, AND A SIBLING LIST: `CERTIFICATE_NOTIFICATIONS` in
+       `notificationsFixtures.ts` is separate from the eight main ships, which
+       are untouched. Off is exactly main's feed — this is the house rule for
+       changing something that already exists, applied to a fixture. */
+    key: 'transcript-notifications',
+    group: 'Widgets',
+    label: 'Certificate notifications in the bell',
+    description:
+      'Three notifications drawn from the Certificates \u0026 Transcript page\u2019s own statuses \u2014 Georgia\u2019s Action Required, Ohio\u2019s 22-day expiry cue, and Indiana\u2019s expired certificate \u2014 merged into the feed by age. Each names a row a reviewer can go and look at, and the dates and counts in the copy are the ones the table renders. \u26a0 THE BADGE READS 5, NOT 3: Georgia and Ohio are unread, so the `Notification state` control\u2019s \u201cUnread \u00b7 3\u201d describes the list with THIS flag off. Off removes all three and the badge is 3 again. None Issued deliberately gets no notification \u2014 nothing happened.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     // The Readiness section's demo axis. Variant-only, like
     // `dashboard-progress-state` — the Demo Controls bar exposes it as a
     // Readiness dropdown, so it is deliberately NOT in the flag panel's

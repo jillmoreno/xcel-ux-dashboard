@@ -287,6 +287,105 @@ const XCEL_NOTIFICATIONS: Notification[] = [
 ]
 
 /**
+ * THE CERTIFICATE NOTIFICATIONS (2026-12-03) — the three the Certificates &
+ * Transcript page's own statuses earn, behind `transcript-notifications`.
+ *
+ * **A SIBLING LIST, NOT AN EDIT.** `XCEL_NOTIFICATIONS` above is untouched and
+ * is exactly what main holds; with the flag off, `notificationsFor` returns it
+ * alone and the badge is 3, as the `notification-state` variant label says.
+ * The house rule for product work, applied to a fixture: the original is never
+ * changed out from under a reviewer, the flag chooses at the call site.
+ *
+ * ## Why these three, and not one per status
+ *
+ * Four statuses (`CertificateStatus`), but a notification is a record of
+ * something that happened TO YOU WHILE YOU WERE NOT LOOKING — so the axis is
+ * not the status, it is whether the status CHANGED WITHOUT HER. That rules one
+ * of the four out:
+ *
+ *   · `valid`           silent, except as its window closes — the 22-day cue.
+ *   · `action-required` SHE IS BEING ASKED FOR SOMETHING. The clearest case.
+ *   · `expired`         it lapsed on a date, with nobody watching.
+ *   · `none-issued`     NOT A NOTIFICATION, deliberately. An unregulated state
+ *                       never had a certificate to lose; telling her so is a
+ *                       fact about the page, not an event. Texas would get a
+ *                       row saying nothing happened.
+ *
+ * ## The rows are real, and so are the figures
+ *
+ * Each one names a row a reviewer can go and look at, and every date and count
+ * below is what `certificateStatusLabel` renders for that row at
+ * `FIXTURE_TODAY` — NOT prose written beside the model:
+ *
+ *   `t-xcel-pl-ga-lh`  Georgia   → Action Required (the home-address arm)
+ *   `t-xcel-pl-oh-lh`  Ohio      → Valid · Until 6/2/2026 · 22 days
+ *   `t-xcel-pl-in-lh`  Indiana   → Expired 12/20/2025
+ *
+ * ⚠ THEY WILL DRIFT IF THE RULES MOVE. `OhioExpiryCue` /
+ * `IndianaExpired` in `CertificateNotifications.test.ts` assert the number and
+ * the date in the copy against the functions, so a change to Ohio's 180 days
+ * or Indiana's six months fails there rather than shipping a bell that
+ * contradicts the table two clicks away.
+ *
+ * ## Tone follows the PAGE, not the dictionary
+ *
+ * `TranscriptsPanelV2` colours Action Required amber and gives Expired NO
+ * alarm colour at all — a lapsed certificate is a fact, the owed step is the
+ * thing that wants her. So: `warning` for Georgia, and `info` for Indiana
+ * rather than the `error` its words suggest. Ohio is `warning` even though the
+ * page draws it green, because the notification exists ONLY because of the
+ * countdown; the green is the status, the cue is the reason.
+ *
+ * ## Both live ones are unread, and that moves the badge
+ *
+ * Georgia and Ohio are things she owes or is losing TODAY; Indiana lapsed in
+ * December and renders as its date ("Dec 20") through `formatAge`'s oldest
+ * branch, which nothing in the eight exercises — the list's longest age was
+ * 120h. With the flag on the badge reads 5, not 3; the flag's description says
+ * so, and `notification-state`'s "Unread · 3" is left alone because it stays
+ * true of what main ships.
+ */
+const CERTIFICATE_NOTIFICATIONS: Notification[] = [
+  {
+    id: 'certificate-action-required',
+    category: 'licence',
+    tone: 'warning',
+    title: 'Your Georgia certificate is waiting on your home address',
+    body: 'Georgia asks for a home address before it issues a certificate. Your Life & Health hours are complete and recorded — the certificate is the only thing held.',
+    hoursAgo: 9,
+    read: false,
+    href: '/dashboard-rebrand?section=certificates',
+    actionLabel: 'Complete the missing step',
+  },
+  {
+    id: 'certificate-expiring',
+    category: 'licence',
+    tone: 'warning',
+    title: 'Your Ohio certificate expires in 22 days',
+    body: 'Ohio certificates run 180 days from the day you finish. Yours is valid until 6/2/2026 — after that the course has to be taken again.',
+    hoursAgo: 30,
+    read: false,
+    href: '/dashboard-rebrand?section=certificates',
+  },
+  {
+    /* NO `actionLabel`, and that is the in-app rule biting rather than an
+       omission: the row's own answer to an expired certificate is Retake the
+       Course, which goes to MAGENTO (`magentoRetakeUrl`) — off-site. A
+       notification claims to be about your account, so its `href` is
+       same-origin and a test pins that. The row lands on the page; the
+       storefront link is one click further, where it belongs. */
+    id: 'certificate-expired',
+    category: 'licence',
+    tone: 'info',
+    title: 'Your Indiana certificate has expired',
+    body: 'Indiana certificates run six months from completion. Yours expired 12/20/2025. Your hours are still on your transcript — it is the certificate that lapsed.',
+    hoursAgo: 3408,
+    read: true,
+    href: '/dashboard-rebrand?section=certificates',
+  },
+]
+
+/**
  * Demo states for the `notification-state` flag. The bell's whole visual
  * argument is the unread badge, so the states are about UNREAD COUNT rather
  * than about content — swapping the eight items per state would be authoring
@@ -316,11 +415,20 @@ export const NOTIFICATION_PICKER: { value: NotificationState; label: string }[] 
 export function notificationsFor(
   brand: Brand,
   state: NotificationState = 'unread',
+  withCertificates = false,
 ): Notification[] {
   void brand
   if (state === 'empty') return []
-  if (state === 'all-read') return XCEL_NOTIFICATIONS.map((n) => ({ ...n, read: true }))
-  return XCEL_NOTIFICATIONS
+  /* MERGED BY AGE, NOT APPENDED (2026-12-03). The list renders in array order
+     — the fixture's note above says so — so tacking the three on the end would
+     put a 9-hour-old notification under a 5-day-old one and make the feed read
+     as unsorted. `hoursAgo` is the sort key the authored order already follows,
+     and it is stable: no two of the eleven share an age. */
+  const items = withCertificates
+    ? [...XCEL_NOTIFICATIONS, ...CERTIFICATE_NOTIFICATIONS].sort((a, b) => a.hoursAgo - b.hoursAgo)
+    : XCEL_NOTIFICATIONS
+  if (state === 'all-read') return items.map((n) => ({ ...n, read: true }))
+  return items
 }
 
 export function unreadCount(items: Notification[]): number {
