@@ -9,7 +9,13 @@ import { PlatformShell } from '@/components/layout/PlatformShell'
 import { CertificatePrintPage } from '@/pages/CertificatePrintPage'
 import { PrelicensingTranscriptPrintPage } from '@/pages/PrelicensingTranscriptPrintPage'
 import { ARCHIVED_ITEMS } from '@/data/archivedItems'
-import { certificateStatus, prelicensingTranscriptsFor, transcriptsFor } from '@/data/transcriptFixtures'
+import {
+  certificateStatus,
+  certificateValidUntilFor,
+  magentoRetakeUrl,
+  prelicensingTranscriptsFor,
+  transcriptsFor,
+} from '@/data/transcriptFixtures'
 import { FIXTURE_TODAY } from '@/data/myCoursesFixtures'
 
 /**
@@ -97,38 +103,63 @@ describe('the page, reached both ways', () => {
   })
 })
 
-describe('the program opens the course (PRD §3a field 1)', () => {
-  it('links every row to Home with its course active — the library’s two pre-licensing courses stand in (2026-12-01)', () => {
+/* 2026-12-03, Chi's changes table: "Course name … Not a link on the row". The PRD's field-1 behaviour did not go — it
+   moved into the sheet, where "Open the course" has carried it since 2026-11-30. */
+describe('the program is not a link on the row (2026-12-03)', () => {
+  it('draws the program as text on every row and card, and reaches the course from the sheet instead', () => {
     renderSection()
-    const links = screen.getAllByTestId('transcript-program-link')
-    expect(links.length).toBe(prelicensingTranscriptsFor('xcel').length)
-    for (const a of links) {
-      const href = a.getAttribute('href')!
-      expect(href).toMatch(/atlasCourse=mc-xcel-(lh|pc)-prelicense/)
-      expect(href).not.toContain('section=')
-    }
+    expect(screen.queryAllByTestId('transcript-program-link')).toEqual([])
+    // The program cell itself carries no link; View Certificate elsewhere in the row still does.
+    expect(rowFor('Life & Health Pre-License Course', 'Florida').querySelector('th')!.querySelector('a')).toBeNull()
+    cleanup()
+    renderSection('section=certificates&ff=home-breakpoint:mobile')
+    expect(screen.queryAllByTestId('transcript-program-link')).toEqual([])
+    cleanup()
+    renderSection()
+    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Florida'))
+    const href = within(screen.getByRole('dialog')).getByTestId('certificate-sheet-course').getAttribute('href')!
+    expect(href).toMatch(/atlasCourse=mc-xcel-(lh|pc)-prelicense/)
+    expect(href).not.toContain('section=')
     for (const r of prelicensingTranscriptsFor('xcel')) expect(r.courseId).toBeTruthy()
   })
 })
 
-describe('the five certificate statuses (PRD §3b)', () => {
-  it('covers every status at least once in the demo rows', () => {
+describe('the four certificate statuses (2026-12-03, Chi’s changes table)', () => {
+  it('covers every status at least once in the demo rows, and keeps the two that were removed out', () => {
     const statuses = new Set(prelicensingTranscriptsFor('xcel').map((r) => certificateStatus(r)))
-    expect([...statuses].sort()).toEqual(['address-required', 'expired', 'none-issued', 'not-required', 'ready'])
+    expect([...statuses].sort()).toEqual(['action-required', 'expired', 'none-issued', 'valid'])
   })
 
-  it('is the Ohio pair — one course, two licence lines, two rows, two completion dates (PRD §3a field 3)', () => {
+  /* The changes table's demo data, state by state: "Georgia: Action Required · Texas: None Issued · Ohio Life &
+     Health: Valid · New York: Valid, No Expiration · Indiana: Expired · Florida: Valid". */
+  it('puts each state on the status the changes table asks for', () => {
+    const by = (id: string) => prelicensingTranscriptsFor('xcel').find((r) => r.id === id)!
+    expect(certificateStatus(by('t-xcel-pl-ga-lh'))).toBe('action-required')
+    expect(certificateStatus(by('t-xcel-pl-tx-pc'))).toBe('none-issued') // unregulated
+    expect(certificateStatus(by('t-xcel-pl-oh-lh'))).toBe('valid')
+    expect(certificateStatus(by('t-xcel-pl-ny-lah'))).toBe('valid')
+    expect(certificateValidUntilFor(by('t-xcel-pl-ny-lah'))).toBeNull() // No Expiration
+    expect(certificateStatus(by('t-xcel-pl-in-lh'))).toBe('expired')
+    for (const id of ['t-xcel-pl-fl-pc', 't-xcel-pl-fl-lh']) expect(certificateStatus(by(id))).toBe('valid')
+  })
+
+  /* 2026-12-03: "ONE row: one program, one combined certificate … Don't split into Life and Health rows". It was two
+     rows, one per licence line, with two completion dates. */
+  it('is one Ohio row — one program, the combined Life & Health line, the two lines’ hours', () => {
     const ohio = prelicensingTranscriptsFor('xcel').filter((r) => r.state === 'Ohio')
-    expect(ohio.map((r) => r.licenseLine).sort()).toEqual(['Health', 'Life'])
-    expect(new Set(ohio.map((r) => r.completedDate)).size).toBe(2)
+    expect(ohio.length).toBe(1)
+    expect(ohio[0].id).toBe('t-xcel-pl-oh-lh')
+    expect(ohio[0].licenseLine).toBe('Life & Health')
+    expect(ohio[0].hours).toBe(40)
+    expect(prelicensingTranscriptsFor('xcel').map((r) => r.id)).not.toContain('t-xcel-pl-oh-health')
   })
 
   it('derives from the fixture day, not the wall clock', () => {
-    const ohLife = prelicensingTranscriptsFor('xcel').find((r) => r.id === 't-xcel-pl-oh-life')!
-    expect(certificateStatus(ohLife, FIXTURE_TODAY)).toBe('ready')
+    const ohio = prelicensingTranscriptsFor('xcel').find((r) => r.id === 't-xcel-pl-oh-lh')!
+    expect(certificateStatus(ohio, FIXTURE_TODAY)).toBe('valid')
     // Pushed past 6/2/2026 it expires; the default argument is FIXTURE_TODAY.
-    expect(certificateStatus(ohLife, new Date(2026, 5, 3))).toBe('expired')
-    expect(certificateStatus(ohLife)).toBe(certificateStatus(ohLife, FIXTURE_TODAY))
+    expect(certificateStatus(ohio, new Date(2026, 5, 3))).toBe('expired')
+    expect(certificateStatus(ohio)).toBe(certificateStatus(ohio, FIXTURE_TODAY))
   })
 })
 
@@ -154,8 +185,8 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
       expect(r.getAttribute('aria-haspopup')).toBe('dialog')
       expect(r.lastElementChild!.querySelector('svg')).toBeTruthy() // the chevron
     }
-    // The program is a link on this row too (2026-11-30: "like the view certificate") — every row, since 2026-12-01.
-    expect(screen.getAllByTestId('transcript-program-link').length).toBe(rows.length)
+    // The program stopped being a link on 2026-12-03; the row is the only target now.
+    expect(screen.queryAllByTestId('transcript-program-link')).toEqual([])
     expect(screen.getByText('Open details')).toBeTruthy()
   })
 
@@ -168,7 +199,7 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(link.className).toContain('cre-transcript-link')
     fireEvent.click(link)
     expect(screen.getByRole('status').textContent).toContain('Transcript opened in a new tab')
-    expect(screen.getByText('Showing 8 Results')).toBeTruthy()
+    expect(screen.getByText('Showing 7 Results')).toBeTruthy() // 8 until the Ohio rows merged (2026-12-03)
   })
 
   it('draws My Courses’ empty-state card on the design bar’s toggle, with Go to My Courses in the shell', () => {
@@ -191,9 +222,9 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect([...document.querySelectorAll('thead th')].map((th) => th.textContent?.trim())).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate Status', 'Certificate', 'Open details'])
     const statusOf = (r: HTMLTableRowElement) => r.querySelectorAll('td')[5]
     const certOf = (r: HTMLTableRowElement) => r.querySelectorAll('td')[6]
-    // Ready: "Ready" over the date (the countdown inside the window), and the link beside it.
+    // Valid: "Valid" over the date (the countdown inside the window), and the link beside it.
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
-    expect(statusOf(fl).textContent).toBe('ReadyUntil 10/4/2028')
+    expect(statusOf(fl).textContent).toBe('ValidUntil 10/4/2028')
     expect(statusOf(fl).querySelector('svg')).toBeTruthy()
     // Green (2026-12-01): the word and its glyph in the success ink; the date stays in the row's.
     expect((statusOf(fl).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-success-600)')
@@ -201,53 +232,45 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(view.textContent).toBe('View Certificate')
     expect(view.getAttribute('href')).toBe('/print/certificate/t-xcel-pl-fl-lh')
     expect(view.getAttribute('target')).toBe('_blank')
-    const ohLife = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Life' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
-    expect(statusOf(ohLife).textContent).toBe('ReadyUntil 6/2/2026 · 22 days')
-    // No expiry: "Ready" over "No Expiration"; an unregulated state reads the same (2026-12-01, "Not required should not
-    // be a status - change to Valid"), in the same green, with the same link.
+    const ohio = rowFor('Life & Health Pre-License Course', 'Ohio')
+    expect(statusOf(ohio).textContent).toBe('ValidUntil 6/2/2026 · 22 days')
+    // No expiry: "Valid" over "No Expiration".
     const ny = rowFor('Life, Accident & Health Pre-License Course', 'New York')
-    expect(statusOf(ny).textContent).toBe('ReadyNo Expiration')
+    expect(statusOf(ny).textContent).toBe('ValidNo Expiration')
+    /* AN UNREGULATED STATE IS NONE ISSUED (2026-12-03) — it read "Ready · No Expiration" with a link to a certificate
+       of completion until the changes table removed that status. Texas now has no certificate at all. */
     const tx = rowFor('Property & Casualty Pre-License Course', 'Texas')
-    expect(statusOf(tx).textContent).toBe('ReadyNo Expiration')
+    expect(tx.getAttribute('data-certificate-status')).toBe('none-issued')
+    expect(statusOf(tx).textContent).toBe('None Issued')
     expect(statusOf(tx).textContent).not.toContain('Not required')
-    expect((statusOf(tx).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-success-600)')
-    expect(within(certOf(tx)).getByTestId('transcript-view-certificate').getAttribute('href')).toBe('/print/certificate/t-xcel-pl-tx-pc')
-    // Expired: the word over its date, the glyph, and still the link (hers to keep).
-    const oh = bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!
-    expect(statusOf(oh).textContent).toBe('Expired4/18/2026')
-    expect(statusOf(oh).querySelector('svg')).toBeTruthy()
-    expect(within(certOf(oh)).getByTestId('transcript-view-certificate')).toBeTruthy()
-    // Owed: the status says so, the Certificate column is empty.
+    expect(certOf(tx).textContent).toBe('')
+    expect(within(tx).queryByTestId('transcript-view-certificate')).toBeNull()
+    // Expired: the word over its date, the glyph, and still the link (hers to keep). Indiana carries it since 2026-12-03.
+    const ind = rowFor('Life & Health Pre-License Course', 'Indiana')
+    expect(statusOf(ind).textContent).toBe('Expired12/20/2025')
+    expect(statusOf(ind).querySelector('svg')).toBeTruthy()
+    expect(within(certOf(ind)).getByTestId('transcript-view-certificate')).toBeTruthy()
+    /* Owed: the status says so with NO SUB LINE (2026-12-03 — it read "Add home address" under the word), and the
+       Certificate column is empty. */
     const ga = rowFor('Life & Health Pre-License Course', 'Georgia')
-    expect(statusOf(ga).textContent).toBe('Action RequiredAdd home address')
-    // Amber (2026-12-01): the word and its glyph in the warning box's ink; the small text stays in the row's.
+    expect(statusOf(ga).textContent).toBe('Action Required')
+    // Amber (2026-12-01): the word and its glyph in the warning box's ink.
     expect((statusOf(ga).querySelector('span > span') as HTMLElement).style.color).toBe('var(--color-warning-700)')
     expect(certOf(ga).textContent).toBe('')
     expect(within(ga).queryByTestId('transcript-add-address')).toBeNull()
-    // The Florida P&C row read Voided until 2026-12-02; with Voided gone it is Ready for Florida's four years.
+    // The Florida P&C row read Voided until 2026-12-02; with Voided gone it is Valid for Florida's four years.
     const flpc = rowFor('Property & Casualty Pre-License Course', 'Florida')
-    expect(statusOf(flpc).textContent).toBe('ReadyUntil 2/10/2030')
+    expect(statusOf(flpc).textContent).toBe('ValidUntil 2/10/2030')
     expect(within(certOf(flpc)).getByTestId('transcript-view-certificate')).toBeTruthy()
-    // None Issued: a dash for the status, the word with its glyph in the Certificate column, no link.
-    const none = rowFor('Life & Health Pre-License Course', 'Indiana')
-    expect(none.getAttribute('data-certificate-status')).toBe('none-issued')
-    expect(statusOf(none).textContent).toBe('—')
-    expect(certOf(none).textContent).toBe('None Issued')
-    expect(certOf(none).querySelector('svg')).toBeTruthy()
-    expect(within(none).queryByTestId('transcript-view-certificate')).toBeNull()
     expect(within(fl).queryByRole('button', { name: /Download certificate/ })).toBeNull()
-    // The sheet's facts split the same way: a Status row, and a Certificate row only where none was issued.
-    fireEvent.click(ohLife)
+    // The sheet's facts carry the status; the separate Certificate fact went with the None Issued column (2026-12-03).
+    fireEvent.click(ohio)
     const facts = within(screen.getByRole('dialog')).getByTestId('certificate-sheet-facts').textContent
-    expect(facts).toContain('Certificate StatusReady · Valid until 6/2/2026 · 22 days')
+    expect(facts).toContain('Certificate StatusValid · Until 6/2/2026 · 22 days')
     expect(facts).not.toContain('CertificateNone Issued')
-    cleanup()
-    renderSection()
-    fireEvent.click(rowFor('Life & Health Pre-License Course', 'Indiana'))
-    expect(within(screen.getByRole('dialog')).getByTestId('certificate-sheet-facts').textContent).toContain('CertificateNone Issued')
   })
 
-  it('opens the certificate’s print view from the link without opening the sheet, and the program link likewise', () => {
+  it('opens the certificate’s print view from the link without opening the sheet', () => {
     renderSection()
     const fl = rowFor('Life & Health Pre-License Course', 'Florida')
     fireEvent.click(within(fl).getByTestId('transcript-view-certificate'))
@@ -256,8 +279,6 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     const toast = screen.getByRole('status')
     expect(toast.textContent).toContain('Certificate opened in a new tab')
     expect(toast.textContent).toContain('opens as a PDF in a new tab')
-    fireEvent.click(within(fl).getByTestId('transcript-program-link'))
-    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('opens the sheet on click, with the facts, the status in a sentence, and the status’s actions', () => {
@@ -267,9 +288,9 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
     expect(within(dialog).getByRole('heading', { name: 'Life & Health Pre-License Course' })).toBeTruthy()
     expect(within(dialog).getByText('Life & Health · Florida · Completed 10/4/2024')).toBeTruthy()
     const facts = within(dialog).getByTestId('certificate-sheet-facts').textContent
-    for (const s of ['License line', 'Florida', 'Hours40', 'Final score92%', 'Certificate StatusReady · Valid until 10/4/2028']) expect(facts).toContain(s)
+    for (const s of ['License line', 'Florida', 'Hours40', 'Final score92%', 'Certificate StatusValid · Until 10/4/2028']) expect(facts).toContain(s)
     expect(within(dialog).getByTestId('certificate-sheet-status').textContent).toContain('valid 4 years from completion')
-    // Ready: Download Certificate as the one button, and the course as a text link — moved into the sheet (2026-11-30:
+    // Valid: Download Certificate as the one button, and the course as a text link — moved into the sheet (2026-11-30:
     // "Move into the sheet"; "should only show a primary button").
     expect(within(dialog).getByRole('button', { name: 'Download Certificate' })).toBeTruthy()
     expect(within(dialog).getByTestId('certificate-sheet-course').getAttribute('href')).toContain('atlasCourse=mc-xcel-lh-prelicense')
@@ -290,30 +311,31 @@ describe('the row opens a sheet (2026-11-30) — the My Purchases pattern', () =
       const dialog = screen.getByRole('dialog')
       return within(dialog).getAllByRole('button').map((b) => b.textContent?.trim()).filter((t) => t !== 'Close')
     }
-    // Address required: no footer — the action is in the box (2026-11-30: "a similar message like the Purchase Extension").
-    expect(buttonsFor('Life & Health Pre-License Course', 'Georgia')).toEqual(['Add Home Address'])
+    /* Action Required: no footer — the action is in the box (2026-11-30: "a similar message like the Purchase
+       Extension"), and the button is "Complete Missing Step" since 2026-12-03, where it named the address alone. */
+    expect(buttonsFor('Life & Health Pre-License Course', 'Georgia')).toEqual(['Complete Missing Step'])
     expect(screen.getByRole('dialog').querySelector('footer')).toBeNull()
-    expect(within(screen.getByTestId('certificate-action-box')).getByTestId('certificate-action').textContent).toBe('Add Home Address')
-    expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual(['Download Certificate']) // the completion certificate
-    expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual(['Download Certificate']) // Ready since Voided went (2026-12-02)
-    expect(buttonsFor('Life & Health Pre-License Course', 'Indiana')).toEqual([]) // none issued
-    expect(screen.getByTestId('certificate-sheet-status').textContent).toBe('No certificate was issued for this completion.')
-    // Expired — the Ohio HEALTH row (the Life row is Ready): still downloadable, and the retake in a neutral box, whose
-    // Retake the Course is the row's course link (every row links since 2026-12-01); no second course link under the status.
-    cleanup()
-    renderSection()
-    fireEvent.click(bodyRows().find((r) => r.querySelectorAll('td')[0].textContent === 'Health' && r.querySelectorAll('td')[1].textContent === 'Ohio')!)
-    expect(within(screen.getByRole('dialog')).getAllByRole('button').map((b) => b.textContent?.trim()).filter((t) => t !== 'Close')).toEqual(['Download Certificate'])
+    expect(within(screen.getByTestId('certificate-action-box')).getByTestId('certificate-action').textContent).toBe('Complete Missing Step')
+    expect(buttonsFor('Property & Casualty Pre-License Course', 'Texas')).toEqual([]) // None Issued since 2026-12-03
+    expect(screen.getByTestId('certificate-sheet-status').textContent).toContain('Texas doesn’t issue a certificate')
+    expect(buttonsFor('Property & Casualty Pre-License Course', 'Florida')).toEqual(['Download Certificate']) // Valid since Voided went (2026-12-02)
+    /* Expired: Download Certificate in the footer, and Retake the Course as an ANCHOR in the box — it leaves the app
+       for the storefront since 2026-12-03, so it is not among the dialog's buttons. */
+    expect(buttonsFor('Life & Health Pre-License Course', 'Indiana')).toEqual(['Download Certificate'])
+    const retakeLink = within(screen.getByTestId('certificate-action-box')).getByTestId('certificate-action')
+    expect(retakeLink.textContent).toBe('Retake the Course')
+    expect(retakeLink.getAttribute('href')).toBe(magentoRetakeUrl(prelicensingTranscriptsFor('xcel').find((r) => r.id === 't-xcel-pl-in-lh')!))
+    expect(retakeLink.getAttribute('href')).toContain('mc-xcel-lh-prelicense')
+    expect(retakeLink.getAttribute('target')).toBe('_blank')
+    /* The same Indiana sheet, read as a box: neutral tone, the expiry named, and no second course link under the
+       status — Retake the Course IS the way out of this one. (The Ohio Health row carried this case until 2026-12-03.) */
     const box = screen.getByTestId('certificate-action-box')
     expect(box.getAttribute('data-tier')).toBe('expired')
-    expect(box.textContent).toContain('Certificate expired 4/18/2026')
+    expect(box.textContent).toContain('Certificate expired 12/20/2025')
     expect(box.textContent).toContain('Retake the course to sit the exam')
-    const retake = within(box).getByTestId('certificate-action')
-    expect(retake.textContent).toBe('Retake the Course')
-    expect(retake.getAttribute('href')).toContain('atlasCourse=mc-xcel-lh-prelicense')
     // Secondary, not primary (2026-12-01): outlined in the box's tone, so Download Certificate is the sheet's one primary.
-    expect(retake.className).not.toContain('cre-atlas-card-primary')
-    expect(retake.style.background).toBe('transparent')
+    expect(retakeLink.className).not.toContain('cre-atlas-card-primary')
+    expect(retakeLink.style.background).toBe('transparent')
     expect(screen.queryByTestId('certificate-sheet-course')).toBeNull()
   })
 
@@ -336,15 +358,20 @@ describe('the phone (2026-12-01) — a card list in the table’s order', () => 
     const list = screen.getByTestId('transcripts-phone-list')
     const cards = [...list.querySelectorAll('li')]
     expect(cards.length).toBe(prelicensingTranscriptsFor('xcel').length)
-    expect(screen.getByText('Showing 8 Results')).toBeTruthy()
+    expect(screen.getByText('Showing 7 Results')).toBeTruthy()
     expect(screen.getByTestId('transcript-download-link')).toBeTruthy()
-    const oh = cards.find((c) => c.textContent?.includes('Life · Ohio'))!
-    expect(oh.getAttribute('data-certificate-status')).toBe('ready')
+    const oh = cards.find((c) => c.textContent?.includes('Life & Health · Ohio'))!
+    expect(oh.getAttribute('data-certificate-status')).toBe('valid')
     // The program first, then the record on two lines, then the status, with the link last (2026-12-01, the afternoon).
-    expect(oh.textContent).toBe('Life & Health Pre-License CourseLife · Ohio · 20 hrsCompleted 12/4/2025 · 88%Ready· Until 6/2/2026 · 22 daysView Certificate')
-    expect(within(oh).getByTestId('transcript-program-link').textContent).toBe('Life & Health Pre-License Course')
+    expect(oh.textContent).toBe('Life & Health Pre-License CourseLife & Health · Ohio · 40 hrsCompleted 12/4/2025 · 88%Valid· Until 6/2/2026 · 22 daysView Certificate')
+    expect(within(oh).queryByTestId('transcript-program-link')).toBeNull() // not a link since 2026-12-03
+    // None Issued is the status word on the card too, and carries no link (2026-12-03).
     const none = cards.find((c) => c.getAttribute('data-certificate-status') === 'none-issued')!
-    expect(none.textContent?.endsWith('—None Issued')).toBe(true)
+    expect(none.textContent?.endsWith('None Issued')).toBe(true)
+    expect(within(none).queryByTestId('transcript-view-certificate')).toBeNull()
+    // No sub line under Action Required here either.
+    const ga = cards.find((c) => c.getAttribute('data-certificate-status') === 'action-required')!
+    expect(ga.textContent?.endsWith('Action Required')).toBe(true)
     expect(oh.getAttribute('aria-haspopup')).toBe('dialog')
     fireEvent.click(within(oh).getByTestId('transcript-view-certificate'))
     expect(screen.queryByRole('dialog')).toBeNull() // the link stops its tap
@@ -368,15 +395,41 @@ describe('the pre-licensing transcript’s print view (/print/transcript/prelice
       </MemoryRouter>,
     )
     expect(screen.getByRole('heading', { name: 'Pre-Licensing Transcript' })).toBeTruthy()
-    expect(screen.getByTestId('prelicensing-transcript-meta').textContent).toContain('Programs8')
+    expect(screen.getByTestId('prelicensing-transcript-meta').textContent).toContain('Programs7') // 8 until the Ohio rows merged
     const table = screen.getByTestId('prelicensing-transcript-table')
     expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Program', 'License Line', 'State', 'Hours', 'Completed', 'Final Score', 'Certificate Status', 'Certificate'])
     expect(table.querySelectorAll('tbody tr').length).toBe(prelicensingTranscriptsFor('xcel').length)
     const text = table.textContent ?? ''
-    for (const s of ['Ready · Valid until 10/4/2028', 'Expired 4/18/2026', 'Action Required', 'None Issued', 'Ready · No Expiration', 'Issued']) expect(text).toContain(s)
+    for (const s of ['Valid · Until 10/4/2028', 'Expired 12/20/2025', 'Action Required', 'None Issued', 'Valid · No Expiration', 'Issued']) expect(text).toContain(s)
     expect(text).not.toContain('Not required')
+    expect(text).not.toContain('Ready')
     // Newest first, as the page sorts by default.
     expect(table.querySelector('tbody tr td:nth-of-type(4)')?.textContent).toBe('3/2/2026')
+  })
+
+  /* 2026-12-03, Chi's changes table: "XCEL logo at the very top" and "Line at the very bottom: 'This transcript was
+     generated on [date] at [time] PT'". */
+  it('carries the brand mark above the heading and the generation line at the foot', () => {
+    render(
+      <MemoryRouter initialEntries={['/print/transcript/prelicensing']}>
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <Routes>
+              <Route path="/print/transcript/prelicensing" element={<PrelicensingTranscriptPrintPage />} />
+            </Routes>
+          </FeatureFlagProvider>
+        </AccountProvider>
+      </MemoryRouter>,
+    )
+    const heading = screen.getByRole('heading', { name: 'Pre-Licensing Transcript' })
+    const mark = heading.previousElementSibling as HTMLElement
+    expect(mark).toBeTruthy()
+    expect(mark.querySelector('img, svg, span')).toBeTruthy() // the lockup, or the wordmark fallback
+    // The stamp is real wall-clock time read in PT, so pin the shape rather than a value.
+    const line = screen.getByTestId('prelicensing-transcript-generated')
+    expect(line.textContent).toMatch(/^This transcript was generated on \d{1,2}\/\d{1,2}\/\d{4} at \d{1,2}:\d{2} (am|pm) PT$/)
+    // …and it is the last thing on the document.
+    expect(line.nextElementSibling).toBeNull()
   })
 })
 
@@ -412,21 +465,23 @@ describe('the certificate’s print view (/print/certificate/:id)', () => {
 })
 
 describe('the action box (2026-11-30) — the course sheet’s deadline box, for a certificate', () => {
-  it('boxes Address required in amber with the address action inside, and says what the state needs', () => {
+  it('boxes Action Required in amber with the changes table’s sentence and Complete Missing Step inside', () => {
     renderSection()
     fireEvent.click(rowFor('Life & Health Pre-License Course', 'Georgia'))
     const dialog = screen.getByRole('dialog')
     const box = within(dialog).getByTestId('certificate-action-box')
     expect(box.getAttribute('data-tier')).toBe('soon')
-    expect(box.textContent).toContain('Home address required')
-    expect(box.textContent).toContain('Georgia releases your certificate once a home address is on file.')
-    expect(within(box).getByRole('button', { name: 'Add Home Address' })).toBeTruthy()
+    // 2026-12-03: the title is the status's own word, and the sentence names no step — the button opens whichever she needs.
+    expect(box.textContent).toContain('Action Required')
+    expect(box.textContent).not.toContain('Home address required')
+    expect(box.textContent).toContain('Georgia needs one more step from you before we can release your certificate.')
+    expect(within(box).getByRole('button', { name: 'Complete Missing Step' })).toBeTruthy()
     // No sentence under the facts when the box says it, and no footer.
     expect(within(dialog).queryByTestId('certificate-sheet-status')).toBeNull()
     expect(dialog.querySelector('footer')).toBeNull()
   })
 
-  it('draws no box on Ready, an unregulated state or None Issued', () => {
+  it('draws no box on Valid or None Issued', () => {
     for (const [title, state] of [
       ['Life & Health Pre-License Course', 'Florida'],
       ['Property & Casualty Pre-License Course', 'Texas'],

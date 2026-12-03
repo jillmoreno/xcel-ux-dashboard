@@ -27,6 +27,7 @@ import { PrototypeBar } from '@/components/layout/PrototypeBar'
 export function PrintDocumentShell({
   filename,
   heading,
+  brandMark,
   closeTo,
   children,
 }: {
@@ -34,6 +35,13 @@ export function PrintDocumentShell({
   filename: string
   /** The document's own `<h1>`, printed at the top of the page. */
   heading: string
+  /**
+   * OPTIONAL BRAND MARK ABOVE THE HEADING (2026-12-03, Chi's changes table: "XCEL logo at the very top", for the
+   * transcript PDF). ⚠ OPT-IN ON PURPOSE. Every print view in the product shares this shell, and only the transcript
+   * was asked for a logo; a mark rendered unconditionally would put one on the Study Calendar and the certificate
+   * without a decision behind it. Pass it where it was asked for and nowhere else.
+   */
+  brandMark?: ReactNode
   /**
    * WHERE CLOSE LANDS WHEN THE TAB WILL NOT CLOSE ITSELF.
    *
@@ -87,6 +95,7 @@ export function PrintDocumentShell({
           viewer body, as a PDF page renders inside PDF.js. */}
       <div style={viewerBodyStyle}>
         <div style={documentPageStyle}>
+          {brandMark ? <div style={brandMarkStyle}>{brandMark}</div> : null}
           <h1 style={headingStyle}>{heading}</h1>
           {children}
         </div>
@@ -114,6 +123,9 @@ function ToolbarAction({ icon, label, onClick }: { icon: ReactNode; label: strin
     </button>
   )
 }
+
+/* The mark sits above the heading with the heading's own gap under it, left-aligned with the document's text. */
+const brandMarkStyle: CSSProperties = { display: 'flex', alignItems: 'center', marginBottom: 16 }
 
 /* ─── PDF-viewer chrome colours (intentionally hardcoded — these are Chrome
        PDF.js's, not this product's; see the note at the top) ────────────── */

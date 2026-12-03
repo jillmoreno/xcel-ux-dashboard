@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties } from 'react'
+import { Logo } from '@/components/brand/Logo'
 import { PrintDocumentShell } from '@/components/layout/PrintDocumentShell'
 import { useAccount } from '@/context/AccountContext'
 import { profileFor } from '@/data/accountProfileFixtures'
@@ -30,6 +31,10 @@ export function PrelicensingTranscriptPrintPage() {
     <PrintDocumentShell
       filename={`Transcript — ${learner.personal.name}.pdf`}
       heading="Pre-Licensing Transcript"
+      /* THE LOGO AT THE VERY TOP (2026-12-03, Chi's changes table). The brand's own lockup through `Logo`, which reads
+         the active brand from `AccountContext` — not an image path written in here, so a second brand's transcript
+         carries its own mark with no change to this page. */
+      brandMark={<Logo height={28} />}
       closeTo="/dashboard-rebrand?section=certificates"
     >
       <div style={metaStyle} data-testid="prelicensing-transcript-meta">
@@ -87,15 +92,38 @@ export function PrelicensingTranscriptPrintPage() {
           </tfoot>
         </table>
       )}
+
+      {/* THE GENERATION STAMP (2026-12-03, Chi's changes table: "Line at the very bottom: 'This transcript was generated
+          on [date] at [time] PT'"). ⚠ REAL WALL-CLOCK TIME, deliberately — the one thing on this page that is not the
+          fixture day. `FIXTURE_TODAY` governs what the rows SAY (so the Demo bar's day control cannot move the statuses
+          out from under them); when the sheet was printed is a fact about the printing, and a frozen stamp would be a
+          lie on a document a learner keeps. PT is the PRD's zone and is named in the line, so it is read in PT rather
+          than wherever the browser happens to sit. */}
+      <p style={generatedStyle} data-testid="prelicensing-transcript-generated">
+        {generatedLine()}
+      </p>
     </PrintDocumentShell>
   )
 }
 
+/**
+ * "This transcript was generated on 12/3/2026 at 2:15 pm PT".
+ *
+ * The meridiem is lower-cased off `Intl`'s "PM": this is small print at the foot of a document, and "PM PT" sets two
+ * shouted abbreviations against each other where only the zone needs the emphasis.
+ */
+function generatedLine(now: Date = new Date()): string {
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: PACIFIC, month: 'numeric', day: 'numeric', year: 'numeric' }).format(now)
+  const time = new Intl.DateTimeFormat('en-US', { timeZone: PACIFIC, hour: 'numeric', minute: '2-digit' }).format(now)
+  return `This transcript was generated on ${day} at ${time.replace(/\s*(AM|PM)$/, (_, m) => ` ${m.toLowerCase()}`)} PT`
+}
+const PACIFIC = 'America/Los_Angeles'
+
 /* The Certificate column in print (2026-12-01): a word for the link the screen draws — "Issued" where a document exists,
-   "None Issued" where none was, nothing where it is owed or voided. */
+   "None Issued" where none was, nothing where it is still owed. */
 function certificateWord(row: Parameters<typeof certificateStatus>[0]): string {
   const status = certificateStatus(row)
-  if (status === 'ready' || status === 'expired' || status === 'not-required') return 'Issued'
+  if (status === 'valid' || status === 'expired') return 'Issued'
   if (status === 'none-issued') return 'None Issued'
   return ''
 }
@@ -143,6 +171,13 @@ const bodyCellStyle: CSSProperties = {
   verticalAlign: 'top',
 }
 const numericStyle: CSSProperties = { textAlign: 'right', fontVariantNumeric: 'tabular-nums' }
+const generatedStyle: CSSProperties = {
+  margin: '24px 0 0',
+  fontFamily: 'var(--font-body)',
+  fontSize: 10,
+  lineHeight: '16px',
+  color: 'var(--color-text-secondary)',
+}
 const footCellStyle: CSSProperties = {
   padding: '10px 12px 0 0',
   color: 'var(--color-text-primary)',

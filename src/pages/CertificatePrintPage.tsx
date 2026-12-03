@@ -22,8 +22,10 @@ export function CertificatePrintPage() {
   const learner = useMemo(() => profileFor(brand, membership === 'member').personal.name, [brand, membership])
   const row = useMemo(() => prelicensingTranscriptsFor(brand).find((r) => r.id === id) ?? null, [brand, id])
   const status = row ? certificateStatus(row) : null
-  // Ready, Expired — and an unregulated state's certificate of completion, which never lapses (2026-11-30).
-  const printable = row && (status === 'ready' || status === 'expired' || status === 'not-required')
+  /* Valid and Expired — the two statuses with a document. ⚠ THE UNREGULATED STATE NO LONGER PRINTS ONE (2026-12-03):
+     it was `not-required` and was handed a certificate of completion; the changes table folded it into None Issued,
+     which has no certificate, so Texas now falls to the "nothing to show" line below. */
+  const printable = row && (status === 'valid' || status === 'expired')
   return (
     <PrintDocumentShell
       filename={row ? `Certificate — ${row.title}.pdf` : 'Certificate.pdf'}
