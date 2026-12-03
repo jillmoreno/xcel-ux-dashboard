@@ -7,7 +7,7 @@ import { AffidavitModalV2, LinkedDocument } from '@/components/e2e/AffidavitModa
 import { resolveAffidavit, withoutMiddle } from '@/components/e2e/affidavitModalV2Util'
 import { MemoryRouter } from 'react-router-dom'
 import { FEATURE_FLAGS, FeatureFlagProvider, designControlsFor, useFeatureFlags } from '@/context/FeatureFlagContext'
-import { ENTRIES, FORMS, NAMED_FORMS, SIGNED_FORMS, COMPLETION_DATE_NOTE, PROCTOR_FORMS, SSN_REASON, STATE_SPECIFIC_FORMS, STATES, type AffField, type AffidavitMoment } from '@/data/affidavitForms'
+import { ENTRIES, FIELD_ROWS, FORMS, NAMED_FORMS, SIGNED_FORMS, COMPLETION_DATE_NOTE, PROCTOR_FORMS, SSN_REASON, STATE_SPECIFIC_FORMS, STATES, bareId, type AffField, type AffidavitMoment } from '@/data/affidavitForms'
 
 /**
  * AFFIDAVIT V2 — 2026-11-03, Afsana. The first change V2 makes: the modal
@@ -254,21 +254,55 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     expect(actor()).toBe('Page 1 of 2 · You — to be completed and signed by you')
   })
 
-  /* 2026-11-11, Afsana: the sentence says to click the link, and names the
-     document an attestation or an affidavit by its title. */
-  it('links out: tells the student to click the link to review the document, by what it is', () => {
-    const FORM = ' and complete the form below:'
-    // Colorado's attestation and Florida's notice have nothing to fill in, so the sentence ends there.
-    // The documents that are neither affidavit nor attestation are called what they are.
-    for (const [moment, state, end] of [
-      ['pre', 'IL', 'affidavit' + FORM], ['exam', 'CO', 'attestation.'], ['exam', 'GEN', 'attestation' + FORM],
-      ['pre', 'FL', 'notice.'], ['pre', 'KY', 'enrollment agreement' + FORM], ['pre', 'CA', 'terms and conditions' + FORM],
-      ['pre', 'GEN', 'terms and conditions' + FORM], ['pre', 'OH', 'registration form' + FORM], ['post', 'NY', 'affidavit' + FORM],
+  /* 2026-12-02, the width study: Wisconsin collapsed 407px between page 1
+     and page 2, moving the buttons out from under the cursor at the moment
+     the learner had just pressed one. Colorado and Connecticut moved 177px.
+     The scrolling region holds at the tallest page seen, so it never shrinks
+     going forward and never jumps coming Back. jsdom reports every height as
+     0, so what is pinned here is the mechanism: a floor that only grows. */
+  it('holds a two-page form at the height of its taller page', async () => {
+    render(<AffidavitModalV2 onClose={() => {}} moment="post" state="WI" />)
+    const region = () => document.querySelector('.aff2-terms') as HTMLElement
+    const floor = () => Number((region().style.minHeight || '0').replace('px', ''))
+    // The measurement is real: jsdom gives 0, so no floor is written at all.
+    expect(region().style.minHeight).toBe('')
+    fireEvent.click(document.querySelector('.aff2-head') as HTMLElement) // the quick-fill
+    await ready()
+    Object.defineProperty(region(), 'scrollHeight', { value: 900, configurable: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(floor()).toBe(900)
+    // Page 2 is shorter — the floor does not follow it down.
+    Object.defineProperty(region(), 'scrollHeight', { value: 493, configurable: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(floor()).toBe(900)
+  })
+
+  /* 2026-11-11, Afsana: the sentence said to click the link and named the
+     document an attestation or an affidavit by its title.
+     ⚠ 2026-12-02, the width study: it named the document three times in
+     about forty pixels — in the sentence, on the link and on the checkbox
+     under it — and never said why the learner had been stopped. It now
+     states the obligation and the moment it bites: three strings, one per
+     moment, in place of the previous eight.
+     ⚠ THE STATE'S NAME, OUR WORDS. "[State] requires you to…" is question 5
+     to Chi; until it is answered the generic set says "You need to…", which
+     is also what anything with no state name falls back to. */
+  it('says why the learner was stopped, and when it bites — not what to click', () => {
+    for (const [moment, state, line] of [
+      ['pre', 'IL', 'Illinois requires you to read and sign this before you start the course.'],
+      ['pre', 'KY', 'Kentucky requires you to read and sign this before you start the course.'],
+      ['pre', 'OH', 'Ohio requires you to read and sign this before you start the course.'],
+      ['exam', 'CO', 'Colorado requires you to read and sign this before you take the exam.'],
+      ['exam', 'PA', 'Pennsylvania requires you to read and sign this before you take the exam.'],
+      ['post', 'NY', 'New York requires you to read and sign this before your certificate is issued.'],
+      // XCEL's own forms claim nothing on a state's behalf.
+      ['pre', 'GEN', 'You need to read and sign this before you start the course.'],
+      ['exam', 'GEN', 'You need to read and sign this before you take the exam.'],
     ] as const) {
       const { unmount } = render(<AffidavitModalV2 onClose={() => {}} moment={moment} state={state} />)
-      expect(screen.getByText(/^Before you begin/).textContent, `${moment} ${state}`).toBe(
-        `Before you begin, you must click the link below to review the ${end}`,
-      )
+      expect(screen.getByText(/read and sign this before/).textContent, `${moment} ${state}`).toBe(line)
+      // The document is named once now, on the link — not three times.
+      expect(screen.queryByText(/^Before you begin/), `${moment} ${state}`).toBeNull()
       unmount()
     }
   })
@@ -370,7 +404,7 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     expect(screen.queryByText('Course Completion Roster upload form')).toBeNull()
     expect(screen.queryByText(/Education providers are required to collect/)).toBeNull()
     expect(screen.getByText(SSN_REASON)).toBeTruthy()
-    expect(screen.getByLabelText(/Last four of SSN/)).toBeTruthy()
+    expect(screen.getByLabelText(/Last 4 of SSN/)).toBeTruthy() // one spelling since 2026-12-02
     // Since 2026-11-09: no red box round the name, and no "Student Legal Name" heading.
     expect(screen.queryByText('Student Legal Name (first and last name)')).toBeNull()
     expect(screen.getByLabelText(/^First Name/).closest('.aff2-flag')).toBeNull()
@@ -504,19 +538,24 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
      Signature), in the place of the document's own name and signature.
      The product's "I confirm that the above information is accurate" is kept
      on purpose and left out of these lists. */
-  const SIGNER = ['First Name', 'Middle Name', 'Last Name', 'Signature']
+  const SIGNER = ['First Name', 'Middle Name (Optional)', 'Last Name', 'Signature']
   /* And the proctor's name, signature and address the same way (2026-11-09). */
-  const ADDRESS = ['Address Line 1', 'Address Line 2 (Optional)', 'City', 'State', 'Zip']
-  const MAILING = ADDRESS // MN's, all optional — the labels are the same
+  const ADDRESS = ['Address Line 1', 'Address Line 2 (Optional)', 'City', 'State', 'ZIP']
+  /* ⚠ MINNESOTA'S MAILING BLOCK IS THE EXCEPTION TO "OPTIONAL FIELDS SAY SO"
+     (2026-12-02, the width study). Its heading already reads "Mailing
+     Address (if different than above)", so marking each field would say it
+     five more times — and Address Line 2 drops the "(Optional)" it carried,
+     which implied its four siblings were required when none of them is. */
+  const MAILING = ADDRESS.map((l) => (l === 'Address Line 2 (Optional)' ? 'Address Line 2' : l))
   const STATE_DOCUMENT_FIELDS: Record<string, string[]> = {
     NY_POST: [...SIGNER, 'Today’s Date'],
     CO_POST: ['Course Name', 'Date of Pre-licensing Final Exam', ...SIGNER, 'Date', 'Relationship to Examinee', ...ADDRESS, ...SIGNER],
     CT_POST: ['Course Name', 'Date of Prelicensing Final Exam', ...SIGNER, 'Date', 'Relationship to Examinee', ...ADDRESS, ...SIGNER],
     MN_POST: [
-      'Name of Exam', 'Exam Completion Date', 'Time of Exam Completion', 'Company where exam was completed', ...ADDRESS,
-      'First Name', 'Middle Name', 'Last Name', 'License #', 'Date of Birth',
+      'Name of Exam', 'Exam Completion Date', 'Time of Exam Completion', 'Company where exam was completed (Optional)', ...ADDRESS,
+      'First Name', 'Middle Name (Optional)', 'Last Name', 'License # (Optional)', 'Date of Birth',
       ...ADDRESS, ...MAILING, 'Phone Number', 'Email Address', 'Signature', 'Today’s Date',
-      'First Name', 'Middle Name', 'Last Name', 'Relationship to Examinee', 'Signature', 'Today’s Date',
+      'First Name', 'Middle Name (Optional)', 'Last Name', 'Relationship to Examinee', 'Signature', 'Today’s Date',
       'Employer', 'Job Title', ...ADDRESS, 'Phone Number', 'Email Address',
     ],
     WI_POST: [...SIGNER, 'Today’s Date', ...ADDRESS, 'Phone Number', ...SIGNER, 'Relationship to Examinee', 'Today’s Date'],
@@ -635,8 +674,9 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Pre-License Course Exam Proctor Affidavit')
     // 2026-11-11, Afsana: each address under a heading, like the exam's — the student's after License # and Date of Birth, the proctor's before its Address Line 1.
     const blocks = FORMS.MN_POST!.pages.map((p) => (p.fields ?? []).map((x) => x.block?.h4 ?? x.row?.map((r) => r.id).join('+') ?? x.id))
-    expect(blocks[0].slice(blocks[0].indexOf('license+dob'), blocks[0].indexOf('license+dob') + 3)).toEqual(['license+dob', 'Business Address', 'addr1'])
-    expect(blocks[1].slice(blocks[1].indexOf('p_employer+p_jobtitle'), blocks[1].indexOf('p_employer+p_jobtitle') + 3)).toEqual(['p_employer+p_jobtitle', 'Business Address', 'p_addr1'])
+    // The address lines pair onto one row since 2026-12-02 — nothing reordered.
+    expect(blocks[0].slice(blocks[0].indexOf('license+dob'), blocks[0].indexOf('license+dob') + 4)).toEqual(['license+dob', 'Business Address', 'addr1+addr2', 'city+state+zip'])
+    expect(blocks[1].slice(blocks[1].indexOf('p_employer+p_jobtitle'), blocks[1].indexOf('p_employer+p_jobtitle') + 4)).toEqual(['p_employer+p_jobtitle', 'Business Address', 'p_addr1+p_addr2', 'p_city+p_state+p_zip'])
   })
 
   it('Minnesota: exam date and time pre-filled and locked; the student’s address pre-filled', () => {
@@ -1125,5 +1165,92 @@ describe('the Design bar’s affidavit controls', () => {
     expect(states()).toContain('FL') // no form after the exam, but it is the one picked
     expect(states()).not.toContain('KY')
     expect(states()).toContain('NY')
+  })
+})
+
+/* ── THE FORM-DEFINITION PASS (2026-12-02, the Affidavit Width Study) ──────
+   Everything the study decided that lives in the data rather than the
+   markup. `AffidavitWidthStudy` on the Hub's Design board is the page; each
+   case names the decision it reads back. */
+describe('the width study’s form-definition pass', () => {
+  const every = (l: AffField[] = []): AffField[] =>
+    l.flatMap((x) => (x.flagGroup ? every(x.flagGroup) : x.depGroup ? every(x.items) : x.row ? every(x.row) : [x]))
+  const allFields = Object.values(FORMS).flatMap((f) => every(f.fields.concat(...f.pages.map((p) => p.fields ?? []))))
+  const allRows = Object.values(FORMS).flatMap((f) =>
+    f.fields.concat(...f.pages.map((p) => p.fields ?? [])).filter((x) => x.row),
+  )
+
+  /* ⚠ NOTHING IS REORDERED — ONLY PAIRED. A run folds only where the fields
+     are already adjacent and already in this order, so a form that puts them
+     somewhere else keeps what its document does. */
+  it('pairs the three rows, wherever the fields sit and whoever they belong to', () => {
+    for (const want of FIELD_ROWS) {
+      const found = allRows.filter((r) => r.row!.map((x) => bareId(x.id)).join(',') === want.join(','))
+      expect(found.length, want.join('+')).toBeGreaterThan(0)
+    }
+    // No form left a run of them stacked — the pass reaches every definition,
+    // including the ones built by `pick()` and `stdAddr()`.
+    for (const [key, f] of Object.entries(FORMS)) {
+      const lists = [f.fields, ...f.pages.map((p) => p.fields ?? [])]
+      for (const list of lists) {
+        const ids = list.map((x) => (x.row ? null : bareId(x.id)))
+        for (const want of FIELD_ROWS) {
+          const at = ids.findIndex((_, i) => want.every((id, k) => ids[i + k] === id))
+          expect(at, `${key}: ${want.join('+')} still stacked`).toBe(-1)
+        }
+      }
+    }
+    // The proctor's and the mailing block's lay out the same way as the learner's.
+    expect(allRows.some((r) => r.row!.map((x) => x.id).join(',') === 'p_addr1,p_addr2')).toBe(true)
+    expect(allRows.some((r) => r.row!.map((x) => x.id).join(',') === 'mail_city,mail_state,mail_zip')).toBe(true)
+  })
+
+  /* One spelling: five labels read "ZIP" against fifteen "Zip", and one
+     "Last four of SSN" against two "Last 4 of SSN". */
+  it('spells ZIP and Last 4 of SSN one way', () => {
+    const labels = allFields.map((x) => x.label ?? '')
+    expect(labels.filter((l) => /zip/i.test(l)).every((l) => l === 'ZIP')).toBe(true)
+    // Oregon asks for the whole number, which is a different question — the
+    // one spelling is for the three that ask for the last four of it.
+    expect([...new Set(labels.filter((l) => /SSN/.test(l)))].sort()).toEqual(['Full SSN', 'Last 4 of SSN'])
+    expect(labels.filter((l) => l === 'ZIP').length).toBeGreaterThan(10)
+  })
+
+  /* Required is the majority, so the exceptions carry the marker. */
+  it('marks the optional fields optional — except where the heading already says it', () => {
+    for (const x of allFields) {
+      if (x.type === 'checkbox' || x.type === 'radio' || x.id === 'suffix') continue
+      const optional = !x.required
+      const says = /\(Optional\)$/.test(x.label ?? '')
+      if (says) expect(optional, x.label).toBe(true)
+    }
+    const named = (id: string) => allFields.find((x) => x.id === id)?.label
+    expect(named('middle')).toBe('Middle Name (Optional)')
+    expect(named('loc_company')).toBe('Company where exam was completed (Optional)')
+    expect(named('license')).toBe('License # (Optional)')
+    // Minnesota's mailing block: the heading says it, so the fields don't.
+    expect(FORMS.MN_POST!.pages[0]!.fields!.some((x) => x.block?.h4 === 'Mailing Address (if different than above)')).toBe(true)
+    for (const id of ['mail_addr1', 'mail_addr2', 'mail_city', 'mail_state', 'mail_zip']) {
+      expect(named(id), id).not.toMatch(/\(Optional\)/)
+    }
+  })
+
+  /* About a hundred of them said what the label above already said. The ones
+     that show a format or give examples stay — and a <select>'s "placeholder"
+     is its empty option, which is the unselected state, not a repeat. */
+  it('keeps only the placeholders that show a format or give an example', () => {
+    const KEEP = new Set([
+      '(555) 000-0000', '000-00-0000', '0000', 'Apt, suite, unit, etc.', 'Street address',
+      'Street, city, state, ZIP', 'Street address, city, state, zip code',
+      'Type your full name', 'Proctor types full name', 'Full legal name', 'name@example.com',
+    ])
+    for (const x of allFields) {
+      if (!x.placeholder || x.type === 'select') continue
+      expect(KEEP.has(x.placeholder), `${x.label}: ${x.placeholder}`).toBe(true)
+      // And none of them simply echoes its label.
+      expect(x.placeholder.toLowerCase(), x.label).not.toBe((x.label ?? '').toLowerCase())
+    }
+    // "Enter email address" spent three words restating the label.
+    expect(allFields.filter((x) => x.type === 'email').every((x) => x.placeholder === 'name@example.com')).toBe(true)
   })
 })

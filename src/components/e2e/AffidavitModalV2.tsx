@@ -19,7 +19,10 @@ import {
   MOMENTS,
   STATES,
   STATUS,
+  bareId,
   docWordFor,
+  FIELD_ROWS,
+  introLineFor,
   type AffBlock,
   type AffEntry,
   type AffField,
@@ -448,20 +451,21 @@ function FieldItem({ x, ctx }: { x: AffField; ctx: FieldCtx }): ReactNode {
  * states, each one a chance to label it wrong, on a file that is otherwise
  * verbatim from the source documents. The ids already say what the row is.
  *
- * ⚠ THE PREFIX IS STRIPPED, so the proctor's address (`p_addr1`), the exam
- * location's (`loc_city`) and Minnesota's mailing block (`mail_zip`) get
- * the same ratios as the learner's own. Three people's addresses that lay
- * out differently would read as three different kinds of address.
+ * ⚠ AND IT READS THE SAME LIST THAT MADE THE ROW. `FIELD_ROWS` is what
+ * pairs the fields in `affidavitForms.ts`; this gives each pairing its
+ * ratios. One list, so a row cannot exist with no class or a class with no
+ * row. `bareId` comes from there too: the proctor's address (`p_addr1`),
+ * the exam location's (`loc_city`) and Minnesota's mailing block
+ * (`mail_zip`) get the same ratios as the learner's own, because three
+ * people's addresses laying out differently would read as three different
+ * kinds of address.
  */
-const bareId = (id: string | undefined) => (id ?? '').replace(/^(p_|loc_|mail_|b_)/, '')
-const ROW_KINDS: [string[], string][] = [
-  [['addr1', 'addr2'], ' aff2-row--addr'],
-  [['city', 'state', 'zip'], ' aff2-row--csz'],
-  [['phone', 'email'], ' aff2-row--pe'],
-]
+/** One class per entry in FIELD_ROWS, in its order. */
+const ROW_CLASSES = [' aff2-row--addr', ' aff2-row--csz', ' aff2-row--pe']
 function rowKind(row: AffField[]): string {
-  const ids = row.map((y) => bareId(y.id))
-  return ROW_KINDS.find(([want]) => want.length === ids.length && want.every((k, i) => ids[i] === k))?.[1] ?? ''
+  const ids = row.map((y) => bareId(y.id)).join(',')
+  const at = FIELD_ROWS.findIndex((want) => want.join(',') === ids)
+  return at < 0 ? '' : (ROW_CLASSES[at] ?? '')
 }
 
 /**
@@ -672,6 +676,7 @@ export function AffidavitModalV2({
           <AffidavitBody
             key={`${moment}|${state}|${lineOfAuthority}|${language}|${pattern}|${middleFlag}`}
             form={form}
+            moment={moment}
             state={state}
             pattern={pattern}
             onAgree={onAgree ?? onClose}
@@ -729,12 +734,14 @@ export function LinkedDocument({ form, onBack }: { form: AffForm; onBack: () => 
 
 function AffidavitBody({
   form,
+  moment,
   state,
   pattern,
   onAgree,
   ref,
 }: {
   form: AffForm
+  moment: AffidavitMoment
   state: string
   pattern: AffidavitPattern
   onAgree: () => void
@@ -746,6 +753,28 @@ function AffidavitBody({
   const [reached, setReached] = useState<Record<number, boolean>>({})
   const [opened, setOpened] = useState(false)
   const terms = useRef<HTMLDivElement>(null)
+  /*
+   * ⚠ A TWO-PAGE FORM HOLDS AT ITS TALLER PAGE (2026-12-02, the width study).
+   *
+   * Wisconsin collapsed 407px between page 1 and page 2 — the buttons moved
+   * out from under the cursor at the exact moment the learner had just
+   * pressed one. Colorado and Connecticut moved 177px.
+   *
+   * ⚠ IT IS A FLOOR, NOT A HEIGHT. The tallest page seen so far becomes a
+   * `min-height` on the scrolling region, so the box never shrinks on the
+   * way forward and never jumps on the way Back. `max-height` still caps it,
+   * so a long page scrolls rather than pushing the modal off-screen.
+   *
+   * ⚠ MEASURED, NOT DECLARED — the pages are 34 forms' worth of state
+   * documents and nothing in the data knows how tall they render. jsdom has
+   * no layout, so `scrollHeight` is 0 there and this stays inert in the
+   * suite; what the tests can pin is that it only ever grows.
+   */
+  const [floor, setFloor] = useState(0)
+  useLayoutEffect(() => {
+    const h = terms.current?.scrollHeight ?? 0
+    if (h > floor) setFloor(h)
+  }, [page, floor])
   const last = form.pages.length - 1
 
   /*
@@ -882,7 +911,6 @@ function AffidavitBody({
   ) : null
 
   if (pattern === 'link') {
-    const hasFields = flatFields(form).length > 0
     /*
      * ⚠ THE GATES ARE NOW MESSAGES, in the order the learner meets them:
      * open the document, swear to it, then answer what is left. Each one
@@ -900,16 +928,16 @@ function AffidavitBody({
       pass()
       onAgree()
     }
+    const hasFields = flatFields(form).length > 0
     return (
       <form className="aff2-form" noValidate onSubmit={(e) => { e.preventDefault(); onSubmit() }}>
         <div ref={terms} className="aff2-terms" tabIndex={0} aria-label="Affidavit text">
           <WhoBanner who={form.who} form={form} signs={flatFields(form)} />
-          {/* Says what to do with the link, and calls the document what it is (2026-11-11, Afsana):
-              `docWordFor` in affidavitForms.ts. */}
-          <p>
-            Before you begin, you must click the link below to review the {docWordFor(form)}
-            {hasFields ? ' and complete the form below:' : '.'}
-          </p>
+          {/* ⚠ WHY, NOT HOW (2026-12-02, the width study). It named the
+              document three times in forty pixels and never said why the
+              learner had been stopped; `introLineFor` in affidavitForms.ts
+              carries the decision and the question still open on it. */}
+          <p>{introLineFor(moment, state)}</p>
           <button
             type="button"
             className="aff2-link"
@@ -995,7 +1023,14 @@ function AffidavitBody({
       <div className="aff2-prog" style={{ gridTemplateColumns: `repeat(${form.pages.length}, minmax(0, 1fr))` }}>
         {form.pages.map((_, k) => <i key={k} className={k <= page ? 'is-on' : undefined} />)}
       </div>
-      <div ref={terms} className="aff2-terms" tabIndex={0} aria-label="Affidavit text" onScroll={check}>
+      <div
+        ref={terms}
+        className="aff2-terms"
+        tabIndex={0}
+        aria-label="Affidavit text"
+        onScroll={check}
+        style={floor ? { minHeight: floor } : undefined}
+      >
         {/* A form that is the student's alone carries its banner at the top of the first page (2026-11-09). */}
         {current?.who ? (
           <WhoBanner who={current.who} form={form} signs={current.fields} page={page} pages={form.pages.length} />
