@@ -235,8 +235,18 @@ export const ATLAS_AFFIDAVIT_ORDER: readonly string[] = ATLAS_AFFIDAVIT_LADDER.m
  * behind Quick Links' My Certificates yields nothing for this course while
  * the affidavit is owed.
  *
- * ⚠ MY COURSES IS NOT DRAWN, and that is a gap rather than a decision — see
- * the branch's hand-back. It is the third surface in Chi's note.
+ * ⚠ AND MY COURSES IS DRAWN NOW — the third surface in Chi's note, closed on
+ * 2026-12-02 and brought onto this branch on 2026-12-03. The card for the
+ * course Home is on follows these same six stages through
+ * `affidavitCourseCardFor` (`src/data/affidavitCourseCard.ts`), wired in
+ * `MyCoursesSection` behind `atlas-courses-card-affidavit`: the rung's
+ * percent on the bar, its status, the Awaiting Affidavit pill and Sign
+ * Affidavit at 99%, Completed with View Certificate at 100.
+ *
+ * ⚠ WHICH CARD IT IS, is `atlasCourse` — the Home course param that Home's
+ * Active Courses tabs write and a My Courses card writes when it opens Home.
+ * So the stage follows the course the reviewer is actually working in, and
+ * every other card keeps its own record. Absent, it is the first card.
  */
 export const AFFIDAVIT_WITHHELD_CERTIFICATE_ID = 'cert-xcel-lh-prelicense'
 
