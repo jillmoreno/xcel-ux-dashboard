@@ -28,7 +28,18 @@ import {
 function seedState(state: NotificationState) {
   window.localStorage.setItem(
     'cgp.featureFlags',
-    JSON.stringify({ 'notification-state': { enabled: true, variant: state } }),
+    JSON.stringify({
+      'notification-state': { enabled: true, variant: state },
+      /* This suite derives its expected counts from `notificationsFor`, the
+         AUTHORED list. The course-expiry rows are derived from the course
+         fixtures and merged at the call site (2026-12-03), so leaving the
+         flag at its default would have the suite compare an 8-row
+         expectation against a 9-row tree. Pinned off here rather than chased
+         through each assertion: what these tests are about is the two
+         surfaces agreeing, not how many rows there are. Their own coverage is
+         `CourseExpiryNotifications.test.ts`. */
+      'course-expiry-notifications': { enabled: false },
+    }),
   )
 }
 

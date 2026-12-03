@@ -21,6 +21,7 @@ import {
   type NotificationPrefs,
   type NotificationState,
 } from '@/data/notificationsFixtures'
+import { allRungsDay, courseExpiryNotifications } from '@/data/courseExpiryNotifications'
 
 /**
  * Read state for the notification centre, lifted so its TWO surfaces cannot
@@ -69,10 +70,32 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { brand } = useAccount()
   const state = (useFeatureFlag('notification-state').variant ??
     'unread') as NotificationState
-  const seed = useMemo(() => notificationsFor(brand, state), [brand, state])
+  /* The course-expiry rows are DERIVED rather than authored — see
+     `courseExpiryNotifications`. They are merged here, at the call site,
+     rather than inside `notificationsFor`, so the authored list stays a plain
+     data file that nothing has to run to read. Merged by age, because a feed
+     sorted by where its rows came from is not a feed. */
+  const expiryFlag = useFeatureFlag('course-expiry-notifications')
+  const withExpiry = expiryFlag.enabled
+  /* The review arm. It advances the clock for THIS LIST ONLY so all three
+     rungs can be seen at once — the Demo day control stops short of `urgent`.
+     The rows then disagree with the course cards, deliberately and only here. */
+  const allRungs = expiryFlag.variant === 'all-rungs'
+  const seed = useMemo(() => {
+    const authored = notificationsFor(brand, state)
+    if (!withExpiry || state === 'empty') return authored
+    const derived = courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined)
+    const merged = [...authored, ...derived].sort((a, b) => a.hoursAgo - b.hoursAgo)
+    // `all-read` is applied AFTER the merge: the demo control means "this
+    // feed, with the badge cleared", and a derived row that stayed unread
+    // through it would leave a badge the control cannot clear.
+    return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
+  }, [brand, state, withExpiry, allRungs])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
-  useEffect(() => setReadIds(new Set()), [state])
+  // The flag joins the reset key: turning it on or off changes which rows
+  // exist, and read state carried across would mark the new ones read.
+  useEffect(() => setReadIds(new Set()), [state, withExpiry, allRungs])
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)
   // Read through a ref in `markAllRead` so that callback keeps a stable

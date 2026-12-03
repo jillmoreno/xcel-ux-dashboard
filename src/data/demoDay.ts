@@ -34,7 +34,7 @@ const KEY = 'cgp.demoDayOffset'
 /** Whole days to add to the base anchor. Clamped hard — an offset big enough to
  *  walk past a course's expiry would change which STATE every fixture is in,
  *  which is a different demo rather than the same one on another day. */
-const MAX_OFFSET = 6
+export const MAX_OFFSET = 6
 
 export function readDemoDayOffset(): number {
   try {

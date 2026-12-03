@@ -464,8 +464,10 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="change">
       <p class="n">03</p>
       <div>
-        <h3>Course access running out</h3>
-        <p><code>courseExpiryState</code> already grades every course <b>normal &rarr; soon</b> (7 days) <b>&rarr; urgent</b> (2 days) <b>&rarr; expired</b>, and the course card draws the countdown. <b>Decided: an event at each of the three</b> &mdash; <em>soon</em>, <em>urgent</em>, <em>expired</em>. The grading already exists, so the third costs nothing to emit, and a second warning two days out is the last moment an extension still saves the course rather than restores it.</p>
+        <h3>Course access running out <span class="tag now">built</span></h3>
+        <p><code>courseExpiryTier</code> already grades every course <b>normal &rarr; soon</b> (7 days) <b>&rarr; urgent</b> (2 days) <b>&rarr; expired</b>, counted in <em>usable</em> days rather than days-until,, and the course card draws the countdown. <b>Decided, and built on this branch</b> &mdash; an event at each of the three, <em>soon</em>, <em>urgent</em>, <em>expired</em>, behind <code>course-expiry-notifications</code>. The grading already exists, so the third costs nothing to emit, and a second warning two days out is the last moment an extension still saves the course rather than restores it.</p>
+        <p><b>Derived, not authored.</b> Every other row in the feed is a hand-written fixture; these read <code>courseExpiryTier</code> live, so they cannot disagree with the countdown on the card, and they move when the demo day moves. Each names the course closest to the edge and counts the rest rather than listing six near-identical rows.</p>
+        <p>⚠ <b>Only the expired rung fires on the default demo day, and the Demo day control cannot reach <em>urgent</em></b> &mdash; it stops at +6 and urgent needs +11. The flag therefore carries a second arm, <b>All three rungs (review)</b>, which advances the clock for this list alone. It is the one place in the feature where a row disagrees with the card behind it, which is why it is not the default.</p>
         <p>Its action is <b>Purchase Extension</b> &mdash; one of the only two destinations in the whole feed that travels (see <a href="#clicks">Where you can click</a>). The thing named is genuinely at the other end: an extension to buy, on a course she already owns.</p>
         <p class="prevents"><b>Prevents:</b> access lapsing between visits. The countdown only exists on a card belonging to a course she has stopped opening &mdash; which is exactly the learner it is for.</p>
       </div>
@@ -777,7 +779,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 
     <div class="lrow">
       <div class="d"><b>Does course expiry notify once or twice?</b></div>
-      <div class="why">The model has four grades &mdash; normal, soon (7 days), urgent (2 days), expired. The proposal was two events, at <em>soon</em> and at <em>expired</em>. Still not tested with anyone.</div>
+      <div class="why"><code>courseExpiryTier</code> has four grades &mdash; normal, soon (7 days), urgent (2 days), expired. The proposal was two events, at <em>soon</em> and at <em>expired</em>. Still not tested with anyone.</div>
       <div class="owner">Jill</div>
       <div class="why"><b>Three &mdash; soon, urgent, expired.</b> The grading already exists, so the extra rung costs nothing to emit, and two days out is the last moment an extension saves the course rather than restores it.</div>
     </div>

@@ -6488,6 +6488,51 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* COURSE ACCESS RUNNING OUT, IN THE BELL (2026-12-03) — the first of the
+       four gaps the branch notes name, and the one that gives the feed its
+       second live destination.
+
+       ⚠ DERIVED FROM THE COURSES, NOT AUTHORED. `courseExpiryTier` has graded
+       every course since 2026-10-20 and the learner has only ever been told on
+       the card itself. These rows read that same function, so they cannot
+       disagree with the countdown beside them — and they MOVE WITH THE DEMO
+       DAY, which no authored row does.
+
+       ⚠ ONLY THE EXPIRED RUNG FIRES ON THE DEFAULT DEMO DAY, and the Demo
+       day control CANNOT REACH THE OTHER TWO: `MAX_OFFSET` in `demoDay.ts` is
+       6, which buys the `soon` rung (Annuity Suitability, +6) and no more.
+       `urgent` needs +11. That clamp is deliberate and shared — walking past
+       a course's expiry changes which state every other fixture is in — so
+       it is not moved for this.
+
+       Hence the `all-rungs` arm: it advances the clock FOR THIS LIST ONLY, so
+       all three can be reviewed at once. It is the one place in this feature
+       where a row does not agree with the course card beside it, and it says
+       so on the control. The default arm is the honest one. */
+    key: 'course-expiry-notifications',
+    group: 'Widgets',
+    label: 'Course expiry in the bell',
+    description:
+      'Add the course access deadline to the notification feed — one row per rung, derived live from `courseExpiryTier`, the same grading the course card’s countdown draws. Three rungs: `soon` (seven usable days, amber), `urgent` (two, red — the last moment an extension saves the course rather than restores it) and `expired` (information, not alarm: the thing already happened). Each names the course closest to the edge and counts the rest. ⚠ These carry `Purchase Extension`, one of only two live destinations in the bell.',
+    defaultEnabled: true,
+    defaultVariant: 'derived',
+    variants: [
+      {
+        value: 'derived',
+        label: 'Derived · today',
+        description:
+          'The truthful arm. Whatever the demo day actually grades — the expired Property & Casualty course on the default day, and Annuity Suitability as `soon` once Demo day reaches +6. The rows agree with the course cards because they read the same function.',
+      },
+      {
+        value: 'all-rungs',
+        label: 'All three rungs (review)',
+        description:
+          '⚠ A REVIEW ARM, NOT A STATE OF THE PRODUCT. It advances the clock for this list alone so `soon`, `urgent` and `expired` can be seen together — the Demo day control stops at +6 and `urgent` needs +11, so there is no honest day on which all three appear. The rows will disagree with the course cards on the page behind them. That is the cost, and it is why this is not the default.',
+      },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
     // The Readiness section's demo axis. Variant-only, like
     // `dashboard-progress-state` — the Demo Controls bar exposes it as a
     // Readiness dropdown, so it is deliberately NOT in the flag panel's

@@ -19,7 +19,16 @@ import { notificationsFor, unreadCount } from '@/data/notificationsFixtures'
 function seed(flags: Record<string, unknown> = {}) {
   window.localStorage.setItem(
     'cgp.featureFlags',
-    JSON.stringify({ 'notification-state': { enabled: true, variant: 'unread' }, ...flags }),
+    JSON.stringify({
+      'notification-state': { enabled: true, variant: 'unread' },
+      /* Off by default IN THIS SUITE. These tests are about the panel — what
+         opens it, what closes it, what travels — and the course-expiry rows
+         are derived from the demo day, so leaving them on would make every
+         count here depend on a date. The rung that travels has its own test
+         below, which turns the flag on deliberately. */
+      'course-expiry-notifications': { enabled: false },
+      ...flags,
+    }),
   )
 }
 
@@ -171,6 +180,19 @@ describe('the feed inside it', () => {
       .filter((el) => !/View all/.test(el.textContent ?? ''))
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAccessibleName(/Certificate ready/)
+  })
+
+  it('the course-expiry row travels too — it is the second live door', async () => {
+    // Purchase Extension is the other destination the bell honours. With the
+    // flag on there are two links in the feed, not one.
+    seed({ 'course-expiry-notifications': { enabled: true } })
+    renderMenu()
+    await userEvent.click(bell())
+    const links = within(panel())
+      .getAllByRole('link')
+      .filter((el) => !/View all/.test(el.textContent ?? ''))
+    expect(links).toHaveLength(2)
+    expect(within(panel()).getByText(/Purchase Extension/)).toBeInTheDocument()
   })
 
   it('an inert row KEEPS its action label — drawn, not wired', async () => {
