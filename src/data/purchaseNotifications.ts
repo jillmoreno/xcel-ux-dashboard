@@ -37,25 +37,31 @@
  *     destinations in the feed. When that flow exists, the row that confirms
  *     it belongs here.
  *
- * ## The clock, which is a real disagreement and not this file's to fix
+ * ## The clock, and why the guard outlived the bug that found it
  *
  * `NOTIFICATIONS_NOW` is 11 May 2026 and so is `FIXTURE_TODAY` — the Home says
- * access ends 06/10/2026, twenty-nine days out. The newest order in
- * `purchasesFixtures.ts` is dated **14 September 2026**, four months after the
- * day every other surface believes it is.
+ * access ends 06/10/2026, twenty-nine days out. When this file was written the
+ * newest order in `purchasesFixtures.ts` was dated **14 September 2026**, four
+ * months after the day every other surface believed it was, and building these
+ * rows is what found it: My Purchases printed an order dated 09-14-26 at the
+ * top of its ledger while the Home counted down from May, and the receipt
+ * named a course that had been enrolled eleven months earlier and expired
+ * five months before. (On the cards arm it headed a month group four months
+ * ahead, which is the louder version of the same thing.)
  *
- * That is a pre-existing disagreement between two fixture files, and it is
- * visible on the account page today: My Purchases heads its newest group
- * "September, 2026" while the Home counts down from May. It is NOT corrected
- * here — the September order is the one carrying the discount row and the
- * bundled "Included" lines, and the section collapses every month group but
- * the newest, so moving it changes what that page demonstrates. That is the
- * account area's design to re-cut, not a bell branch's.
+ * ⚠ FIXED AT THE SOURCE (2026-12-04, Jillienne, shown the three ways out):
+ * the order moved to 2025-10-18, two days before the enrolment it pays for.
+ * See the note in `purchasesFixtures.ts` — the month grouping kept everything
+ * it was built to exercise, and the order NUMBER moved with the date.
  *
- * What this file does instead is REFUSE TO REPORT IT. An order dated after
- * `now` has not happened, and a notification about it would sort above
- * everything else on a negative age. `FUTURE_DATED` records which one, so the
- * skip is a documented fact rather than an empty list nobody can explain.
+ * `placedOrders` still refuses anything dated after `now`, and that is
+ * deliberate rather than a leftover. A row about an order that has not
+ * happened would carry a negative age and sort above every real event in the
+ * feed, so the guard is a property of a DERIVED list reading authored dates,
+ * not a workaround for one bad row. What went with the bug is the constant
+ * that named that row: a guard that has to name its one exception has not
+ * been written as a rule. `PurchaseNotifications.test.ts` now pins the rule
+ * from both ends — the guard works when given a date, and no fixture needs it.
  */
 import type { Brand } from '@/context/AccountContext'
 import { formatMilestoneDate } from '@/data/courseExpiry'
@@ -77,12 +83,6 @@ export const PURCHASE_NOTIFICATION_IDS = {
 export function purchaseRowId(record: PurchaseRecord): string {
   return `purchase-order-${record.id}`
 }
-
-/**
- * The order this file refuses to report, and why it is a constant rather than
- * a silent `filter`. See the clock note in the header.
- */
-export const FUTURE_DATED = 'XCL-2026-1042'
 
 /** Whole hours between an order date and the feed's anchor. */
 function hoursSince(iso: string, now: Date): number {
@@ -187,8 +187,9 @@ function refundRow(record: PurchaseRecord, now: Date, id: string): Notification 
 /**
  * The orders that have actually happened, newest first.
  *
- * Exported because the skip is the interesting part — a test reads this to
- * prove the September order never reaches the feed.
+ * Exported so the guard can be tested as a rule rather than through the feed:
+ * hand it a `now` and the orders after it are gone. See the clock note above
+ * for why it survived the fixture fix that made it a no-op today.
  */
 export function placedOrders(brand: Brand, now: Date = NOTIFICATIONS_NOW): PurchaseRecord[] {
   const cutoff = now.getTime()

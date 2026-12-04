@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
-  FUTURE_DATED,
   PURCHASE_NOTIFICATION_IDS,
   placedOrders,
   purchaseNotifications,
 } from '@/data/purchaseNotifications'
 import { purchasesFor, formatMoney } from '@/data/purchasesFixtures'
+import { myCoursesFor } from '@/data/myCoursesFixtures'
 import {
   NOTIFICATIONS_NOW,
   NOTIFICATION_CATEGORIES,
@@ -21,10 +21,11 @@ import {
  *   1. **Every figure comes off the receipt.** The row must not carry a
  *      number of its own — change a price in the catalog and the row has to
  *      move with the receipt card or the two are lying to each other.
- *   2. **The September order is never reported.** It is dated four months
- *      after the day every other surface believes it is. That is a
- *      disagreement between two fixture files; this feature's job is to
- *      refuse it, not to paper over it with a clamp.
+ *   2. **No order is dated ahead of the feed's anchor, and the guard that
+ *      would catch one still works.** Building this found an order dated four
+ *      months into the future; it was fixed at the source on 2026-12-04 and
+ *      the guard stayed. Both halves are pinned, because a guard nothing
+ *      exercises rots and a fixture nothing checks drifts back.
  *   3. **The sixth category exists and reaches the preferences.** A category
  *      that the sheet does not list is a switch a learner cannot find.
  */
@@ -61,30 +62,51 @@ describe('the figures are the receipt’s own', () => {
   })
 })
 
-describe('the order from the future is refused', () => {
-  it('leaves the September order out of the feed, on BOTH arms', () => {
-    /* ⚠ THE REVIEW ARM DOES NOT RELAX THIS. `all-orders` shows every order
-       that HAPPENED; a row dated four months ahead would carry a negative age
-       and sort above everything in the feed, which is a broken list rather
-       than a fuller one. */
-    for (const every of [false, true]) {
-      const titles = purchaseNotifications('xcel', every).map((n) => n.title).join(' ')
-      expect(titles).not.toContain(FUTURE_DATED)
+describe('an order from the future would be refused, and none is', () => {
+  it('— THE FIXTURE SIDE — dates every order at or before the feed’s anchor', () => {
+    /* ⚠ THIS IS THE TEST THE 2026-12-04 FIX LEFT BEHIND, and the one that
+       matters: an order dated after today is a receipt for something that has
+       not been bought. It was true of `XCL-2025-0418` — then
+       `XCL-2026-1042`, dated 14 September 2026 — and nothing caught it,
+       because the only surfaces reading these dates were a month heading and
+       a card that printed whatever it was given. */
+    for (const order of purchasesFor('xcel')) {
+      expect(new Date(`${order.orderDate}T12:00:00`).getTime()).toBeLessThanOrEqual(
+        NOTIFICATIONS_NOW.getTime(),
+      )
     }
   })
 
-  it('and the order really is there, dated after the feed’s anchor', () => {
-    /* The skip must be provable, not assumed. If somebody re-dates the
-       fixture into the past this test fails and the constant goes with it —
-       which is the point: a refusal nobody can explain is worse than none. */
-    const future = purchasesFor('xcel').find((r) => r.orderNumber === FUTURE_DATED)
-    expect(future).toBeTruthy()
-    expect(new Date(`${future!.orderDate}T12:00:00`).getTime()).toBeGreaterThan(NOTIFICATIONS_NOW.getTime())
+  it('— AND THE ORDER SITS BEFORE THE COURSE IT PAYS FOR', () => {
+    /* The half a date comparison against `now` cannot see. The P&C order buys
+       the Property & Casualty Pre-License Course, which is enrolled
+       2025-10-20; the receipt must not be dated after the enrolment it
+       explains. Pinned against the course fixture rather than a literal, so
+       moving the enrolment fails here rather than silently re-opening it. */
+    const order = purchasesFor('xcel').find((r) => r.orderNumber === 'XCL-2025-0418')
+    expect(order).toBeTruthy()
+    const course = myCoursesFor('xcel').find((c) => c.id === 'mc-xcel-pc-prelicense-lapsed')
+    expect(course).toBeTruthy()
+    expect(order!.orderDate <= course!.enrolledAt).toBe(true)
   })
 
-  it('reports three of the four orders as placed', () => {
+  it('— THE GUARD SIDE — still drops anything dated after the day it is given', () => {
+    /* The rule outlived the row that found it. `all-orders` does NOT relax
+       it: a row four months ahead would carry a negative age and sort above
+       every real event, which is a broken list rather than a fuller one. */
+    const beforeTheNewest = new Date(2026, 2, 1) // 1 March 2026
+    expect(placedOrders('xcel', beforeTheNewest)).toHaveLength(3)
+    for (const every of [false, true]) {
+      const bodies = purchaseNotifications('xcel', every, beforeTheNewest)
+        .map((n) => n.body)
+        .join(' ')
+      expect(bodies).not.toContain('04/02/2026')
+    }
+  })
+
+  it('places all four orders on the day the product believes it is', () => {
     expect(purchasesFor('xcel')).toHaveLength(4)
-    expect(placedOrders('xcel')).toHaveLength(3)
+    expect(placedOrders('xcel')).toHaveLength(4)
   })
 })
 
@@ -102,19 +124,20 @@ describe('two rows by default, every placed order on review', () => {
     expect(bodies).not.toContain('Life & Health Premier Package')
   })
 
-  it('shows all three on the review arm, with ids that cannot collide', () => {
+  it('shows all four on the review arm, with ids that cannot collide', () => {
     const every = purchaseNotifications('xcel', true)
-    expect(every).toHaveLength(3)
-    expect(new Set(every.map((n) => n.id)).size).toBe(3)
+    expect(every).toHaveLength(4)
+    expect(new Set(every.map((n) => n.id)).size).toBe(4)
   })
 
   it('is empty when nothing has been ordered yet', () => {
     /* \u26a0 NOT "another brand" \u2014 `Brand` is a one-member union here, so
-       the no-data case is reached by the clock instead: a day before her
-       account opened. An empty list is the correct answer, and the merge in
+       the no-data case is reached by the clock instead: a day before the
+       earliest order, which since 2026-12-04 is October 2025. An empty list is the correct answer, and the merge in
        `NotificationsContext` returns the authored feed untouched. */
-    expect(purchaseNotifications('xcel', false, new Date(2026, 0, 1))).toEqual([])
-    expect(purchaseNotifications('xcel', true, new Date(2026, 0, 1))).toEqual([])
+    const beforeTheFirst = new Date(2025, 8, 1) // 1 September 2025
+    expect(purchaseNotifications('xcel', false, beforeTheFirst)).toEqual([])
+    expect(purchaseNotifications('xcel', true, beforeTheFirst)).toEqual([])
   })
 })
 

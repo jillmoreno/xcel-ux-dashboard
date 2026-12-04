@@ -6567,7 +6567,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Orders and refunds in the bell',
     description:
-      'Put what happened to the ACCOUNT in the notification feed — the newest order and the newest refund, derived live from the same `PurchaseRecord` the receipt card renders, through the same `formatMoney`. They carry a sixth notification category, **Purchases & receipts**, which appears in the preferences sheet: a receipt is not a promotion, and nobody who mutes discount emails wants to lose the refund confirmation. ⚠ BOTH ROWS READ ON THE DEFAULT DAY — the newest order a learner has actually placed is thirty-nine days old, and a receipt is a record rather than a demand. ⚠ THE SEPTEMBER ORDER IS NEVER REPORTED: it is dated four months AFTER the day every other surface believes it is, which is a disagreement between two fixture files and not this feature’s to correct.',
+      'Put what happened to the ACCOUNT in the notification feed — the newest order and the newest refund, derived live from the same `PurchaseRecord` the receipt card renders, through the same `formatMoney`. They carry a sixth notification category, **Purchases & receipts**, which appears in the preferences sheet: a receipt is not a promotion, and nobody who mutes discount emails wants to lose the refund confirmation. ⚠ BOTH ROWS READ ON THE DEFAULT DAY — the newest order a learner has actually placed is thirty-nine days old, and a receipt is a record rather than a demand. ⚠ BUILDING THIS FOUND AN ORDER DATED FOUR MONTHS INTO THE FUTURE — fixed at the source on 2026-12-04 (it now sits two days before the enrolment it pays for), and the guard that refuses a future-dated order stayed, because a derived list reading authored dates needs one.',
     defaultEnabled: true,
     defaultVariant: 'newest',
     variants: [
@@ -6581,7 +6581,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
         value: 'all-orders',
         label: 'Every order (review)',
         description:
-          '⚠ A REVIEW ARM. One row per order that has actually happened — three, not four, because the September order is still refused. It is how the shape is seen; four receipts in an eight-row feed make the bell a billing page, which is why it is not the default.',
+          '⚠ A REVIEW ARM. One row per order — all four since the clock was settled on 2026-12-04. It is how the shape is seen; four receipts in an eight-row feed make the bell a billing page, which is why it is not the default.',
       },
     ],
     page: 'dashboard-rebrand',

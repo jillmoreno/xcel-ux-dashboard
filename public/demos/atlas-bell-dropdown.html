@@ -277,7 +277,7 @@ section{padding-top:72px; scroll-margin-top:52px}
     <span><b>Branch</b> feat/atlas-bell-dropdown</span>
     <span><b>Flag</b> atlas-header-bell-dropdown &middot; on</span>
     <span><b>Built from</b> AtlasNotificationsMenu.tsx, notificationsFixtures.ts</span>
-    <span><b>Updated</b> 2026-12-03</span>
+    <span><b>Updated</b> 2026-12-04</span>
     <span><b>Jill</b></span>
   </p>
 </header>
@@ -494,7 +494,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 
         <p><b>It brought a sixth category with it: Purchases &amp; receipts.</b> A receipt is not an offer, and that is the rule above doing its job &mdash; a promotion is somebody selling to you, a receipt is a record of what you already bought. They look alike (both are money, both come from billing) and nobody who mutes discount emails wants to lose the refund confirmation. It sits beside <b>Licence &amp; renewals</b> rather than beside Offers, and unlike that one it is switchable on both channels: every order is on My Purchases whether or not the bell mentioned it, so muting this loses a reminder rather than the fact.</p>
 
-        <p>⚠ <b>And both rows are READ on the default day.</b> The newest order a learner has actually placed is thirty-nine days old. A receipt is a record, not a demand &mdash; an unread badge that will not clear until somebody opens a two-month-old receipt is a worse lie than a quiet feed. The flag&rsquo;s <b>Every order (review)</b> arm is how the shape is seen.</p>
+        <p>⚠ <b>And both rows are READ on the default day.</b> The newest order is thirty-nine days old. A receipt is a record, not a demand &mdash; an unread badge that will not clear until somebody opens a two-month-old receipt is a worse lie than a quiet feed. The flag&rsquo;s <b>Every order (review)</b> arm is how the shape is seen.</p>
 
         <p class="prevents"><b>Prevents:</b> the only record of a transaction being a page nobody visits twice &mdash; and a gift recipient&rsquo;s status changing with nothing to mark it. The second half of that is still true, and now has a name.</p>
       </div>
@@ -764,9 +764,9 @@ section{padding-top:72px; scroll-margin-top:52px}
       <p>The demo control is called &ldquo;Unread&nbsp;&middot;&nbsp;3&rdquo; and the bell now reads <b>2</b> &mdash; Messages left the panel and took an unread row with it. Turn the certificate events on and it reads <b>4</b>. The label describes the September fixture list, not the feed; if either decision becomes main&rsquo;s default, the label has to move with it. The control is on the demo bar, which is not this branch&rsquo;s to edit.</p>
     </div>
     <div class="rule">
-      <h4>Two fixture files disagree about what day it is</h4>
-      <p>The feed, the Home and the course cards all believe it is <b>11 May 2026</b>. The newest order in <code>purchasesFixtures.ts</code> is dated <b>14 September 2026</b> &mdash; four months ahead. It is visible on the account page today: My Purchases heads its newest group &ldquo;September, 2026&rdquo; while the Home counts down from May.</p>
-      <p style="margin-top:10px">This branch <b>refuses to report it</b> rather than papering over it: an order dated after the anchor has not happened, and a row about it would carry a negative age and sort above everything in the feed. The order number is a named constant so the skip is a documented fact rather than an empty list nobody can explain &mdash; and the review arm does not relax it. ⚠ <b>Not corrected here.</b> That September order carries the discount row and the bundled &ldquo;Included&rdquo; lines, and the section collapses every month group but the newest, so moving it changes what the account page demonstrates. <a href="#open">A question in Still open.</a></p>
+      <h4>A derived list reads authored dates, so it needs a guard</h4>
+      <p>Building these rows found an order dated <b>four months into the future</b> &mdash; 14 September 2026, against the 11 May the feed, the Home and the course cards all run on. It was visible on two pages at once: My Purchases printed it at the top of its ledger dated <code>09-14-26</code> while the Home counted down from May &mdash; and on the cards arm (<code>?ff=purchases-layout:cards</code>, the only one that still groups by month) it headed the newest, open group &ldquo;September, 2026&rdquo;. <b>Fixed at the source on 4 December 2026</b> &mdash; <a href="#open">see Still open</a>.</p>
+      <p style="margin-top:10px">⚠ <b>The guard stayed, and that is deliberate.</b> An order dated after today has not happened, and a row about it carries a negative age and sorts above every real event in the feed. That is a property of deriving a list from authored dates, not a workaround for one bad row &mdash; so the filter is a rule and the constant that used to name its one exception is gone. A guard that has to name its exception has not been written as a rule. It is pinned from both ends: the guard works when handed a date, and no fixture needs it.</p>
     </div>
     <div class="rule">
       <h4>&ldquo;Finished studying&rdquo; is declared, not derived</h4>
@@ -784,7 +784,7 @@ section{padding-top:72px; scroll-margin-top:52px}
   <div class="sechead">
     <p class="eyebrow">06 &middot; Still open</p>
     <h2>Still open</h2>
-    <p class="note">Questions, not answers somebody guessed. Five of the first six were decided on <b>3 December 2026</b> and are recorded here with what they were asked, so a reader can see what was weighed rather than only what won. <b>Three more opened the same day</b>, raised by building the fourth gap. Four of the nine are still open.</p>
+    <p class="note">Questions, not answers somebody guessed. Five of the first six were decided on <b>3 December 2026</b>, and three more opened that day from building the fourth gap &mdash; one of those, the clock, was settled on <b>4 December</b>. Each is recorded with what it was asked, so a reader can see what was weighed rather than only what won. Three of the nine are still open.</p>
   </div>
 
   <div class="ledger qs">
@@ -827,9 +827,9 @@ section{padding-top:72px; scroll-margin-top:52px}
 
     <div class="lrow">
       <div class="d"><b>Which clock is right &mdash; May or September?</b></div>
-      <div class="why">Every surface but one believes it is 11 May 2026. The newest order is dated 14 September 2026, so the account page heads a month group four months in the future while the Home counts down from May. The bell refuses to report that order; the disagreement itself is untouched. Two ways out: re-date the September order into the spring, which changes what the My Purchases month grouping and collapse demonstrate, or move the whole fixture clock, which touches far more. Not a bell decision either way.</div>
+      <div class="why">Every surface but one believed it was 11 May 2026; one order was dated 14 September 2026, so the account page listed an order four months in the future while the Home counted down from May &mdash; and on the cards arm it headed an open month group there. A sweep found it was <b>the only past-dated fixture ahead of the anchor</b> &mdash; every other future date is a deadline, an exam date or Hub authoring metadata, and those are meant to be ahead. It was also worse than a heading: the receipt named the Property &amp; Casualty Pre-License Course, which is <b>enrolled 2025-10-20</b> and whose access <b>ended 2026-04-20</b>, so the order that bought it was dated eleven months after she started it and five months after it died.</div>
       <div class="owner">Jill</div>
-      <div class="why"><span class="dead">still open</span></div>
+      <div class="why"><b>Back-dated to 18 October 2025</b>, two days before the enrolment it pays for &mdash; and the order number moved with it, <code>XCL-2026-1042</code> &rarr; <code>XCL-2025-0418</code>, since the other three read as a running counter below it. The cards arm kept everything the spread was built to exercise &mdash; three groups, one open, the &ldquo;(2)&rdquo; on February &mdash; now reading April&nbsp;2026 / February&nbsp;2026&nbsp;(2) / October&nbsp;2025. (The default arm is a flat sortable table and does not group at all, which is worth knowing before anyone re-cuts these dates again.) The bell is unchanged &mdash; that order was already being refused. The arm not taken moved it to early May instead, which would have fixed the heading and left the receipt still postdating its own course&rsquo;s death.</div>
     </div>
 
     <div class="lrow">
