@@ -12,6 +12,13 @@ import {
   prelicensingTranscriptsFor,
   type TranscriptRecord,
 } from '@/data/transcriptFixtures'
+import { certificateForCourse, certificatePdfUrl } from '@/data/certificateFixtures'
+
+/** "2026-04-10" → "4/10/2026", the shape the copy writes dates in. */
+function spoken(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return `${m}/${d}/${y}`
+}
 
 /**
  * THE BELL AND THE TABLE MUST AGREE (2026-12-03).
@@ -45,15 +52,15 @@ function note(id: string): Notification {
 }
 
 describe('the flag is additive — off is exactly what main ships', () => {
-  it('adds three and removes none', () => {
-    expect(withCerts()).toHaveLength(withoutCerts().length + 3)
+  it('adds five and removes none', () => {
+    expect(withCerts()).toHaveLength(withoutCerts().length + 5)
     // Every one of the eight survives, by id and by object.
     for (const original of withoutCerts()) {
       expect(withCerts()).toContain(original)
     }
   })
 
-  it('off leaves the badge at 3, on takes it to 5', () => {
+  it('off leaves the badge at 3, on takes it to 5 — the three records are read', () => {
     expect(unreadCount(withoutCerts())).toBe(3)
     expect(unreadCount(withCerts())).toBe(5)
   })
@@ -108,16 +115,61 @@ describe('the copy matches the table it points at', () => {
     expect(note('certificate-expired').body).toContain(date)
   })
 
-  it('None Issued gets no notification — nothing happened to tell her about', () => {
+  /* ⚠ THIS TEST USED TO ASSERT THE OPPOSITE — that no row mentioned Texas,
+     because "nothing happened". Reversed 2026-12-04 with the decision it
+     pinned: the completion is the event, and where no certificate is coming
+     the transcript row is the only proof she has. The reasoning is beside the
+     list in `notificationsFixtures`. */
+  it('None Issued DOES get a notification, and it points at the record', () => {
     const tx = row('t-xcel-pl-tx-pc')
     expect(certificateStatus(tx)).toBe('none-issued')
-    const prose = withCerts().map((n) => `${n.title} ${n.body}`).join(' ')
-    expect(prose).not.toMatch(/Texas/)
-    expect(prose).not.toMatch(/None Issued/i)
+    const n = note('certificate-none-issued')
+    expect(n.title).toMatch(/Texas/)
+    expect(n.body).toContain(spoken(tx.completedDate))
+    expect(n.body).toContain(`${tx.hours} hours`)
+    // The destination is the transcript, because that row IS the certificate.
+    expect(n.href).toBe('/dashboard-rebrand?section=transcripts')
+  })
+
+  /* THE GUARD ON WHICH TEXAS ROW IS NAMED. `t-xcel-personal-lines` is also
+     `none-issued`, but `cert-xcel-personal-lines` is `status: 'completed'` —
+     the two files disagree about that course, so a "no certificate" row for it
+     would be contradicted by the certificates page one click away. This row
+     names the P&C course instead, which has no certificate record at all. If
+     one is ever added, this fails rather than the bell quietly starting to
+     lie. */
+  it('the Texas row it names is the one with no certificate record', () => {
+    const tx = row('t-xcel-pl-tx-pc')
+    expect(tx.courseId).toBeDefined()
+    expect(certificateForCourse('xcel', tx.courseId!)).toBeNull()
+    expect(note('certificate-none-issued').title).toMatch(/Property & Casualty/)
+  })
+
+  it('Issued — the dates in the copy are the certificate record’s own', () => {
+    const cert = certificateForCourse('xcel', 'mc-xcel-lh-prelicense')
+    if (!cert) throw new Error('no certificate for mc-xcel-lh-prelicense — the fixture moved')
+    // Issued means issued: if this is ever re-cut to action-required the row
+    // has no document to open and `ISSUED_CERTIFICATE_HREF` falls back.
+    expect(cert.status).toBe('completed')
+    const n = note('certificate-issued')
+    expect(n.body).toContain(spoken(cert.completedDate))
+    const reporting = cert.reporting
+    if (!reporting || reporting.status !== 'reported') {
+      throw new Error('the certificate no longer carries a dated state report')
+    }
+    expect(n.body).toContain(spoken(reporting.date))
+  })
+
+  it('Issued goes through the product’s one certificate-document helper', () => {
+    // Not a path written here: when the credentialing endpoint lands,
+    // `certificatePdfUrl` changes once and this row follows.
+    const url = certificatePdfUrl(certificateForCourse('xcel', 'mc-xcel-lh-prelicense'))
+    expect(url).not.toBeNull()
+    expect(note('certificate-issued').href).toBe(url)
   })
 })
 
-describe('the rules the eight already live by hold for the three', () => {
+describe('the rules the eight already live by hold for the five', () => {
   it('every href is in-app — a notification never leaves for a storefront', () => {
     // Indiana's answer is Retake the Course, which goes to Magento. That link
     // is the ROW's, not the notification's, and this is the assertion that
@@ -132,7 +184,13 @@ describe('the rules the eight already live by hold for the three', () => {
   it('all three are licence-category, so the locked-on switch covers them', () => {
     // `licence` is `requiredInApp` — a learner cannot mute a certificate she
     // is about to lose. That is the whole reason these are not `study-plan`.
-    for (const id of ['certificate-action-required', 'certificate-expiring', 'certificate-expired']) {
+    for (const id of [
+      'certificate-action-required',
+      'certificate-expiring',
+      'certificate-expired',
+      'certificate-issued',
+      'certificate-none-issued',
+    ]) {
       expect(note(id).category).toBe('licence')
     }
   })

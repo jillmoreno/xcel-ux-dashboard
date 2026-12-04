@@ -1,5 +1,6 @@
 import type { AlertTone } from '@/components/ui/alertTones'
 import type { Brand } from '@/context/AccountContext'
+import { certificateForCourse, certificatePdfUrl } from './certificateFixtures'
 
 /**
  * The notification centre's data — what sits behind the header bell.
@@ -287,8 +288,9 @@ const XCEL_NOTIFICATIONS: Notification[] = [
 ]
 
 /**
- * THE CERTIFICATE NOTIFICATIONS (2026-12-03) — the three the Certificates &
- * Transcript page's own statuses earn, behind `transcript-notifications`.
+ * THE CERTIFICATE NOTIFICATIONS (2026-12-03, two added 2026-12-04) — the five
+ * the Certificates & Transcript page's own statuses earn, behind
+ * `transcript-notifications`.
  *
  * **A SIBLING LIST, NOT AN EDIT.** `XCEL_NOTIFICATIONS` above is untouched and
  * is exactly what main holds; with the flag off, `notificationsFor` returns it
@@ -296,20 +298,37 @@ const XCEL_NOTIFICATIONS: Notification[] = [
  * The house rule for product work, applied to a fixture: the original is never
  * changed out from under a reviewer, the flag chooses at the call site.
  *
- * ## Why these three, and not one per status
+ * ## Why these five
  *
  * Four statuses (`CertificateStatus`), but a notification is a record of
  * something that happened TO YOU WHILE YOU WERE NOT LOOKING — so the axis is
- * not the status, it is whether the status CHANGED WITHOUT HER. That rules one
- * of the four out:
+ * not the status, it is whether the status CHANGED WITHOUT HER:
  *
- *   · `valid`           silent, except as its window closes — the 22-day cue.
+ *   · `valid`           the certificate exists. Silent as a standing state,
+ *                       but ARRIVING at it is the event — see `ISSUED` below —
+ *                       and its window closing is the second, the 22-day cue.
  *   · `action-required` SHE IS BEING ASKED FOR SOMETHING. The clearest case.
  *   · `expired`         it lapsed on a date, with nobody watching.
- *   · `none-issued`     NOT A NOTIFICATION, deliberately. An unregulated state
- *                       never had a certificate to lose; telling her so is a
- *                       fact about the page, not an event. Texas would get a
- *                       row saying nothing happened.
+ *   · `none-issued`     the completion is the event, not the absence.
+ *
+ * ⚠ `none-issued` WAS RULED OUT HERE UNTIL 2026-12-04, and this is the reversal
+ * rather than a quiet re-write. The argument was: "an unregulated state never
+ * had a certificate to lose; telling her so is a fact about the page, not an
+ * event. Texas would get a row saying nothing happened." Two things were wrong
+ * with it. The first is that something DID happen — she finished a 20-hour
+ * course. The second is the one that matters: when no certificate is coming,
+ * the transcript row IS the record, and it is the only proof she has. A
+ * learner who finishes a Texas course and is told nothing has to work out for
+ * herself that the silence is the answer. The row says it, and points at the
+ * record. (2026-12-04, Jillienne, setting the MVP: "when a course is completed
+ * and there is no certificate, will bring them to their transcript page".)
+ *
+ * ⚠ `ISSUED` IS A TRANSITION, NOT A STATUS, which is why it reads the
+ * CERTIFICATE model rather than this one. `certificateStatus` answers "what is
+ * true of this row today", and twelve-odd rows are `valid` right now; emitting
+ * one each would make the bell a filing cabinet. The event is the certificate
+ * coming into existence, and `certificateFixtures` records exactly that —
+ * `status: 'completed'` with a `completedDate`. The newest is the row below.
  *
  * ## The rows are real, and so are the figures
  *
@@ -338,13 +357,35 @@ const XCEL_NOTIFICATIONS: Notification[] = [
  *
  * ## Both live ones are unread, and that moves the badge
  *
- * Georgia and Ohio are things she owes or is losing TODAY; Indiana lapsed in
- * December and renders as its date ("Dec 20") through `formatAge`'s oldest
- * branch, which nothing in the eight exercises — the list's longest age was
- * 120h. With the flag on the badge reads 5, not 3; the flag's description says
- * so, and `notification-state`'s "Unread · 3" is left alone because it stays
- * true of what main ships.
+ * Georgia and Ohio are things she owes or is losing TODAY; the other three are
+ * records rather than demands and are READ, so the badge reads 5 with the flag
+ * on and 3 with it off — unchanged by the two added on 12-04, which is the
+ * point of them being read. `notification-state`'s "Unread · 3" is left alone
+ * because it stays true of what main ships. Indiana, the issued row and the
+ * Texas row all render as dates through `formatAge`'s oldest branch, which
+ * nothing in the eight exercises — the list's longest age was 120h.
  */
+/**
+ * WHERE THE ISSUED CERTIFICATE OPENS — the helper, never a path of our own.
+ *
+ * `certificatePdfUrl` is the product's SINGLE placeholder for "the certificate
+ * document": the Atlas Home course-head CTA and `CertificateActionPanel` both
+ * go through it, and it returns the certificates list until the credentialing
+ * service has an endpoint to return instead. Routing this row through it means
+ * the bell inherits the real PDF on the day that lands, with nothing here to
+ * remember. (2026-12-04, Jillienne: the issued row "will bring them directly
+ * to their certificate PDF".)
+ *
+ * ⚠ THE FALLBACK IS UNREACHABLE TODAY and is here so the type is honest:
+ * `certificatePdfUrl` returns `null` for a certificate that is not issued, and
+ * `cert-xcel-lh-prelicense` is `status: 'completed'`. A test pins that, so if
+ * the fixture is ever re-cut to action-required this fails rather than
+ * silently sending her to the list.
+ */
+const ISSUED_CERTIFICATE_HREF =
+  certificatePdfUrl(certificateForCourse('xcel', 'mc-xcel-lh-prelicense')) ??
+  '/dashboard-rebrand?section=certificates'
+
 const CERTIFICATE_NOTIFICATIONS: Notification[] = [
   {
     id: 'certificate-action-required',
@@ -366,6 +407,53 @@ const CERTIFICATE_NOTIFICATIONS: Notification[] = [
     hoursAgo: 30,
     read: false,
     href: '/dashboard-rebrand?section=certificates',
+  },
+  {
+    /* ISSUED — the newest certificate that actually exists, read off
+       `certificateFixtures` rather than off a transcript status. Life & Health
+       Pre-Licensing, filed 4/10/2026 and reported to Florida on 4/13/2026;
+       both dates are the record's own and a test reads them back out.
+
+       ⚠ READ, AT THIRTY-ONE DAYS. The newest issuance in the fixtures is a
+       month old, so an unread badge on it would be the same lie the purchase
+       receipts refused to tell. The row is correct and quiet. Making it land
+       unread needs a fresher certificate in the fixtures, which is a data
+       decision rather than a copy one — on the branch notes as the open
+       question it is. */
+    id: 'certificate-issued',
+    category: 'licence',
+    tone: 'success',
+    title: 'Your Life & Health Pre-Licensing certificate has been issued',
+    body: 'Filed 4/10/2026 and reported to Florida on 4/13/2026. It is yours to download and keep.',
+    hoursAgo: 744,
+    read: true,
+    href: ISSUED_CERTIFICATE_HREF,
+    actionLabel: 'Open your certificate',
+  },
+  {
+    /* NONE ISSUED — the reversal of 2026-12-04, argued in the block comment
+       above. Texas is unregulated, so no certificate was ever coming and the
+       transcript row is the whole record; the row's job is to say so and point
+       at it.
+
+       ⚠ IT NAMES THE P&C ROW, NOT PERSONAL LINES, and the choice is load-
+       bearing. `t-xcel-personal-lines` is `none-issued` on the transcript
+       while `cert-xcel-personal-lines` is `status: 'completed'` in
+       `certificateFixtures` — same title, same state, same 1/24/2026 — so a
+       row saying "no certificate" would be contradicted by the certificates
+       page one click away. `t-xcel-pl-tx-pc` has no certificate record at all,
+       which is the only Texas row the two files agree about. The disagreement
+       is real and is on the branch notes; this row routes around it rather
+       than resolving it. */
+    id: 'certificate-none-issued',
+    category: 'licence',
+    tone: 'info',
+    title: 'No certificate for your Texas Property & Casualty course',
+    body: 'Texas does not issue one for this course. Your 20 hours are recorded on your transcript, completed 1/24/2026 — that record is the proof.',
+    hoursAgo: 2568,
+    read: true,
+    href: '/dashboard-rebrand?section=transcripts',
+    actionLabel: 'See it on your transcript',
   },
   {
     /* NO `actionLabel`, and that is the in-app rule biting rather than an
@@ -420,10 +508,10 @@ export function notificationsFor(
   void brand
   if (state === 'empty') return []
   /* MERGED BY AGE, NOT APPENDED (2026-12-03). The list renders in array order
-     — the fixture's note above says so — so tacking the three on the end would
+     — the fixture's note above says so — so tacking the five on the end would
      put a 9-hour-old notification under a 5-day-old one and make the feed read
      as unsorted. `hoursAgo` is the sort key the authored order already follows,
-     and it is stable: no two of the eleven share an age. */
+     and it is stable: no two of the thirteen share an age. */
   const items = withCertificates
     ? [...XCEL_NOTIFICATIONS, ...CERTIFICATE_NOTIFICATIONS].sort((a, b) => a.hoursAgo - b.hoursAgo)
     : XCEL_NOTIFICATIONS

@@ -6474,6 +6474,12 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        change WITHOUT the learner looking; None Issued gets none, because an
        unregulated state never had a certificate to lose.
 
+       ⚠ THAT LAST SENTENCE WAS REVERSED ON 2026-12-04 and the two rows it
+       ruled out are now in the list — the completion is the event, and where
+       no certificate is coming the transcript row is the only proof there is.
+       The reasoning is kept in full beside the list in `notificationsFixtures`
+       rather than summarised here.
+
        ⚠ ADDITIVE, AND A SIBLING LIST: `CERTIFICATE_NOTIFICATIONS` in
        `notificationsFixtures.ts` is separate from the eight main ships, which
        are untouched. Off is exactly main's feed — this is the house rule for
@@ -6482,7 +6488,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Certificate notifications in the bell',
     description:
-      'Three notifications drawn from the Certificates \u0026 Transcript page\u2019s own statuses \u2014 Georgia\u2019s Action Required, Ohio\u2019s 22-day expiry cue, and Indiana\u2019s expired certificate \u2014 merged into the feed by age. Each names a row a reviewer can go and look at, and the dates and counts in the copy are the ones the table renders. \u26a0 THE BADGE READS 5, NOT 3: Georgia and Ohio are unread, so the `Notification state` control\u2019s \u201cUnread \u00b7 3\u201d describes the list with THIS flag off. Off removes all three and the badge is 3 again. None Issued deliberately gets no notification \u2014 nothing happened.',
+      'Five notifications drawn from the Certificates \u0026 Transcript page\u2019s own statuses \u2014 Georgia\u2019s Action Required, Ohio\u2019s 22-day expiry cue, Indiana\u2019s expired certificate, the newest certificate ISSUED (Life \u0026 Health Pre-Licensing, which opens the certificate document itself), and the Texas course that gets NO certificate, which points at the transcript row that is its only record. Merged into the feed by age. Each names a row a reviewer can go and look at, and the dates in the copy are the ones the records render. \u26a0 THE BADGE READS 5, NOT 3: Georgia and Ohio are unread and the other three are read, so the `Notification state` control\u2019s \u201cUnread \u00b7 3\u201d describes the list with THIS flag off. Off removes all five and the badge is 3 again.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
