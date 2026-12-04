@@ -25,7 +25,7 @@ import {
  * default and the demo-state tests passed for the wrong reason. The provider
  * is not optional here for the same reason.
  */
-function seedState(state: NotificationState) {
+function seedState(state: NotificationState, extra: Record<string, unknown> = {}) {
   window.localStorage.setItem(
     'cgp.featureFlags',
     JSON.stringify({
@@ -40,8 +40,24 @@ function seedState(state: NotificationState) {
          `CourseExpiryNotifications.test.ts`. */
       'course-expiry-notifications': { enabled: false },
       'purchase-notifications': { enabled: false },
+      ...extra,
     }),
   )
+}
+
+/**
+ * Every body cell on screen, across whichever surfaces rendered.
+ *
+ * Found by TEXT rather than by position in the row. The span order is an
+ * implementation detail — an index picks up the title the moment a rail or an
+ * icon moves — and that failure looks like a type regression rather than a
+ * broken query.
+ */
+function bodyType(): { fontSize: string; lineHeight: string }[] {
+  const bodies = new Set(notificationsFor('xcel', 'unread').map((n) => n.body))
+  return Array.from(document.querySelectorAll<HTMLElement>('.cre-notification-row span'))
+    .filter((el) => bodies.has(el.textContent ?? ''))
+    .map((el) => ({ fontSize: el.style.fontSize, lineHeight: el.style.lineHeight }))
 }
 
 function renderWith(ui: React.ReactNode) {
@@ -270,6 +286,36 @@ describe('the bell and the full list are two views of ONE list', () => {
     const rows = document.querySelectorAll('.cre-notification-row')
     const items = notificationsFor('xcel', 'unread')
     expect(rows).toHaveLength(items.length * 2)
+  })
+
+  it('— AND ONE TYPE SCALE — the smaller body moves BOTH surfaces or neither', async () => {
+    /* `notification-body-type`, 2026-12-04: the body drops from 13/19 to
+       12/17. The flag is read INSIDE `NotificationRow` rather than passed by
+       the three call sites, and this is why — a per-call-site prop is how the
+       bell and the full page start to differ, which is the drift this
+       component was extracted to prevent. Both panels are on screen here, so
+       a one-sided change fails. */
+    seedState('unread', { 'notification-body-type': { enabled: true } })
+    renderBoth()
+    await userEvent.click(bell())
+    const cells = bodyType()
+    expect(cells.length).toBeGreaterThan(1)
+    for (const cell of cells) {
+      expect(cell.fontSize).toBe('12px')
+      expect(cell.lineHeight).toBe('17px')
+    }
+  })
+
+  it('leaves main’s 13/19 on the off arm', async () => {
+    /* The flag has to be able to go back. `defaultEnabled` is true on this
+       branch, so OFF is the arm nothing exercises unless a test does. */
+    seedState('unread', { 'notification-body-type': { enabled: false } })
+    renderBoth()
+    await userEvent.click(bell())
+    for (const cell of bodyType()) {
+      expect(cell.fontSize).toBe('13px')
+      expect(cell.lineHeight).toBe('19px')
+    }
   })
 })
 

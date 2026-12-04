@@ -215,7 +215,10 @@ section{padding-top:72px; scroll-margin-top:52px}
 .nrow.unread .t{font-weight:700}
 .nrow .age{flex-shrink:0; font-size:12px; font-weight:600; color:var(--text-tertiary); white-space:nowrap}
 .nrow .from{display:block; margin-top:2px; font-size:12px; font-weight:600; color:var(--text-secondary)}
-.nrow .b{display:block; margin-top:2px; font-size:13px; line-height:19px; color:var(--text-secondary)}
+/* 12/17 since 2026-12-04 — `notification-body-type`, default ON. Main is
+   still 13/19; the specimens on this page draw the BRANCH, as they do for
+   every other flag here. */
+.nrow .b{display:block; margin-top:2px; font-size:12px; line-height:17px; color:var(--text-secondary)}
 .nrow .act{display:inline-block; margin-top:6px; font-size:13px; font-weight:600; color:var(--action)}
 .nrow.full{gap:12px; padding:16px 20px 16px 23px}
 
@@ -266,7 +269,7 @@ section{padding-top:72px; scroll-margin-top:52px}
 <header class="mast">
   <p class="eyebrow">XCEL &middot; Atlas header</p>
   <h1>Notifications &mdash; what belongs in the bell</h1>
-  <p class="lede">The bell now opens the feed instead of walking you to a page. This is a proposal for what should be in it: the rule that decides, the seven it raises today, and the four places it has stopped telling the learner anything.</p>
+  <p class="lede">The bell now opens the feed instead of walking you to a page. This is what should be in it: the rule that decides, the seven it raises today, and the four places it had stopped telling the learner anything &mdash; three of them now built, the fourth answered as far as the data allows.</p>
 
   <div class="actions">
     <a class="btn primary" href="https://feat-atlas-bell-dropdown--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&amp;journey=full">Open the build&nbsp;&rarr;</a>
@@ -369,6 +372,11 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="nfoot"><a href="#">View all &rarr;</a></div>
   </div>
     </div>
+  </div>
+
+  <div class="sub">
+    <h3>The body text came down a step</h3>
+    <p class="note">4 December 2026, the direct ask. The subtext under each title drops from <b>13/19 to 12/17</b>, behind <code>notification-body-type</code>. 12 is already in the row &mdash; the age stamp and the sender line both sit there &mdash; so this adds no step to the type scale, it moves the body onto one the row already uses, and it takes the title-to-body gap from 1px to 2px. A body one pixel under its title is not a hierarchy, it is a wobble. ⚠ <b>All three surfaces move</b>: the Atlas bell, the classic header menu and the full Notifications page draw one <code>NotificationRow</code>, and the flag is read inside it rather than passed by the call sites, so they cannot go separate ways. The action link stays at 13 and is now larger than the body above it &mdash; deliberate, and the first thing to revisit if the row reads bottom-heavy. <b>The specimens above are drawn at the new size.</b></p>
   </div>
 
   <div class="sub">

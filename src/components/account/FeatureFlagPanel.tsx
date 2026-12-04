@@ -364,6 +364,7 @@ const REBRAND_FLAGS = [
   'course-expiry-notifications',
   'affidavit-notifications',
   'purchase-notifications',
+  'notification-body-type',
   // How the Study Pace card offers a choice — the clickable week Strip, or
   // three named Options. Variant-only; see the catalog entry.
   'study-pace-chooser',

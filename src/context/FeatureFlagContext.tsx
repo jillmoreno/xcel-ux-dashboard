@@ -6558,6 +6558,25 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* THE ROW'S BODY TYPE (2026-12-04) — Jillienne, reading the bell:
+       "reduce the font size for the subtext under each notification".
+
+       ⚠ ONE FLAG, ONE COMPONENT, THREE SURFACES. `NotificationRow` is drawn
+       by the Atlas bell, the classic header menu and the full Notifications
+       page, and it was extracted precisely so those three cannot drift. The
+       flag is read INSIDE the row rather than passed from the call sites, so
+       turning it on cannot move one surface and leave another. The `size`
+       prop is still the per-surface axis (padding, compact vs full); this is
+       the type scale, which is not per-surface. */
+    key: 'notification-body-type',
+    group: 'Widgets',
+    label: 'Smaller notification body',
+    description:
+      'Drop the body text under each notification title from **13/19** to **12/17**. 12 is already in the row — the age stamp and the sender line both sit there — so this adds no step to the type scale; it moves the body onto one the row already uses and takes the title-to-body gap from 1px to 2px. The leading comes down with it (a body that shrinks while its leading stays put reads looser, not smaller). ⚠ THE ACTION LINK STAYS AT 13, so it is now larger than the body above it: deliberate, since it is the row’s one affordance, and the first thing to revisit if the row reads bottom-heavy. ⚠ ALL THREE SURFACES MOVE — the Atlas bell, the classic header menu and the full Notifications page draw one component.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     /* ORDERS AND REFUNDS IN THE BELL (2026-12-03) — the fourth and last of the
        four gaps the branch notes name, and the one that turned out to be three
        things with data for only one of them. See `purchaseNotifications.ts`:

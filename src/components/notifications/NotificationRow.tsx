@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { ALERT_TONES } from '@/components/ui/alertTones'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { formatAge, type Notification } from '@/data/notificationsFixtures'
 
 /**
@@ -23,6 +24,12 @@ export function NotificationRow({
   onOpen: () => void
   size?: 'compact' | 'full'
 }) {
+  /* THE BODY'S TYPE SIZE (2026-12-04) — see `rowBodyStyle` below for the
+     numbers and the reasoning. Read here rather than at the three call sites
+     because it is one type scale, not a per-surface decision: the whole point
+     of this component is that the bell and the full page cannot drift. */
+  const smallBody = useFeatureFlag('notification-body-type').enabled
+  const bodyStyle = smallBody ? rowBodySmallStyle : rowBodyStyle
   const tone = ALERT_TONES[n.tone]
   const ToneIcon = tone.Icon
   // The tone word and the unread word are BOTH in the label. Neither is
@@ -50,7 +57,7 @@ export function NotificationRow({
           <span style={rowAgeStyle}>{formatAge(n.hoursAgo)}</span>
         </span>
         {n.from && <span style={rowFromStyle}>{n.from}</span>}
-        <span style={rowBodyStyle}>{n.body}</span>
+        <span style={bodyStyle}>{n.body}</span>
         {n.actionLabel && (
           <span className="cre-alert-action" style={rowActionStyle}>
             {n.actionLabel} →
@@ -165,6 +172,7 @@ const rowFromStyle: CSSProperties = {
   color: 'var(--color-text-secondary)',
 }
 
+/** Main's body type, and the flag's off arm. */
 const rowBodyStyle: CSSProperties = {
   display: 'block',
   marginTop: 2,
@@ -172,6 +180,30 @@ const rowBodyStyle: CSSProperties = {
   fontSize: 13,
   lineHeight: '19px',
   color: 'var(--color-text-secondary)',
+}
+
+/**
+ * THE SMALLER BODY — 2026-12-04, Jillienne, reading the bell: "reduce the
+ * font size for the subtext under each notification".
+ *
+ * ⚠ 12, NOT 12.5 OR 11, BECAUSE 12 IS ALREADY IN THIS ROW. The age stamp and
+ * the `from` line both sit at 12, so this adds no step to the scale — it
+ * moves the body onto one the row already uses, and takes the title-to-body
+ * gap from 1px to 2px, which is a hierarchy rather than a wobble.
+ *
+ * The line height follows at 17 (a hair under 1.45, the ratio 13/19 was). A
+ * body that shrinks while its leading stays put reads looser, not smaller,
+ * which is the usual way this change goes wrong.
+ *
+ * ⚠ THE ACTION LINK STAYS AT 13 and is therefore now LARGER than the body it
+ * follows. That is on purpose — it is the row's one affordance and the thing
+ * a reader is looking for — but it is the first thing to revisit if the row
+ * starts to read bottom-heavy.
+ */
+const rowBodySmallStyle: CSSProperties = {
+  ...rowBodyStyle,
+  fontSize: 12,
+  lineHeight: '17px',
 }
 
 const rowActionStyle: CSSProperties = {
