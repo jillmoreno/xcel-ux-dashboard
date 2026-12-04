@@ -60,6 +60,13 @@ function bodyType(): { fontSize: string; lineHeight: string }[] {
     .map((el) => ({ fontSize: el.style.fontSize, lineHeight: el.style.lineHeight }))
 }
 
+/** Every action link on screen. Found by its class, which is what colours it. */
+function actionType(): string[] {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>('.cre-notification-row .cre-alert-action'),
+  ).map((el) => el.style.fontSize)
+}
+
 function renderWith(ui: React.ReactNode) {
   return render(
     <MemoryRouter>
@@ -288,14 +295,14 @@ describe('the bell and the full list are two views of ONE list', () => {
     expect(rows).toHaveLength(items.length * 2)
   })
 
-  it('— AND ONE TYPE SCALE — the smaller body moves BOTH surfaces or neither', async () => {
+  it('— AND ONE TYPE SCALE — the smaller type moves BOTH surfaces or neither', async () => {
     /* `notification-body-type`, 2026-12-04: the body drops from 13/19 to
        12/17. The flag is read INSIDE `NotificationRow` rather than passed by
        the three call sites, and this is why — a per-call-site prop is how the
        bell and the full page start to differ, which is the drift this
        component was extracted to prevent. Both panels are on screen here, so
        a one-sided change fails. */
-    seedState('unread', { 'notification-body-type': { enabled: true } })
+    seedState('unread', { 'notification-row-type': { enabled: true } })
     renderBoth()
     await userEvent.click(bell())
     const cells = bodyType()
@@ -304,18 +311,26 @@ describe('the bell and the full list are two views of ONE list', () => {
       expect(cell.fontSize).toBe('12px')
       expect(cell.lineHeight).toBe('17px')
     }
+    /* ⚠ AND THE ACTION LINK WITH IT. It sat at 13 for one build, which left
+       the row's one affordance larger than the body explaining it. The link
+       is told apart by weight and colour now, not by size — so if a later
+       change puts it back above the body, this is where that shows up. */
+    const links = actionType()
+    expect(links.length).toBeGreaterThan(1)
+    for (const size of links) expect(size).toBe('12px')
   })
 
   it('leaves main’s 13/19 on the off arm', async () => {
     /* The flag has to be able to go back. `defaultEnabled` is true on this
        branch, so OFF is the arm nothing exercises unless a test does. */
-    seedState('unread', { 'notification-body-type': { enabled: false } })
+    seedState('unread', { 'notification-row-type': { enabled: false } })
     renderBoth()
     await userEvent.click(bell())
     for (const cell of bodyType()) {
       expect(cell.fontSize).toBe('13px')
       expect(cell.lineHeight).toBe('19px')
     }
+    for (const size of actionType()) expect(size).toBe('13px')
   })
 })
 

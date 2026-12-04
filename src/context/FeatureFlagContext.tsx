@@ -6558,8 +6558,14 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
-    /* THE ROW'S BODY TYPE (2026-12-04) — Jillienne, reading the bell:
-       "reduce the font size for the subtext under each notification".
+    /* THE ROW'S SECONDARY TYPE (2026-12-04) — Jillienne, reading the bell:
+       "reduce the font size for the subtext under each notification", then
+       "bring it to 12" for the action link a few minutes later.
+
+       ⚠ THE KEY WAS `notification-body-type` FOR ONE DAY — renamed when the
+       action link joined it on 2026-12-04, because a key that names half of
+       what it does is how a flag review ends up surprised. Nothing outside
+       this branch had used it.
 
        ⚠ ONE FLAG, ONE COMPONENT, THREE SURFACES. `NotificationRow` is drawn
        by the Atlas bell, the classic header menu and the full Notifications
@@ -6568,11 +6574,11 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        turning it on cannot move one surface and leave another. The `size`
        prop is still the per-surface axis (padding, compact vs full); this is
        the type scale, which is not per-surface. */
-    key: 'notification-body-type',
+    key: 'notification-row-type',
     group: 'Widgets',
-    label: 'Smaller notification body',
+    label: 'Smaller notification type',
     description:
-      'Drop the body text under each notification title from **13/19** to **12/17**. 12 is already in the row — the age stamp and the sender line both sit there — so this adds no step to the type scale; it moves the body onto one the row already uses and takes the title-to-body gap from 1px to 2px. The leading comes down with it (a body that shrinks while its leading stays put reads looser, not smaller). ⚠ THE ACTION LINK STAYS AT 13, so it is now larger than the body above it: deliberate, since it is the row’s one affordance, and the first thing to revisit if the row reads bottom-heavy. ⚠ ALL THREE SURFACES MOVE — the Atlas bell, the classic header menu and the full Notifications page draw one component.',
+      'Drop everything under the notification title a step: the body from **13/19** to **12/17**, and the action link from **13** to **12**. 12 is already in the row — the age stamp and the sender line both sit there — so this adds no step to the type scale; it moves the body onto one the row already uses and takes the title-to-body gap from 1px to 2px. The body’s leading comes down with it, because a body that shrinks while its leading stays put reads looser rather than smaller. ⚠ THE ACTION LINK IS THEN TOLD APART BY WEIGHT AND COLOUR rather than by size (600, the action token) — it sat at 13 for one build, which left the row’s one affordance larger than the body explaining it, and it read bottom-heavy. ⚠ ALL THREE SURFACES MOVE — the Atlas bell, the classic header menu and the full Notifications page draw one component, and the flag is read inside it rather than passed by the call sites.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },

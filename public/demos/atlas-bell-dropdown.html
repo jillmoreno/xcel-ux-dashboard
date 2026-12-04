@@ -219,7 +219,9 @@ section{padding-top:72px; scroll-margin-top:52px}
    still 13/19; the specimens on this page draw the BRANCH, as they do for
    every other flag here. */
 .nrow .b{display:block; margin-top:2px; font-size:12px; line-height:17px; color:var(--text-secondary)}
-.nrow .act{display:inline-block; margin-top:6px; font-size:13px; font-weight:600; color:var(--action)}
+/* 12 since 2026-12-04, with the body — told apart by weight and colour, not
+   by size. Main is still 13. */
+.nrow .act{display:inline-block; margin-top:6px; font-size:12px; font-weight:600; color:var(--action)}
 .nrow.full{gap:12px; padding:16px 20px 16px 23px}
 
 .t-success .rail{background:var(--success-300)} .t-success .gl{color:var(--success-500)}
@@ -375,8 +377,10 @@ section{padding-top:72px; scroll-margin-top:52px}
   </div>
 
   <div class="sub">
-    <h3>The body text came down a step</h3>
-    <p class="note">4 December 2026, the direct ask. The subtext under each title drops from <b>13/19 to 12/17</b>, behind <code>notification-body-type</code>. 12 is already in the row &mdash; the age stamp and the sender line both sit there &mdash; so this adds no step to the type scale, it moves the body onto one the row already uses, and it takes the title-to-body gap from 1px to 2px. A body one pixel under its title is not a hierarchy, it is a wobble. ⚠ <b>All three surfaces move</b>: the Atlas bell, the classic header menu and the full Notifications page draw one <code>NotificationRow</code>, and the flag is read inside it rather than passed by the call sites, so they cannot go separate ways. The action link stays at 13 and is now larger than the body above it &mdash; deliberate, and the first thing to revisit if the row reads bottom-heavy. <b>The specimens above are drawn at the new size.</b></p>
+    <h3>Everything under the title came down a step</h3>
+    <p class="note">4 December 2026, the direct ask. The subtext drops from <b>13/19 to 12/17</b> and the action link from <b>13 to 12</b>, behind <code>notification-row-type</code>. 12 is already in the row &mdash; the age stamp and the sender line both sit there &mdash; so this adds no step to the type scale, it moves the body onto one the row already uses, and it takes the title-to-body gap from 1px to 2px. A body one pixel under its title is not a hierarchy, it is a wobble.</p>
+    <p class="note" style="margin-top:10px">⚠ <b>The action link went in two moves, and the first one was wrong.</b> It stayed at 13 for one build, which left the row&rsquo;s one affordance <em>larger</em> than the body explaining it &mdash; defensible on the reading that a CTA may outrank its own explanation, and bottom-heavy in the event. At 12 it is told apart by <b>weight and colour</b> (600, the action token) rather than by size, which is the distinction that survives being scanned eight rows deep in a 380&nbsp;px panel.</p>
+    <p class="note" style="margin-top:10px">⚠ <b>All three surfaces move</b>: the Atlas bell, the classic header menu and the full Notifications page draw one <code>NotificationRow</code>, and the flag is read inside it rather than passed by the call sites, so they cannot go separate ways. <b>The specimens above are drawn at the new sizes.</b></p>
   </div>
 
   <div class="sub">

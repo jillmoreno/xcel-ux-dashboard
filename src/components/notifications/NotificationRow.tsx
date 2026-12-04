@@ -24,12 +24,18 @@ export function NotificationRow({
   onOpen: () => void
   size?: 'compact' | 'full'
 }) {
-  /* THE BODY'S TYPE SIZE (2026-12-04) — see `rowBodyStyle` below for the
-     numbers and the reasoning. Read here rather than at the three call sites
-     because it is one type scale, not a per-surface decision: the whole point
-     of this component is that the bell and the full page cannot drift. */
-  const smallBody = useFeatureFlag('notification-body-type').enabled
-  const bodyStyle = smallBody ? rowBodySmallStyle : rowBodyStyle
+  /* THE ROW'S SECONDARY TYPE (2026-12-04) — the body AND its action link.
+     See `rowBodySmallStyle` below for the numbers and the reasoning. Read
+     here rather than at the three call sites because it is one type scale,
+     not a per-surface decision: the whole point of this component is that the
+     bell and the full page cannot drift.
+
+     ⚠ THE KEY WAS `notification-body-type` FOR ONE DAY, while the change was
+     the body alone. It covers the action link too now, and a key that names
+     half of what it does is how a flag review ends up surprised. */
+  const smallType = useFeatureFlag('notification-row-type').enabled
+  const bodyStyle = smallType ? rowBodySmallStyle : rowBodyStyle
+  const actionStyle = smallType ? rowActionSmallStyle : rowActionStyle
   const tone = ALERT_TONES[n.tone]
   const ToneIcon = tone.Icon
   // The tone word and the unread word are BOTH in the label. Neither is
@@ -59,7 +65,7 @@ export function NotificationRow({
         {n.from && <span style={rowFromStyle}>{n.from}</span>}
         <span style={bodyStyle}>{n.body}</span>
         {n.actionLabel && (
-          <span className="cre-alert-action" style={rowActionStyle}>
+          <span className="cre-alert-action" style={actionStyle}>
             {n.actionLabel} →
           </span>
         )}
@@ -195,10 +201,13 @@ const rowBodyStyle: CSSProperties = {
  * body that shrinks while its leading stays put reads looser, not smaller,
  * which is the usual way this change goes wrong.
  *
- * ⚠ THE ACTION LINK STAYS AT 13 and is therefore now LARGER than the body it
- * follows. That is on purpose — it is the row's one affordance and the thing
- * a reader is looking for — but it is the first thing to revisit if the row
- * starts to read bottom-heavy.
+ * ⚠ THE ACTION LINK CAME WITH IT, a few hours later and on the same ask. It
+ * sat at 13 for one build, which left the row's one affordance LARGER than
+ * the body above it — defensible on the reading that a CTA may outrank its
+ * own explanation, and wrong in the event: it read bottom-heavy. At 12 the
+ * link is told apart by WEIGHT and COLOUR (600, the action token) rather than
+ * by size, which is the distinction that survives being scanned eight rows
+ * deep. See `rowActionSmallStyle`.
  */
 const rowBodySmallStyle: CSSProperties = {
   ...rowBodyStyle,
@@ -206,6 +215,7 @@ const rowBodySmallStyle: CSSProperties = {
   lineHeight: '17px',
 }
 
+/** Main's action type, and the flag's off arm. */
 const rowActionStyle: CSSProperties = {
   display: 'inline-block',
   marginTop: 6,
@@ -213,4 +223,27 @@ const rowActionStyle: CSSProperties = {
   fontSize: 13,
   fontWeight: 600,
   // Colour comes from `.cre-alert-action` — it has to change with the theme.
+}
+
+/**
+ * The action link at the body's size — 2026-12-04, the follow-on ask.
+ *
+ * ⚠ NO LINE HEIGHT, as on the off arm. The link is one line and it inherits
+ * a 1.5 ratio, so pinning one here would only create a number to keep in step
+ * with `fontSize`. The body pins its own BECAUSE it wraps.
+ *
+ * The weight stays 600 and the colour stays the action token, so the link is
+ * still the loudest thing under the title — by contrast rather than by scale,
+ * which is what a row read eight deep in a 380px panel can actually carry.
+ *
+ * ⚠ THE PANEL'S OWN CONTROLS KEEP 13 and are not this style's business:
+ * "Mark all read" and "View all" share the `.cre-alert-action` class but live
+ * OUTSIDE any row, in `AtlasNotificationsMenu`. They outrank the rows by one
+ * step now, which is the right way round — they act on the whole list. A
+ * later change that unifies the class across both would flatten that, so the
+ * test scopes its query to `.cre-notification-row .cre-alert-action`.
+ */
+const rowActionSmallStyle: CSSProperties = {
+  ...rowActionStyle,
+  fontSize: 12,
 }
