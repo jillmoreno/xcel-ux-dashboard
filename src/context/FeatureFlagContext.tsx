@@ -6583,6 +6583,39 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* FIVE ROWS IN THE BELL (2026-12-04) — Jillienne, after the measurement:
+       "cap at five".
+
+       The panel was holding ten rows averaging 116px: 1,162px of feed inside
+       a 420px window, so four were visible and a third of the list could be
+       read without dragging. The certificates branch takes it to thirteen,
+       and every row the MVP adds makes it worse — a feed grows linearly and a
+       panel does not.
+
+       ⚠ FIVE IS BORROWED, NOT INVENTED. Nielsen Norman publishes no figure
+       for notification-list length at all; their transferable principle is
+       warning fatigue, which argues for a cap without naming one. The design
+       systems that do name one converge: SAP Fiori's launchpad previews the
+       five most recent and holds the rest in the notification centre, Oracle
+       sends a reader to the full view past five, Internet2 proposes five or
+       ten with a permanent link beside them, SEB caps at twenty and scrolls
+       past six.
+
+       ⚠ THE SCROLLER WENT WITH IT. `LIST` was pinned at 420px, which is four
+       of these rows; it is a window clamp now, so five fit without a drag.
+
+       ⚠ THE FOOTER CARRIES THE TOTAL WHENEVER ROWS ARE HELD BACK. Without
+       that this is a shorter feed rather than a preview of one, and the row
+       that matters most becomes the one the learner never learns is there. */
+    key: 'notification-bell-cap',
+    group: 'Widgets',
+    label: 'Five rows in the bell',
+    description:
+      'Hold the bell to its five newest rows and leave the rest to the Notifications page, which the footer then names by the total — **View all (13)** rather than **View all**. The panel was drawing ten rows into a 420px scroller with four of them visible; this replaces the scroll with a preview, the shape SAP Fiori, Oracle and Internet2 all land on. There is no Nielsen Norman number for this — five is the convergence of the systems that publish one. ⚠ THE BADGE CAN NOW EXCEED WHAT THE PANEL DRAWS: it still counts every unread row in the feed, including any below the cut, because a notification that goes uncounted is suppressed rather than queued. ⚠ The count appears in the footer ONLY when something is held back — the badge counts what is unread, this counts what exists, and the second is worth saying only once rows are hidden. ⚠ Off is main’s arm: every row, in one scrolling list.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     /* ORDERS AND REFUNDS IN THE BELL (2026-12-03) — the fourth and last of the
        four gaps the branch notes name, and the one that turned out to be three
        things with data for only one of them. See `purchaseNotifications.ts`:

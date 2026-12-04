@@ -1,9 +1,10 @@
-import type { CSSProperties } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, Check } from '@/icons'
 import { AtlasHeaderMenu } from '@/components/layout/AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from '@/components/layout/atlasHeaderBadge'
 import { NotificationRow } from './NotificationRow'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useNotifications } from '@/context/NotificationsContext'
 import { unreadBadgeLabel } from '@/data/notificationsFixtures'
 
@@ -88,6 +89,27 @@ import { unreadBadgeLabel } from '@/data/notificationsFixtures'
  * sitting in it inert; the full Notifications page still carries it, because
  * that page is not this flag's to change.
  *
+ * ## Five rows, and the rest on the page (2026-12-04)
+ *
+ * The panel scrolled. Ten rows averaging 116px made 1,162px of feed inside a
+ * 420px window — four of them visible, so a third of the list was reachable
+ * without dragging — and the certificates branch takes it to thirteen. A feed
+ * nobody reaches the bottom of is one whose last row does not exist, which is
+ * fatal for the thing the bell is FOR: the licence row cannot be ninth of
+ * thirteen.
+ *
+ * ⚠ FIVE IS BORROWED, NOT INVENTED. Nielsen Norman publishes no figure for
+ * this at all; the one principle of theirs that carries is warning fatigue,
+ * which is the argument rather than the number. The design systems that do
+ * publish a figure converge tightly: SAP Fiori's launchpad previews the five
+ * most recent and keeps the rest in the notification centre, Oracle sends a
+ * reader to the full view past five, Internet2 proposes five or ten with a
+ * permanent link beside them, SEB caps at twenty and scrolls past six.
+ *
+ * ⚠ THE CAP IS A PREVIEW, NOT A SHORTER FEED, and the footer is the whole
+ * difference: it carries the TOTAL whenever rows are held back. `View all` is
+ * a route; `View all (13)` is a route and an admission.
+ *
  * ## The action links are ALREADY the account blue, and no rule was added
  *
  * Asked on 2026-12-03 whether the bell should opt into the primary blue the
@@ -125,14 +147,100 @@ const LIVE_DESTINATIONS: ReadonlySet<string> = new Set([
 /** Out of the bell, still on the full page. See the note above. */
 const SILENT_CATEGORIES: ReadonlySet<string> = new Set(['messages'])
 
+/** How many rows the panel previews. See “Five rows” in the note above. */
+const BELL_ROW_CAP = 5
+
+/** The footer, plus a gutter, under the list. */
+const FOOTER_ROOM = 60
+/** The list never collapses below this, however short the window is. */
+const MIN_LIST = 180
+
+/**
+ * THE LIST'S CEILING, MEASURED RATHER THAN GUESSED (2026-12-04).
+ *
+ * `maxHeight` was a flat 420px, which is four of these rows — the number the
+ * cap exists to replace — and five of them is nearer 520. A taller fixed
+ * number only moves the problem: this panel hangs off a header that sits 260px
+ * down on a demo build, so on a 768px laptop window the footer, and with it
+ * the “View all (10)” that makes the cap honest, falls off the bottom of the
+ * screen. That was already true at 420 and the cap made it worse.
+ *
+ * A CSS clamp cannot see where the panel opens, so this measures it: how much
+ * window is left under the list, less the footer.
+ *
+ * ⚠ IT WATCHES THE LIST'S OWN SIZE, and that is not over-engineering — it is
+ * the only event that happens at the right moment. `AtlasHeaderMenu` renders
+ * the panel ALWAYS and hides it with the `hidden` attribute, so the list is in
+ * the document from page load with a zero rect, and neither a mount effect nor
+ * a callback ref nor a frame after one can see where it will be: all three
+ * measure `top: 0`, hand back the whole window as room, and leave the clamp
+ * silently off. Two versions of this did exactly that. Opening the panel
+ * un-hides it, which is a size change from nothing to something — the one
+ * signal there is — and that is what this listens for.
+ *
+ * Re-measuring cannot loop: the ceiling changes the list's HEIGHT and the
+ * measurement reads its TOP, so the second pass computes the same number and
+ * React drops the render.
+ */
+function useRoomBelow() {
+  const node = useRef<HTMLUListElement | null>(null)
+  const [room, setRoom] = useState<number>()
+  const measure = useCallback(() => {
+    const el = node.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    // Hidden, so there is nothing to measure yet — a `hidden` panel reports an
+    // empty rect, and taking it at face value would write the whole window in
+    // as room and then have to take it back.
+    if (rect.height === 0) return
+    setRoom(Math.max(MIN_LIST, window.innerHeight - rect.top - FOOTER_ROOM))
+  }, [])
+  const ref = useCallback(
+    (el: HTMLUListElement | null) => {
+      node.current = el
+      if (el) measure()
+    },
+    [measure],
+  )
+  useLayoutEffect(() => {
+    const el = node.current
+    // jsdom has no ResizeObserver, and the tests are about which rows are
+    // drawn rather than how tall they are. No observer, no clamp, no failure.
+    const observer =
+      el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    if (el && observer) observer.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [measure])
+  return { ref, room }
+}
+
 export function AtlasNotificationsMenu() {
   const { items: allItems, markRead, markAllRead } = useNotifications()
+  const capped = useFeatureFlag('notification-bell-cap').enabled
+  const { ref: listRef, room } = useRoomBelow()
 
-  // The count on the bell has to be the count of what the panel will show —
-  // a badge that promises five and opens on four is the defect this whole
-  // surface exists to avoid.
+  /* THE BADGE COUNTS THE WHOLE FEED, INCLUDING ROWS THE CAP HOLDS BACK.
+     It read “the count of what the panel will show” until 2026-12-04, when
+     the cap made those two numbers able to differ. The alternative — counting
+     only the five — would leave an unread row below the cut uncounted, which
+     is a notification suppressed rather than queued. The footer's total is
+     what keeps the promise honest instead.
+
+     ⚠ NO TEST PINS THIS, because no fixture can reach the case: every unread
+     row in the feed today is also one of the newest five (the expired-course
+     rung and both receipts are authored `read`). The rule is here, and the
+     first unread row that lands old is what will exercise it. */
   const items = allItems.filter((n) => !SILENT_CATEGORIES.has(n.category))
   const unread = items.filter((n) => !n.read).length
+
+  // Newest first — `NotificationsContext` sorted the merge by age, so this is
+  // a slice and not a second ordering to keep in step with the first.
+  const shown = capped ? items.slice(0, BELL_ROW_CAP) : items
+  const held = items.length - shown.length
 
   return (
     <AtlasHeaderMenu
@@ -185,8 +293,8 @@ export function AtlasNotificationsMenu() {
               </p>
             </div>
           ) : (
-            <ul style={LIST}>
-              {items.map((n) => {
+            <ul ref={listRef} style={{ ...LIST, maxHeight: room }}>
+              {shown.map((n) => {
                 // The row keeps its action label and loses its destination
                 // unless it is one of the two that travel. `NotificationRow`
                 // then renders it as a button rather than an <a href="#">,
@@ -210,8 +318,15 @@ export function AtlasNotificationsMenu() {
           )}
 
           {/* Always shown, even on an empty list — a route that appears and
-              disappears is one the learner cannot learn. And it carries no
-              count: the trigger two inches up already has one. */}
+              disappears is one the learner cannot learn.
+
+              ⚠ IT CARRIES A COUNT NOW, AND ONLY WHEN IT HAS TO (2026-12-04).
+              The rule used to be no count at all, on the reasoning that the
+              trigger two inches up already has one. The cap broke that: the
+              badge counts what is UNREAD and this counts what EXISTS, and the
+              second number only became worth saying when rows started being
+              held back. So it appears exactly when something is hidden, which
+              is what makes a short list a preview rather than a lie. */}
           <footer style={FOOTER}>
             <Link
               to="/dashboard-rebrand?section=notifications"
@@ -219,7 +334,7 @@ export function AtlasNotificationsMenu() {
               className="cre-alert-action"
               style={FOOTER_LINK}
             >
-              View all &rarr;
+              {held > 0 ? `View all (${items.length})` : 'View all'} &rarr;
             </Link>
           </footer>
         </>
@@ -276,7 +391,11 @@ const LIST: CSSProperties = {
   margin: 0,
   padding: 0,
   listStyle: 'none',
-  maxHeight: 420,
+  /* ⚠ NO maxHeight HERE. It was a flat 420px until 2026-12-04 — four of these
+     rows, the number the cap exists to replace. The ceiling is measured at the
+     call site now; see `useRoomBelow`. With the cap off — main's arm — that
+     measurement is all that holds the list in, and it scrolls as it always
+     did, with as much of the window as there actually is. */
   overflowY: 'auto',
 }
 

@@ -56,6 +56,8 @@ const inTheBell = (state: 'unread' | 'all-read' = 'unread') =>
 
 const bell = () => screen.getByRole('button', { name: /^Notifications/ })
 const panel = () => screen.getByRole('dialog', { name: 'Notifications' })
+/** How many rows the panel actually drew — the cap's one measurable. */
+const rowCount = () => panel().querySelectorAll('.cre-notification-row').length
 
 beforeEach(() => window.localStorage.clear())
 
@@ -126,14 +128,22 @@ describe('opening and closing', () => {
 })
 
 describe('the feed inside it', () => {
-  it('renders every visible notification, through the SAME row the full page uses', async () => {
+  it('draws the five NEWEST rows, through the same row the full page uses', async () => {
+    /* It drew all of them until 2026-12-04 — see the cap block at the foot of
+       this file. The authored rows are the newest five on this seed (the
+       purchase rows are weeks old and the expiry flag is off above), so the
+       fixture list in age order is still the right thing to read it against. */
     seed()
     renderMenu()
     await userEvent.click(bell())
-    const rows = within(panel()).getAllByText(/./, { selector: '.cre-notification-row *' })
-    expect(rows.length).toBeGreaterThan(0)
-    for (const n of inTheBell()) {
+    expect(rowCount()).toBe(5)
+    const list = inTheBell()
+    expect(list.length).toBeGreaterThan(5)
+    for (const n of list.slice(0, 5)) {
       expect(within(panel()).getByText(n.title)).toBeInTheDocument()
+    }
+    for (const n of list.slice(5)) {
+      expect(within(panel()).queryByText(n.title)).toBeNull()
     }
   })
 
@@ -185,7 +195,12 @@ describe('the feed inside it', () => {
   it('the course-expiry row travels too — it is the second live door', async () => {
     // Purchase Extension is the other destination the bell honours. With the
     // flag on there are two links in the feed, not one.
-    seed({ 'course-expiry-notifications': { enabled: true } })
+    // ⚠ THE CAP COMES OFF HERE. This is about which rows TRAVEL, and the
+    // expiry rung is older than the five the panel previews.
+    seed({
+      'course-expiry-notifications': { enabled: true },
+      'notification-bell-cap': { enabled: false },
+    })
     renderMenu()
     await userEvent.click(bell())
     const links = within(panel())
@@ -203,7 +218,11 @@ describe('the feed inside it', () => {
        Notifications page uses it \u2014 and the BELL drops it. This is the
        first row built since the rule where the destination is genuinely
        there, which is why it is pinned here rather than assumed. */
-    seed({ 'purchase-notifications': { enabled: true } })
+    // ⚠ Cap off, as above — the receipts are weeks old and sit below the cut.
+    seed({
+      'purchase-notifications': { enabled: true },
+      'notification-bell-cap': { enabled: false },
+    })
     renderMenu()
     await userEvent.click(bell())
     // Both rows: the order and the refund.
@@ -247,10 +266,79 @@ describe('the feed inside it', () => {
     )
   })
 
-  it('View all carries no count — the trigger two inches up already has one', async () => {
+  it('View all carries no count while nothing is hidden', async () => {
+    /* The rule was no count at all until 2026-12-04, on the reasoning that
+       the trigger two inches up already has one. It is conditional now: the
+       badge counts what is UNREAD and the footer counts what EXISTS, and the
+       second is only worth saying once rows are being held back. With the cap
+       off, nothing is. */
+    seed({ 'notification-bell-cap': { enabled: false } })
+    renderMenu()
+    await userEvent.click(bell())
+    expect(within(panel()).getByRole('link', { name: /View all/ }).textContent).not.toMatch(/\d/)
+  })
+})
+
+/**
+ * FIVE ROWS, AND THE REST ON THE PAGE (2026-12-04) — `notification-bell-cap`.
+ *
+ * The panel held ten rows averaging 116px in a 420px scroller: four visible,
+ * a third of the list reachable without dragging. Five is where the design
+ * systems that publish a figure land — Fiori previews the five most recent,
+ * Oracle sends a reader to the full view past five — and Nielsen Norman
+ * publishes none at all.
+ */
+describe('the five-row cap', () => {
+  it('draws five however many the feed holds, and says how many there are', async () => {
     seed()
     renderMenu()
     await userEvent.click(bell())
+    expect(rowCount()).toBe(5)
+    // The feed is genuinely longer than the panel — otherwise the cap is
+    // being tested against a list it would never have trimmed.
+    const total = Number(
+      within(panel())
+        .getByRole('link', { name: /View all/ })
+        .textContent?.match(/\((\d+)\)/)?.[1],
+    )
+    expect(total).toBeGreaterThan(5)
+  })
+
+  it('the row it keeps is the NEWEST, and the one it drops is the oldest', async () => {
+    seed()
+    renderMenu()
+    await userEvent.click(bell())
+    const list = inTheBell()
+    expect(within(panel()).getByText(list[0].title)).toBeInTheDocument()
+    expect(within(panel()).queryByText(list[list.length - 1].title)).toBeNull()
+  })
+
+  it('a preview, not a shorter feed — the page still has every row', async () => {
+    // The cap lives in this component alone. `notificationsFor` is what the
+    // full Notifications page reads, and it is untouched by the flag.
+    seed()
+    renderMenu()
+    await userEvent.click(bell())
+    expect(inTheBell().length).toBeGreaterThan(rowCount())
+  })
+
+  it('off is main\u2019s panel again — every row, and no count on View all', async () => {
+    seed({ 'notification-bell-cap': { enabled: false } })
+    renderMenu()
+    await userEvent.click(bell())
+    expect(rowCount()).toBeGreaterThan(5)
+    for (const n of inTheBell()) {
+      expect(within(panel()).getByText(n.title)).toBeInTheDocument()
+    }
+    expect(within(panel()).getByRole('link', { name: /View all/ }).textContent).not.toMatch(/\d/)
+  })
+
+  it('an empty feed keeps View all, and still carries no count', async () => {
+    // Nothing is held back from nothing. The route stays, as it always has.
+    seed({ 'notification-state': { enabled: true, variant: 'empty' } })
+    renderMenu()
+    await userEvent.click(bell())
+    expect(rowCount()).toBe(0)
     expect(within(panel()).getByRole('link', { name: /View all/ }).textContent).not.toMatch(/\d/)
   })
 })
