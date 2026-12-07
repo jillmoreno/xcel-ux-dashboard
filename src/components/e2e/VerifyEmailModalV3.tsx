@@ -601,7 +601,10 @@ function LoginStep({
   email,
   onLoggedIn,
   title = 'Log in to continue',
-  lead = `Welcome back, ${E2E_LEARNER_FIRST}! Sign in to finish checking out.`,
+  /* No name, one line for both log-ins (2026-12-07, Afsana: "Welcome back!
+     Enter your password." — "Welcome back, Jordan! Sign in to finish
+     checking out." until then). */
+  lead = 'Welcome back! Enter your password.',
   showEmail = true,
   onBack,
 }: {
@@ -944,7 +947,7 @@ export function KeycloakLogInCardV3({
         <LoginStep
           email={email}
           title="Log in"
-          lead={`Welcome back, ${E2E_LEARNER_FIRST}! Enter your password.`}
+          lead="Welcome back! Enter your password."
           onBack={onBack}
           onLoggedIn={() => setSigningIn(true)}
         />

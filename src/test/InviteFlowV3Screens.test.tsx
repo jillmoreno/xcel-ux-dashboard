@@ -308,7 +308,7 @@ describe('Invite Flow V3 — the Direct Email invitation', () => {
     const dialog = screen.getByRole('dialog', { name: 'Log in to continue' })
     /* Log in keeps its design: the line, and the address pre-filled in the
        Email field — locked, the checkout's grey, no lock icon (2026-11-18). */
-    expect(dialog).toHaveAccessibleDescription('Welcome back, Jordan! Sign in to finish checking out.')
+    expect(dialog).toHaveAccessibleDescription('Welcome back! Enter your password.')
     const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
     expect(field).toHaveValue(E2E_LEARNER_EMAIL)
     expect(field).toBeDisabled()
@@ -916,7 +916,7 @@ describe('Invite Flow V3 — the Has Atlas sign-in', () => {
       /* The address in a locked Email field under Welcome back — every flow
          since 2026-11-18; the password is the one thing to type. */
       const dialog = screen.getByRole('dialog')
-      expect(dialog).toHaveTextContent('Welcome back, Jordan! Sign in to finish checking out.')
+      expect(dialog).toHaveTextContent('Welcome back! Enter your password.')
       expect(within(dialog).getByLabelText(/^Email\s*\*?$/)).toHaveValue('jordan@example.com')
       expect(within(dialog).getByLabelText(/^Email\s*\*?$/)).toBeDisabled()
       const logIn = screen.getByRole('button', { name: 'Log in' })
@@ -1305,7 +1305,7 @@ describe('Invite Flow V3 — the OCD flows’ checkout after an Atlas log-in', (
       await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'sam@example.com')
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       const dialog = screen.getByRole('dialog', { name: 'Log in to continue' })
-      expect(dialog).toHaveAccessibleDescription('Welcome back, Jordan! Sign in to finish checking out.')
+      expect(dialog).toHaveAccessibleDescription('Welcome back! Enter your password.')
       const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
       expect(field).toHaveValue('sam@example.com')
       expect(field).toBeDisabled()
@@ -1318,7 +1318,7 @@ describe('Invite Flow V3 — the OCD flows’ checkout after an Atlas log-in', (
     await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'sam@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     const dialog = screen.getByRole('dialog', { name: 'Log in to continue' })
-    expect(dialog).toHaveAccessibleDescription('Welcome back, Jordan! Sign in to finish checking out.')
+    expect(dialog).toHaveAccessibleDescription('Welcome back! Enter your password.')
     const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
     expect(field).toHaveValue('sam@example.com')
     expect(field).toBeDisabled()

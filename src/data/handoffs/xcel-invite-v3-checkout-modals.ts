@@ -24,7 +24,7 @@ const feature: PrototypeFeature = {
   devStatus: 'not-ready',
   surface: 'invite',
   owner: 'Afsana',
-  lastUpdated: '2026-11-25T19:38:22Z',
+  lastUpdated: '2026-12-07T14:26:17Z',
   accent: 'gold',
   icon: 'flag',
   brands: ['xcel'],
@@ -253,7 +253,7 @@ const feature: PrototypeFeature = {
         tabLabel: 'Log in',
         location: 'Over the checkout, after Enter your email when the email has an Atlas account — on Direct Email too (since 2026-11-18), where Log in shows the address pre-filled in a locked Email field. src/components/e2e/VerifyEmailModalV3.tsx — LoginStep.',
         summary:
-          'The XCEL logo, "Log in to continue", and "Welcome back, [first name]! Sign in to finish checking out.", then the address in an Email field above the password, pre-filled from the email step and locked — every flow since 2026-11-18 (QR Code and B2C had the address bold in the sentence until then) — the checkout’s grey (--color-e2e-form-locked-v3), no lock icon. A password field with show and hide, Forgot password?, and Log in. Forgot password? turns the modal into Reset your password — enter email; Send reset link turns it into Check your email; the email’s link opens the Reset your password page in a new tab.',
+          'The XCEL logo, "Log in to continue", and "Welcome back! Enter your password." (no name since 2026-12-07), then the address in an Email field above the password, pre-filled from the email step and locked — every flow since 2026-11-18 (QR Code and B2C had the address bold in the sentence until then) — the checkout’s grey (--color-e2e-form-locked-v3), no lock icon. A password field with show and hide, Forgot password?, and Log in. Forgot password? turns the modal into Reset your password — enter email; Send reset link turns it into Check your email; the email’s link opens the Reset your password page in a new tab.',
         variants: [
           { name: 'Empty password', when: 'On open. Log in is off.' },
           { name: 'Password entered', when: 'Anything in the field. Log in turns on.' },
