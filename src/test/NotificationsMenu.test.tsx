@@ -60,6 +60,21 @@ function bodyType(): { fontSize: string; lineHeight: string }[] {
     .map((el) => ({ fontSize: el.style.fontSize, lineHeight: el.style.lineHeight }))
 }
 
+/**
+ * Every body cell inside ONE surface, as the browser will read it. Scoped,
+ * unlike `bodyType` above, because the clamp is the one thing the two
+ * surfaces are supposed to disagree about.
+ */
+function bodiesIn(root: HTMLElement): { display: string; clamp: string }[] {
+  const bodies = new Set(notificationsFor('xcel', 'unread').map((n) => n.body))
+  return Array.from(root.querySelectorAll<HTMLElement>('.cre-notification-row span'))
+    .filter((el) => bodies.has(el.textContent ?? ''))
+    .map((el) => ({
+      display: el.style.display,
+      clamp: el.style.getPropertyValue('-webkit-line-clamp'),
+    }))
+}
+
 /** Every action link on screen. Found by its class, which is what colours it. */
 function actionType(): string[] {
   return Array.from(
@@ -318,6 +333,55 @@ describe('the bell and the full list are two views of ONE list', () => {
     const links = actionType()
     expect(links.length).toBeGreaterThan(1)
     for (const size of links) expect(size).toBe('12px')
+  })
+
+  it('— BUT THE CLAMP IS PER SURFACE: one line in the panel, the whole body on the page', async () => {
+    /* `notification-row-clamp`, 2026-12-04. The cap put five rows in the bell
+       and five of these rows did not fit, so the panel's body is held to one
+       line. This is the ONE thing `size` decides about content rather than
+       padding, and it is deliberate: the bell previews a feed, the page is
+       the feed. Both surfaces are on screen here, so a clamp that leaked onto
+       the page — or never reached the panel — fails. */
+    seedState('unread')
+    renderBoth()
+    await userEvent.click(bell())
+    const inPanel = bodiesIn(panel())
+    const onPage = bodiesIn(screen.getByRole('region', { name: 'Your notifications' }))
+    expect(inPanel.length).toBeGreaterThan(1)
+    expect(onPage).toHaveLength(inPanel.length)
+    for (const body of inPanel) {
+      expect(body.display).toBe('-webkit-box')
+      expect(body.clamp).toBe('1')
+    }
+    for (const body of onPage) {
+      expect(body.display).toBe('block')
+      expect(body.clamp).toBe('')
+    }
+  })
+
+  it('the clamp does not ride on the type flag — they are two decisions', async () => {
+    // Main's 13/19 body, still held to one line in the panel. The two flags
+    // are reviewed separately, so neither may quietly require the other.
+    seedState('unread', { 'notification-row-type': { enabled: false } })
+    renderBoth()
+    await userEvent.click(bell())
+    for (const body of bodiesIn(panel())) {
+      expect(body.clamp).toBe('1')
+    }
+    for (const cell of bodyType()) expect(cell.fontSize).toBe('13px')
+  })
+
+  it('clamp off is main’s row — the whole body on both surfaces', async () => {
+    seedState('unread', { 'notification-row-clamp': { enabled: false } })
+    renderBoth()
+    await userEvent.click(bell())
+    for (const body of [
+      ...bodiesIn(panel()),
+      ...bodiesIn(screen.getByRole('region', { name: 'Your notifications' })),
+    ]) {
+      expect(body.display).toBe('block')
+      expect(body.clamp).toBe('')
+    }
   })
 
   it('leaves main’s 13/19 on the off arm', async () => {

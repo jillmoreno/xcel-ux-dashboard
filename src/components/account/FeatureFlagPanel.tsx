@@ -366,6 +366,7 @@ const REBRAND_FLAGS = [
   'purchase-notifications',
   'notification-row-type',
   'notification-bell-cap',
+  'notification-row-clamp',
   // How the Study Pace card offers a choice — the clickable week Strip, or
   // three named Options. Variant-only; see the catalog entry.
   'study-pace-chooser',

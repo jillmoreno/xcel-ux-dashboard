@@ -6616,6 +6616,34 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* ONE-LINE BODY IN THE PANEL (2026-12-04) — Jillienne, on the measurement
+       that came back with the cap: "clamp it".
+
+       `notification-bell-cap` took the bell to five rows, and five of these
+       rows is 536px because a row is ~107 — a title that can wrap, two or
+       three lines of body, an action link. The Atlas header sits 260px down a
+       demo build, so on a 768px window the cap bought a shorter list rather
+       than a list you can see. One line takes a row to about 85 and five to
+       ~430, which fits where the panel actually opens.
+
+       ⚠ COMPACT ONLY. This is the one thing `size` decides about CONTENT
+       rather than padding, and it is the right axis: the bell previews a feed
+       and the page is the feed. The flag is still read inside
+       `NotificationRow`, so no call site can make the two differ.
+
+       ⚠ THE BODY IS GENUINELY CUT. "Chapters 6 and 7 were due Friday. Your
+       plan still gets you to exam day if you clear them this week" becomes the
+       first sentence and an ellipsis. The title carries the event; a preview
+       that shows every row's detail shows four rows. */
+    key: 'notification-row-clamp',
+    group: 'Widgets',
+    label: 'One-line body in the panel',
+    description:
+      'Hold the body under each title to a single line — in the BELL and the classic header menu only. The full Notifications page keeps the whole body, which is what the row’s `size: ‘full’` has always been for and the first thing it has done with it. Five capped rows are 536px tall without this and about 430 with it, which is the difference between five rows you can see and five rows you still have to drag. ⚠ THE TEXT IS CUT, not re-written: the title carries the event and the body’s first words carry as much detail as one line holds. ⚠ `-webkit-line-clamp`, so the cut lands at the last whole word rather than inside one. ⚠ Off: main’s row, every line of it, on every surface.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     /* ORDERS AND REFUNDS IN THE BELL (2026-12-03) — the fourth and last of the
        four gaps the branch notes name, and the one that turned out to be three
        things with data for only one of them. See `purchaseNotifications.ts`:

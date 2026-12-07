@@ -34,8 +34,20 @@ export function NotificationRow({
      the body alone. It covers the action link too now, and a key that names
      half of what it does is how a flag review ends up surprised. */
   const smallType = useFeatureFlag('notification-row-type').enabled
-  const bodyStyle = smallType ? rowBodySmallStyle : rowBodyStyle
   const actionStyle = smallType ? rowActionSmallStyle : rowActionStyle
+
+  /* THE PANEL'S BODY IS ONE LINE (2026-12-04) — see `rowBodyClampStyle`.
+     ⚠ COMPACT ONLY, AND THIS IS THE ONE PLACE `size` CHANGES WHAT IS SAID
+     rather than how much room it is said in. Everywhere else the prop is
+     padding; here it decides whether the body is whole, because the bell
+     previews a feed and the page IS the feed. The flag is still read inside
+     this component, so the two surfaces cannot be made to differ by a call
+     site — only by which surface a row is drawn on. */
+  const clamped = useFeatureFlag('notification-row-clamp').enabled && size === 'compact'
+  const bodyStyle = {
+    ...(smallType ? rowBodySmallStyle : rowBodyStyle),
+    ...(clamped ? rowBodyClampStyle : null),
+  }
   const tone = ALERT_TONES[n.tone]
   const ToneIcon = tone.Icon
   // The tone word and the unread word are BOTH in the label. Neither is
@@ -213,6 +225,38 @@ const rowBodySmallStyle: CSSProperties = {
   ...rowBodyStyle,
   fontSize: 12,
   lineHeight: '17px',
+}
+
+/**
+ * ONE LINE IN THE PANEL — 2026-12-04, Jillienne: “clamp it”.
+ *
+ * The cap took the bell to five rows and five of these rows is 536px, because
+ * a row is ~107: a title that can wrap, two or three lines of body, and an
+ * action link. On a build where the Atlas header sits part-way down the page
+ * that still does not fit, so the cap bought a shorter list and not a list you
+ * can see. One line takes the row to about 85 and five to ~430, which fits in
+ * a window the panel can actually open in.
+ *
+ * ⚠ WHAT IS LOST, SAID PLAINLY. “Chapters 6 and 7 were due Friday. Your plan
+ * still gets you to exam day if you clear them this week” becomes the first
+ * sentence and an ellipsis. That is a real cost and it is paid knowingly: the
+ * TITLE carries the event, the body carries the detail, and a preview that
+ * shows every row's detail shows four rows. The full page keeps the whole
+ * body, which is what `size: 'full'` has been for since the row was extracted
+ * and the first thing it has done with it.
+ *
+ * ⚠ `-webkit-line-clamp`, NOT `nowrap` + `text-overflow`. Both give one line;
+ * the second cuts mid-word, which at this width lands inside a word most of
+ * the time. The clamp breaks at the last word that fits. It is prefixed and
+ * universally supported — the prefix is the spelling, not an experiment.
+ */
+const COMPACT_BODY_LINES = 1
+
+const rowBodyClampStyle: CSSProperties = {
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: COMPACT_BODY_LINES,
+  overflow: 'hidden',
 }
 
 /** Main's action type, and the flag's off arm. */
