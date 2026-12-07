@@ -366,7 +366,8 @@
             "Signed into XCEL (OCD) · Mixed · Has Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-07"
     },
     {
       "id": "modal-reset-your-password-enter-email",
@@ -831,6 +832,7 @@
           ]
         }
       ],
+      "capturedAt": "2026-12-07",
       "tag": "Keycloak (Atlas) account only"
     },
     {

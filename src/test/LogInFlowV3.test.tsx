@@ -140,7 +140,7 @@ describe('Invite Flow V3 — Log In', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(where()).toBe(LOG_IN_PATHS.keycloak)
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
-    expect(screen.getByText('Welcome back, Jordan! Enter your password.')).toBeInTheDocument()
+    expect(screen.getByText('Welcome back! Enter your password.')).toBeInTheDocument()
     expect(screen.getByLabelText(/^Email/)).toHaveValue('learner@example.com')
     expect(screen.getByLabelText(/^Email/)).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument()
