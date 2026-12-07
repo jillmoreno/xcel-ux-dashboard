@@ -4349,12 +4349,16 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        bar, every Purchase going on into V3's checkout. Off: V3's own product
        page (`InvitedProductDetailPageV3`), untouched. Not a Design bar control
        — Products is the only one this adds; flip it with
-       `?ff=invite-v3-eric-pdp:off` or the Feature Flag panel. */
+       `?ff=invite-v3-eric-pdp:off` or the Feature Flag panel.
+       ⚠ ON ON feat/invite-flow-v3, OFF ON MAIN — main's Ship flag review set
+       it back to off on 2026-12-03 (Jillienne); the rebase onto that main
+       carried the off here, and Afsana turned it back on for her branch on
+       2026-12-07. Ship decides it again when this branch goes to main. */
     group: 'Navigation',
     label: 'Eric’s product page (V3)',
     description:
       'Invite Flow V3 opens Eric’s multi-product page — Products picks Multi-product, Premier, Standard, California or Multi-product (Old) — and Purchase goes on into V3’s checkout. Off: V3’s own product page.',
-    defaultEnabled: false,
+    defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
   {
