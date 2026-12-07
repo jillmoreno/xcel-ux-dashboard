@@ -23,6 +23,7 @@ import { COMPASS_BUTTON } from './compassButton'
 import { accessCountLabel } from './atlasCourseAccess'
 import { courseExpiryTier, usableDaysLeft } from '@/data/courseExpiry'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
+import { AtlasExtensionBand } from './AtlasExtensionBand'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasExamDateStep } from './AtlasExamDateStep'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
@@ -427,6 +428,22 @@ export function AtlasHomeEricE2E({
     today,
   )
   const expiresOn = dateFromIso(accessIso)
+  /* WHICH SURFACE MAKES THE EXTENSION OFFER — `atlas-extension-offer`, 2026-12-07.
+     V1 is this page as it stands: no band, the head's button at one usable day
+     or fewer. V2 moves the offer into a standing band below the head and takes
+     the head's pre-expiry button off, so the two can be compared rather than
+     drawn at once. See `AtlasExtensionBand` for why expired is excluded from
+     the swap. */
+  const extensionV2 = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') === 'v2'
+  /* The head's DATE-expired state, which the `tier` prop below also reads. V2
+     leaves this one alone: the band is not drawn once access has gone, so
+     suppressing the head's button here too would take the only remaining
+     action off the page. */
+  const accessGone = !expiredView && expiryTier === 'expired'
+  /* An access date, not complete, not expired — the band's whole condition.
+     It is deliberately NOT a countdown threshold: a standing offer is the
+     thing V2 is asking about. */
+  const showExtensionBand = extensionV2 && Boolean(expiresOn) && !completedView && !expiredView && !accessGone
   const courseMeta =
     expiresOn && accessDays != null ? (
       onWhite ? (
@@ -832,9 +849,19 @@ export function AtlasHomeEricE2E({
              The learner can still work today, so Begin/Resume stays; what they
              also need is the way to buy more time. Once access has GONE the
              head drops to the purchase CTA alone — see `beginLabel`. */
+          /* ⚠ V2 TAKES THIS BUTTON OFF — but only before access has gone
+             (2026-12-07). The band below makes the offer instead, from the
+             start rather than on the last day; leaving both would put the
+             same offer on one screen twice, which is the thing the band is
+             meant to replace. `accessGone` keeps the expired head's primary
+             Purchase Extension in both arms. */
           onPurchaseExtension={
             // …and never at Ready 100% (2026-11-03, Eric's request).
-            !completedView && !expiredView && accessDays != null && accessDays <= 1 ? NO_LINK : undefined
+            !completedView && !expiredView && accessDays != null && accessDays <= 1
+              ? extensionV2 && !accessGone
+                ? undefined
+                : NO_LINK
+              : undefined
           }
           /* ⚠ BOTH, AT 100% (2026-10-21). Review Course reopens the material;
              this opens the thing they finished it for. `go('certificates')` is
@@ -855,6 +882,11 @@ export function AtlasHomeEricE2E({
 
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
+
+        {/* THE STANDING EXTENSION OFFER (2026-12-07, Jillienne) — V2 of
+            `atlas-extension-offer`. Under the head, above the two columns, so
+            it reads as the course's own business rather than the page's. */}
+        {showExtensionBand && expiresOn ? <AtlasExtensionBand endsOn={expiresOn} /> : null}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}

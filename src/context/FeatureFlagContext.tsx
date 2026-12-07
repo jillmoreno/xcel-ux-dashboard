@@ -3758,6 +3758,125 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-extension-offer',
+    /* WHERE THE EXTENSION OFFER LIVES — 2026-12-07, Jillienne: "I want the
+       band to simply replace the logic in the course head, but I want to show
+       both of these options ... to compare".
+
+       V1 is today: no band, and the head's own Purchase Extension button,
+       which on THIS Home appears at one usable day or fewer. V2 is the
+       standing band under the head, offering from the moment the course has
+       an access date, with the head's pre-expiry button suppressed. The two
+       are the same offer made at two different moments, which is the
+       question — not two treatments of one moment.
+
+       ⚠ V1 IS THE DEFAULT BECAUSE IT IS WHAT MAIN ALREADY DRAWS. The arm is
+       the question; the baseline is not. `defaultEnabled` is true only so the
+       control is live — picking V1 changes nothing, so this flag moves no
+       default until someone chooses.
+
+       ⚠ THE SEVEN-DAY / ONE-DAY DISAGREEMENT IS WHY THIS EXISTS AT ALL. The
+       `xcel-purchase-extension` handoff says the head's button appears from
+       seven usable days out, and `AtlasHomeJillMain`, `AtlasHomeAffidavitJourney`
+       and the handoff's own preview all gate on `expiryTier !== 'normal'`,
+       which is seven. This Home alone still gates on `accessDays <= 1`, as it
+       has since 2026-10-21 — the same day the other three moved. V2 does not
+       pick a winner: it takes the offer off that trigger entirely and makes it
+       standing, so the band and the head can be compared rather than reconciled.
+
+       ⚠ EXPIRED IS NOT PART OF THE SWAP. V2 suppresses the head's pre-expiry
+       button only; once access has gone the head keeps its primary Purchase
+       Extension and the band is not drawn. The band offers MORE time, which
+       is not what an expired learner is buying, and stripping both would
+       leave the one state where the offer is the only remaining action with
+       no offer on the page. */
+    /* ⚠ NO `surface: 'design'`, AND NO `surfaces`. Home's design bar is empty
+       by ruling (2026-11-19, Eric: "on the learner side hide all design
+       controls, except for breakpoint"; reaffirmed 2026-12-02 when the last
+       one moved to the demo bar), and `DesignBarScope.test.tsx` pins it —
+       `jill-atlas-main` is in `eric-atlas-e2e`'s family, so a control scoped
+       here lands on her bar too. These three live in the Feature Flag panel
+       and on `?ff=`, where the other Home controls already are. `surfaces`
+       means nothing without `surface: 'design'`, so it is not carried as
+       decoration; `versions` is the record of where this applies. */
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Extension offer',
+    description:
+      'Where the End-to-End Demo’s Home offers to buy more course time. V1 (today’s baseline): no band, and the course head’s own Purchase Extension button, which on this Home appears at one usable day or fewer. V2: a standing band under the course head — one line of copy, an optional access date, and a CTA to the storefront — shown from the moment the course has an access date and is neither complete nor expired, with the head’s pre-expiry button suppressed so the offer is made once. Once access has gone both arms are identical: no band, and the head’s primary Purchase Extension. Band style and Band date only bite on V2.',
+    variants: [
+      { value: 'v1', label: 'V1 — course head', description: 'The head’s button, at the end' },
+      { value: 'v2', label: 'V2 — standing band', description: 'The band, all along' },
+    ],
+    defaultVariant: 'v1',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-extension-band-style',
+    /* HOW LOUD THE BAND IS. Quiet puts it on the page — the emphasis fill on
+       a hairline, the page's own ink, the CTA in Atlas's crimson on white.
+       Solid makes it its own object on the upsell band's plum, which is the
+       treatment the product already uses when it is selling something.
+
+       ⚠ QUIET IS THE DEFAULT, and not only as the safer arm: the offer stands
+       for the whole life of the course under V2, and a plum band shouting for
+       ninety days is a different proposition from one shouting for seven.
+       Nothing to decide until the band itself is decided. */
+    /* ⚠ NO `surface: 'design'`, AND NO `surfaces`. Home's design bar is empty
+       by ruling (2026-11-19, Eric: "on the learner side hide all design
+       controls, except for breakpoint"; reaffirmed 2026-12-02 when the last
+       one moved to the demo bar), and `DesignBarScope.test.tsx` pins it —
+       `jill-atlas-main` is in `eric-atlas-e2e`'s family, so a control scoped
+       here lands on her bar too. These three live in the Feature Flag panel
+       and on `?ff=`, where the other Home controls already are. `surfaces`
+       means nothing without `surface: 'design'`, so it is not carried as
+       decoration; `versions` is the record of where this applies. */
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Band style',
+    description:
+      'The extension band’s treatment on the End-to-End Demo’s Home. Quiet (default): the emphasis fill on a hairline, the page’s heading and body ink, and a white pill CTA outlined in Atlas’s crimson — the band reads as part of the page. Solid: the membership upsell band’s plum ground with white copy, a 55% white icon and a white outline CTA — the band reads as its own object. Only bites on V2 of Extension offer.',
+    variants: [
+      { value: 'quiet', label: 'Quiet', description: 'Emphasis fill, hairline, steel CTA' },
+      { value: 'solid', label: 'Solid', description: 'Plum ground, white copy' },
+    ],
+    defaultVariant: 'quiet',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-extension-band-date',
+    /* THE SECOND LINE — "Course Access Ends: mm/dd/yyyy" under the question.
+       Off by default: the access row two rules above the band already carries
+       that date, with its tone and its countdown, so the line is a repeat
+       until someone decides the band has to stand on its own.
+
+       ⚠ IT IS THE HEAD'S OWN DATE, NOT A SECOND ONE. The band is handed the
+       very `Date` the access row draws and renders it through the identical
+       call. A second date helper here is exactly how two figures for one
+       deadline end up a day apart. */
+    /* ⚠ NO `surface: 'design'`, AND NO `surfaces`. Home's design bar is empty
+       by ruling (2026-11-19, Eric: "on the learner side hide all design
+       controls, except for breakpoint"; reaffirmed 2026-12-02 when the last
+       one moved to the demo bar), and `DesignBarScope.test.tsx` pins it —
+       `jill-atlas-main` is in `eric-atlas-e2e`'s family, so a control scoped
+       here lands on her bar too. These three live in the Feature Flag panel
+       and on `?ff=`, where the other Home controls already are. `surfaces`
+       means nothing without `surface: 'design'`, so it is not carried as
+       decoration; `versions` is the record of where this applies. */
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Band date',
+    description:
+      'Draws the second line in the extension band — “Course Access Ends: mm/dd/yyyy” — under the band’s question. Off by default: the course head’s access row already shows the same date, in the same format, from the same value. Only bites on V2 of Extension offer.',
+    defaultEnabled: false,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-exam-date-step',
     /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request; Figma 466:856).
        On, the End-to-End Demo's Home drops the "Do you know your state exam

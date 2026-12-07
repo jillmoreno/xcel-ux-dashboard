@@ -229,6 +229,12 @@ const REBRAND_FLAGS = [
   // Every container at a 16 corner, 2026-11-03 — on/off.
   'atlas-card-radius-16',
   'atlas-exam-date-step',
+  /* The extension offer — V1 (the course head's button) vs V2 (the standing
+     band), and the band's two presentation arms. 2026-12-07; here rather than
+     on the design bar because Home's bar is empty by ruling. */
+  'atlas-extension-offer',
+  'atlas-extension-band-style',
+  'atlas-extension-band-date',
   'atlas-admin',
   'atlas-admin-left-nav',
   'atlas-admin-student-analysis',
