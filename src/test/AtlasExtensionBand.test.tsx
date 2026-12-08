@@ -196,6 +196,10 @@ describe('the band’s own arms', () => {
     renderHome(`${v2},atlas-extension-band-style:beige`)
     const row = screen.getByText(/Course Access End/).closest('div')!
     expect(row.style.color).not.toContain('text-inverse')
+    /* And the question is the Journey rows' ink, a step below the headings
+       (2026-12-08) — not the page heading's, which is the course title's. */
+    expect(screen.getByText(/Need more time to study/).style.color)
+      .toBe('var(--color-text-secondary)')
   })
 
   it('flips the access row’s ink on the solid ground, tone and all', () => {
@@ -211,6 +215,55 @@ describe('the band’s own arms', () => {
     // Seven days out, the same row on the same ground wears Warning 300.
     renderHome('?demo=1&ff=dashboard-course-expiry:7,atlas-extension-offer:v2,atlas-extension-band-style:solid')
     expect(screen.getByText(/Course Access End/).closest('div')!.style.color).toContain('warning-300')
+  })
+
+  it('wears the head’s own button classes, and paints no ground of its own', () => {
+    /* ⚠ TWO DEFECTS, ONE CAUSE (2026-12-08, Jillienne: "hovering over this
+       should not change the size, and also there should be no white
+       background of the button").
+
+       The CTA was a CLASSLESS anchor with hand-rolled colours. That painted
+       Neutral 50 over whichever ground was behind it, and it walked into the
+       app-wide text-link rule (tokens.css, Eric 2026-11-18), which steps
+       `a:not([class])` from inline 700 to 800 on hover — `:not([class])`
+       being its whole test for "this anchor is a text link". The button is
+       `nowrap` and its width is its text, so it grew on hover.
+
+       ⚠ SO THE CLASS IS THE ASSERTION, and jsdom cannot check it any other
+       way: tokens.css is not loaded here, so `backgroundColor` reads empty
+       whether the class would make it transparent or not. What this case can
+       see is the two things that were actually wrong — that the anchor is
+       classed at all (which is what takes it out of the text-link rule), and
+       that no arm re-paints a background inline over the class. */
+    for (const ground of ['quiet', 'solid', 'beige', 'beige-deep'] as const) {
+      cleanup()
+      renderHome(`${v2},atlas-extension-band-style:${ground}`)
+      const cta = band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!
+      expect(cta.className, ground).toBe('cre-compass-secondary cre-atlas-home-secondary')
+      expect(cta.style.background, ground).toBe('')
+      expect(cta.style.backgroundColor, ground).toBe('')
+    }
+  })
+
+  it('moves the solid arm’s CTA by the variable, not by three properties', () => {
+    /* `.cre-atlas-home-secondary` reads `--color-atlas-home-secondary-ink`
+       for ink, border AND the 8% tint it mixes for hover, and it sets
+       `border-color` with `!important`. On the dark ground an inline border
+       would simply lose, and the hover would go on mixing the light-ground
+       steel into a tint invisible against CTA 700. Repointing the variable
+       moves all three at once. */
+    renderHome(`${v2},atlas-extension-band-style:solid`)
+    const cta = band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!
+    expect(cta.style.getPropertyValue('--color-atlas-home-secondary-ink')).toBe('var(--color-text-inverse)')
+    /* And the arm adds no border colour of its own: what is left inline is
+       `HEADER_BUTTON`'s shared transparent base, the same on every ground,
+       which the class overrides. An inverse border HERE would be the version
+       that cannot survive the `!important`. */
+    expect(cta.style.borderColor).toBe('transparent')
+    cleanup()
+    renderHome(`${v2},atlas-extension-band-style:quiet`)
+    expect(band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!.style.borderColor)
+      .toBe('transparent')
   })
 
   it('leaves for the storefront, where the card sheet’s own extension goes', () => {

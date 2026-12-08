@@ -105,6 +105,7 @@ export function AtlasExtensionBand({
         href={STORE_URL}
         target="_blank"
         rel="noopener noreferrer"
+        className="cre-compass-secondary cre-atlas-home-secondary"
         style={{ ...CTA, ...tone.cta }}
         data-testid="atlas-extension-band-cta"
       >
@@ -159,6 +160,17 @@ const TITLE: CSSProperties = {
   lineHeight: 1.3,
 }
 
+/* ⚠ THE INK IS SET PER GROUND, NOT HERE — the light arms take
+   `--color-text-secondary` (2026-12-08, Jillienne, selecting the question and
+   a Journey row's "Certification Exam" together: "font color should match the
+   font color used here"), which is the third step down the Home's own ladder:
+   the course title, the step headings, then the rows a learner has not reached
+   yet. The question belongs on that step — it is an aside under the deadline,
+   not an announcement. It was the page HEADING ink, which is the course
+   title's, so it arrived a full step too loud.
+   Solid keeps `--color-text-inverse`: Neutral 600 on CTA 700 is not a quieter
+   question, it is an unreadable one. */
+
 /* ⚠ THE COURSE HEAD'S OWN BUTTON — 2026-12-08, Jillienne: "this cta should
    match the same size and styling as the ctas in the main header component".
    `HEADER_BUTTON`, imported rather than approximated, so the band's offer and
@@ -168,7 +180,26 @@ const TITLE: CSSProperties = {
    ground decides what can be seen on it.
 
    `textDecoration` because this one is an anchor — it leaves for the store,
-   where the head's are buttons wired to nothing. */
+   where the head's are buttons wired to nothing.
+
+   ⚠ AND THE HEAD'S OWN CLASSES, NOT HAND-ROLLED COLOURS (2026-12-08,
+   Jillienne: "hovering over this should not change the size, and also there
+   should be no white background of the button"). Both were the same mistake.
+
+   `.cre-compass-secondary` is already `background: transparent` with the
+   head's ink and border and an 8%-tint hover; this painted Neutral 50 over
+   the ground instead and gave itself no hover at all. And the SIZE JUMP was
+   never ours: the app-wide text-link rule (tokens.css, Eric 2026-11-18, "do
+   not underline text links, increase the weight 1 level on hover") steps
+   `a:not([class])` from inline 700 to 800, and `:not([class])` is its whole
+   test for "this anchor is a text link". A classless button-shaped anchor is
+   the one thing that rule cannot tell apart from a link — so it bolded, and a
+   `nowrap` button whose width is its text grew. The head's buttons were never
+   caught because they are `<button>`. Wearing the class is the fix for both
+   at once, and it is also what "match the ctas in the main header component"
+   meant: the colours now track the brand the way the head's do rather than
+   agreeing with it only on XCEL, where `--color-atlas-cta` and the secondary
+   ink happen to be the same steel. */
 const CTA: CSSProperties = {
   ...HEADER_BUTTON,
   textDecoration: 'none',
@@ -182,12 +213,8 @@ const QUIET = {
     border: '1px solid var(--color-compass-page-card-border)',
   },
   icon: { color: 'var(--color-atlas-cta)' },
-  title: { color: 'var(--color-compass-page-heading)' },
-  cta: {
-    background: 'var(--color-neutral-50)',
-    borderColor: 'var(--color-atlas-cta)',
-    color: 'var(--color-atlas-cta)',
-  },
+  title: { color: 'var(--color-text-secondary)' },
+  cta: {},
 } satisfies Record<string, CSSProperties>
 
 /* BEIGE — the Course progress panel's ground (2026-12-08, Jillienne: "the
@@ -208,12 +235,8 @@ const BEIGE = {
     border: '1px solid transparent',
   },
   icon: { color: 'var(--color-atlas-cta)' },
-  title: { color: 'var(--color-compass-page-heading)' },
-  cta: {
-    background: 'var(--color-neutral-50)',
-    borderColor: 'var(--color-atlas-cta)',
-    color: 'var(--color-atlas-cta)',
-  },
+  title: { color: 'var(--color-text-secondary)' },
+  cta: {},
 } satisfies Record<string, CSSProperties>
 
 /* BEIGE, DEEP — "the darker beige color used in the progress" (2026-12-08,
@@ -232,12 +255,8 @@ const BEIGE_DEEP = {
     border: '1px solid transparent',
   },
   icon: { color: 'var(--color-atlas-cta)' },
-  title: { color: 'var(--color-compass-page-heading)' },
-  cta: {
-    background: 'var(--color-neutral-50)',
-    borderColor: 'var(--color-atlas-cta)',
-    color: 'var(--color-atlas-cta)',
-  },
+  title: { color: 'var(--color-text-secondary)' },
+  cta: {},
 } satisfies Record<string, CSSProperties>
 
 /* SOLID — the band is its own object: the upsell band's plum ground, white
@@ -251,9 +270,12 @@ const SOLID = {
   },
   icon: { color: 'rgb(255 255 255 / 0.55)' },
   title: { color: 'var(--color-text-inverse)' },
-  cta: {
-    background: 'transparent',
-    borderColor: 'var(--color-text-inverse)',
-    color: 'var(--color-text-inverse)',
-  },
+  /* ⚠ THE VARIABLE, NOT THE THREE PROPERTIES. `.cre-atlas-home-secondary`
+     reads `--color-atlas-home-secondary-ink` for its ink, its border and the
+     8% tint it mixes for hover, and it sets `border-color` with `!important`
+     — so an inline border on a dark ground would lose, and the hover would
+     go on mixing the light-ground steel into a tint that cannot be seen.
+     Repointing the variable moves all three together, through the channel
+     each brand's skin already uses. */
+  cta: { '--color-atlas-home-secondary-ink': 'var(--color-text-inverse)' } as CSSProperties,
 } satisfies Record<string, CSSProperties>
