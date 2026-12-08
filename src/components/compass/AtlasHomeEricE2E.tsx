@@ -461,6 +461,26 @@ export function AtlasHomeEricE2E({
      ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
      layout, a different arrangement of the Home; it still draws no band. */
   const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView && !expiredView
+  /* ⚠ EXPIRED PUTS THE BAND ABOVE THE HEAD (2026-12-08, Jillienne, on the
+     red band: "when expired, move this to the top of the page"). In every
+     other state the band is the course's own business and reads under the
+     title that names the course. Once access has gone it is not business,
+     it is the reason nothing else on the page can be done — and a learner
+     who scrolls past a Begin Course button to find out why it will not work
+     has been told in the wrong order.
+
+     ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
+     configured differently in the two places. */
+  const extensionBandEl =
+    showExtensionBand && expiresOn ? (
+      <AtlasExtensionBand
+        endsOn={expiresOn}
+        days={accessDays ?? 0}
+        tier={expiredView ? 'expired' : expiryTier}
+        complete={completedView}
+      />
+    ) : null
+  const bandAboveHead = expiryTier === 'expired'
   const courseMeta =
     expiresOn && accessDays != null ? (
       onWhite ? (
@@ -830,7 +850,15 @@ export function AtlasHomeEricE2E({
    ⚠ V1 KEEPS ITS 40. The row is still in the head there, and the padding is
    not what is being asked about — it follows the row out, and comes back
    with it. */}
+        {/* THE EXPIRED BAND LEADS THE PAGE — see `bandAboveHead`. */}
+        {bandAboveHead ? extensionBandEl : null}
+        {/* ⚠ NAMED SO THE BAND CAN BE READ AGAINST IT (2026-12-08). The
+            expired band moves above this wrapper and stays below it in every
+            other state, and "above the head" is the whole of that change —
+            the Jill Homes put a CourseBoxes picker above both, so the
+            section's first child is not the line that moved. */}
         <div
+          data-testid="atlas-course-head"
           ref={onWhite ? setHeadEl : undefined}
           style={onWhite ? { ...WHITE_COURSE_HEAD, ...HEAD_PAD_WHEN_BAND(showExtensionBand) } : { display: 'contents' }}
         >
@@ -911,17 +939,11 @@ export function AtlasHomeEricE2E({
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
 
-        {/* THE STANDING EXTENSION OFFER (2026-12-07, Jillienne) — V2 of
-            `atlas-extension-offer`. Under the head, above the two columns, so
-            it reads as the course's own business rather than the page's. */}
-        {showExtensionBand && expiresOn ? (
-          <AtlasExtensionBand
-            endsOn={expiresOn}
-            days={accessDays ?? 0}
-            tier={expiredView ? 'expired' : expiryTier}
-            complete={completedView}
-          />
-        ) : null}
+        {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
+            (2026-12-07, Jillienne). Under the head, above the two columns, so
+            it reads as the course's own business rather than the page's —
+            in every state but expired, which leads the page instead. */}
+        {bandAboveHead ? null : extensionBandEl}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}

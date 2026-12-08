@@ -195,6 +195,9 @@ export function AtlasExtensionBand({
              outcomes, and would quietly become wrong the day a tier is added
              or the escalation line moves. */
           plain
+          /* "Ends on:", not "Course Access Ends:" — the eyebrow directly
+             above this row already says Course Access (2026-12-08). */
+          label="ends-on"
         />
       </div>
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />

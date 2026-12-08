@@ -66,6 +66,18 @@ const offers = () =>
 
 const band = () => document.querySelector<HTMLElement>('[data-testid="atlas-extension-band"]')
 
+/** Every access-row label on the page, in whichever words its surface uses.
+ *
+ *  ⚠ FOUND BY CLASS, NOT BY TEXT, SINCE 2026-12-08. The head says "Course
+ *  Access Ends:" and the band says "Ends on:" under its own COURSE ACCESS
+ *  eyebrow — and the cases below COUNT these to catch the head going on
+ *  drawing a row the band owns. A text matcher that knew only one wording
+ *  would have gone on passing while the page drew two rows, which is the one
+ *  defect this file exists for. `cre-atlas-meta-label` is on exactly one span
+ *  per row, in both wordings. */
+const accessLabels = () => [...document.querySelectorAll<HTMLElement>('.cre-atlas-meta-label')]
+const accessRow = () => accessLabels()[0]!.closest('div')!
+
 /* The three Homes the control reaches. The journey arm picks between
    Jill/Atlas-Main's two; the End-to-End Demo is its own version. */
 const HOMES = [
@@ -114,7 +126,7 @@ describe.each(HOMES)('$name', ({ q }) => {
 
     it(`${arm} moves the access row into the band — once, not twice`, () => {
       renderHome(at('30', `,atlas-extension-offer:${arm}`))
-      const rows = screen.getAllByText(/Course Access End/)
+      const rows = accessLabels()
       expect(rows).toHaveLength(1)
       expect(band()!.contains(rows[0])).toBe(true)
     })
@@ -155,7 +167,7 @@ describe.each(HOMES)('$name', ({ q }) => {
 
   it('V1 keeps the access row in the header', () => {
     renderHome(at('30'))
-    const rows = screen.getAllByText(/Course Access End/)
+    const rows = accessLabels()
     expect(rows).toHaveLength(1)
     expect(band()).toBeNull()
   })
@@ -167,7 +179,7 @@ describe.each(HOMES)('$name', ({ q }) => {
        it, which puts one deadline on the screen twice with four rules
        stacked between the title and the buttons and errors nowhere. */
     renderHome(at('30', ',atlas-extension-offer:v2'))
-    const rows = screen.getAllByText(/Course Access End/)
+    const rows = accessLabels()
     expect(rows).toHaveLength(1)
     expect(band()!.contains(rows[0])).toBe(true)
   })
@@ -181,7 +193,7 @@ describe.each(HOMES)('$name', ({ q }) => {
        does the spacing, so `textContent` reads "29 daysto complete". The
        same trap `AtlasCourseExpiry.test.tsx` documents. */
     const shown = (band()!.textContent ?? '').replace(/\s+/g, ' ')
-    expect(shown).toMatch(/Course Access Ends: ?\d{2}\/\d{2}\/\d{4}/)
+    expect(shown).toMatch(/Ends on: ?\d{2}\/\d{2}\/\d{4}/)
     expect(shown).toMatch(/29 days ?to complete/)
   })
 })
@@ -195,8 +207,8 @@ describe('the band’s own arms', () => {
        raises — so this reads positions rather than mere presence. */
     renderHome(v2)
     const text = (band()!.textContent ?? '').replace(/\s+/g, ' ')
-    expect(text.indexOf('Course Access Ends')).toBeGreaterThanOrEqual(0)
-    expect(text.indexOf('Course Access Ends')).toBeLessThan(text.indexOf('Need more time'))
+    expect(text.indexOf('Ends on:')).toBeGreaterThanOrEqual(0)
+    expect(text.indexOf('Ends on:')).toBeLessThan(text.indexOf('Need more time'))
     /* NO RULE AT ALL now (2026-12-08, Jillienne: "remove the divider
        line") — it went top-and-bottom, then bottom only, then none. Two
        short lines inside one band were being divided from each other when
@@ -212,7 +224,7 @@ describe('the band’s own arms', () => {
        empty whether or not the rule is there — how an earlier version of
        this case passed over a line plainly on screen — and `border: none`
        serialises back out as `medium`. */
-    const row = screen.getByText(/Course Access End/).closest('div')!
+    const row = accessRow()
     expect(row.style.borderTopStyle).toBe('none')
     expect(row.style.borderBottomStyle).toBe('none')
   })
@@ -230,7 +242,7 @@ describe('the band’s own arms', () => {
     const rule = (el: Element) => (el as HTMLElement).style.width === '1px'
     expect(kids[0].querySelector('svg')).not.toBeNull()
     expect(rule(kids[1])).toBe(true)
-    expect(kids[2].textContent).toMatch(/Course Access Ends/)
+    expect(kids[2].textContent).toMatch(/Ends on:/)
     expect(rule(kids[3])).toBe(true)
     expect(kids[4].textContent).toMatch(/Need more time/)
   })
@@ -297,7 +309,7 @@ describe('the band’s own arms', () => {
        sibling of the segment would read as a label for the whole band. */
     const kids = [...band()!.children]
     const segment = kids.find((el) => el.contains(eyebrow))!
-    expect(segment.textContent).toMatch(/Course Access Ends/)
+    expect(segment.textContent).toMatch(/Ends on:/)
     expect(kids.indexOf(segment)).toBe(2)
   })
 
@@ -347,7 +359,7 @@ describe('the band’s own arms', () => {
        row's own size is ever revised — which is the whole content of the
        instruction. */
     renderHome(v2)
-    const row = screen.getByText(/Course Access End/).closest('div')!
+    const row = accessRow()
     expect(screen.getByText(/Need more time/).style.fontSize).toBe(row.style.fontSize)
   })
 
@@ -408,7 +420,7 @@ describe('the band’s own arms', () => {
 
   it('and beige keeps the light ground’s ink — only solid flips the row', () => {
     renderHome(`${v2},atlas-extension-band-style:beige`)
-    const row = screen.getByText(/Course Access End/).closest('div')!
+    const row = accessRow()
     expect(row.style.color).not.toContain('text-inverse')
     /* And the question is the Journey rows' ink, a step below the headings
        (2026-12-08) — not the page heading's, which is the course title's. */
@@ -422,7 +434,7 @@ describe('the band’s own arms', () => {
        the same three states to the light steps of the same ramps rather than
        dropping the tone, which would lose the urgency cue entirely. */
     renderHome(`${v2},atlas-extension-band-style:solid`)
-    const row = screen.getByText(/Course Access End/).closest('div')!
+    const row = accessRow()
     expect(row.style.color).toContain('text-inverse')
     expect(row.style.borderTopColor).not.toContain('primary-200')
     cleanup()
@@ -699,7 +711,7 @@ describe('the ground the state picks', () => {
        clock down) renders a date nobody can read. */
     renderHome(at('1', 'v2', 'solid'))
     const shown = (band()!.textContent ?? '').replace(/\s+/g, ' ')
-    expect(shown).toMatch(/Course Access Ends/)
+    expect(shown).toMatch(/Ends on:/)
     expect(band()!.innerHTML).not.toContain('--color-text-inverse')
   })
 
@@ -722,7 +734,7 @@ describe('the ground the state picks', () => {
       return {
         eyebrow: b.querySelector('p')!.getAttribute('style'),
         question: screen.getByText(/course/i, { selector: 'p[style*="flex"]' }).getAttribute('style'),
-        row: screen.getByText(/Course Access End/).closest('div')!.style.color,
+        row: accessRow().style.color,
       }
     }
     renderHome(at('30', 'v2'))
@@ -798,7 +810,110 @@ describe('the band’s mark', () => {
        defaults to false and this is what holds the head where it is. */
     renderHome(at('7', 'v1'))
     expect(band()).toBeNull()
-    const row = screen.getByText(/Course Access End/).closest('div')!
+    const row = accessRow()
     expect(row.querySelectorAll('svg').length).toBeGreaterThan(0)
+  })
+})
+
+/**
+ * WHERE THE BAND SITS, AND WHAT IT CALLS THE DATE — 2026-12-08, Jillienne,
+ * on the red band: "when expired, move this to the top of the page", and on
+ * the amber one's label: 'Change this to "Ends on:"'.
+ */
+describe('the expired band leads the page', () => {
+  /* ⚠ THE `ff=` JOIN, THE SAME ONE `describe.each` USES ABOVE. One of the
+     three Homes is reached by a flag of its own, so its query already
+     carries `ff=` — appending a second one does not add flags, it replaces
+     them, which here drew no band at all on a Home that should have had
+     one. Comma when there is already an `ff=`, `&ff=` when there is not. */
+  const at = (days: string, q = '?demo=1&version=eric-atlas-e2e') =>
+    `${q}${q.includes('ff=') ? ',' : '&ff='}dashboard-course-expiry:${days},atlas-extension-offer:v2`
+  /* ⚠ THE HEAD WRAPPER ITSELF, not a control inside it. This read Course
+     Overview first, which is on the End-to-End head in every tier but is not
+     on all three Homes once access has gone — so the all-Homes case below
+     failed on a missing button rather than on a misplaced band. The wrapper
+     is the line the band actually moves across, and it carries a testid for
+     exactly that. */
+  const head = () => document.querySelector<HTMLElement>('[data-testid="atlas-course-head"]')!
+  const leads = () =>
+    Boolean(band()!.compareDocumentPosition(head()) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  it('sits under the head in every state but expired', () => {
+    /* ⚠ BOTH HALVES, OR THIS PINS NOTHING. Asserting only that the expired
+       band leads would pass just as well if the band led in all four states
+       — and that is the likelier mistake, since the move is one flag read at
+       one call site. The band belongs under the title that names the course
+       while the course can still be worked on. */
+    for (const days of ['30', '7', '1']) {
+      cleanup()
+      renderHome(at(days))
+      expect(leads()).toBe(false)
+    }
+  })
+
+  it('leads the page once access has gone', () => {
+    /* It stops being the course's own business and becomes the reason
+       nothing else on the page can be done. A learner who scrolls past a
+       disabled Begin Course to find out why has been told in the wrong
+       order. */
+    renderHome(at('-3'))
+    expect(leads()).toBe(true)
+    /* And it leads the CARD from inside it — a direct child of the section
+       the course head is in, so it takes that column's own width rather
+       than needing a second set of margins. */
+    const section = band()!.closest('section')!
+    expect(section.getAttribute('aria-label')).toBe('Current course')
+    expect(band()!.parentElement).toBe(section)
+  })
+
+  it('moves on all three Homes, and is still drawn once', () => {
+    for (const { q } of HOMES) {
+      cleanup()
+      renderHome(at('-3', q))
+      expect(document.querySelectorAll('[data-testid="atlas-extension-band"]')).toHaveLength(1)
+      /* ⚠ ABOVE THE HEAD, NOT ABOVE EVERYTHING. The Jill Homes draw a
+         CourseBoxes picker as the section's first child, and the band goes
+         BELOW it — that strip chooses which course the page is about, and an
+         expiry notice above it would be answering before the question. So
+         this reads the band against the head, which is the line that moved,
+         rather than against the section's first child, which is not. */
+      expect(leads()).toBe(true)
+      /* ⚠ AND THE OFFER IS STILL MADE ONCE. Moving a node is the kind of
+         edit that gets made twice — added at the top, not removed below —
+         and two bands would each carry a Purchase Extension. */
+      expect(offers()).toEqual(['A'])
+    }
+  })
+
+  it('says "Ends on:" in the band and "Course Access Ends:" in the head', () => {
+    /* ⚠ THE EYEBROW IS THE REASON, so the two have to be read together. The
+       band puts a COURSE ACCESS eyebrow directly over this row; the head has
+       nothing above it but the course title, and "Ends on: 05/18/2026" alone
+       under a course name does not say what ends. One row, two surfaces, two
+       jobs — which is why this is a prop and not a rewording. */
+    renderHome(at('30'))
+    expect(accessLabels()).toHaveLength(1)
+    expect(accessLabels()[0].textContent).toBe('Ends on:')
+    expect(band()!.contains(accessLabels()[0])).toBe(true)
+    cleanup()
+    // V1: no band, the head draws its own row.
+    renderHome('?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:30')
+    expect(band()).toBeNull()
+    expect(accessLabels()[0].textContent).toBe('Course Access Ends:')
+  })
+
+  it('keeps the past tense on both arms, and the phone copy with it', () => {
+    /* ⚠ `data-short` IS WHAT THE PHONE DRAWS — the mobile breakpoint hides
+       the label and renders `attr(data-short)` in its place. Add a wording
+       arm and forget it and the label vanishes on a phone, which no desktop
+       case would catch. On this arm there is no shorter way to say it, so
+       the two strings match; that is the assertion, not an accident. */
+    renderHome(at('-3'))
+    const label = accessLabels()[0]
+    expect(label.textContent).toBe('Ended on:')
+    expect(label.getAttribute('data-short')).toBe('Ended on:')
+    cleanup()
+    renderHome(at('30'))
+    expect(accessLabels()[0].getAttribute('data-short')).toBe('Ends on:')
   })
 })

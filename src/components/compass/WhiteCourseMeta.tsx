@@ -53,6 +53,7 @@ export function WhiteCourseMeta({
   inverse = false,
   rule = 'both',
   plain = false,
+  label = 'course-access',
 }: {
   endsOn: Date
   /** USABLE days left — expiry minus one, clamped at 0. See `usableDaysLeft`. */
@@ -94,6 +95,20 @@ export function WhiteCourseMeta({
    *  together: a caller that wanted one and not the other would be claiming
    *  the block says half of it. */
   plain?: boolean
+  /** ⚠ WHAT THE ROW CALLS ITSELF — 2026-12-08, Jillienne, selecting this
+   *  label in the band: 'Change this to "Ends on:"'.
+   *
+   *  `course-access` is the head's, and the head needs every word of it:
+   *  the row sits between a course title and two buttons with nothing above
+   *  it to say what the date is for. The band puts a COURSE ACCESS eyebrow
+   *  directly over the same row, so "Course Access Ends: 05/18/2026" spends
+   *  its first two words repeating the line above it — and they are the two
+   *  widest words in the segment that has to stay `nowrap`.
+   *
+   *  ⚠ BOTH TENSES MOVE TOGETHER. The row has said "Ended" in the past
+   *  tense since 2026-10-21 and that is not a wording choice to re-open here,
+   *  so `ends-on` carries its own pair rather than a single string. */
+  label?: 'course-access' | 'ends-on'
 }) {
   const expired = tier === 'expired'
   const urgent = tier === 'urgent'
@@ -173,8 +188,18 @@ export function WhiteCourseMeta({
     >
       <span style={META_PAIR}>
         {icon}
-        <span style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }} className="cre-atlas-meta-label" data-short={expired ? 'Access Ended:' : 'Access Ends:'}>
-          {expired ? 'Course Access Ended:' : 'Course Access Ends:'}
+        {/* ⚠ `data-short` IS THE PHONE'S COPY, not a second opinion. The
+            mobile breakpoint hides this label and draws `attr(data-short)`
+            in its place, so the two have to say the same thing in different
+            numbers of words — and on the `ends-on` arm there is no shorter
+            way to put it, so it is the same string. Leave it off and the
+            label disappears on a phone. */}
+        <span
+          style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }}
+          className="cre-atlas-meta-label"
+          data-short={LABELS[label][expired ? 'short' : 'shortPresent']}
+        >
+          {LABELS[label][expired ? 'past' : 'present']}
         </span>
         <span style={{ ...META_VALUE, ...(tone ? { color: 'inherit' } : null) }}>
           {endsOn.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })}
@@ -201,3 +226,21 @@ export function WhiteCourseMeta({
     </div>
   )
 }
+
+/* The two ways this row names its own date. `course-access` is the head's,
+   where nothing above it says what the date is for; `ends-on` is the
+   extension band's, which puts a COURSE ACCESS eyebrow directly over it. */
+const LABELS = {
+  'course-access': {
+    present: 'Course Access Ends:',
+    past: 'Course Access Ended:',
+    shortPresent: 'Access Ends:',
+    short: 'Access Ended:',
+  },
+  'ends-on': {
+    present: 'Ends on:',
+    past: 'Ended on:',
+    shortPresent: 'Ends on:',
+    short: 'Ended on:',
+  },
+} as const

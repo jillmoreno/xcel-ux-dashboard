@@ -735,6 +735,26 @@ export function AtlasHomeJillMain({
      ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
      layout, a different arrangement of the Home; it still draws no band. */
   const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView
+  /* ⚠ EXPIRED PUTS THE BAND ABOVE THE HEAD (2026-12-08, Jillienne, on the
+     red band: "when expired, move this to the top of the page"). In every
+     other state the band is the course's own business and reads under the
+     title that names the course. Once access has gone it is not business,
+     it is the reason nothing else on the page can be done — and a learner
+     who scrolls past a Begin Course button to find out why it will not work
+     has been told in the wrong order.
+
+     ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
+     configured differently in the two places. */
+  const extensionBandEl =
+    showExtensionBand && expiresOn ? (
+      <AtlasExtensionBand
+        endsOn={expiresOn}
+        days={accessDays ?? 0}
+        tier={expiryTier}
+        complete={completedView}
+      />
+    ) : null
+  const bandAboveHead = expiryTier === 'expired'
   /* ⚠ ONE IMPLEMENTATION, SHARED WITH THE DEV HANDOFF (2026-10-21). The White
      arm used to be inline here while the handoff's preview of this card drew
      its own approximation of it — so the thing a developer builds from and the
@@ -1268,7 +1288,15 @@ export function AtlasHomeJillMain({
         {SHOW_COURSE_BOXES && tabs.length > 1 ? (
           <CourseBoxes courses={tabs} pickedId={pickedTabId} onPick={selectCourse} />
         ) : null}
+        {/* THE EXPIRED BAND LEADS THE PAGE — see `bandAboveHead`. */}
+        {bandAboveHead ? extensionBandEl : null}
+        {/* ⚠ NAMED SO THE BAND CAN BE READ AGAINST IT (2026-12-08). The
+            expired band moves above this wrapper and stays below it in every
+            other state, and "above the head" is the whole of that change —
+            the Jill Homes put a CourseBoxes picker above both, so the
+            section's first child is not the line that moved. */}
         <div
+          data-testid="atlas-course-head"
           style={
             onWhite
               ? expiryTier === 'expired'
@@ -1379,15 +1407,10 @@ export function AtlasHomeJillMain({
         {onWhite ? null : <span aria-hidden style={RULE} />}
 
         {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
-            (2026-12-08). Under the head, above the two columns. */}
-        {showExtensionBand && expiresOn ? (
-          <AtlasExtensionBand
-            endsOn={expiresOn}
-            days={accessDays ?? 0}
-            tier={expiryTier}
-            complete={completedView}
-          />
-        ) : null}
+            (2026-12-07, Jillienne). Under the head, above the two columns, so
+            it reads as the course's own business rather than the page's —
+            in every state but expired, which leads the page instead. */}
+        {bandAboveHead ? null : extensionBandEl}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}
