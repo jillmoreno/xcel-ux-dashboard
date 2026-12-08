@@ -421,13 +421,51 @@ describe('the phone', () => {
 describe('the Expired pill', () => {
   /* 2026-11-23, Jillienne: "Expired badge should be a dark charcoal color". Charcoal on THIS card only — the shared pill's
      catalog is unchanged, so the 2026-11-18 card keeps Error 100 (pinned under "the flag off"). */
-  it('is light grey — Neutral 100 with the primary ink — on the PRD card', () => {
+  it('is light grey — Neutral 100 with the primary ink — on BOTH expired cards', () => {
+    /* ⚠ THE DATE IS NOT WHAT FINDS THIS PILL ANY MORE (2026-12-08). It read
+       `getByText('Expired - 04/20/2026')`, which was the pill's own label
+       until the date moved down to the status row and the pill took up
+       whether an extension can still be bought. The string still existed, in
+       the row at the foot — so this case went on matching, took that span's
+       parent, and asserted the PROGRESS ROW's background. Found by label, and
+       both labels, so neither pill can quietly lose its tone.
+
+       ⚠ AND BOTH ARE GREY ON PURPOSE (2026-12-08, Jillienne: "add another
+       course card that is just expired that keeps the gray black").
+       `PILL_TONES` is keyed by status and both of these ARE `expired`; a tone
+       of its own for the extendable one means a new `AtlasCourseStatus`. The
+       LABEL carries the difference, and this pins that the tone does not. */
     renderShell(DESIGN_CARDS)
-    // The label sits in an inner span since 2026-11-24; the pill is its parent.
-    const pill = screen.getByText('Expired - 04/20/2026', { selector: 'span' }).parentElement! // dated since 2026-11-24
-    // Light grey with the primary ink since later that day ("light gray background, and black text"; charcoal before).
-    expect(pill.style.background).toContain('--color-neutral-100')
-    expect(pill.style.color).toContain('--color-text-primary')
+    for (const label of ['Expired - Purchase Extension', 'Expired']) {
+      // The label sits in an inner span since 2026-11-24; the pill is its parent.
+      const pill = screen.getByText(label, { selector: 'span' }).parentElement!
+      // Light grey with the primary ink since 2026-11-24 ("light gray background, and black text"; charcoal before).
+      expect(pill.style.background, label).toContain('--color-neutral-100')
+      expect(pill.style.color, label).toContain('--color-text-primary')
+    }
+  })
+
+  it('tells the two kinds of expired apart in the label, and dates both at the foot', () => {
+    /* 2026-12-08, Jillienne: "include the Expired date here Expired -
+       mm/dd/yyyy", then "Expired - Purchase Extension is another badge we
+       need to account for".
+     *
+     * ⚠ THE PAIR IS THE ASSERTION. One expired course can still be bought
+       back and one cannot, and that is the only thing in this grid a learner
+       can act on — so the pill says it and the status row carries the date
+       for both. Asserted together because each half reads as correct alone:
+       two pills saying "Expired" is a grid that has lost a distinction, and
+       two saying "Purchase Extension" is one that invented an offer. */
+    renderShell(DESIGN_CARDS)
+    const extendable = screen.getByRole('article', { name: 'Florida Personal Lines Pre-licensing' })
+    const plain = screen.getByRole('article', { name: 'Florida Surplus Lines Pre-licensing' })
+    expect(within(extendable).getByText('Expired - Purchase Extension')).toBeTruthy()
+    expect(within(plain).getByText('Expired')).toBeTruthy()
+    /* The date is at the FOOT on both, in the milestone format every
+       Completed: / Expired: line uses — and it is NOT in the plain card's
+       pill as well, which is where it sat until today. */
+    expect(within(extendable).getByText('Expired - 04/20/2026')).toBeTruthy()
+    expect(within(plain).getAllByText('Expired - 11/30/2025')).toHaveLength(1)
   })
 
   it('draws the other pills as half-strength tints of the catalog’s fills', () => {

@@ -90,7 +90,21 @@ export function AtlasCourseCardFigmaV2({
       ? `Completed - ${formatMilestoneDate(data.completedOn)}`
       : 'Completed'
     : expired
-      ? 'Expired'
+      ? /* ⚠ AND SO DOES AN EXPIRED ONE, from 2026-12-08 (Jillienne, with
+           this label selected: "include the Expired date here Expired -
+           mm/dd/yyyy"). It is the Completed arm above, in the same shape and
+           the same `formatMilestoneDate` — the two milestones a card can
+           have, said the same way.
+
+           ⚠ THE PILL NO LONGER REPEATS IT. Until today the pill carried
+           "Expired - 04/20/2026" and this row said "Expired" alone, which
+           was the 2026-11-25 fix for the two disagreeing. The date has
+           moved down here and the pill says what the row cannot — whether
+           an extension can still be bought. A record with no date says
+           "Expired" alone, as Completed does. */
+        data.expiresAt
+        ? `Expired - ${formatMilestoneDate(data.expiresAt)}`
+        : 'Expired'
       : failed
         ? 'Failed'
         : awaitingAffidavit
@@ -127,8 +141,36 @@ export function AtlasCourseCardFigmaV2({
       ? `Access Ends ${Math.max(0, daysLeft)} ${daysLeft === 1 ? 'day' : 'days'}`
       : (pillStatus === 'completed' || pillStatus === 'failed') && data.score != null
         ? `${pillStatus === 'completed' ? 'Completed' : 'Failed'} - Score: ${data.score}%`
-        : pillStatus === 'expired' && data.expiresAt
-          ? `Expired - ${formatMilestoneDate(data.expiresAt)}`
+        : pillStatus === 'expired'
+          ? /* ⚠ TWO KINDS OF EXPIRED (2026-12-08, Jillienne: "Expired -
+               Purchase Extension is another badge we need to account for, so
+               add another course card that is just expired"). One can still
+               be bought back and one cannot, and that is the only thing a
+               learner scanning this grid can act on — so it is what the pill
+               says now that the date has moved to the status row below.
+
+               ⚠ READ OFF `actionLabel`, the way `failed` is read off
+               'Retake Course' twenty lines up. Keying display copy is not
+               what I would choose cold, but a second field saying the same
+               thing as the button's label is the drift this file keeps
+               guarding against, and the convention is already here.
+
+               ⚠ BOTH KEEP THE GREY PILL. `PILL_TONES` is keyed by status and
+               both of these ARE `expired`; giving the extendable one a tone
+               of its own means a new `AtlasCourseStatus`, which the filters,
+               `statusFor` and the pill all read. The label carries the
+               difference until that is asked for. */
+            data.actionLabel === 'Purchase Extension'
+            ? 'Expired - Purchase Extension'
+            : /* ⚠ AND THE PLAIN ONE SAYS "Expired" ALONE — no date. It carried
+                 one until 2026-12-08, and with the date now in the status row
+                 at the foot the card said "Expired - 11/30/2025" twice, once
+                 over the image and once under it. That is the pair of labels
+                 the 2026-11-25 note below is about, reappearing the other way
+                 round: the pill used to hold the date and the row the word,
+                 and they have swapped. `undefined` lets the pill fall back to
+                 its status's own word. */
+              undefined
           : undefined
   /* THE RULED ROW ABBREVIATES THE STATE — "FL", not "Florida" (2026-11-23, Jillienne: "use the ruled row, have the state be
      abbreviated to help with wrapping issues"). `STATE_ABBR` is the catalog's map; a name it does not know, or a record

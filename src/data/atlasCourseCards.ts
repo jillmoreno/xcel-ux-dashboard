@@ -170,6 +170,39 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
       'Our Plus package adds flashcards and timed practice exams to the standard package and is ideal for those who want to test their readiness before exam day.',
     progress: 62,
   },
+  /* EXPIRED WITH NOTHING TO BUY (2026-12-08, Jillienne: "Expired - Purchase Extension is another badge we need to account
+     for, so add another course card that is just expired that keeps the gray black"). The card above is the extendable
+     kind — its access ran out and the store still sells it more — and from today its pill says so. This one is the other
+     kind: access ended and that is the end of it, so its pill is the plain "Expired - 11/30/2025" the grid has always had,
+     in the same grey. The pair is the point; neither reads as a state on its own.
+
+     Everything invented, as the fourth and fifth cards are. The image is `/courses/7.webp`, the one stock photo no other
+     card uses — the first draft reached for `/courses/5.webp` and put the SAME photograph on two cards standing side by
+     side in the grid, which reads as a rendering fault rather than a pair of courses. Access ended five months before
+     `FIXTURE_TODAY`, further back than the extendable card's three weeks: the offer is the thing that lapses, not the
+     course, and two dates a season apart say that without a word of copy. */
+  {
+    /* ⚠ AND A SUBJECT NO OTHER CARD HAS. The first draft made this a second ETHICS CE course, next to the completed one
+       — same subject, same photo, two badges apart, which invites the reader to hunt for a difference that is not there.
+       Surplus lines is nowhere else in the grid. */
+    id: 'demo-fl-surplus-lines-expired',
+    title: 'Florida Surplus Lines Pre-licensing',
+    imageUrl: '/courses/7.webp',
+    badge: 'Expired',
+    ...designDates({ myStatus: 'in-progress', enrolledAt: '2025-06-01', expiresAt: '2025-11-30' }),
+    description: 'Surplus lines placement, eligibility and reporting for the Florida exam, with practice questions throughout.',
+    /* ⚠ NOT "Purchase Extension", AND THAT IS THE WHOLE RECORD. The card reads this label to decide which expired pill
+       it wears; anything but that string is the plain kind. The CTAs are hidden on this page anyway (`SHOW_CARD_ACTIONS`,
+       2026-11-25), so the words themselves are not on screen — but they would be the right ones if the buttons came back. */
+    actionLabel: 'View Course Details',
+    actionStyle: 'secondary',
+    state: 'Florida',
+    category: 'Licensing',
+    lineOfAuthority: 'Surplus Lines',
+    packageSummary:
+      'Our standard package covers every topic on the Florida Surplus Lines exam in self-paced lessons, with a practice quiz after each one.',
+    progress: 38,
+  },
   /* THE FIFTH CARD (2026-11-23; the sixth until the CE package card left on 2026-11-24): a FAILED practice exam, so the PRD's
      Failed row — the access line, her score, Retake Course — is on screen. Everything invented; the image is the P&C card's
      Florida street again (same line of authority, no new photo). */
