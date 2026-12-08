@@ -52,7 +52,7 @@ export function WhiteCourseMeta({
   complete = false,
   inverse = false,
   rule = 'both',
-  mark = true,
+  plain = false,
 }: {
   endsOn: Date
   /** USABLE days left — expiry minus one, clamped at 0. See `usableDaysLeft`. */
@@ -75,15 +75,25 @@ export function WhiteCourseMeta({
    *  the band's own padding, and the bottom one is doing the real work:
    *  separating the deadline from the question about it. */
   rule?: 'both' | 'bottom' | 'none'
-  /** ⚠ THE TIER MARK, OFF — the extension band's escalated states
-   *  (2026-12-08, Jillienne: "this smaller icon should be removed"). In the
-   *  head this 13px triangle/calendar is the ONLY cue that survives a
-   *  greyscale screen, so it is on by default and stays on there. In the
-   *  band from today it is not: the 34px icon two segments to its left has
-   *  become the same exclamation-marked calendar and the whole block has
-   *  changed colour, so the small one was the third telling of one fact and
-   *  the only one of the three drawn at 13px. */
-  mark?: boolean
+  /** ⚠ DRAW THE ROW NEUTRAL — no tier mark, no tier ink (2026-12-08,
+   *  Jillienne: "this smaller icon should be removed", then, selecting this
+   *  label, the eyebrow and the question together: "keep this text the black
+   *  font from normal variant").
+   *
+   *  ONE PROP FOR BOTH, because they are one decision. In the head this row
+   *  is the only thing on screen that knows the state, so it carries the
+   *  cue three ways — a 13px mark, a tier ink, a bolder count — and there
+   *  all three stay. Inside the extension band the BLOCK carries it: an
+   *  amber or red ground, the exclamation-marked calendar at 34px, and a
+   *  sentence that says it in words. The row is then the one place a learner
+   *  reads a date and a number, and it should be the easiest thing in the
+   *  band to read rather than the fourth telling.
+   *
+   *  ⚠ IT IS NOT A STYLE SWITCH. `plain` says "something around me already
+   *  carries the state", which is why it turns off the mark and the ink
+   *  together: a caller that wanted one and not the other would be claiming
+   *  the block says half of it. */
+  plain?: boolean
 }) {
   const expired = tier === 'expired'
   const urgent = tier === 'urgent'
@@ -105,7 +115,15 @@ export function WhiteCourseMeta({
      falls back to `color: 'inherit'` as soon as a tone is set, so giving the
      normal tier a tone of its own turns the whole row inverse without
      touching a single span. */
-  const tone = inverse
+  /* ⚠ `plain` DROPS THE TIER CUE, NOT THE INK. On a dark ground the row
+     still has to be legible, and `inverse`'s normal-tier answer is exactly
+     the white it needs — so the two props compose rather than one cancelling
+     the other. Written as a flat `undefined` this read as neutral Neutral 700
+     on CTA 700, which is the one combination in this component that renders
+     as nothing at all. */
+  const tone = plain
+    ? (inverse ? 'var(--color-text-inverse)' : undefined)
+    : inverse
     ? soon
       ? 'var(--color-warning-300)'
       : urgent
@@ -120,7 +138,7 @@ export function WhiteCourseMeta({
           : undefined
   /* ⚠ THE ICON IS PART OF THE STATE, NOT DECORATION. It is the cue that
      survives a greyscale screen, where the tone alone says nothing. */
-  const icon = !mark ? null : soon ? (
+  const icon = plain ? null : soon ? (
     <TriangleExclamation size={13} aria-hidden style={{ color: tone, flex: 'none' }} />
   ) : urgent || expired ? (
     <CalendarExclamation size={13} aria-hidden style={{ color: tone, flex: 'none' }} />

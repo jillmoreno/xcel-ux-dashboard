@@ -186,14 +186,15 @@ export function AtlasExtensionBand({
           complete={complete}
           inverse={solid}
           rule="none"
-          /* ⚠ NO 13px MARK IN HERE, EVER — and `false` flat rather than
-             `!escalation`, because the two say the same thing and only one
-             of them keeps saying it. The row draws a mark in exactly the
-             three tiers that escalate (`soon`, `urgent`, `expired`); in
-             `normal` there is none to remove. So the conditional would be a
-             choice that never has two outcomes, and would quietly become
-             wrong the day a tier is added or the escalation line moves. */
-          mark={false}
+          /* ⚠ NEUTRAL IN HERE, ALWAYS — no 13px mark, no tier ink — and
+             `true` flat rather than `escalation`, because the two say the
+             same thing and only one of them keeps saying it. The row tints
+             and marks itself in exactly the three tiers that escalate
+             (`soon`, `urgent`, `expired`); in `normal` it is already
+             neutral. So the conditional would be a choice that never has two
+             outcomes, and would quietly become wrong the day a tier is added
+             or the escalation line moves. */
+          plain
         />
       </div>
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
@@ -521,50 +522,65 @@ const SOLID = {
    somewhere to go once the band has changed colour. One more ground for the
    last two days would have spent the red before the state that needs it.
 
-   Warning 100 ground, 300 rules, 700 icon, 800 ink — one ramp, four steps,
-   so the block reads as one temperature rather than an amber wash with grey
-   furniture in it.
+   Warning 100 ground, 300 rules, 700 icon — one ramp, three steps.
 
-   ⚠ THE QUESTION'S INK IS NOT `--color-text-secondary` HERE, and that is a
-   contrast floor rather than a preference: #666 on Warning 100 is 4.7:1,
-   which passes, but on the red ground below the same grey is 4.0 and does
-   not — and a question that is legible in one escalated state and not the
-   other is worse than either. Both grounds take their own ramp's 800/700.
+   ⚠ AND THE TEXT IS NOT ON IT (2026-12-08, Jillienne, selecting the
+   eyebrow, the row's label and the question together: "keep this text the
+   black font from normal variant"). The first pass tinted every element in
+   the band, ink included, on the reasoning that the block should read as one
+   temperature. What it actually read as was a brown band: at 11px a warm
+   dark ink is not a quieter black, it is a different typeface's worth of
+   difference, and the three things a learner is here to READ — the label,
+   the date, the question — were the three hardest to.
 
-   ⚠ THE CTA KEEPS ITS BRAND INK. Everything else here is tinted; the button
-   is not, because an amber outline button on an amber ground stops reading as
-   something to press and starts reading as part of the warning. It is the
-   same offer as the quiet state's, and it should look like it. */
+   So the ground, the icon and the rules carry the state, and the words stay
+   the words. That is also why the row goes in `plain` (see the call site):
+   it keeps a tier ink of its own in the head, and inside this block it
+   would be the fourth telling of a fact the ground has already told.
+
+   ⚠ THE PRICE IS ON THE RED GROUND, AND IT IS WORTH KNOWING. The normal
+   inks are #666 for the question and Neutral 700 for the row's label; on
+   Warning 100 those are 4.7:1 and 5.0:1, comfortably over AA for 11px, but
+   on Error 100 below they fall to 4.0 and 4.3, just under it. Fixing it
+   means moving the ground, not the ink — a paler red — since the ink is now
+   the one thing in here that is not the band's to choose.
+
+   ⚠ THE CTA KEEPS ITS BRAND INK. The ground, the icon and the rules are
+   tinted; the button is not, because an amber outline button on an amber
+   ground stops reading as something to press and starts reading as part of
+   the warning. It is the same offer as the quiet state's, and it should
+   look like it. */
 const AMBER = {
   band: { background: 'var(--color-warning-100)' },
   icon: { color: 'var(--color-warning-700)' },
-  title: { color: 'var(--color-warning-800)' },
+  title: { color: 'var(--color-text-secondary)' },
   cta: {},
   link: {},
-  eyebrow: { color: 'var(--color-warning-800)' },
+  eyebrow: {},
   rule: { background: 'var(--color-warning-300)' },
 } satisfies Record<string, CSSProperties>
 
 /* EXPIRED — access has gone (2026-12-08, Jillienne: "when it is expired, i
    wnat the ui to shift to the red ui block, with a primary cta button"). The
-   error ramp at the same four steps as amber above, and the CTA becomes the
-   head's own filled primary — see `ctaClass`.
+   error ramp at the same three steps as amber above — ground, icon, rules —
+   with the text left alone for the reason written there, and the CTA becomes
+   the head's own filled primary (see `ctaClass`).
 
-   ⚠ THE ACCESS ROW STAYS NEUTRAL ON THIS GROUND, on purpose. `WhiteCourseMeta`
-   draws the expired tier in Neutral 800, and it is the one element here that
-   is not tinted. Giving it a red arm of its own would make the date the
-   loudest thing in a block whose point is the offer, and it would mean a
-   third colour arm on a component two other surfaces draw. Neutral 800 on
-   Error 100 is 10:1; it is not hiding. */
+   ⚠ THIS IS THE GROUND THE CONTRAST NOTE ABOVE IS ABOUT. Error 100 is a
+   saturated tint, and the two normal inks land at 4.0:1 and 4.3:1 on it —
+   just under AA for 11px. The honest fix is a paler red here; it was left
+   at 100 because that is the step the amber arm uses and matching them is
+   what makes the two read as one escalation. Worth a decision, not a quiet
+   change. */
 const EXPIRED = {
   band: { background: 'var(--color-error-100)' },
   icon: { color: 'var(--color-error-600)' },
-  title: { color: 'var(--color-error-700)' },
+  title: { color: 'var(--color-text-secondary)' },
   /* The primary class carries its own fill, border and ink — nothing to
      repoint, unlike the secondary arms, which are outlines that have to be
      told what colour to be. */
   cta: {},
   link: {},
-  eyebrow: { color: 'var(--color-error-700)' },
+  eyebrow: {},
   rule: { background: 'var(--color-error-300)' },
 } satisfies Record<string, CSSProperties>

@@ -426,23 +426,24 @@ describe('the band’s own arms', () => {
     expect(row.style.color).toContain('text-inverse')
     expect(row.style.borderTopColor).not.toContain('primary-200')
     cleanup()
-    /* ⚠ AND SOLID IS A NORMAL-STATE GROUND NOW, which is why there is no
+    /* ⚠ `inverse` AND `plain` HAVE TO COMPOSE, and this is the case that
+       says so. The band passes `plain` always — no tier mark, no tier ink
+       — and on the solid ground it also passes `inverse`. Written so that
+       `plain` simply drops the tone, the row came out Neutral 700 on CTA
+       700: the one combination in this component that renders as nothing at
+       all, on the one ground where nothing else would catch it. `plain`
+       means "no tier CUE"; the dark ground's white is not one.
+
+       ⚠ AND SOLID IS A NORMAL-STATE GROUND NOW, which is why there is no
        amber case here any more. This used to wind the clock to seven days
        and read Warning 300 off the row — the light step `inverse` moves the
        amber tier to so it survives CTA 700. From 2026-12-08 the state picks
-       the ground at seven days and solid does not get a turn, so the only
-       tier that reaches `inverse` is `normal`, whose tone is the plain
-       inverse ink asserted above.
-
-       That leaves the Warning 300 / Error 300 arms of `inverse` unreachable
-       from this band. They stay: the escalation is a day old and the ground
-       flag is the obvious thing to widen if it is reversed, and a prop arm
-       is cheaper to keep than to rebuild. This case is where to look if it
-       ever is — the assertion below is the one that would come back. */
+       the ground at seven days and solid does not get a turn; and the band
+       draws the row `plain` in any case, so the tier arms of `inverse` are
+       unreachable from here twice over. They stay: both decisions are a day
+       old, and a prop arm is cheaper to keep than to rebuild. */
     renderHome('?demo=1&ff=dashboard-course-expiry:7,atlas-extension-offer:v2,atlas-extension-band-style:solid')
-    const amber = screen.getByText(/Course Access End/).closest('div')!
     expect(band()!.getAttribute('data-style')).toBe('amber')
-    expect(amber.style.color).toContain('warning-700')
   })
 
   it('wears the head’s own button classes, and paints no ground of its own', () => {
@@ -690,32 +691,51 @@ describe('the ground the state picks', () => {
   })
 
   it('every escalated ground is light, and the row never flips', () => {
-    /* ⚠ `inverse` IS THE SOLID ARM'S ALONE. `WhiteCourseMeta`'s inverse arm
-       moves the tier tones to their LIGHT steps for a dark ground — Warning
-       300, Error 300 — which on Warning 100 or Error 100 is pale on pale.
-       The guard is `ground === 'solid' && !escalation`; drop the second half
-       and the one combination a designer is most likely to try (solid, then
-       wind the clock down) renders a date nobody can read. */
+    /* ⚠ `inverse` IS THE SOLID ARM'S ALONE. It exists to make the row
+       legible on CTA 700 — white ink and translucent rules — and on Warning
+       100 or Error 100 that is white on a pale tint. The guard is
+       `ground === 'solid' && !escalation`; drop the second half and the one
+       combination a designer is most likely to try (set solid, then wind the
+       clock down) renders a date nobody can read. */
     renderHome(at('1', 'v2', 'solid'))
     const shown = (band()!.textContent ?? '').replace(/\s+/g, ' ')
     expect(shown).toMatch(/Course Access Ends/)
-    expect(band()!.innerHTML).not.toContain('--color-error-300')
-    expect(band()!.innerHTML).toContain('--color-error-600')
+    expect(band()!.innerHTML).not.toContain('--color-text-inverse')
   })
 
-  it('the question is dark enough to read on both escalated grounds', () => {
-    /* ⚠ A CONTRAST FLOOR, NOT A PREFERENCE. The question is 11px, and the
-       band's own `--color-text-secondary` (#666) is 4.0:1 on Error 100 —
-       under AA for small text. Both escalated grounds take their own ramp's
-       dark step instead, and this pins that they are NOT the page grey,
-       which is what a tidy-up would put back. */
-    renderHome(at('1', 'v2'))
-    const q = screen.getByText(/Your course access is about to end/)
-    expect(q.getAttribute('style')).toContain('--color-warning-800')
-    cleanup()
-    renderHome(at('-3', 'v2'))
-    const e = screen.getByText(/Your course access has ended/)
-    expect(e.getAttribute('style')).toContain('--color-error-700')
+  it('leaves the words in the normal variant’s ink on every ground', () => {
+    /* 2026-12-08, Jillienne, selecting the eyebrow, the row's label and the
+       question together on the amber band: "keep this text the black font
+       from normal variant".
+     *
+     * ⚠ THE THREE SHE SELECTED, AND THE ROW'S FIGURE WITH THEM. An earlier
+       pass ran every element down the state's own ramp — ground, icon,
+       rules, eyebrow, question, row — and the band came out brown. This
+       pins the half that must NOT move: whatever a state does to the block,
+       the words in it are the words from the quiet band.
+     *
+     * ⚠ ASSERTED AGAINST QUIET'S OWN RENDER, not against the token names,
+       so a change to what "normal" means moves both sides together and this
+       case goes on asking the only question worth asking. */
+    const inks = () => {
+      const b = band()!
+      return {
+        eyebrow: b.querySelector('p')!.getAttribute('style'),
+        question: screen.getByText(/course/i, { selector: 'p[style*="flex"]' }).getAttribute('style'),
+        row: screen.getByText(/Course Access End/).closest('div')!.style.color,
+      }
+    }
+    renderHome(at('30', 'v2'))
+    const normal = inks()
+    expect(normal.row).toBe('')
+    for (const days of ['7', '1', '-3']) {
+      cleanup()
+      renderHome(at(days, 'v2'))
+      const here = inks()
+      expect(here.eyebrow).toBe(normal.eyebrow)
+      expect(here.question).toBe(normal.question)
+      expect(here.row).toBe(normal.row)
+    }
   })
 })
 
@@ -773,8 +793,9 @@ describe('the band’s mark', () => {
 
   it('leaves the head’s own row alone', () => {
     /* V1 at seven days: no band, the head draws the row itself, and its
-       13px triangle is still the only cue there that survives greyscale.
-       `mark` defaults to true and this is what holds it there. */
+       13px triangle is still the only cue there that survives greyscale —
+       in Warning 700, which is the other half `plain` turns off. The prop
+       defaults to false and this is what holds the head where it is. */
     renderHome(at('7', 'v1'))
     expect(band()).toBeNull()
     const row = screen.getByText(/Course Access End/).closest('div')!
