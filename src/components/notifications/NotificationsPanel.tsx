@@ -5,6 +5,8 @@ import { Bell, Check, Sliders } from '@/icons'
 import { NotificationRow } from './NotificationRow'
 import { NotificationPreferencesSheet } from './NotificationPreferencesSheet'
 import { useNotifications } from '@/context/NotificationsContext'
+import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifications'
+import { SurveyMockModal } from './SurveyMockModal'
 
 /**
  * The full notification list — the account area's `notifications` section,
@@ -42,6 +44,9 @@ import { useNotifications } from '@/context/NotificationsContext'
  */
 export function NotificationsPanel() {
   const { items, unread, markRead, markAllRead, mutedCount } = useNotifications()
+  /* E's survey row opens the mock survey here too, as it does in the bell
+     (2026-12-08, Afsana) — View all must not be the place it stops working. */
+  const [surveyOpen, setSurveyOpen] = useState(false)
   const [prefsOpen, setPrefsOpen] = useState(false)
   /* Atlas Admin's table card — its rule, corner and soft header fill — under the account pages' Quick Links layout (2026-11-03,
      Eric's request). The rows inside are the feed's own. */
@@ -119,7 +124,10 @@ export function NotificationsPanel() {
                 <NotificationRow
                   notification={n}
                   size="full"
-                  onOpen={() => markRead(n.id)}
+                  onOpen={() => {
+                    markRead(n.id)
+                    if (n.id === SURVEY_NOTIFICATION_ID) setSurveyOpen(true)
+                  }}
                 />
               </li>
             ))}
@@ -128,6 +136,7 @@ export function NotificationsPanel() {
       </section>
 
       <NotificationPreferencesSheet open={prefsOpen} onClose={() => setPrefsOpen(false)} />
+      <SurveyMockModal open={surveyOpen} onClose={() => setSurveyOpen(false)} courseTitle={SURVEY_COURSE_TITLE} />
     </div>
   )
 }

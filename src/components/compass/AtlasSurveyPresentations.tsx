@@ -110,11 +110,13 @@ export function SurveyHomeCard({
         Tell us how <span style={{ fontWeight: 600 }}>{courseTitle}</span> went. {OPEN_LINE}
       </p>
       <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="cre-compass-primary cre-compass-btn-primary" onClick={onTake} style={COMPASS_BUTTON}>
-          Take survey
-        </button>
+        {/* Not now first, Take survey second (2026-12-08, Afsana) — the primary
+            on the right, where C's modal also puts it. */}
         <button type="button" className="cre-compass-secondary" onClick={onDismiss} style={COMPASS_BUTTON}>
           Not now
+        </button>
+        <button type="button" className="cre-compass-primary cre-compass-btn-primary" onClick={onTake} style={COMPASS_BUTTON}>
+          Take survey
         </button>
       </span>
     </section>

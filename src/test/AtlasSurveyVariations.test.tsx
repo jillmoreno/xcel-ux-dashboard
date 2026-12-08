@@ -9,6 +9,7 @@ import { PlatformShell } from '@/components/layout/PlatformShell'
 import { FEATURE_FLAGS } from '@/context/FeatureFlagContext'
 import { NotificationsProvider } from '@/context/NotificationsContext'
 import { AtlasNotificationsMenu } from '@/components/notifications/AtlasNotificationsMenu'
+import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
 import { surveyNotifications } from '@/data/surveyNotifications'
 import { NOTIFICATION_CATEGORIES } from '@/data/notificationsFixtures'
 
@@ -247,5 +248,27 @@ describe('E · bell notification', () => {
     expect(within(survey).getAllByRole('radio')).toHaveLength(5 + 11)
     fireEvent.click(within(survey).getByRole('button', { name: 'Next page' }))
     expect(screen.queryByRole('dialog', { name: 'Course survey' })).toBeNull()
+  })
+
+  it('the Notifications page (View all) opens the same survey from the row', () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/dashboard-rebrand?demo=1&version=jill-atlas-main&section=notifications&ff=atlas-affidavit-stage:complete,atlas-survey-required:required,atlas-survey-presentation:notification',
+    )
+    render(
+      <MemoryRouter initialEntries={[window.location.pathname + window.location.search]}>
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <NotificationsProvider>
+              <NotificationsPanel />
+            </NotificationsProvider>
+          </FeatureFlagProvider>
+        </AccountProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /How was Florida Life and Health Pre-licensing\?/ }))
+    const survey = screen.getByRole('dialog', { name: 'Course survey' })
+    expect(within(survey).getByText('Overall, how satisfied were you with this course?')).toBeTruthy()
   })
 })
