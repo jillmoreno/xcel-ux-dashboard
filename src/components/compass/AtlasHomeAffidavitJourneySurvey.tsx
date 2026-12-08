@@ -184,6 +184,7 @@ import {
   SurveyQuietLink,
   type SurveyPresentation,
 } from './AtlasSurveyPresentations'
+import { SurveyMockModal } from '@/components/notifications/SurveyMockModal'
 import type { LearningPathSummary } from '@/data/learningFixtures'
 
 /**
@@ -590,6 +591,9 @@ export function AtlasHomeAffidavitJourneySurvey({
   const [surveyTaken, setSurveyTaken] = useState(false)
   const [surveyCardDismissed, setSurveyCardDismissed] = useState(false)
   const [surveyPromptShown, setSurveyPromptShown] = useState(false)
+  /* The mock survey's first page, opened by A, B and C's CTAs (2026-12-08,
+     Afsana) — the same pop-up E's bell row opens. */
+  const [surveyMockOpen, setSurveyMockOpen] = useState(false)
   // (White's course-head panel was measured here so Quick Links could take its height — 2026-10-14 to 2026-11-10.)
   const go = (section: string, coursePage?: string) =>
     LINKS_OFF ? undefined : setParams((prev) => {
@@ -1124,7 +1128,12 @@ export function AtlasHomeAffidavitJourneySurvey({
   const surveyProps = {
     open: rung.complete,
     taken: surveyTaken,
-    onTake: () => setSurveyTaken(true),
+    /* ⚠ A, B AND C OPEN THE SURVEY; NOTHING MARKS IT TAKEN (2026-12-08,
+       Afsana: "do not design the completion state for the survey"). Closing
+       the pop-up leaves each variation exactly as it was. D still marks it
+       taken on click — it was not part of the ask. */
+    onTake: () =>
+      surveyPresentation === 'journey-step' ? setSurveyTaken(true) : setSurveyMockOpen(true),
     hasAffidavit: surveyHasAffidavit,
   }
   /* D's row sits where the survey falls in time: after the Affidavit row
@@ -2115,6 +2124,7 @@ export function AtlasHomeAffidavitJourneySurvey({
               />
             ) : null}
             {surveyPresentation === 'completion-prompt' && !surveyPromptShown ? <SurveyQuietLink {...surveyProps} /> : null}
+            <SurveyMockModal open={surveyMockOpen} onClose={() => setSurveyMockOpen(false)} courseTitle={shownTitle} />
             {surveyPresentation === 'completion-prompt' ? (
               <SurveyCompletionPrompt
                 {...surveyProps}

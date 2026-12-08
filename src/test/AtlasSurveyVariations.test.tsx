@@ -104,10 +104,11 @@ describe('A · optional row', () => {
     expect(within(journey()).getAllByRole('listitem').map((li) => li.textContent)).not.toContain('Course Survey')
   })
 
-  it('opens at Complete, and taking it leaves a thank-you', () => {
+  it('opens at Complete, and Take survey opens the survey — no completion state', () => {
     at('complete', 'optional-row')
     take()
-    expect(screen.getByText('Thanks — your feedback was sent.')).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Course survey' })).toBeTruthy()
+    expect(screen.queryByText('Thanks — your feedback was sent.')).toBeNull()
   })
 })
 
@@ -115,6 +116,13 @@ describe('B · home card', () => {
   it('is absent until the course is complete', () => {
     at('awaiting-affidavit', 'home-card')
     expect(screen.queryByRole('region', { name: 'Course survey' })).toBeNull()
+  })
+
+  it('Take survey opens the survey and leaves the card as it was', () => {
+    at('complete', 'home-card')
+    fireEvent.click(within(screen.getByRole('region', { name: 'Course survey' })).getByRole('button', { name: 'Take survey' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Course survey' })).getByRole('button', { name: 'Close survey' }))
+    expect(screen.getByRole('region', { name: 'Course survey' })).toBeTruthy()
   })
 
   it('appears at Complete, and Not now closes it', () => {
@@ -132,6 +140,15 @@ describe('C · completion prompt', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Not now' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('button', { name: 'share feedback on this course' })).toBeTruthy()
+  })
+
+  it('Take survey in the prompt opens the survey; so does the quiet link', () => {
+    at('complete', 'completion-prompt')
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Take survey' }))
+    const survey = screen.getByRole('dialog', { name: 'Course survey' })
+    fireEvent.click(within(survey).getByRole('button', { name: 'Close survey' }))
+    fireEvent.click(screen.getByRole('button', { name: 'share feedback on this course' }))
+    expect(screen.getByRole('dialog', { name: 'Course survey' })).toBeTruthy()
   })
 
   it('does not ask before the course is complete', () => {
