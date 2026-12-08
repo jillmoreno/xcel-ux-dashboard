@@ -3790,17 +3790,31 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        is not what an expired learner is buying, and stripping both would
        leave the one state where the offer is the only remaining action with
        no offer on the page. */
-    /* ⚠ NO `surface: 'design'`, AND NO `surfaces`. Home's design bar is empty
-       by ruling (2026-11-19, Eric: "on the learner side hide all design
-       controls, except for breakpoint"; reaffirmed 2026-12-02 when the last
-       one moved to the demo bar), and `DesignBarScope.test.tsx` pins it —
-       `jill-atlas-main` is in `eric-atlas-e2e`'s family, so a control scoped
-       here lands on her bar too. These three live in the Feature Flag panel
-       and on `?ff=`, where the other Home controls already are. `surfaces`
-       means nothing without `surface: 'design'`, so it is not carried as
-       decoration; `versions` is the record of where this applies. */
+    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
+       "can we put that toggle in the design bar which is what is supposed to
+       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
+       learner side hide all design controls, except for breakpoint"), and
+       that emptiness was the END of a clear-out, not a rule against the bar
+       ever carrying a live question again. This is one: which surface makes
+       the extension offer is undecided, and the bar is where a designer
+       decides.
+
+       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
+       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
+       control scoped to the demo reaches its copy — the trap two Archive rows
+       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
+       mounted on the End-to-End Demo alone, so on her Home these three are
+       controls that change nothing. Mounting `AtlasExtensionBand` there as
+       well is the fix if that becomes a nuisance; it was deliberately out of
+       scope.
+
+       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
+       for its reason: the bar is the fast route while you are on the Home,
+       the panel is where it is findable from anywhere in the version. */
+    surface: 'design',
     owner: 'jill',
     versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:home'],
     group: 'Widgets',
     label: 'Extension offer',
     description:
@@ -3824,17 +3838,31 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        for the whole life of the course under V2, and a plum band shouting for
        ninety days is a different proposition from one shouting for seven.
        Nothing to decide until the band itself is decided. */
-    /* ⚠ NO `surface: 'design'`, AND NO `surfaces`. Home's design bar is empty
-       by ruling (2026-11-19, Eric: "on the learner side hide all design
-       controls, except for breakpoint"; reaffirmed 2026-12-02 when the last
-       one moved to the demo bar), and `DesignBarScope.test.tsx` pins it —
-       `jill-atlas-main` is in `eric-atlas-e2e`'s family, so a control scoped
-       here lands on her bar too. These three live in the Feature Flag panel
-       and on `?ff=`, where the other Home controls already are. `surfaces`
-       means nothing without `surface: 'design'`, so it is not carried as
-       decoration; `versions` is the record of where this applies. */
+    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
+       "can we put that toggle in the design bar which is what is supposed to
+       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
+       learner side hide all design controls, except for breakpoint"), and
+       that emptiness was the END of a clear-out, not a rule against the bar
+       ever carrying a live question again. This is one: which surface makes
+       the extension offer is undecided, and the bar is where a designer
+       decides.
+
+       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
+       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
+       control scoped to the demo reaches its copy — the trap two Archive rows
+       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
+       mounted on the End-to-End Demo alone, so on her Home these three are
+       controls that change nothing. Mounting `AtlasExtensionBand` there as
+       well is the fix if that becomes a nuisance; it was deliberately out of
+       scope.
+
+       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
+       for its reason: the bar is the fast route while you are on the Home,
+       the panel is where it is findable from anywhere in the version. */
+    surface: 'design',
     owner: 'jill',
     versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:home'],
     group: 'Widgets',
     label: 'Band style',
     description:
@@ -3858,17 +3886,31 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        very `Date` the access row draws and renders it through the identical
        call. A second date helper here is exactly how two figures for one
        deadline end up a day apart. */
-    /* ⚠ NO `surface: 'design'`, AND NO `surfaces`. Home's design bar is empty
-       by ruling (2026-11-19, Eric: "on the learner side hide all design
-       controls, except for breakpoint"; reaffirmed 2026-12-02 when the last
-       one moved to the demo bar), and `DesignBarScope.test.tsx` pins it —
-       `jill-atlas-main` is in `eric-atlas-e2e`'s family, so a control scoped
-       here lands on her bar too. These three live in the Feature Flag panel
-       and on `?ff=`, where the other Home controls already are. `surfaces`
-       means nothing without `surface: 'design'`, so it is not carried as
-       decoration; `versions` is the record of where this applies. */
+    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
+       "can we put that toggle in the design bar which is what is supposed to
+       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
+       learner side hide all design controls, except for breakpoint"), and
+       that emptiness was the END of a clear-out, not a rule against the bar
+       ever carrying a live question again. This is one: which surface makes
+       the extension offer is undecided, and the bar is where a designer
+       decides.
+
+       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
+       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
+       control scoped to the demo reaches its copy — the trap two Archive rows
+       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
+       mounted on the End-to-End Demo alone, so on her Home these three are
+       controls that change nothing. Mounting `AtlasExtensionBand` there as
+       well is the fix if that becomes a nuisance; it was deliberately out of
+       scope.
+
+       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
+       for its reason: the bar is the fast route while you are on the Home,
+       the panel is where it is findable from anywhere in the version. */
+    surface: 'design',
     owner: 'jill',
     versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:home'],
     group: 'Widgets',
     label: 'Band date',
     description:

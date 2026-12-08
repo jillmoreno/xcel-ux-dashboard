@@ -27,14 +27,33 @@ const onBar = (versionId: string, owner: 'jill' | 'eric', surface: string | null
 
 describe('every page carries its own controls', () => {
   it('Home carries neither other page’s controls — nor anything else', () => {
-    /* ⚠ EMPTY, AND THAT IS THE RULING (2026-12-02). The journey switch was
-       the last design control on the learner side and moved to the demo bar
-       with the stage and the survey, which puts Home back where Eric left it
-       on 2026-11-19: "on the learner side hide all design controls, except
-       for breakpoint". What this case still catches is the regression that
-       started all of it — another page's control arriving here. */
+    /* EMPTY WAS THE RULING UNTIL 2026-12-07, and it was the end of a
+       clear-out rather than a bar against Home ever carrying a question
+       again. The journey switch was the last learner-side control and moved
+       to the demo bar with the stage and the survey (2026-12-02), which put
+       Home back where Eric left it on 2026-11-19: "on the learner side hide
+       all design controls, except for breakpoint". Then the extension offer
+       arrived with a live question — which surface makes it — and Jillienne:
+       "can we put that toggle in the design bar which is what is supposed to
+       be used for".
+
+       ⚠ SO THIS CASE IS A LIST NOW, NOT A LENGTH, and that is the point. What
+       it has always caught is another page's control arriving here, and an
+       exact list still catches it; `toEqual([])` would only have gone on
+       working by keeping Home empty forever. Anything appearing here that is
+       not an extension control is the regression.
+
+       ⚠ THESE THREE REACH THIS VERSION BY FAMILY, NOT BY NAME. They are
+       scoped to `eric-atlas-e2e` and `versionInScope` hands them to its copy,
+       so they are on Jill/Atlas-Main's bar while `AtlasExtensionBand` is
+       mounted on the demo alone. Known and accepted when the bar was asked
+       for; mounting the band here too is the fix. */
     const home = onBar('jill-atlas-main', 'jill', 'atlas:home')
-    expect(home).toEqual([])
+    expect(home).toEqual([
+      'atlas-extension-offer',
+      'atlas-extension-band-style',
+      'atlas-extension-band-date',
+    ])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')
   })
