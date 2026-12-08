@@ -17,7 +17,7 @@ import {
   FileCertificateLight,
   LockRegular,
 } from '@/icons'
-import { COMPASS_BUTTON } from './compassButton'
+import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { courseExpiryTier, usableDaysLeft } from '@/data/courseExpiry'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
@@ -2651,14 +2651,6 @@ const EXAM_SPINE: CSSProperties = {
 }
 /* The course card's actions — the page's main button size (the Begin Course
    button's, 13.5 / 20.25 with 5×8 padding), side by side. */
-const HEADER_BUTTON: CSSProperties = {
-  ...COMPASS_BUTTON,
-  minHeight: 0,
-  padding: '5px 8px',
-  fontSize: 13.5,
-  lineHeight: '20.25px',
-}
-
 /* The primary (Begin / Resume Course): 8 more each side, 16 (2026-10-15,
    Eric's request). */
 const HEADER_PRIMARY: CSSProperties = { ...HEADER_BUTTON, padding: '5px 16px' }

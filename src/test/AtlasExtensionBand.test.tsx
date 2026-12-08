@@ -142,10 +142,19 @@ describe.each(HOMES)('$name', ({ q }) => {
 describe('the band’s own arms', () => {
   const v2 = '?demo=1&ff=dashboard-course-expiry:30,atlas-extension-offer:v2'
 
-  it('keeps its question above the row it now carries', () => {
+  it('leads with the deadline and asks the question under it', () => {
+    /* 2026-12-08, Jillienne: the row above the copy, one rule. The ORDER is
+       the decision — the deadline is the fact and the question is what it
+       raises — so this reads positions rather than mere presence. */
     renderHome(v2)
-    expect(band()!.textContent).toContain('Need more time to study')
-    expect(band()!.textContent).toContain('Course Access Ends')
+    const text = (band()!.textContent ?? '').replace(/\s+/g, ' ')
+    expect(text.indexOf('Course Access Ends')).toBeGreaterThanOrEqual(0)
+    expect(text.indexOf('Course Access Ends')).toBeLessThan(text.indexOf('Need more time to study'))
+    // One rule, and it is the bottom one: the row leads, so a top rule would
+    // only underline the band's own padding.
+    const row = screen.getByText(/Course Access End/).closest('div')!
+    expect(row.style.borderTopWidth).toBe('')
+    expect(row.style.borderBottomWidth || row.style.borderBottom).toBeTruthy()
   })
 
   it('is quiet by default and solid on request', () => {

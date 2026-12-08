@@ -51,6 +51,7 @@ export function WhiteCourseMeta({
   tier,
   complete = false,
   inverse = false,
+  rule = 'both',
 }: {
   endsOn: Date
   /** USABLE days left — expiry minus one, clamped at 0. See `usableDaysLeft`. */
@@ -66,6 +67,13 @@ export function WhiteCourseMeta({
    *  their light steps, so the tier still reads as a tier and the cue that
    *  survives a greyscale screen — the icon — is untouched. */
   inverse?: boolean
+  /** ⚠ ONE RULE, NOT TWO — the extension band (2026-12-08, Jillienne: "only
+   *  have the bottom divider line"). In the head the row sits BETWEEN the
+   *  title and the buttons and is ruled on both sides because it interrupts
+   *  them. In the band it leads, so the top rule would only draw a line under
+   *  the band's own padding, and the bottom one is doing the real work:
+   *  separating the deadline from the question about it. */
+  rule?: 'both' | 'bottom'
 }) {
   const expired = tier === 'expired'
   const urgent = tier === 'urgent'
@@ -118,7 +126,7 @@ export function WhiteCourseMeta({
          card's own 100 would not show. */
       style={{
         ...META_ROW,
-        borderTop: `1px solid ${RULE_INK(inverse)}`,
+        ...(rule === 'both' ? { borderTop: `1px solid ${RULE_INK(inverse)}` } : null),
         borderBottom: `1px solid ${RULE_INK(inverse)}`,
         ...(tone ? { color: tone } : null),
       }}

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { HourglassClock } from '@/icons'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
+import { HEADER_BUTTON } from './compassButton'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { STORE_URL } from './AtlasCourseCardFigmaV2'
 
@@ -77,18 +78,20 @@ export function AtlasExtensionBand({
         <HourglassClock size={30} />
       </span>
       <div style={COPY}>
-        <p style={{ ...TITLE, ...tone.title }}>
-          Need more time to study and complete the course material?
-        </p>
-        {/* THE ACCESS ROW, moved down from the header. `inverse` on the solid
-            arm only — the row's own ink is built for a light page. */}
+        {/* THE ACCESS ROW LEADS (2026-12-08): the deadline is the fact, and
+            the line under it is the question that fact raises. `inverse` on
+            the solid arm only — the row's ink is built for a light page. */}
         <WhiteCourseMeta
           endsOn={endsOn}
           days={days}
           tier={tier}
           complete={complete}
           inverse={solid}
+          rule="bottom"
         />
+        <p style={{ ...TITLE, ...tone.title }}>
+          Need more time to study and complete the course material?
+        </p>
       </div>
       {/* "Purchase Extension", the course head's own label, unchanged — the
           two are the same offer and a learner comparing builds should not have
@@ -128,32 +131,37 @@ const COPY: CSSProperties = {
   minWidth: 240,
   display: 'flex',
   flexDirection: 'column',
-  gap: 2,
+  // 8, not the 2 this had when the two lines were both copy — there is a rule
+  // between them now, and 2 put the question hard against it.
+  gap: 8,
 }
 
 const TITLE: CSSProperties = {
   margin: 0,
   fontFamily: 'var(--font-body)',
   fontSize: 16,
-  fontWeight: 800,
+  /* 500 — 2026-12-08, Jillienne: "reduce weight, doesnt need to be bold". It
+     was 800, inherited from `WhatsNewUpsellBand`, whose title is a PITCH that
+     has to carry the band on its own. This one is a question with the access
+     row and the CTA under it, and at 800 it was competing with the course
+     title two rules above rather than answering it. */
+  fontWeight: 500,
   lineHeight: 1.3,
 }
 
+/* ⚠ THE COURSE HEAD'S OWN BUTTON — 2026-12-08, Jillienne: "this cta should
+   match the same size and styling as the ctas in the main header component".
+   `HEADER_BUTTON`, imported rather than approximated, so the band's offer and
+   the head's cannot end up two sizes of the same thing. It was 14px/800 at
+   10 / 22 on a `radius-md`, which read a size larger than everything it sat
+   under. Only the colours are the band's, and they have to be: each arm's
+   ground decides what can be seen on it.
+
+   `textDecoration` because this one is an anchor — it leaves for the store,
+   where the head's are buttons wired to nothing. */
 const CTA: CSSProperties = {
-  flexShrink: 0,
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  padding: '10px 22px',
-  borderRadius: 'var(--radius-md)',
-  borderWidth: 1.5,
-  borderStyle: 'solid',
-  cursor: 'pointer',
-  fontFamily: 'var(--font-body)',
-  fontSize: 14,
-  fontWeight: 800,
+  ...HEADER_BUTTON,
   textDecoration: 'none',
-  whiteSpace: 'nowrap',
 }
 
 /* QUIET — the band belongs to the page: the emphasis fill on a hairline, the

@@ -62,7 +62,7 @@ import { AngleDownRegular,
   FileCertificateLight,
   LockRegular,
 } from '@/icons'
-import { COMPASS_BUTTON } from './compassButton'
+import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
@@ -3084,14 +3084,6 @@ const EXAM_SPINE: CSSProperties = {
 }
 /* The course card's actions — the page's main button size (the Begin Course
    button's, 13.5 / 20.25 with 5×8 padding), side by side. */
-const HEADER_BUTTON: CSSProperties = {
-  ...COMPASS_BUTTON,
-  minHeight: 0,
-  padding: '5px 8px',
-  fontSize: 13.5,
-  lineHeight: '20.25px',
-}
-
 /* The chevron beside a collapsible heading. */
 const CHEVRON: CSSProperties = {
   display: 'inline-flex',

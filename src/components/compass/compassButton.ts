@@ -29,3 +29,22 @@ export const COMPASS_BUTTON: CSSProperties = {
   whiteSpace: 'nowrap',
   transition: 'background-color .15s, color .15s, border-color .15s',
 }
+
+/**
+ * THE ATLAS COURSE HEAD'S BUTTONS — Course Overview, Begin / Resume, View
+ * Certificate, Purchase Extension. `COMPASS_BUTTON` trimmed: no min-height,
+ * 5 / 8 in, and the line-height the smaller type needs.
+ *
+ * ⚠ ONE COPY SINCE 2026-12-08. It was declared, byte for byte, in all three
+ * Atlas Homes, and then the extension band was asked to "match the same size
+ * and styling as the ctas in the main header component" — which would have
+ * made a fourth. The band cannot import it from a Home (the Homes import the
+ * band), so it comes here, where `COMPASS_BUTTON` already was.
+ */
+export const HEADER_BUTTON: CSSProperties = {
+  ...COMPASS_BUTTON,
+  minHeight: 0,
+  padding: '5px 8px',
+  fontSize: 13.5,
+  lineHeight: '20.25px',
+}
