@@ -3818,7 +3818,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Extension offer',
     description:
-      'Where the End-to-End Demo’s Home offers to buy more course time. V1 (today’s baseline): no band, and the course head’s own Purchase Extension button, which on this Home appears at one usable day or fewer. V2: a standing band under the course head — one line of copy, an optional access date, and a CTA to the storefront — shown from the moment the course has an access date and is neither complete nor expired, with the head’s pre-expiry button suppressed so the offer is made once. Once access has gone both arms are identical: no band, and the head’s primary Purchase Extension. Band style and Band date only bite on V2.',
+      'Where the End-to-End Demo’s Home offers to buy more course time. V1 (today’s baseline): no band, and the course head’s own Purchase Extension button, which on this Home appears at one usable day or fewer. V2: a standing band under the course head — one line of copy, the course-access row moved down out of the header, and a CTA to the storefront — shown from the moment the course has an access date and is neither complete nor expired, with the head’s pre-expiry button suppressed so the offer is made once. Once access has gone both arms are identical: no band, and the head’s primary Purchase Extension. Band style only bites on V2.',
     variants: [
       { value: 'v1', label: 'V1 — course head', description: 'The head’s button, at the end' },
       { value: 'v2', label: 'V2 — standing band', description: 'The band, all along' },
@@ -3866,56 +3866,13 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Band style',
     description:
-      'The extension band’s treatment on the End-to-End Demo’s Home. Quiet (default): the emphasis fill on a hairline, the page’s heading and body ink, and a white pill CTA outlined in Atlas’s crimson — the band reads as part of the page. Solid: the membership upsell band’s plum ground with white copy, a 55% white icon and a white outline CTA — the band reads as its own object. Only bites on V2 of Extension offer.',
+      'The extension band’s treatment on the End-to-End Demo’s Home. Quiet (default): the emphasis fill on a hairline, the page’s heading and body ink, and a white pill CTA outlined in Atlas’s crimson — the band reads as part of the page, and the access row inside it keeps the ink it has in the header. Solid: the membership upsell band’s plum ground with white copy, a 55% white icon and a white outline CTA — the band reads as its own object, and the access row inside it moves to the light steps of its own tone ramps so the tier still reads. Only bites on V2 of Extension offer.',
     variants: [
       { value: 'quiet', label: 'Quiet', description: 'Emphasis fill, hairline, steel CTA' },
       { value: 'solid', label: 'Solid', description: 'Plum ground, white copy' },
     ],
     defaultVariant: 'quiet',
     defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'atlas-extension-band-date',
-    /* THE SECOND LINE — "Course Access Ends: mm/dd/yyyy" under the question.
-       Off by default: the access row two rules above the band already carries
-       that date, with its tone and its countdown, so the line is a repeat
-       until someone decides the band has to stand on its own.
-
-       ⚠ IT IS THE HEAD'S OWN DATE, NOT A SECOND ONE. The band is handed the
-       very `Date` the access row draws and renders it through the identical
-       call. A second date helper here is exactly how two figures for one
-       deadline end up a day apart. */
-    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
-       "can we put that toggle in the design bar which is what is supposed to
-       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
-       learner side hide all design controls, except for breakpoint"), and
-       that emptiness was the END of a clear-out, not a rule against the bar
-       ever carrying a live question again. This is one: which surface makes
-       the extension offer is undecided, and the bar is where a designer
-       decides.
-
-       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
-       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
-       control scoped to the demo reaches its copy — the trap two Archive rows
-       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
-       mounted on the End-to-End Demo alone, so on her Home these three are
-       controls that change nothing. Mounting `AtlasExtensionBand` there as
-       well is the fix if that becomes a nuisance; it was deliberately out of
-       scope.
-
-       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
-       for its reason: the bar is the fast route while you are on the Home,
-       the panel is where it is findable from anywhere in the version. */
-    surface: 'design',
-    owner: 'jill',
-    versions: ['eric-atlas-e2e'],
-    surfaces: ['atlas:home'],
-    group: 'Widgets',
-    label: 'Band date',
-    description:
-      'Draws the second line in the extension band — “Course Access Ends: mm/dd/yyyy” — under the band’s question. Off by default: the course head’s access row already shows the same date, in the same format, from the same value. Only bites on V2 of Extension offer.',
-    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {

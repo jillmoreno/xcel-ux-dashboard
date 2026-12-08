@@ -52,7 +52,6 @@ describe('every page carries its own controls', () => {
     expect(home).toEqual([
       'atlas-extension-offer',
       'atlas-extension-band-style',
-      'atlas-extension-band-date',
     ])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')

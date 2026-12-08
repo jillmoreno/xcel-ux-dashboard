@@ -230,11 +230,10 @@ const REBRAND_FLAGS = [
   'atlas-card-radius-16',
   'atlas-exam-date-step',
   /* The extension offer — V1 (the course head's button) vs V2 (the standing
-     band), and the band's two presentation arms. 2026-12-07; here rather than
-     on the design bar because Home's bar is empty by ruling. */
+     band), and the band's style arm. On the design bar as well (2026-12-07);
+     here is where they are findable from anywhere in the version. */
   'atlas-extension-offer',
   'atlas-extension-band-style',
-  'atlas-extension-band-date',
   'atlas-admin',
   'atlas-admin-left-nav',
   'atlas-admin-student-analysis',

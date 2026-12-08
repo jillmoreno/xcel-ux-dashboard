@@ -106,34 +106,46 @@ describe.each(HOMES)('$name', ({ q }) => {
     expect(offers()).toEqual(['BUTTON'])
   })
 
-  it('reads the head’s own deadline, in the head’s own format', () => {
-    /* ⚠ ONE DEADLINE, ONE SOURCE. The band is handed the very `Date` the
-       access row draws. A second date helper is how two figures for one
-       deadline end up a day apart, which is the defect `usableDaysLeft`
-       already exists to stop elsewhere in this feature. */
-    renderHome(at('30', ',atlas-extension-offer:v2,atlas-extension-band-date'))
-    const shown = band()!.textContent ?? ''
-    const date = /Course Access Ends: (\d{2}\/\d{2}\/\d{4})/.exec(shown)?.[1]
-    expect(date).toBeTruthy()
-    /* ⚠ SCOPED OFF THE BAND. With the date arm on, "Course Access Ends"
-       appears twice — which is the point of the case, and also why a bare
-       `getByText` here matched the band and compared it to itself. */
-    const metaRow = screen
-      .getAllByText(/Course Access End/)
-      .find((el) => !band()!.contains(el))!
-      .closest('div')!
-    expect(metaRow.textContent).toContain(date!)
+  it('V1 keeps the access row in the header', () => {
+    renderHome(at('30'))
+    const rows = screen.getAllByText(/Course Access End/)
+    expect(rows).toHaveLength(1)
+    expect(band()).toBeNull()
+  })
+
+  it('V2 MOVES the access row into the band — once, not twice', () => {
+    /* ⚠ THE COUNT IS THE ASSERTION (2026-12-08, Jillienne: hide it from the
+       header area and put it in the band). Rendering it in the band is the
+       easy half; the half that breaks quietly is the head going on drawing
+       it, which puts one deadline on the screen twice with four rules
+       stacked between the title and the buttons and errors nowhere. */
+    renderHome(at('30', ',atlas-extension-offer:v2'))
+    const rows = screen.getAllByText(/Course Access End/)
+    expect(rows).toHaveLength(1)
+    expect(band()!.contains(rows[0])).toBe(true)
+  })
+
+  it('and it is the head’s row, not a retelling of it', () => {
+    /* ⚠ ONE DEADLINE, ONE SOURCE. The band is handed the very props the
+       head would have had, so the figures cannot drift: the same date, and
+       the same USABLE-day count the pace model plans against. */
+    renderHome(at('30', ',atlas-extension-offer:v2'))
+    /* ⚠ NO SPACES BETWEEN THE SPANS — the row is a flex line and its `gap`
+       does the spacing, so `textContent` reads "29 daysto complete". The
+       same trap `AtlasCourseExpiry.test.tsx` documents. */
+    const shown = (band()!.textContent ?? '').replace(/\s+/g, ' ')
+    expect(shown).toMatch(/Course Access Ends: ?\d{2}\/\d{2}\/\d{4}/)
+    expect(shown).toMatch(/29 days ?to complete/)
   })
 })
 
 describe('the band’s own arms', () => {
   const v2 = '?demo=1&ff=dashboard-course-expiry:30,atlas-extension-offer:v2'
 
-  it('draws no date line until asked', () => {
-    /* Off by default: the access row two rules above already carries it. */
+  it('keeps its question above the row it now carries', () => {
     renderHome(v2)
-    expect(band()!.textContent).not.toContain('Course Access Ends')
     expect(band()!.textContent).toContain('Need more time to study')
+    expect(band()!.textContent).toContain('Course Access Ends')
   })
 
   it('is quiet by default and solid on request', () => {
@@ -142,6 +154,21 @@ describe('the band’s own arms', () => {
     cleanup()
     renderHome(`${v2},atlas-extension-band-style:solid`)
     expect(band()!.getAttribute('data-style')).toBe('solid')
+  })
+
+  it('flips the access row’s ink on the solid ground, tone and all', () => {
+    /* ⚠ THE ROW IS BUILT FOR A LIGHT PAGE. Neutral 700 on CTA 700 is
+       unreadable, and so are Warning 700 and Error 600 — so `inverse` moves
+       the same three states to the light steps of the same ramps rather than
+       dropping the tone, which would lose the urgency cue entirely. */
+    renderHome(`${v2},atlas-extension-band-style:solid`)
+    const row = screen.getByText(/Course Access End/).closest('div')!
+    expect(row.style.color).toContain('text-inverse')
+    expect(row.style.borderTopColor).not.toContain('primary-200')
+    cleanup()
+    // Seven days out, the same row on the same ground wears Warning 300.
+    renderHome('?demo=1&ff=dashboard-course-expiry:7,atlas-extension-offer:v2,atlas-extension-band-style:solid')
+    expect(screen.getByText(/Course Access End/).closest('div')!.style.color).toContain('warning-300')
   })
 
   it('leaves for the storefront, where the card sheet’s own extension goes', () => {

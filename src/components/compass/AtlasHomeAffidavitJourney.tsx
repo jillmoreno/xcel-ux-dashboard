@@ -1619,8 +1619,8 @@ export function AtlasHomeAffidavitJourney({
                      card in another state. `--color-atlas-tan-100` is what
                      the left column is drawn on, so the expired card and the
                      dial beside it are now one material. */
-                  { ...WHITE_COURSE_HEAD, ...headTop, background: 'var(--color-atlas-tan-100)' }
-                : { ...WHITE_COURSE_HEAD, ...headTop }
+                  { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand), background: 'var(--color-atlas-tan-100)' }
+                : { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand) }
               : { display: 'contents' }
           }
         >
@@ -1649,7 +1649,7 @@ export function AtlasHomeAffidavitJourney({
                what the primary button does at a stage. */
             onBegin={onBeginCta}
             beginLabel={beginLabel}
-            meta={courseMeta}
+            meta={showExtensionBand ? undefined : courseMeta}
             /* Layout 2 is one click away on the cover — the two must not
                disagree about whether the course is current. */
             eyebrow={courseEyebrow}
@@ -1661,7 +1661,7 @@ export function AtlasHomeAffidavitJourney({
           coverRadius={4}
           cover={shownCover ?? undefined}
           title={shownTitle}
-          meta={courseMeta}
+          meta={showExtensionBand ? undefined : courseMeta}
           /* ⚠ THE CONGRATULATION IS THE EYEBROW AT 100% (2026-10-21). It used
              to sit in the meta row beside the access date, which left that row
              carrying a countdown and a celebration at once; the eyebrow is the
@@ -1729,7 +1729,14 @@ export function AtlasHomeAffidavitJourney({
 
         {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
             (2026-12-08). Under the head, above the two columns. */}
-        {showExtensionBand && expiresOn ? <AtlasExtensionBand endsOn={expiresOn} /> : null}
+        {showExtensionBand && expiresOn ? (
+          <AtlasExtensionBand
+            endsOn={expiresOn}
+            days={accessDays ?? 0}
+            tier={expiryTier}
+            complete={completedView}
+          />
+        ) : null}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}
@@ -3313,6 +3320,18 @@ const WHITE_PROGRESS_RULE: CSSProperties = { display: 'block', height: 1, backgr
 /* White's course-head padding. The cover is the left rail's width less this,
    so its right edge stays on the rail's below. */
 const WHITE_HEAD_PAD = 40
+/* ⚠ TIGHTER TOP AND BOTTOM UNDER V2 — 2026-12-08, Jillienne, on the card
+   with the row gone: "top and bottom padding can be reduced". The 40 was set
+   around a head that carried the access row; without it the card is a title
+   and two buttons in a space built for three things. 28, which keeps the
+   sides at 40 and leaves the card's own 24 gap alone.
+
+   ⚠ V1 KEEPS ITS 40. The row is still in the head there, and the padding is
+   not what is being asked about — it follows the row out, and comes back
+   with it. */
+const HEAD_PAD_WHEN_BAND = (band: boolean): CSSProperties | null =>
+  band ? { paddingTop: 28, paddingBottom: 28 } : null
+
 const WHITE_COURSE_HEAD: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
