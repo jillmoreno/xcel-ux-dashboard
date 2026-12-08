@@ -142,7 +142,7 @@ export function AtlasCourseCardFigmaV2({
      the two cannot come apart: an amber pill reading "Expired" alone, or a
      grey one offering an extension, is the kind of wrong that renders
      perfectly. */
-  const extendableExpired = pillStatus === 'expired' && data.actionLabel === 'Purchase Extension'
+  const extendableExpired = pillStatus === 'expired' && extensionOnSale(data)
   const pillLabel =
     daysLeft != null
       ? `Access Ends ${Math.max(0, daysLeft)} ${daysLeft === 1 ? 'day' : 'days'}`
@@ -162,11 +162,11 @@ export function AtlasCourseCardFigmaV2({
                thing as the button's label is the drift this file keeps
                guarding against, and the convention is already here.
 
-               ⚠ BOTH KEEP THE GREY PILL. `PILL_TONES` is keyed by status and
-               both of these ARE `expired`; giving the extendable one a tone
-               of its own means a new `AtlasCourseStatus`, which the filters,
-               `statusFor` and the pill all read. The label carries the
-               difference until that is asked for. */
+               ⚠ AND THE TONE IS OVERRIDDEN AT THE CALL SITE, not in
+               `PILL_TONES`: that map is keyed by status and both of these
+               ARE `expired`, so a tone of its own there would mean a new
+               `AtlasCourseStatus` the filters, `statusFor` and the pill all
+               read. */
             extendableExpired
             ? 'Expired - Purchase Extension'
             : /* ⚠ AND THE PLAIN ONE SAYS "Expired" ALONE — no date. It carried
@@ -728,8 +728,11 @@ function ProgressBlock({
  * THE DEADLINE AND THE EXTENSION IN THEIR OWN BOX (2026-11-24, Jillienne), above the sheet's buttons. Home's tiers, exactly
  * (`courseExpiryTier` — the Home course head's own span): amber inside seven usable days with the triangle, red inside two
  * with the calendar mark, neutral once access has gone. The quiet copy — the deadline alone, no persuasion — until product
- * writes the line. Purchase Extension lives here and nowhere else in the sheet, and GOES TO THE STORE (`STORE_URL`, a new
- * tab) — the one Purchase Extension in the product that goes anywhere; Home's and the card's stay drawn, not wired. Nothing on a course outside its last week, or a finished one.
+ * writes the line. The purchase lives here and nowhere else in the sheet, and GOES TO THE STORE (`STORE_URL`, a new
+ * tab) — the one such button in the product that goes anywhere; Home's and the card's stay drawn, not wired. Nothing on a course outside its last week, or a finished one.
+ *
+ * ⚠ AND IT IS NOT ALWAYS AN EXTENSION. On a lapsed course the store may no longer sell more time, and then the offer is
+ * the course itself — `extensionOnSale`, the same answer the card's pill is toned by.
  */
 function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expired: boolean }) {
   const tier = courseExpiryTier({ status: data.completed ? 'completed' : 'in-progress', expiresAt: data.expiresAt }, FIXTURE_TODAY)
@@ -738,6 +741,12 @@ function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expir
   const lastDay = tier === 'urgent' && days === 0
   const date = formatMilestoneDate(data.expiresAt)
   const tone = expired ? BOX_ENDED : tier === 'urgent' ? BOX_URGENT : BOX_SOON
+  /* ⚠ AN EXTENSION ONLY WHILE THERE IS ONE TO BUY (2026-12-08, Jillienne).
+     Inside the window there always is — extending is the whole offer. Once
+     access has gone it is the record's to say, and the card's grey pill and
+     this button are the same answer, which is why `extensionOnSale` is asked
+     here rather than compared again. */
+  const extend = !expired || extensionOnSale(data)
   const Icon = tier === 'soon' ? TriangleExclamation : CalendarExclamation
   return (
     <div style={{ ...BOX, ...tone.box }} data-testid="sheet-extension-box" data-tier={expired ? 'expired' : tier}>
@@ -758,11 +767,40 @@ function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expir
         style={expired ? { ...SHEET_BUTTON, ...BUTTON_LINK } : { ...SHEET_BUTTON, ...BUTTON_LINK, background: 'transparent', borderColor: tone.ink, color: tone.ink }}
         data-testid="sheet-extension"
       >
-        Purchase Extension
+        {extend ? 'Purchase Extension' : 'Purchase Course'}
       </a>
     </div>
   )
 }
+/**
+ * Whether the store still sells THIS lapsed course more time.
+ *
+ * ⚠ 2026-12-08, Jillienne: "if the expired is grey, they should not have a
+ * purchase extension option, it would be a Purchase Course". The grid holds
+ * two kinds of expired — one the learner can buy back into where they left
+ * off, one where the offer has lapsed with the access and the only thing
+ * left to buy is the course again, from the beginning. The grey pill is the
+ * second kind, so the button beside it cannot say "extension".
+ *
+ * ⚠ READ OFF `actionLabel`, and read in ONE place. The card's pill, its
+ * button and the Course Details sheet's box all turn on this; three
+ * `=== 'Purchase Extension'` comparisons is how a card ends up wearing the
+ * grey pill over a button offering an extension — a card that renders
+ * perfectly and says two different things.
+ *
+ * Only asked once access HAS ended. A course still inside its window is
+ * always extendable: that is what an extension is.
+ *
+ * ⚠ NOT EXPORTED. `react-refresh/only-export-components` lets a `.tsx`
+ * export a CONSTANT beside its components (which is why `STORE_URL` two
+ * lines down is fine) but not a function. Both callers are in this file, so
+ * it stays here rather than earning a module of its own — if a third surface
+ * ever needs it, it goes to `atlasCourseAccess.ts` with the rest.
+ */
+function extensionOnSale(data: AtlasCourseCardData): boolean {
+  return data.actionLabel === 'Purchase Extension'
+}
+
 /** Where Purchase Extension goes: the XCEL storefront (2026-11-24). The root, not a product page — see the note above. */
 export const STORE_URL = 'https://www.xcelsolutions.com/'
 const BOX: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px 16px', borderRadius: 9, borderStyle: 'solid', borderWidth: 1 }

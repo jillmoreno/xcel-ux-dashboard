@@ -191,10 +191,17 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
     badge: 'Expired',
     ...designDates({ myStatus: 'in-progress', enrolledAt: '2025-06-01', expiresAt: '2025-11-30' }),
     description: 'Surplus lines placement, eligibility and reporting for the Florida exam, with practice questions throughout.',
-    /* ⚠ NOT "Purchase Extension", AND THAT IS THE WHOLE RECORD. The card reads this label to decide which expired pill
-       it wears; anything but that string is the plain kind. The CTAs are hidden on this page anyway (`SHOW_CARD_ACTIONS`,
-       2026-11-25), so the words themselves are not on screen — but they would be the right ones if the buttons came back. */
-    actionLabel: 'View Course Details',
+    /* ⚠ "Purchase Course", NOT "Purchase Extension", AND THAT IS THE WHOLE RECORD. The card reads this label to decide
+       which expired pill it wears, and the Course Details sheet reads it for the button in its box — both through
+       `extensionOnSale`. Anything but that one string is the plain kind.
+
+       ⚠ AND IT IS "Purchase Course" RATHER THAN THE "View Course Details" THIS CARD CARRIED FOR AN HOUR (2026-12-08,
+       Jillienne: "if the expired is grey, they should not have a purchase extension option, it would be a Purchase
+       Course"). There IS still something to buy here — the course, from the beginning, since the window to extend the
+       old enrolment has closed with it. A card offering only to read about a course the learner has already paid for
+       and sat 38% of is the one reading this state does not have. The CTAs are hidden on this page
+       (`SHOW_CARD_ACTIONS`, 2026-11-25), so the words are not on screen here; they are in the sheet's box. */
+    actionLabel: 'Purchase Course',
     actionStyle: 'secondary',
     state: 'Florida',
     category: 'Licensing',

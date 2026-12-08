@@ -635,6 +635,27 @@ describe('Details →', () => {
     expect(within(dialog).queryByTestId('sheet-extension-box')).toBeNull()
   })
 
+  /* 2026-12-08, Jillienne: "if the expired is grey, they should not have a purchase extension option, it would be a
+     Purchase Course". */
+  it('offers the COURSE, not an extension, where the grey pill says the extension has lapsed', () => {
+    const open = (title: string) => {
+      cleanup()
+      renderShell(`${DESIGN_CARDS}`)
+      fireEvent.click(within(screen.getByRole('article', { name: title })).getByRole('button', { name: 'Details' }))
+      return screen.getByRole('dialog', { name: `${title} details` })
+    }
+    /* ⚠ THE PAIR, IN ONE CASE. Both cards are expired and both open a box; the whole of what is being pinned is that
+       the two boxes do NOT say the same thing. Asserted apart, each would go on passing while the other drifted — and a
+       grey card offering an extension is exactly the failure that renders perfectly. */
+    const extendable = within(open('Florida Personal Lines Pre-licensing')).getByTestId('sheet-extension')
+    expect(extendable.textContent).toBe('Purchase Extension')
+    const lapsed = within(open('Florida Surplus Lines Pre-licensing')).getByTestId('sheet-extension')
+    expect(lapsed.textContent).toBe('Purchase Course')
+    // Still the storefront, still a new tab — only the verb changed.
+    expect(lapsed.getAttribute('href')).toBe(extendable.getAttribute('href'))
+    expect(lapsed.getAttribute('target')).toBe('_blank')
+  })
+
   it('wires the course verb to the card’s action, and View Certificate to the shell’s certificates page', () => {
     const onAction = vi.fn()
     const live = ATLAS_MY_COURSES.find((c) => c.actionLabel === 'Resume Course')!
