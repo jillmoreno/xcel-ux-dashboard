@@ -141,7 +141,8 @@ export function AtlasExtensionBand({
               href={STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ ...INLINE_LINK, ...tone.link }}
+              className="cre-atlas-band-link"
+              style={{ ...INLINE_LINK, ...BAND_LINK, ...tone.link }}
               data-testid="atlas-extension-band-cta"
             >
               Purchase an extension
@@ -313,6 +314,30 @@ const CTA: CSSProperties = {
   textDecoration: 'none',
 }
 
+/* ⚠ THE INLINE UNDERLINE HAS TO GO, AND THAT IS THE WHOLE FIX — 2026-12-08,
+   Jillienne: "hovering over this link should darken the blue and have an
+   underline effect, not get larger".
+
+   `INLINE_LINK` declares `textDecoration: 'underline'` for one reason: it is
+   the selector the app-wide block matches on to step a link's WEIGHT by 100
+   on hover. That is what made this one grow — 700 to 800 on a line whose
+   width is its text. Taking the declaration away takes the link out of that
+   rule, and `.cre-atlas-band-link` puts back the behaviour she actually
+   wants, which is the one the transcript links have had since 2026-12-01:
+   ink a step darker, an underline, nothing moving.
+
+   Both halves are needed. The class alone still leaves the inline underline
+   in the style attribute, and the weight step would go on firing. */
+const BAND_LINK: CSSProperties = {
+  textDecoration: 'none',
+  /* And the offset is the CLASS'S, not `INLINE_LINK`'s 2 — the shared rule
+     sets 3 so the line does not cut the descenders, and an inline 2 would
+     quietly win and leave this link underlined a pixel tighter than the
+     transcript ones it is meant to match. `undefined` rather than 3: React
+     omits the property, so there is one number, in the rule. */
+  textUnderlineOffset: undefined,
+}
+
 /* QUIET — the band belongs to the page: the emphasis fill on a hairline, the
    page's own heading and body ink, and the CTA in Atlas's crimson on white. */
 const QUIET = {
@@ -377,7 +402,14 @@ const SOLID = {
   title: { color: 'var(--color-text-inverse)' },
   /* `INLINE_LINK`'s steel is a light-page colour; on CTA 700 the offer would
      be the least readable thing in the band. */
-  link: { color: 'var(--color-text-inverse)' },
+  link: {
+    color: 'var(--color-text-inverse)',
+    /* ⚠ AND THE HOVER INK WITH IT. `.cre-atlas-band-link` darkens to
+       Primary 700 on hover, which on this ground is nearly black on blue —
+       the link would vanish at the moment it is being pointed at. White, and
+       the underline does the work. */
+    '--cre-link-hover-ink': 'var(--color-text-inverse)',
+  } as CSSProperties,
   /* `--color-border-subtle` is a light-page hairline; on CTA 700 it is not
      a quieter rule, it is no rule at all. The same translucent white the
      access row's own rules use on this ground. */

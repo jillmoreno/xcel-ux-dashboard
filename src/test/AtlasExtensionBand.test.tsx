@@ -463,17 +463,46 @@ describe('the band’s own arms', () => {
     expect(band()!.querySelector('.cre-compass-secondary')).toBeNull()
   })
 
-  it('V3’s link keeps the hover step the app gives inline links', () => {
-    /* ⚠ THE UNDERLINE DECLARATION IS NOT DEAD STYLE. tokens.css strips every
-       underline with `!important`, so this never draws one — but the same
-       block steps a link one weight heavier on hover, and the arm it matches
-       is `:is(a, button)[style*='text-decoration: underline']`. The
-       declaration is how an inline link asks for its only hover state;
-       tidying it away as unused would remove that silently. */
+  it('V3’s link darkens and underlines on hover — and does NOT change weight', () => {
+    /* 2026-12-08, Jillienne: "hovering over this link should darken the blue
+       and have an underline effect, not get larger".
+
+       ⚠ TWO HALVES, AND BOTH ARE INVISIBLE IN A SCREENSHOT. jsdom loads no
+       stylesheet, so neither the darkening nor the underline can be read
+       here — what CAN be read is the two things that decide whether they
+       happen at all:
+
+       1. The CLASS. `.cre-atlas-band-link` is the rule that darkens to
+          Primary 700 and underlines — shared with the transcript links,
+          which were given this exact behaviour on 2026-12-01 in the same
+          words.
+       2. NO INLINE `text-decoration: underline`. That declaration is what
+          the app-wide block matches on to step a link's WEIGHT by 100, and
+          it is `INLINE_LINK`'s default, so it arrives here unless it is
+          taken away. 700 to 800 on a line whose width is its text is the
+          "get larger" she is describing.
+
+       Keep the class and leave the declaration in and the link both darkens
+       AND bolds, which looks deliberate and is not. */
     renderHome(`${v2.replace('offer:v2', 'offer:v3')}`)
     const link = band()!.querySelector<HTMLAnchorElement>('[data-testid="atlas-extension-band-cta"]')!
-    expect(link.style.textDecoration).toBe('underline')
+    expect(link.className).toBe('cre-atlas-band-link')
+    expect(link.style.textDecoration).not.toBe('underline')
+    expect(link.getAttribute('style')).not.toContain('text-decoration: underline')
+    /* The offset belongs to the rule too (3, so it clears the descenders);
+       an inline one would silently win. */
+    expect(link.style.textUnderlineOffset).toBe('')
     expect(link.style.display).toBe('inline')
+  })
+
+  it('and on the solid ground it stays readable instead of darkening', () => {
+    /* Primary 700 on CTA 700 is very nearly black on blue — the link would
+       disappear at the moment it is pointed at. The ground opts out of the
+       INK through the rule's own variable rather than out of the rule. */
+    renderHome(`${v2.replace('offer:v2', 'offer:v3')},atlas-extension-band-style:solid`)
+    const link = band()!.querySelector<HTMLAnchorElement>('[data-testid="atlas-extension-band-cta"]')!
+    expect(link.className).toBe('cre-atlas-band-link')
+    expect(link.style.getPropertyValue('--cre-link-hover-ink')).toBe('var(--color-text-inverse)')
   })
 
   it('V3 on the solid ground does not leave the offer in light-page steel', () => {

@@ -8353,8 +8353,23 @@ button.cre-admin-side-row {
 /* THE TRANSCRIPT TABLE'S LINKS — View Certificate and the program (TranscriptsPanelV2, 2026-11-30): on hover the ink goes
    one step darker and nothing else moves (Jillienne: "should not turn bold, but should just turn a darker color so it
    doesnt look like the font is getting bigger"). Not `.cre-link-action`, whose brightness filter on 600 text read as a
-   heavier face. */
-.cre-transcript-link { transition: color 120ms ease; text-underline-offset: 3px; }
+   heavier face.
+
+   ⚠ THIS IS THE DELIBERATE EXCEPTION TO THE BLOCK ABOVE, and the second surface joined it on 2026-12-08: the extension
+   band's V3 offer (Jillienne again, in the same words — "hovering over this link should darken the blue and have an
+   underline effect, not get larger"). The app-wide rule strips underlines and steps the WEIGHT instead, which on a
+   `nowrap` line moves everything beside it; these two do the opposite. One rule with two names rather than two rules,
+   so the exception cannot drift into two exceptions — and `!important` on both declarations because the block above
+   uses it to strip the underline in the first place.
+
+   ⚠ A SURFACE OPTS OUT OF THE INK, NOT THE RULE, via `--cre-link-hover-ink`. Primary 700 is a dark-on-light step; the
+   band's solid ground is CTA 700, where it is very nearly black on blue. The fallback keeps every existing call site
+   exactly as it was. */
+.cre-transcript-link, .cre-atlas-band-link { transition: color 120ms ease; text-underline-offset: 3px; }
 /* …and an underline (2026-12-01, Jillienne: "link style buttons should include an underline when hovered over"), 3 under
    the baseline so it does not cut the descenders; still no change of weight. */
-.cre-transcript-link:hover, .cre-transcript-link:focus-visible { color: var(--color-primary-700) !important; text-decoration: underline !important; }
+.cre-transcript-link:hover, .cre-transcript-link:focus-visible,
+.cre-atlas-band-link:hover, .cre-atlas-band-link:focus-visible {
+  color: var(--cre-link-hover-ink, var(--color-primary-700)) !important;
+  text-decoration: underline !important;
+}
