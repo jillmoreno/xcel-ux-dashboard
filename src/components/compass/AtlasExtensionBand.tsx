@@ -25,11 +25,12 @@ import { STORE_URL } from './AtlasCourseCardFigmaV2'
  * The comparison is the point: V1 offers an extension only at the very end,
  * V2 offers it all along. Both are drawn from one deadline.
  *
- * ⚠ V2 DOES NOT TOUCH THE EXPIRED HEAD. Once access has gone this band is not
- * drawn (there is no more time to extend the course into — the learner is
- * buying it back), and the head's expired arm keeps its primary Purchase
- * Extension. Suppressing that one too would leave the one state where the
- * offer is the only thing left to do with no offer at all.
+ * ⚠ AND IT STANDS WHEN ACCESS HAS GONE (2026-12-08, reversing the call of
+ * the day before). The band used to stop at the expiry line and hand the
+ * expired state back to the head's own primary button — which meant the one
+ * state where buying is the only thing left to do was the one state this
+ * band sat out. The head's button is suppressed in every tier now, so the
+ * offer is still made exactly once; V1, which draws no band, keeps it.
  *
  * ⚠ THE BAND CARRIES THE ACCESS ROW ITSELF — 2026-12-08, Jillienne: under V2
  * the row comes out of the header area and goes in here. Not a copy of it:
@@ -76,18 +77,61 @@ export function AtlasExtensionBand({
      the ground is: it changes how the offer LOOKS, not when it is made, and
      the call sites already answer the only question that is theirs (whether
      the band stands at all, which also suppresses the head's button). */
-  const asLink = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') === 'v3'
+  const offer = useFeatureFlag('atlas-extension-offer').variant ?? 'v1'
+  /* ⚠ THE STATE OUTRANKS THE FLAG (2026-12-08, Jillienne: "when the
+     expiration is 7 days or less, I want the UI to shift completely to an
+     amber themed block … when it is expired, I want the UI to shift to the
+     red UI block"). Two of the four states now name their own ground, so
+     `atlas-extension-band-style` is the question "what does the band look
+     like while nothing is wrong" — it still answers all three ways, and only
+     in the normal state does it decide anything.
+
+     That is deliberate, not a side effect: a quiet/beige/solid switch that
+     went on working at two days would let the band be chosen to look calm in
+     the state the whole escalation exists for. Previewing solid at seven days
+     is the thing being given up, and it is worth it. */
+  const escalation = tier === 'expired' ? 'expired' : tier === 'soon' || tier === 'urgent' ? 'amber' : null
   /* ⚠ ONLY `solid` IS A DARK GROUND, and that is the only thing the rest of
      the band needs to know: it decides the icon's opacity trick and whether
      the access row flips its ink. Beige is a light ground like quiet, so it
-     borrows quiet's ink wholesale and changes only what it sits on. */
-  const solid = ground === 'solid'
-  const tone = solid ? SOLID : ground === 'beige' ? BEIGE : QUIET
+     borrows quiet's ink wholesale and changes only what it sits on. Amber and
+     red are light grounds too — and an escalated band is never solid, so the
+     row never flips. */
+  const solid = ground === 'solid' && !escalation
+  const tone = escalation === 'expired' ? EXPIRED : escalation === 'amber' ? AMBER : solid ? SOLID : ground === 'beige' ? BEIGE : QUIET
+  /* ⚠ V3'S LINK IS A RESTING-STATE TREATMENT, and the escalation takes it
+     back. The ladder the two arms climb together is link → outline button →
+     filled button: V3 starts a rung below V2 and they converge, which is what
+     rising urgency is supposed to look like. Leaving V3 as a text link at two
+     days would have the loudest ground in the set carrying the quietest
+     offer in it — and V3's own sentence, "Need more time to complete your
+     course? Purchase an extension.", is a normal-state sentence that the
+     escalated copy no longer ends in. */
+  const asLink = offer === 'v3' && !escalation
+  /* FILLED, ONCE THERE IS NOTHING LEFT TO LOSE (the same note). Buying is no
+     longer one of the things a learner could do on this page; it is the only
+     one, so it stops being an outline. `cre-compass-btn-primary` is the head's
+     own primary, the same pair every Begin button on this Home wears.
+
+     ⚠ AND IT IS NOT RED, DELIBERATELY. Each skin fills this class with its
+     own CTA — steel on `global`, crimson on XCEL, teal on CRE — so on the
+     Home this band actually runs on, the button lands as a steel-blue fill on
+     a pale red ground. That reads as the action rather than as more of the
+     warning, which a red button on a red ground would not. The ground is the
+     state; the button is the way out of it. Pinning it to the error ramp
+     instead would also have been the one place in this file inventing a
+     colour rather than taking the page's. */
+  const ctaClass = escalation === 'expired'
+    ? 'cre-compass-primary cre-compass-btn-primary'
+    : 'cre-compass-secondary cre-atlas-home-secondary'
   return (
     <div
       style={{ ...BAND, ...tone.band }}
       data-testid="atlas-extension-band"
-      data-style={ground}
+      /* The ground ACTUALLY DRAWN, which is the flag's answer only in the
+         normal state. `data-tier` beside it is what decided. */
+      data-style={escalation ?? ground}
+      data-tier={tier}
     >
       <span aria-hidden style={{ ...ICON, ...tone.icon }}>
         <HourglassClockThin size={34} />
@@ -160,7 +204,7 @@ export function AtlasExtensionBand({
         href={STORE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="cre-compass-secondary cre-atlas-home-secondary"
+        className={ctaClass}
         style={{ ...CTA, ...tone.cta }}
         data-testid="atlas-extension-band-cta"
       >
@@ -443,4 +487,60 @@ const SOLID = {
      Repointing the variable moves all three together, through the channel
      each brand's skin already uses. */
   cta: { '--color-atlas-home-secondary-ink': 'var(--color-text-inverse)' } as CSSProperties,
+} satisfies Record<string, CSSProperties>
+
+/* AMBER — seven usable days or fewer (2026-12-08, Jillienne: "when the
+   expiration is 7 days or less, I want the UI to shift completely to an amber
+   themed block with a secondary style cta"). `soon` AND `urgent` both, since
+   urgent is the last two days of the same seven: the row inside goes from
+   amber to red on its own at two, which is the escalation that still has
+   somewhere to go once the band has changed colour. One more ground for the
+   last two days would have spent the red before the state that needs it.
+
+   Warning 100 ground, 300 rules, 700 icon, 800 ink — one ramp, four steps,
+   so the block reads as one temperature rather than an amber wash with grey
+   furniture in it.
+
+   ⚠ THE QUESTION'S INK IS NOT `--color-text-secondary` HERE, and that is a
+   contrast floor rather than a preference: #666 on Warning 100 is 4.7:1,
+   which passes, but on the red ground below the same grey is 4.0 and does
+   not — and a question that is legible in one escalated state and not the
+   other is worse than either. Both grounds take their own ramp's 800/700.
+
+   ⚠ THE CTA KEEPS ITS BRAND INK. Everything else here is tinted; the button
+   is not, because an amber outline button on an amber ground stops reading as
+   something to press and starts reading as part of the warning. It is the
+   same offer as the quiet state's, and it should look like it. */
+const AMBER = {
+  band: { background: 'var(--color-warning-100)' },
+  icon: { color: 'var(--color-warning-700)' },
+  title: { color: 'var(--color-warning-800)' },
+  cta: {},
+  link: {},
+  eyebrow: { color: 'var(--color-warning-800)' },
+  rule: { background: 'var(--color-warning-300)' },
+} satisfies Record<string, CSSProperties>
+
+/* EXPIRED — access has gone (2026-12-08, Jillienne: "when it is expired, i
+   wnat the ui to shift to the red ui block, with a primary cta button"). The
+   error ramp at the same four steps as amber above, and the CTA becomes the
+   head's own filled primary — see `ctaClass`.
+
+   ⚠ THE ACCESS ROW STAYS NEUTRAL ON THIS GROUND, on purpose. `WhiteCourseMeta`
+   draws the expired tier in Neutral 800, and it is the one element here that
+   is not tinted. Giving it a red arm of its own would make the date the
+   loudest thing in a block whose point is the offer, and it would mean a
+   third colour arm on a component two other surfaces draw. Neutral 800 on
+   Error 100 is 10:1; it is not hiding. */
+const EXPIRED = {
+  band: { background: 'var(--color-error-100)' },
+  icon: { color: 'var(--color-error-600)' },
+  title: { color: 'var(--color-error-700)' },
+  /* The primary class carries its own fill, border and ink — nothing to
+     repoint, unlike the secondary arms, which are outlines that have to be
+     told what colour to be. */
+  cta: {},
+  link: {},
+  eyebrow: { color: 'var(--color-error-700)' },
+  rule: { background: 'var(--color-error-300)' },
 } satisfies Record<string, CSSProperties>

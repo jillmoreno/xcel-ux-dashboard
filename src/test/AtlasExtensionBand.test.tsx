@@ -426,9 +426,23 @@ describe('the band’s own arms', () => {
     expect(row.style.color).toContain('text-inverse')
     expect(row.style.borderTopColor).not.toContain('primary-200')
     cleanup()
-    // Seven days out, the same row on the same ground wears Warning 300.
+    /* ⚠ AND SOLID IS A NORMAL-STATE GROUND NOW, which is why there is no
+       amber case here any more. This used to wind the clock to seven days
+       and read Warning 300 off the row — the light step `inverse` moves the
+       amber tier to so it survives CTA 700. From 2026-12-08 the state picks
+       the ground at seven days and solid does not get a turn, so the only
+       tier that reaches `inverse` is `normal`, whose tone is the plain
+       inverse ink asserted above.
+
+       That leaves the Warning 300 / Error 300 arms of `inverse` unreachable
+       from this band. They stay: the escalation is a day old and the ground
+       flag is the obvious thing to widen if it is reversed, and a prop arm
+       is cheaper to keep than to rebuild. This case is where to look if it
+       ever is — the assertion below is the one that would come back. */
     renderHome('?demo=1&ff=dashboard-course-expiry:7,atlas-extension-offer:v2,atlas-extension-band-style:solid')
-    expect(screen.getByText(/Course Access End/).closest('div')!.style.color).toContain('warning-300')
+    const amber = screen.getByText(/Course Access End/).closest('div')!
+    expect(band()!.getAttribute('data-style')).toBe('amber')
+    expect(amber.style.color).toContain('warning-700')
   })
 
   it('wears the head’s own button classes, and paints no ground of its own', () => {
@@ -584,5 +598,123 @@ describe('the band’s own arms', () => {
     expect(cta.getAttribute('href')).toBe('https://www.xcelsolutions.com/')
     expect(cta.getAttribute('target')).toBe('_blank')
     expect(cta.getAttribute('rel')).toContain('noopener')
+  })
+})
+
+/**
+ * THE STATE'S OWN GROUND — 2026-12-08, Jillienne: "when the expiration is 7
+ * days or less, I want the UI to shift completely to an amber themed block
+ * with a secondary style cta … when it is expired, i wnat the ui to shift to
+ * the red ui block, with a primary cta button."
+ *
+ * ⚠ THREE THINGS MOVE TOGETHER AND EACH ONE CAN FAIL ALONE: the ground, the
+ * CTA's weight, and whether V3's link survives. A band that turns amber but
+ * keeps a text link, or goes red without the fill, is a band that looks
+ * almost right in a screenshot and is wrong in the only states anyone is
+ * looking at it for.
+ *
+ * ⚠ AND THE COUNT STILL HAS TO BE ONE. Every case here re-reads `offers()`,
+ * because an escalation is a new way for the swap to come apart: these are
+ * exactly the tiers where the heads used to draw a button of their own.
+ */
+describe('the ground the state picks', () => {
+  const SECONDARY = 'cre-compass-secondary cre-atlas-home-secondary'
+  const PRIMARY = 'cre-compass-primary cre-compass-btn-primary'
+  const cta = () => document.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!
+  const at = (days: string, arm: string, ground = '') =>
+    `?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:${days},atlas-extension-offer:${arm}${ground ? `,atlas-extension-band-style:${ground}` : ''}`
+
+  for (const arm of ['v2', 'v3'] as const) {
+    it(`${arm}: seven usable days or fewer is amber, on an outline CTA`, () => {
+      /* ⚠ BOTH TIERS INSIDE THE SEVEN, NOT JUST `soon`. `urgent` is the last
+         two days of the same window, and it keeps the amber GROUND while the
+         row inside it goes red on its own — that is the escalation that still
+         has somewhere to go when the band has already changed colour. Spend a
+         second ground at two days and the expired state has nothing left. */
+      for (const days of ['7', '1']) {
+        cleanup()
+        renderHome(at(days, arm))
+        expect(band()!.getAttribute('data-style')).toBe('amber')
+        expect(band()!.style.background).toContain('--color-warning-100')
+        expect(cta().className).toBe(SECONDARY)
+        expect(offers()).toEqual(['A'])
+      }
+    })
+
+    it(`${arm}: expired is red, on a filled CTA`, () => {
+      renderHome(at('-3', arm))
+      expect(band()!.getAttribute('data-style')).toBe('expired')
+      expect(band()!.style.background).toContain('--color-error-100')
+      expect(cta().className).toBe(PRIMARY)
+      /* Still once — and this is the tier where the head kept a button of
+         its own until this morning. */
+      expect(offers()).toEqual(['A'])
+    })
+  }
+
+  it('V3 keeps its link only while nothing is wrong', () => {
+    /* ⚠ THE ARMS CONVERGE AS THE URGENCY RISES, and that is the decision, not
+       a shortcut: link → outline → fill. V3 starts a rung below V2 and they
+       meet. A text link under the loudest ground in the set would be the
+       quietest offer in it — and V3's own sentence, which ENDS in the link,
+       is a normal-state sentence the escalated copy does not write. */
+    renderHome(at('30', 'v3'))
+    expect(cta().className).toBe('cre-atlas-band-link')
+    expect(cta().tagName).toBe('A')
+    for (const days of ['7', '1', '-3']) {
+      cleanup()
+      renderHome(at(days, 'v3'))
+      expect(cta().className).not.toBe('cre-atlas-band-link')
+    }
+  })
+
+  it('the state outranks the style flag', () => {
+    /* ⚠ THE FLAG STOPS DECIDING ONCE SOMETHING IS WRONG, on purpose. A
+       quiet/beige/solid switch that went on working at two days would let
+       the band be set to look calm in the state the escalation exists for.
+       Asserted on `solid`, the one that would show it worst: it is the only
+       dark ground, so if it won here the access row would flip to inverse
+       ink on an amber ground and the band would be unreadable rather than
+       merely wrong. */
+    for (const ground of ['quiet', 'beige', 'solid'] as const) {
+      cleanup()
+      renderHome(at('30', 'v2', ground))
+      expect(band()!.getAttribute('data-style')).toBe(ground)
+      cleanup()
+      renderHome(at('1', 'v2', ground))
+      expect(band()!.getAttribute('data-style')).toBe('amber')
+      cleanup()
+      renderHome(at('-3', 'v2', ground))
+      expect(band()!.getAttribute('data-style')).toBe('expired')
+    }
+  })
+
+  it('every escalated ground is light, and the row never flips', () => {
+    /* ⚠ `inverse` IS THE SOLID ARM'S ALONE. `WhiteCourseMeta`'s inverse arm
+       moves the tier tones to their LIGHT steps for a dark ground — Warning
+       300, Error 300 — which on Warning 100 or Error 100 is pale on pale.
+       The guard is `ground === 'solid' && !escalation`; drop the second half
+       and the one combination a designer is most likely to try (solid, then
+       wind the clock down) renders a date nobody can read. */
+    renderHome(at('1', 'v2', 'solid'))
+    const shown = (band()!.textContent ?? '').replace(/\s+/g, ' ')
+    expect(shown).toMatch(/Course Access Ends/)
+    expect(band()!.innerHTML).not.toContain('--color-error-300')
+    expect(band()!.innerHTML).toContain('--color-error-600')
+  })
+
+  it('the question is dark enough to read on both escalated grounds', () => {
+    /* ⚠ A CONTRAST FLOOR, NOT A PREFERENCE. The question is 11px, and the
+       band's own `--color-text-secondary` (#666) is 4.0:1 on Error 100 —
+       under AA for small text. Both escalated grounds take their own ramp's
+       dark step instead, and this pins that they are NOT the page grey,
+       which is what a tidy-up would put back. */
+    renderHome(at('1', 'v2'))
+    const q = screen.getByText(/Your course access is about to end/)
+    expect(q.getAttribute('style')).toContain('--color-warning-800')
+    cleanup()
+    renderHome(at('-3', 'v2'))
+    const e = screen.getByText(/Your course access has ended/)
+    expect(e.getAttribute('style')).toContain('--color-error-700')
   })
 })
