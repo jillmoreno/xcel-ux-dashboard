@@ -55,7 +55,7 @@ const offers = () =>
     .filter((el) => (el.textContent ?? '').trim() === 'Purchase Extension')
     .map((el) => el.tagName)
 
-const band = () => document.querySelector('[data-testid="atlas-extension-band"]')
+const band = () => document.querySelector<HTMLElement>('[data-testid="atlas-extension-band"]')
 
 /* The three Homes the control reaches. The journey arm picks between
    Jill/Atlas-Main's two; the End-to-End Demo is its own version. */
@@ -168,7 +168,7 @@ describe('the band’s own arms', () => {
   it('offers three grounds, quiet by default', () => {
     renderHome(v2)
     expect(band()!.getAttribute('data-style')).toBe('quiet')
-    for (const ground of ['solid', 'beige'] as const) {
+    for (const ground of ['solid', 'beige', 'beige-deep'] as const) {
       cleanup()
       renderHome(`${v2},atlas-extension-band-style:${ground}`)
       expect(band()!.getAttribute('data-style')).toBe(ground)
@@ -182,6 +182,14 @@ describe('the band’s own arms', () => {
        rendering fault, not a palette. */
     renderHome(`${v2},atlas-extension-band-style:beige`)
     expect(band()!.style.background).toContain('--color-atlas-tan-100')
+    /* And no edge: the panel it matches has none. Transparent, not absent —
+       quiet's hairline is part of the band's height, so dropping the border
+       outright would make this ground two pixels shorter than the others. */
+    expect(band()!.style.border).toBe('1px solid transparent')
+    cleanup()
+    // And the deep arm is the dial's own track, for the same reason.
+    renderHome(`${v2},atlas-extension-band-style:beige-deep`)
+    expect(band()!.style.background).toContain('--color-atlas-nav-rule')
   })
 
   it('and beige keeps the light ground\u2019s ink \u2014 only solid flips the row', () => {

@@ -72,7 +72,7 @@ export function AtlasExtensionBand({
      the access row flips its ink. Beige is a light ground like quiet, so it
      borrows quiet's ink wholesale and changes only what it sits on. */
   const solid = ground === 'solid'
-  const tone = solid ? SOLID : ground === 'beige' ? BEIGE : QUIET
+  const tone = solid ? SOLID : ground === 'beige' ? BEIGE : ground === 'beige-deep' ? BEIGE_DEEP : QUIET
   return (
     <div
       style={{ ...BAND, ...tone.band }}
@@ -194,14 +194,42 @@ const QUIET = {
    Beige that matchs the course progress background"), which is
    `--color-atlas-tan-100` and nothing else; read off the rendered panel
    rather than guessed, so the band and the card down the page are the same
-   colour by construction. Quiet's ink throughout — it is a light ground —
-   with a tan hairline instead of the page card's, because the page card's
-   cool border on a warm fill is the one combination that reads as a mistake
-   rather than a choice. */
+   colour by construction. Quiet's ink throughout — it is a light ground.
+
+   ⚠ NO HAIRLINE (2026-12-08, Jillienne: "drop the hairline"). It had a tan
+   one, and the panel it is matching has none — an edge the panel does not
+   have is the band failing to be the same object. Transparent rather than
+   `none`, as on the solid arm: quiet's 1px border is part of the band's
+   height, and a ground that quietly measured two pixels shorter than the
+   other two would move the page when you switch between them. */
 const BEIGE = {
   band: {
     background: 'var(--color-atlas-tan-100)',
-    border: '1px solid var(--color-atlas-tan-300)',
+    border: '1px solid transparent',
+  },
+  icon: { color: 'var(--color-atlas-cta)' },
+  title: { color: 'var(--color-compass-page-heading)' },
+  cta: {
+    background: 'var(--color-neutral-50)',
+    borderColor: 'var(--color-atlas-cta)',
+    color: 'var(--color-atlas-cta)',
+  },
+} satisfies Record<string, CSSProperties>
+
+/* BEIGE, DEEP — "the darker beige color used in the progress" (2026-12-08,
+   Jillienne, pointing at the Course progress dial). That is
+   `--color-atlas-nav-rule`, the dial's own track, and it is used here as a
+   GROUND, which its name does not suggest — so: it is this token and not a
+   fill-ramp step because the ask was to match a colour on screen, and this
+   is the colour on screen. `--color-atlas-tan-300` is a near-twin (225 221
+   210 against 224 219 205) and would have been the tidier-sounding choice,
+   but near-twin is exactly what "matches the progress" rules out.
+
+   Still a light ground, so still quiet's ink, and no edge, as beige. */
+const BEIGE_DEEP = {
+  band: {
+    background: 'var(--color-atlas-nav-rule)',
+    border: '1px solid transparent',
   },
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-compass-page-heading)' },
