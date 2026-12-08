@@ -860,7 +860,7 @@ export function AtlasHomeEricE2E({
         <div
           data-testid="atlas-course-head"
           ref={onWhite ? setHeadEl : undefined}
-          style={onWhite ? { ...WHITE_COURSE_HEAD, ...HEAD_PAD_WHEN_BAND(showExtensionBand) } : { display: 'contents' }}
+          style={onWhite ? { ...WHITE_COURSE_HEAD, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead) } : { display: 'contents' }}
         >
         {/* No tabs on White (2026-10-14, Eric's request). */}
         {SHOW_COURSE_TABS && !onWhite && tabs.length > 1 ? (
@@ -2502,8 +2502,19 @@ const WHITE_HEAD_PAD = 40
    ⚠ V1 KEEPS ITS 40. The row is still in the head there, and the padding is
    not what is being asked about — it follows the row out, and comes back
    with it. */
-const HEAD_PAD_WHEN_BAND = (band: boolean): CSSProperties | null =>
-  band ? { paddingTop: 28, paddingBottom: 28 } : null
+/* ⚠ AND THE BAND PULLS IN 8 (2026-12-08, Jillienne, on the head and the band together: "reduce padding between
+   these"). The head carries `marginBottom: 8` for the PROGRESS ROW it used to sit above — with the section's own 24
+   that is 32 between two panels that are about the same thing, far enough apart to read as unrelated furniture. 16
+   reads as one block in two parts, which is what the band is.
+
+   ⚠ WRITTEN AS A NEGATIVE MARGIN, deliberately, rather than by tightening the section's `gap`: that gap also sets
+   the space to the progress section below the band, which nobody has asked to move. The 8 stays where it is and this
+   takes it back only where the band is the next thing.
+
+   ⚠ AND IT FOLLOWS THE BAND TO THE TOP. Expired, the band leads the page and the head's margin faces the progress
+   row again — untouched — so the 8 comes off the head's TOP instead, and the pair sits 16 apart either way round. */
+const HEAD_PAD_WHEN_BAND = (band: boolean, bandAbove: boolean): CSSProperties | null =>
+  band ? { paddingTop: 28, paddingBottom: 28, ...(bandAbove ? { marginTop: -8 } : { marginBottom: -8 }) } : null
 
 const WHITE_COURSE_HEAD: CSSProperties = {
   display: 'flex',

@@ -879,6 +879,24 @@ describe('the expired band leads the page', () => {
     }
   })
 
+  it('closes the gap to the head, on whichever side the head faces it', () => {
+    /* 2026-12-08, Jillienne, on the head and the band together: "reduce padding between these". The head's own
+       `marginBottom: 8` was set for the PROGRESS ROW below it; with the section's 24 that put 32 between two panels
+       about one course. 8 comes back off, leaving 16.
+     *
+     * ⚠ THE SIDE IS THE WHOLE POINT. The band changes places when access runs out, and a margin pinned to the
+       bottom would then be closing a gap the band has left — pulling the PROGRESS row up by 8 while the band sat
+       32 clear at the top. Both placements, in one case, or this pins half a rule. */
+    renderHome(at('30'))
+    expect(head().style.marginBottom).toBe('-8px')
+    expect(head().style.marginTop).toBe('')
+    cleanup()
+    renderHome(at('-3'))
+    expect(head().style.marginTop).toBe('-8px')
+    // …and the 8 the progress row was given is still there, untouched.
+    expect(head().style.marginBottom).toBe('8px')
+  })
+
   it('leads the page once access has gone', () => {
     /* It stops being the course's own business and becomes the reason
        nothing else on the page can be done. A learner who scrolls past a
