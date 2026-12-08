@@ -6,6 +6,7 @@ import { FeatureFlagProvider } from '@/context/FeatureFlagContext'
 import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsPanelContext'
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
+import { ATLAS_SECTION_EYEBROW } from '@/components/compass/atlasSectionEyebrow'
 
 /**
  * THE EXTENSION OFFER'S SURFACE — `atlas-extension-offer`, 2026-12-07/08.
@@ -248,6 +249,33 @@ describe('the band’s own arms', () => {
     const q = screen.getByText(/Need more time/)
     expect(q.style.flex).toBe('1 1 0%')
     expect(q.style.minWidth).toBe('0px')
+  })
+
+  it('labels the deadline with the column’s own eyebrow, not a lookalike', () => {
+    /* 2026-12-08, Jillienne: "add a Course Access eyebrow style text",
+       selecting the Course progress one.
+
+       ⚠ COMPARED AGAINST THE SHARED CONSTANT, NOT AGAINST 11px AND 0.16em.
+       Study pace, Course progress and Exam readiness all take their eyebrow
+       from `atlasSectionEyebrow`; the failure worth catching is someone
+       later typing those numbers in here instead, which looks identical on
+       the day and stops following the column the first time that measure is
+       revised. Written out, this case would pass through exactly that. */
+    renderHome(v2)
+    const eyebrow = screen.getByText(/^Course access$/i)
+    expect(eyebrow.style.fontSize).toBe(`${ATLAS_SECTION_EYEBROW.fontSize}px`)
+    expect(eyebrow.style.letterSpacing).toBe(ATLAS_SECTION_EYEBROW.letterSpacing)
+    expect(eyebrow.style.lineHeight).toBe(ATLAS_SECTION_EYEBROW.lineHeight)
+    expect(eyebrow.style.textTransform).toBe('uppercase')
+    /* Left, as all four of the column's are — the shared constant centres
+       by default, which is the Course progress dial's arrangement. */
+    expect(eyebrow.style.textAlign).toBe('left')
+    /* And it is INSIDE the deadline segment, above the row it names: a
+       sibling of the segment would read as a label for the whole band. */
+    const kids = [...band()!.children]
+    const segment = kids.find((el) => el.contains(eyebrow))!
+    expect(segment.textContent).toMatch(/Course Access Ends/)
+    expect(kids.indexOf(segment)).toBe(2)
   })
 
   it('sets ONE type size for the whole band', () => {

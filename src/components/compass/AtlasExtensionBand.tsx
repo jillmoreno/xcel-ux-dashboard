@@ -4,6 +4,7 @@ import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
 import { HEADER_BUTTON, INLINE_LINK } from './compassButton'
 import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
+import { atlasSectionEyebrow } from './atlasSectionEyebrow'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { STORE_URL } from './AtlasCourseCardFigmaV2'
 
@@ -109,14 +110,24 @@ export function AtlasExtensionBand({
           otherwise drift. Its colour is a neutral grey for a white card, and
           every one of these grounds has to answer for itself. */}
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
-      <WhiteCourseMeta
-        endsOn={endsOn}
-        days={days}
-        tier={tier}
-        complete={complete}
-        inverse={solid}
-        rule="none"
-      />
+      <div style={DEADLINE}>
+        {/* ⚠ THE COLUMN'S OWN EYEBROW, IMPORTED (2026-12-08, Jillienne:
+            "add a Course Access eyebrow style text", selecting the Course
+            progress one). `atlasSectionEyebrow` is where Study pace, Course
+            progress and Exam readiness all get theirs — 11 / 16.5 at 0.16em
+            — so the band's label is the same label rather than a fourth
+            thing that happens to measure the same today. Left, as all four
+            of those are. */}
+        <p style={{ ...EYEBROW, ...tone.eyebrow }}>Course access</p>
+        <WhiteCourseMeta
+          endsOn={endsOn}
+          days={days}
+          tier={tier}
+          complete={complete}
+          inverse={solid}
+          rule="none"
+        />
+      </div>
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
       <p style={{ ...TITLE, ...tone.title }}>
         {QUESTION}
@@ -190,6 +201,20 @@ const BAND: CSSProperties = {
    Jillienne: "same weight and style as the other icons below"). It was the
    Light cut at 30, which next to a column of Thin 34s read as a heavier
    family rather than a smaller one. */
+/* The eyebrow over the deadline it names. `alignSelf: 'stretch'` is the
+   column's, and here would stretch this segment to the band's full height. */
+const EYEBROW: CSSProperties = { ...atlasSectionEyebrow('left'), alignSelf: 'auto' }
+
+/* The deadline segment: its label over its figure, the way every section in
+   the column beside it is built. `flex: none` so it keeps its content width
+   — the row inside is `nowrap`, and the question is the segment that gives
+   way. */
+const DEADLINE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  flex: 'none',
+}
+
 const ICON: CSSProperties = {
   flexShrink: 0,
   display: 'grid',
@@ -296,6 +321,7 @@ const QUIET = {
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
   link: {},
+  eyebrow: {},
   /* The page's card border, not `ICON_RULE`'s default: `--color-border-subtle`
      is a neutral grey built for white, and on the emphasis fill it is barely
      a line. This was also the band's own outline until that was removed
@@ -333,6 +359,7 @@ const BEIGE = {
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
   link: {},
+  eyebrow: {},
   /* ⚠ A WARM LINE ON A WARM GROUND. `ICON_RULE`'s `--color-border-subtle`
      is 217 217 217 against this 224 219 205 — a cool grey seven units from
      the tan it sits on, which renders as nothing at all. Tan 500 is the same
@@ -355,6 +382,9 @@ const SOLID = {
      a quieter rule, it is no rule at all. The same translucent white the
      access row's own rules use on this ground. */
   rule: { background: 'rgb(255 255 255 / 0.3)' },
+  /* The eyebrow's `--color-compass-page-eyebrow` is a mid grey for a light
+     card; on CTA 700 it is the first thing to disappear. */
+  eyebrow: { color: 'rgb(255 255 255 / 0.7)' },
   /* ⚠ THE VARIABLE, NOT THE THREE PROPERTIES. `.cre-atlas-home-secondary`
      reads `--color-atlas-home-secondary-ink` for its ink, its border and the
      8% tint it mixes for hover, and it sets `border-color` with `!important`
