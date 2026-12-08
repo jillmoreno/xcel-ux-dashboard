@@ -335,7 +335,13 @@ describe('the band’s own arms', () => {
        silently, which is how an earlier draft of this case tested `2` and
        got the NORMAL copy back while reporting on urgent. 1 day is usable 0,
        which is urgent; 7 days is usable 6, which is soon. */
-    for (const [days, state] of [['30', 'normal'], ['7', 'soon'], ['1', 'urgent'], ['-3', 'expired']] as const) {
+    /* ⚠ EXPIRED IS NOT IN THIS LIST ANY MORE (2026-12-08, Jillienne,
+       selecting the question on the red band: "remove"). Its eyebrow had
+       just taken the whole sentence — "YOUR COURSE ACCESS ENDED ON:
+       05/08/2026" — and the question beside it said the same thing again.
+       Three states ask a question now; the fourth states a fact. The case
+       below pins that the band says it exactly once there. */
+    for (const [days, state] of [['30', 'normal'], ['7', 'soon'], ['1', 'urgent']] as const) {
       for (const arm of ['v2', 'v3'] as const) {
         cleanup()
         renderHome(`?demo=1&ff=dashboard-course-expiry:${days},atlas-extension-offer:${arm}`)
@@ -347,10 +353,9 @@ describe('the band’s own arms', () => {
         else expect(lead, `${state} differs between arms`).toBe(prior)
       }
     }
-    expect(seen.size).toBe(4)
-    /* Four states, four sentences — no two alike. */
-    expect(new Set(seen.values()).size).toBe(4)
-    expect(seen.get('expired')).toMatch(/has ended/)
+    expect(seen.size).toBe(3)
+    /* Three states, three sentences — no two alike. */
+    expect(new Set(seen.values()).size).toBe(3)
   })
 
   it('sets ONE type size for the whole band', () => {
@@ -655,10 +660,21 @@ describe('the ground the state picks', () => {
       }
     })
 
-    it(`${arm}: expired is red, on a filled CTA`, () => {
+    it(`${arm}: expired is the course card's grey, on a filled CTA`, () => {
+      /* ⚠ THE GROUND IS THE CARD'S, NOT THE ERROR RAMP'S (2026-12-08,
+         Jillienne: "change this to the gray background color used in expired
+         course cards"). It was Error 100 for about an hour. `--color-primary-100`
+         is the token `WHITE_COURSE_HEAD` is drawn on, so the band and the
+         card under it are one material — asserted on the token, because a
+         hand-matched hex is exactly how the two would come apart.
+
+         The RED IS STILL HERE, in the icon and the hairline: the state cue
+         moved off the ground rather than leaving. */
       renderHome(at('-3', arm))
       expect(band()!.getAttribute('data-style')).toBe('expired')
-      expect(band()!.style.background).toContain('--color-error-100')
+      expect(band()!.style.background).toContain('--color-primary-100')
+      expect(band()!.innerHTML).toContain('--color-error-600')
+      expect(band()!.innerHTML).toContain('--color-error-300')
       expect(cta().className).toBe(PRIMARY)
       /* Still once — and this is the tier where the head kept a button of
          its own until this morning. */
@@ -739,7 +755,9 @@ describe('the ground the state picks', () => {
          expired arm's to change; the ink is not. */
       return {
         eyebrow: b.querySelector('p')!.style.color,
-        question: screen.getByText(/course/i, { selector: 'p[style*="flex"]' }).style.color,
+        /* ⚠ NULL ONCE ACCESS HAS GONE, like the row above — the expired band
+           draws no question either. */
+        question: b.querySelector<HTMLElement>('p[style*="flex"]')?.style.color ?? null,
         /* ⚠ UNDEFINED ONCE ACCESS HAS GONE, not missing — the expired band
            draws no row at all; its eyebrow carries the date instead. Read as
            `accessRow()` flat this threw rather than failed, which says
@@ -755,7 +773,7 @@ describe('the ground the state picks', () => {
       renderHome(at(days, 'v2'))
       const here = inks()
       expect(here.eyebrow).toBe(normal.eyebrow)
-      expect(here.question).toBe(normal.question)
+      if (here.question !== null) expect(here.question).toBe(normal.question)
       if (here.row !== null) expect(here.row).toBe(normal.row)
     }
   })
@@ -954,6 +972,40 @@ describe('the expired band leads the page', () => {
        tracked, the way the column's four labels are. */
     expect(eyebrow.getAttribute('style')).toContain('uppercase')
     expect(eyebrow.getAttribute('style')).toContain(`letter-spacing: ${ATLAS_SECTION_EYEBROW.letterSpacing}`)
+  })
+
+  it('says it once: no question beside the eyebrow', () => {
+    /* 2026-12-08, Jillienne, selecting the question on the red band:
+       "remove". The eyebrow said "YOUR COURSE ACCESS ENDED ON: 05/08/2026"
+       and the paragraph beside it said "Your course access has ended." — the
+       same thing twice in a row, in two type treatments.
+     *
+     * ⚠ AND THE HAIRLINE WITH IT, which is not a second decision: it is
+       there to divide the deadline from the question about it, so with the
+       question gone it would be a line between a sentence and a button. One
+       `<p>`, one rule, the CTA still at the right-hand edge. */
+    renderHome(at('-3'))
+    expect(band()!.querySelectorAll('p')).toHaveLength(1)
+    expect(band()!.textContent).not.toMatch(/has ended/)
+    expect(band()!.querySelectorAll('span[aria-hidden]')).toHaveLength(2)
+    /* ⚠ THE CTA IS STILL PUSHED RIGHT. `TITLE`'s `flex: 1 1 0%` was what
+       did that; with the question gone the deadline segment takes the basis
+       over. Dropped, the button walks back up the band to sit against the
+       sentence — which renders perfectly cleanly and is plainly wrong. */
+    const deadline = band()!.querySelector('div')!
+    expect(deadline.style.flex).toBe('1 1 0%')
+  })
+
+  it('still asks a question in every other state', () => {
+    /* The other half of the case above: `expired` is the only tier the
+       question leaves, and a guard written one tier too wide would strip it
+       from the two states where the band's whole job is to ask. */
+    for (const days of ['30', '7', '1']) {
+      cleanup()
+      renderHome(at(days))
+      expect(band()!.querySelectorAll('p')).toHaveLength(2)
+      expect(band()!.querySelectorAll('span[aria-hidden]')).toHaveLength(3)
+    }
   })
 
   it('bolds that sentence, and only that one', () => {

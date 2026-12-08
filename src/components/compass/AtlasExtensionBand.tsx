@@ -190,7 +190,7 @@ export function AtlasExtensionBand({
           otherwise drift. Its colour is a neutral grey for a white card, and
           every one of these grounds has to answer for itself. */}
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
-      <div style={DEADLINE}>
+      <div style={{ ...DEADLINE, ...(expired ? DEADLINE_WIDE : null) }}>
         {/* ⚠ THE COLUMN'S OWN EYEBROW, IMPORTED (2026-12-08, Jillienne:
             "add a Course Access eyebrow style text", selecting the Course
             progress one). `atlasSectionEyebrow` is where Study pace, Course
@@ -224,6 +224,20 @@ export function AtlasExtensionBand({
         />
         )}
       </div>
+      {/* ⚠ THE SECOND HAIRLINE AND THE QUESTION GO TOGETHER ONCE ACCESS HAS
+          ENDED (2026-12-08, Jillienne, selecting the question: "remove").
+          The eyebrow above had just taken the whole sentence — "YOUR COURSE
+          ACCESS ENDED ON: 05/08/2026" — and the question under the rule
+          beside it said "Your course access has ended." The band was telling
+          the learner the same thing twice in a row, in two type treatments.
+
+          The RULE goes with it, and that is not a second decision: it exists
+          to divide the deadline from the question about it, and with the
+          question gone it would be a line between a sentence and a button.
+          The expired band is icon, hairline, sentence, button — four things,
+          one divider, which is what is left when the fifth leaves. */}
+      {expired ? null : (
+      <>
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
       <p style={{ ...TITLE, ...tone.title }}>
         {QUESTIONS[tier]}
@@ -247,6 +261,8 @@ export function AtlasExtensionBand({
           </>
           ) : null}
       </p>
+      </>
+      )}
       {/* "Purchase Extension", the course head's own label, unchanged — the
           two are the same offer and a learner comparing builds should not have
           to work out whether they are. V3 has already made the offer in the
@@ -324,6 +340,15 @@ const DEADLINE: CSSProperties = {
   flexDirection: 'column',
   flex: 'none',
 }
+
+/* ⚠ AND IT IS THE SEGMENT THAT GIVES WAY ONCE THE QUESTION IS GONE
+   (2026-12-08). `TITLE` carries `flex: 1 1 0%` and is what pushes the CTA to
+   the right-hand edge; remove it in the expired state and the button walks
+   back up the band to sit against the sentence. The deadline takes the basis
+   over — 0%, not `auto`, for the reason written on `TITLE`: on `auto` this
+   segment claims its own max-content width while the line is being filled,
+   which is how the CTA ended up on a second row the last time. */
+const DEADLINE_WIDE: CSSProperties = { flex: '1 1 0%', minWidth: 0 }
 
 const ICON: CSSProperties = {
   flexShrink: 0,
@@ -578,12 +603,11 @@ const SOLID = {
    it keeps a tier ink of its own in the head, and inside this block it
    would be the fourth telling of a fact the ground has already told.
 
-   ⚠ THE PRICE IS ON THE RED GROUND, AND IT IS WORTH KNOWING. The normal
-   inks are #666 for the question and Neutral 700 for the row's label; on
-   Warning 100 those are 4.7:1 and 5.0:1, comfortably over AA for 11px, but
-   on Error 100 below they fall to 4.0 and 4.3, just under it. Fixing it
-   means moving the ground, not the ink — a paler red — since the ink is now
-   the one thing in here that is not the band's to choose.
+   ⚠ AND THE CONTRAST HOLDS HERE. The normal inks are #666 for the question
+   and Neutral 700 for the row's label; on Warning 100 those are 4.7:1 and
+   5.0:1, comfortably over AA for 11px. They were under it on the red ground
+   this arm's twin used to carry — see the note below, which is why that
+   ground is no longer red.
 
    ⚠ THE CTA KEEPS ITS BRAND INK. The ground, the icon and the rules are
    tinted; the button is not, because an amber outline button on an amber
@@ -600,20 +624,34 @@ const AMBER = {
   rule: { background: 'var(--color-warning-300)' },
 } satisfies Record<string, CSSProperties>
 
-/* EXPIRED — access has gone (2026-12-08, Jillienne: "when it is expired, i
-   wnat the ui to shift to the red ui block, with a primary cta button"). The
-   error ramp at the same three steps as amber above — ground, icon, rules —
-   with the text left alone for the reason written there, and the CTA becomes
-   the head's own filled primary (see `ctaClass`).
+/* EXPIRED — access has gone. The CTA becomes the head's own filled primary
+   (see `ctaClass`), and the icon and rules take the error ramp at the same
+   two steps amber takes the warning ramp.
 
-   ⚠ THIS IS THE GROUND THE CONTRAST NOTE ABOVE IS ABOUT. Error 100 is a
-   saturated tint, and the two normal inks land at 4.0:1 and 4.3:1 on it —
-   just under AA for 11px. The honest fix is a paler red here; it was left
-   at 100 because that is the step the amber arm uses and matching them is
-   what makes the two read as one escalation. Worth a decision, not a quiet
-   change. */
+   ⚠ THE GROUND IS THE COURSE CARD'S, NOT THE RAMP'S (2026-12-08, Jillienne:
+   "change this to the gray background color used in expired course cards").
+   It was Error 100 for about an hour, from "when it is expired, i wnat the
+   ui to shift to the red ui block, with a primary cta button" — and with
+   the text held at the normal variant's inks the same morning, a saturated
+   tint under black copy was a lot of red for a band that no longer shouts
+   in words. `--color-primary-100` is what `WHITE_COURSE_HEAD` is drawn on,
+   named rather than matched: the band and the card under it are then one
+   material, which is the whole of what she asked for.
+
+   ⚠ NOT `--color-atlas-tan-100`, WHICH WAS TRIED FIRST and is the other
+   reading of "the gray used in expired course cards" — the ground the Jill
+   Homes give the HEAD when access has gone (2026-10-20, "a lighter gray
+   style"). At 249 248 246 on a white page it is not a grey band, it is no
+   band: the icon and the button float. That is the same failure the lighter
+   beige arm was dropped for this morning, and it is why the card's own fill
+   is the right one even though the tan is the one with "expired" in its
+   history.
+
+   ⚠ AND THE CONTRAST QUESTION GOES WITH THE RED. Nothing but the bold
+   eyebrow is drawn on this ground now, and the two inks that were marginal
+   on Error 100 are not on this one. */
 const EXPIRED = {
-  band: { background: 'var(--color-error-100)' },
+  band: { background: 'var(--color-primary-100)' },
   icon: { color: 'var(--color-error-600)' },
   title: { color: 'var(--color-text-secondary)' },
   /* The primary class carries its own fill, border and ink — nothing to
