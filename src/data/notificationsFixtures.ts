@@ -67,6 +67,8 @@ export type NotificationCategory =
    */
   | 'purchases'
   | 'messages'
+  /** Optional surveys on finished courses — 2026-12-08, Afsana (`surveyNotifications`). */
+  | 'feedback'
   | 'offers'
 
 export type NotificationChannel = 'in-app' | 'email'
@@ -132,6 +134,14 @@ export const NOTIFICATION_CATEGORIES: NotificationCategoryDef[] = [
     id: 'messages',
     label: 'Messages',
     description: 'Replies from your instructor or support.',
+  },
+  {
+    /* THE SEVENTH — 2026-12-08, Afsana, with the survey's bell variation.
+       ⚠ SWITCHABLE ON BOTH CHANNELS: the survey is optional, so its
+       reminder must be too. Before Offers, which stays last. */
+    id: 'feedback',
+    label: 'Course feedback',
+    description: 'Optional surveys about courses you’ve finished.',
   },
   {
     id: 'offers',

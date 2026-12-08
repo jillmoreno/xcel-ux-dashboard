@@ -7,6 +7,8 @@ import { NotificationRow } from './NotificationRow'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useNotifications } from '@/context/NotificationsContext'
 import { unreadBadgeLabel } from '@/data/notificationsFixtures'
+import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifications'
+import { SurveyMockModal } from './SurveyMockModal'
 
 /**
  * THE BELL AS A DROPDOWN, ON THE ATLAS HEADER (2026-12-03) —
@@ -222,6 +224,9 @@ export function AtlasNotificationsMenu() {
   const { items: allItems, markRead, markAllRead } = useNotifications()
   const capped = useFeatureFlag('notification-bell-cap').enabled
   const { ref: listRef, room } = useRoomBelow()
+  /* E's survey row opens the mock survey (2026-12-08, Afsana) — the one row
+     with somewhere to go that is not a route. */
+  const [surveyOpen, setSurveyOpen] = useState(false)
 
   /* THE BADGE COUNTS THE WHOLE FEED, INCLUDING ROWS THE CAP HOLDS BACK.
      It read “the count of what the panel will show” until 2026-12-04, when
@@ -243,6 +248,7 @@ export function AtlasNotificationsMenu() {
   const held = items.length - shown.length
 
   return (
+    <>
     <AtlasHeaderMenu
       align="right"
       popup="dialog"
@@ -309,6 +315,11 @@ export function AtlasNotificationsMenu() {
                         markRead(n.id)
                         // Only a row that GOES somewhere closes the panel.
                         if (row.href) close()
+                        // …and the survey row, which goes to its pop-up.
+                        if (n.id === SURVEY_NOTIFICATION_ID) {
+                          close()
+                          setSurveyOpen(true)
+                        }
                       }}
                     />
                   </li>
@@ -340,6 +351,8 @@ export function AtlasNotificationsMenu() {
         </>
       )}
     </AtlasHeaderMenu>
+    <SurveyMockModal open={surveyOpen} onClose={() => setSurveyOpen(false)} courseTitle={SURVEY_COURSE_TITLE} />
+    </>
   )
 }
 
