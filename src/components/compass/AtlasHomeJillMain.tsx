@@ -92,6 +92,7 @@ import { paceIconFor } from './paceStyleIcon'
 import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
 import { AtlasCourseHeadRow, WhiteCourseMeta } from './AtlasHomeEricE2E'
+import { AtlasExtensionBand } from './AtlasExtensionBand'
 import { AtlasExamCalendar } from './AtlasExamCalendar'
 import { EXAM_DETAILS_STEP_ID } from '@/data/examDetails'
 import './atlasJourneyLink.css'
@@ -700,6 +701,22 @@ export function AtlasHomeJillMain({
      11/04/2026 and 27 days. Like the rest of the card, it is the first
      course's whichever tab is picked. */
   const expiresOn = dateFromIso(accessIso)
+  /* THE EXTENSION OFFER'S SURFACE — `atlas-extension-offer`, 2026-12-08.
+     Mounted here as well as on the End-to-End Demo because the control
+     reaches this version whether or not the band does: `versionInScope` hands
+     a flag scoped to `eric-atlas-e2e` to its copy, so without this the three
+     rows would sit on this Home's design bar changing nothing. V1 is this
+     page as it stands — the head's button from seven usable days out. V2 is
+     the standing band, with that button suppressed. */
+  const extensionV2 = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') === 'v2'
+  /* Access GONE. V2 leaves this state alone in every Home: the band is not
+     drawn once the date has passed, so taking the head's primary Purchase
+     Extension too would leave the one state where the offer is the only
+     remaining action with no offer at all. */
+  const accessGone = expiryTier === 'expired'
+  /* An access date, not complete, not expired. Deliberately not a countdown
+     threshold — a standing offer is the thing V2 asks about. */
+  const showExtensionBand = extensionV2 && Boolean(expiresOn) && !completedView && !accessGone
   /* ⚠ ONE IMPLEMENTATION, SHARED WITH THE DEV HANDOFF (2026-10-21). The White
      arm used to be inline here while the handoff's preview of this card drew
      its own approximation of it — so the thing a developer builds from and the
@@ -1320,7 +1337,17 @@ export function AtlasHomeJillMain({
              access lasts, primary and alone once it has gone. Still wired to
              nothing, deliberately: what extending DOES is undecided. */
           // Never at Ready 100% — a finished course has nothing left to extend for (2026-11-03, Eric's request).
-          onPurchaseExtension={expiryTier === 'normal' || completedView ? undefined : NO_LINK}
+          /* ⚠ V2 TAKES THIS OFF before access has gone — the band below makes
+             the offer instead, and from the start rather than from seven days
+             out. `accessGone` keeps the expired head's primary button in both
+             arms. */
+          onPurchaseExtension={
+            expiryTier === 'normal' || completedView
+              ? undefined
+              : extensionV2 && !accessGone
+                ? undefined
+                : NO_LINK
+          }
           /* ⚠ BOTH, AT 100%. Review Course reopens the material; this opens the
              thing they finished it for. */
           onViewCertificate={completedView ? () => go('certificates') : undefined}
@@ -1332,6 +1359,10 @@ export function AtlasHomeJillMain({
 
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
+
+        {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
+            (2026-12-08). Under the head, above the two columns. */}
+        {showExtensionBand && expiresOn ? <AtlasExtensionBand endsOn={expiresOn} /> : null}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}
