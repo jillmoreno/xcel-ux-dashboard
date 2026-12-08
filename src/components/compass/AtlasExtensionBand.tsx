@@ -66,13 +66,18 @@ export function AtlasExtensionBand({
      page: it does not change WHEN the offer is made, only how it looks.
      Which Home draws the band at all is the call site's decision, because
      the same answer also suppresses the head's button and its access row. */
-  const solid = (useFeatureFlag('atlas-extension-band-style').variant ?? 'quiet') === 'solid'
-  const tone = solid ? SOLID : QUIET
+  const ground = useFeatureFlag('atlas-extension-band-style').variant ?? 'quiet'
+  /* ⚠ ONLY `solid` IS A DARK GROUND, and that is the only thing the rest of
+     the band needs to know: it decides the icon's opacity trick and whether
+     the access row flips its ink. Beige is a light ground like quiet, so it
+     borrows quiet's ink wholesale and changes only what it sits on. */
+  const solid = ground === 'solid'
+  const tone = solid ? SOLID : ground === 'beige' ? BEIGE : QUIET
   return (
     <div
       style={{ ...BAND, ...tone.band }}
       data-testid="atlas-extension-band"
-      data-style={solid ? 'solid' : 'quiet'}
+      data-style={ground}
     >
       <span aria-hidden style={{ ...ICON, ...tone.icon }}>
         <HourglassClock size={30} />
@@ -139,7 +144,12 @@ const COPY: CSSProperties = {
 const TITLE: CSSProperties = {
   margin: 0,
   fontFamily: 'var(--font-body)',
-  fontSize: 16,
+  /* 14 — 2026-12-08, Jillienne: "this should be normal body text size". 16
+     is the document's base, not this surface's body: the Home sets its own
+     scale and reads at 13–14 throughout (the journey rows 13, the head's
+     buttons 13.5, the membership band's own sub 14). At 16 the question was
+     the largest text in the band by a step. */
+  fontSize: 14,
   /* 500 — 2026-12-08, Jillienne: "reduce weight, doesnt need to be bold". It
      was 800, inherited from `WhatsNewUpsellBand`, whose title is a PITCH that
      has to carry the band on its own. This one is a question with the access
@@ -170,6 +180,28 @@ const QUIET = {
   band: {
     background: 'var(--color-emphasis-fill)',
     border: '1px solid var(--color-compass-page-card-border)',
+  },
+  icon: { color: 'var(--color-atlas-cta)' },
+  title: { color: 'var(--color-compass-page-heading)' },
+  cta: {
+    background: 'var(--color-neutral-50)',
+    borderColor: 'var(--color-atlas-cta)',
+    color: 'var(--color-atlas-cta)',
+  },
+} satisfies Record<string, CSSProperties>
+
+/* BEIGE — the Course progress panel's ground (2026-12-08, Jillienne: "the
+   Beige that matchs the course progress background"), which is
+   `--color-atlas-tan-100` and nothing else; read off the rendered panel
+   rather than guessed, so the band and the card down the page are the same
+   colour by construction. Quiet's ink throughout — it is a light ground —
+   with a tan hairline instead of the page card's, because the page card's
+   cool border on a warm fill is the one combination that reads as a mistake
+   rather than a choice. */
+const BEIGE = {
+  band: {
+    background: 'var(--color-atlas-tan-100)',
+    border: '1px solid var(--color-atlas-tan-300)',
   },
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-compass-page-heading)' },

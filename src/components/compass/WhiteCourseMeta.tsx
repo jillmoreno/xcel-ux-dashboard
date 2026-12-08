@@ -126,7 +126,14 @@ export function WhiteCourseMeta({
          card's own 100 would not show. */
       style={{
         ...META_ROW,
-        ...(rule === 'both' ? { borderTop: `1px solid ${RULE_INK(inverse)}` } : null),
+        /* ⚠ `none`, NOT "leave it out" — `META_ROW` already carries a
+           Primary 100 top rule of its own, so omitting the override here
+           did not remove the line, it just left the paler one showing.
+           That is also why the test below reads the style ATTRIBUTE:
+           jsdom will not expand a shorthand holding a `var()`, so
+           `style.borderTopWidth` came back empty and the case passed over
+           a rule that was plainly on screen. */
+        borderTop: rule === 'both' ? `1px solid ${RULE_INK(inverse)}` : 'none',
         borderBottom: `1px solid ${RULE_INK(inverse)}`,
         ...(tone ? { color: tone } : null),
       }}

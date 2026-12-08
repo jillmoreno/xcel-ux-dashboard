@@ -3866,10 +3866,11 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Band style',
     description:
-      'The extension band’s treatment on the End-to-End Demo’s Home. Quiet (default): the emphasis fill on a hairline, the page’s heading and body ink, and a white pill CTA outlined in Atlas’s crimson — the band reads as part of the page, and the access row inside it keeps the ink it has in the header. Solid: the membership upsell band’s plum ground with white copy, a 55% white icon and a white outline CTA — the band reads as its own object, and the access row inside it moves to the light steps of its own tone ramps so the tier still reads. Only bites on V2 of Extension offer.',
+      'The extension band’s treatment on the End-to-End Demo’s Home — three grounds. Quiet (default): the emphasis fill on a hairline, the page’s heading ink, and a white pill CTA outlined in Atlas’s crimson — the band reads as part of the page. Beige: the same ink and CTA on the Course progress panel’s own tan (--color-atlas-tan-100) with a tan hairline, so the band and that card are one family down the page. Solid: the membership upsell band’s dark ground with white copy, a 55% white icon and a white outline CTA — the band reads as its own object, and the access row inside it moves to the light steps of its own tone ramps so the tier still reads. Only bites on V2 of Extension offer.',
     variants: [
       { value: 'quiet', label: 'Quiet', description: 'Emphasis fill, hairline, steel CTA' },
-      { value: 'solid', label: 'Solid', description: 'Plum ground, white copy' },
+      { value: 'solid', label: 'Solid', description: 'Dark ground, white copy' },
+      { value: 'beige', label: 'Beige', description: 'The Course progress panel\u2019s tan' },
     ],
     defaultVariant: 'quiet',
     defaultEnabled: true,

@@ -150,19 +150,44 @@ describe('the band’s own arms', () => {
     const text = (band()!.textContent ?? '').replace(/\s+/g, ' ')
     expect(text.indexOf('Course Access Ends')).toBeGreaterThanOrEqual(0)
     expect(text.indexOf('Course Access Ends')).toBeLessThan(text.indexOf('Need more time to study'))
-    // One rule, and it is the bottom one: the row leads, so a top rule would
-    // only underline the band's own padding.
+    /* One rule, and it is the bottom one: the row leads, so a top rule would
+       only underline the band's own padding.
+
+       ⚠ `borderTopStyle`, NOT `borderTopWidth` AND NOT THE ATTRIBUTE. jsdom
+       will not expand a shorthand holding a `var()`, so `borderTopWidth`
+       reads empty whether or not the rule is there — which is how the first
+       version of this case passed while the line was plainly on screen. And
+       `border-top: none` serialises back out as `border-top: medium`, so the
+       attribute text is no good either. The style is the one part that
+       survives both. */
     const row = screen.getByText(/Course Access End/).closest('div')!
-    expect(row.style.borderTopWidth).toBe('')
-    expect(row.style.borderBottomWidth || row.style.borderBottom).toBeTruthy()
+    expect(row.style.borderTopStyle).toBe('none')
+    expect(row.style.borderBottom).toMatch(/1px solid/)
   })
 
-  it('is quiet by default and solid on request', () => {
+  it('offers three grounds, quiet by default', () => {
     renderHome(v2)
     expect(band()!.getAttribute('data-style')).toBe('quiet')
-    cleanup()
-    renderHome(`${v2},atlas-extension-band-style:solid`)
-    expect(band()!.getAttribute('data-style')).toBe('solid')
+    for (const ground of ['solid', 'beige'] as const) {
+      cleanup()
+      renderHome(`${v2},atlas-extension-band-style:${ground}`)
+      expect(band()!.getAttribute('data-style')).toBe(ground)
+    }
+  })
+
+  it('beige is the Course progress panel\u2019s own tan, not a near-enough one', () => {
+    /* \u26a0 THE TOKEN, READ OFF THE RENDERED PANEL (2026-12-08). "The Beige
+       that matchs the course progress background" is a match or it is
+       nothing \u2014 two warm greys a step apart down one page look like a
+       rendering fault, not a palette. */
+    renderHome(`${v2},atlas-extension-band-style:beige`)
+    expect(band()!.style.background).toContain('--color-atlas-tan-100')
+  })
+
+  it('and beige keeps the light ground\u2019s ink \u2014 only solid flips the row', () => {
+    renderHome(`${v2},atlas-extension-band-style:beige`)
+    const row = screen.getByText(/Course Access End/).closest('div')!
+    expect(row.style.color).not.toContain('text-inverse')
   })
 
   it('flips the access row’s ink on the solid ground, tone and all', () => {
