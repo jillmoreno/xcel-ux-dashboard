@@ -732,9 +732,14 @@ describe('the ground the state picks', () => {
        case goes on asking the only question worth asking. */
     const inks = () => {
       const b = band()!
+      /* ⚠ THE INK, NOT THE WHOLE STYLE ATTRIBUTE. Read as the full string
+         this case also pinned every other declaration on these elements — so
+         the expired eyebrow going bold (2026-12-08) failed a test about
+         COLOUR, for a reason the name gives no hint of. The weight is the
+         expired arm's to change; the ink is not. */
       return {
-        eyebrow: b.querySelector('p')!.getAttribute('style'),
-        question: screen.getByText(/course/i, { selector: 'p[style*="flex"]' }).getAttribute('style'),
+        eyebrow: b.querySelector('p')!.style.color,
+        question: screen.getByText(/course/i, { selector: 'p[style*="flex"]' }).style.color,
         /* ⚠ UNDEFINED ONCE ACCESS HAS GONE, not missing — the expired band
            draws no row at all; its eyebrow carries the date instead. Read as
            `accessRow()` flat this threw rather than failed, which says
@@ -949,5 +954,24 @@ describe('the expired band leads the page', () => {
        tracked, the way the column's four labels are. */
     expect(eyebrow.getAttribute('style')).toContain('uppercase')
     expect(eyebrow.getAttribute('style')).toContain(`letter-spacing: ${ATLAS_SECTION_EYEBROW.letterSpacing}`)
+  })
+
+  it('bolds that sentence, and only that one', () => {
+    /* 2026-12-08, Jillienne, selecting the expired eyebrow: "make this a
+       bold".
+     *
+     * ⚠ BOTH HALVES. In every other state this is a LABEL over the date it
+       names, and it is 400 because the four eyebrows down the column beside
+       it are — a label outweighing its own figure emphasises the wrong
+       thing. Expired it is the whole of what the segment says, with nothing
+       under it. Asserting only the bold would pass just as well if every
+       eyebrow in the band had gone heavy. */
+    renderHome(at('-3'))
+    expect(band()!.querySelector('p')!.style.fontWeight).toBe('700')
+    for (const days of ['30', '7', '1']) {
+      cleanup()
+      renderHome(at(days))
+      expect(band()!.querySelector('p')!.style.fontWeight).toBe('')
+    }
   })
 })

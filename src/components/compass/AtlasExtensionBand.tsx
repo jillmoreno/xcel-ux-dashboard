@@ -198,7 +198,7 @@ export function AtlasExtensionBand({
             — so the band's label is the same label rather than a fourth
             thing that happens to measure the same today. Left, as all four
             of those are. */}
-        <p style={{ ...EYEBROW, ...tone.eyebrow }}>
+        <p style={{ ...EYEBROW, ...(expired ? EYEBROW_BOLD : null), ...tone.eyebrow }}>
           {expired ? `Your course access ended on: ${accessDateLabel(endsOn)}` : 'Course access'}
         </p>
         {expired ? null : (
@@ -301,6 +301,19 @@ const BAND: CSSProperties = {
 /* The eyebrow over the deadline it names. `alignSelf: 'stretch'` is the
    column's, and here would stretch this segment to the band's full height. */
 const EYEBROW: CSSProperties = { ...atlasSectionEyebrow('left'), alignSelf: 'auto' }
+
+/* ⚠ THE EXPIRED ONE ALONE (2026-12-08, Jillienne, selecting it: "make this
+   a bold"). In every other state this is a LABEL — "Course access" over the
+   date it names — and it is 400 because the four eyebrows down the column
+   beside it are, and a label that outweighs its own figure reads as the
+   wrong thing being emphasised.
+
+   Expired it is not a label. It is the whole of what the segment says, with
+   nothing under it, and at 400 the one sentence carrying the state was the
+   lightest thing in the loudest band on the page. The style stays the
+   eyebrow's — same size, same tracking, same uppercase, so it still belongs
+   to that family; only the weight moves. */
+const EYEBROW_BOLD: CSSProperties = { fontWeight: 700 }
 
 /* The deadline segment: its label over its figure, the way every section in
    the column beside it is built. `flex: none` so it keeps its content width
