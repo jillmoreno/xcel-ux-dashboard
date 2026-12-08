@@ -718,3 +718,66 @@ describe('the ground the state picks', () => {
     expect(e.getAttribute('style')).toContain('--color-error-700')
   })
 })
+
+/**
+ * THE MARK, AND THE ONE PLACE IT IS DRAWN — 2026-12-08, Jillienne: the
+ * "hourglass icon, when in amber style/expiring soon should update to the
+ * month-exclamation point icon, and this smaller icon should be removed,
+ * follow that same logic for the actual expired card too".
+ *
+ * ⚠ TWO CHANGES THAT ONLY MAKE SENSE TOGETHER. Dropping the 13px tier mark
+ * is safe ONLY because the 34px icon has taken the job on; land one without
+ * the other and the escalated band either says it twice at two sizes or
+ * stops saying it at all. Each case below asserts both ends.
+ *
+ * ⚠ AND THE HEAD KEEPS ITS OWN. `WhiteCourseMeta` is the head's component,
+ * drawn by three surfaces; `mark` defaults to ON and the band is the only
+ * caller turning it off. The last case here is what stops that default from
+ * being "tidied" into the band's answer.
+ */
+describe('the band’s mark', () => {
+  const at = (days: string, arm = 'v2') =>
+    `?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:${days},atlas-extension-offer:${arm}`
+  const icon = () => document.querySelector<HTMLElement>('[data-testid="atlas-extension-band"] [data-icon]')!
+
+  it('is an hourglass while there is time, and a flagged date once there is not', () => {
+    /* ⚠ THE ATTRIBUTE AND THE GLYPH. `data-icon` alone would pass if the
+       label were right and the wrong component rendered under it, which is
+       exactly the mistake a swap like this makes. The `viewBox` is the
+       cheapest thing that differs between the two cuts — 576 wide for the
+       hourglass, 448 for the calendar — and it cannot be set by accident. */
+    renderHome(at('30'))
+    expect(icon().getAttribute('data-icon')).toBe('hourglass-clock')
+    expect(icon().querySelector('svg')!.getAttribute('viewBox')).toBe('0 0 576 512')
+    for (const days of ['7', '1', '-3']) {
+      cleanup()
+      renderHome(at(days))
+      expect(icon().getAttribute('data-icon')).toBe('calendar-exclamation')
+      expect(icon().querySelector('svg')!.getAttribute('viewBox')).toBe('0 0 448 512')
+    }
+  })
+
+  it('draws exactly one icon in the band, in every state and both arms', () => {
+    /* ⚠ THE COUNT IS THE POINT, the same way `offers()` is. The row used to
+       carry a 13px triangle at seven days and a 13px calendar at two and
+       once expired — so the states where the big icon now says it are the
+       states that had a second one. One, always, on either arm. */
+    for (const arm of ['v2', 'v3'] as const) {
+      for (const days of ['30', '7', '1', '-3']) {
+        cleanup()
+        renderHome(at(days, arm))
+        expect(band()!.querySelectorAll('svg')).toHaveLength(1)
+      }
+    }
+  })
+
+  it('leaves the head’s own row alone', () => {
+    /* V1 at seven days: no band, the head draws the row itself, and its
+       13px triangle is still the only cue there that survives greyscale.
+       `mark` defaults to true and this is what holds it there. */
+    renderHome(at('7', 'v1'))
+    expect(band()).toBeNull()
+    const row = screen.getByText(/Course Access End/).closest('div')!
+    expect(row.querySelectorAll('svg').length).toBeGreaterThan(0)
+  })
+})

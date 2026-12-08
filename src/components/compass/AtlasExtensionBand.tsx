@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { HourglassClockThin } from '@/icons'
+import { CalendarExclamationThin, HourglassClockThin } from '@/icons'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
 import { HEADER_BUTTON, INLINE_LINK } from './compassButton'
@@ -133,8 +133,24 @@ export function AtlasExtensionBand({
       data-style={escalation ?? ground}
       data-tier={tier}
     >
-      <span aria-hidden style={{ ...ICON, ...tone.icon }}>
-        <HourglassClockThin size={34} />
+      {/* ⚠ THE ICON IS PART OF THE STATE (2026-12-08, Jillienne: the
+          "hourglass icon, when in amber style/expiring soon should update to
+          the month-exclamation point icon … follow that same logic for the
+          actual expired card too"). An hourglass is time passing, which is
+          the right picture while there is time to pass; once the window is
+          inside a week it is a flagged date, and once it is gone it is a
+          date that went by. Both escalated states take the same mark — the
+          ground and the row's own words already tell them apart, and a third
+          icon would be a distinction carried only by a 34px glyph. */}
+      <span
+        aria-hidden
+        style={{ ...ICON, ...tone.icon }}
+        /* Names which mark is meant to be here, so the test that pins the
+           swap reads an intention rather than a `viewBox`. It checks both:
+           the attribute says which, the glyph proves it changed. */
+        data-icon={escalation ? 'calendar-exclamation' : 'hourglass-clock'}
+      >
+        {escalation ? <CalendarExclamationThin size={34} /> : <HourglassClockThin size={34} />}
       </span>
       {/* ⚠ THE STUDY PACE CARD'S ROW, NOT A LOOKALIKE — 2026-12-08,
           Jillienne: "have the icon and the Course Access Ends UI better
@@ -170,6 +186,14 @@ export function AtlasExtensionBand({
           complete={complete}
           inverse={solid}
           rule="none"
+          /* ⚠ NO 13px MARK IN HERE, EVER — and `false` flat rather than
+             `!escalation`, because the two say the same thing and only one
+             of them keeps saying it. The row draws a mark in exactly the
+             three tiers that escalate (`soon`, `urgent`, `expired`); in
+             `normal` there is none to remove. So the conditional would be a
+             choice that never has two outcomes, and would quietly become
+             wrong the day a tier is added or the escalation line moves. */
+          mark={false}
         />
       </div>
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />

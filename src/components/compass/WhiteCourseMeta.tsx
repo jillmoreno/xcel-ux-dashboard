@@ -52,6 +52,7 @@ export function WhiteCourseMeta({
   complete = false,
   inverse = false,
   rule = 'both',
+  mark = true,
 }: {
   endsOn: Date
   /** USABLE days left — expiry minus one, clamped at 0. See `usableDaysLeft`. */
@@ -74,6 +75,15 @@ export function WhiteCourseMeta({
    *  the band's own padding, and the bottom one is doing the real work:
    *  separating the deadline from the question about it. */
   rule?: 'both' | 'bottom' | 'none'
+  /** ⚠ THE TIER MARK, OFF — the extension band's escalated states
+   *  (2026-12-08, Jillienne: "this smaller icon should be removed"). In the
+   *  head this 13px triangle/calendar is the ONLY cue that survives a
+   *  greyscale screen, so it is on by default and stays on there. In the
+   *  band from today it is not: the 34px icon two segments to its left has
+   *  become the same exclamation-marked calendar and the whole block has
+   *  changed colour, so the small one was the third telling of one fact and
+   *  the only one of the three drawn at 13px. */
+  mark?: boolean
 }) {
   const expired = tier === 'expired'
   const urgent = tier === 'urgent'
@@ -110,7 +120,7 @@ export function WhiteCourseMeta({
           : undefined
   /* ⚠ THE ICON IS PART OF THE STATE, NOT DECORATION. It is the cue that
      survives a greyscale screen, where the tone alone says nothing. */
-  const icon = soon ? (
+  const icon = !mark ? null : soon ? (
     <TriangleExclamation size={13} aria-hidden style={{ color: tone, flex: 'none' }} />
   ) : urgent || expired ? (
     <CalendarExclamation size={13} aria-hidden style={{ color: tone, flex: 'none' }} />
