@@ -3784,6 +3784,14 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        pick a winner: it takes the offer off that trigger entirely and makes it
        standing, so the band and the head can be compared rather than reconciled.
 
+       ⚠ V3 IS V2 WITH A DIFFERENT CTA, NOT A THIRD MOMENT (2026-12-08,
+       Jillienne: "lets do a V3 of this banner that uses a text link style
+       cta"). It stands exactly when V2 stands and suppresses exactly what V2
+       suppresses; the offer leaves the button and becomes the end of the
+       question — "Need more time to complete your course? Purchase an
+       extension." So V1 vs V2 is a question about WHEN, and V2 vs V3 is a
+       question about HOW LOUD, and the two are decided separately.
+
        ⚠ EXPIRED IS NOT PART OF THE SWAP. V2 suppresses the head's pre-expiry
        button only; once access has gone the head keeps its primary Purchase
        Extension and the band is not drawn. The band offers MORE time, which
@@ -3822,6 +3830,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     variants: [
       { value: 'v1', label: 'V1 — course head', description: 'The head’s button, at the end' },
       { value: 'v2', label: 'V2 — standing band', description: 'The band, all along' },
+      { value: 'v3', label: 'V3 — band, link offer', description: 'The same band, offer in the sentence' },
     ],
     defaultVariant: 'v1',
     defaultEnabled: true,

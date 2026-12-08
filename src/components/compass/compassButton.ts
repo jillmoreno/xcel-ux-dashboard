@@ -48,3 +48,32 @@ export const HEADER_BUTTON: CSSProperties = {
   fontSize: 13.5,
   lineHeight: '20.25px',
 }
+
+/**
+ * THE HOME'S INLINE TEXT LINK — a link inside a sentence, not a button: the
+ * pace card's "customize your pace here", and the extension band's V3 offer.
+ *
+ * ⚠ THE UNDERLINE IS LOAD-BEARING EVEN THOUGH IT NEVER DRAWS. The app-wide
+ * rule (tokens.css, Eric 2026-11-18) strips every underline with
+ * `!important`, so this renders flat — but the SAME block steps a link one
+ * weight heavier on hover, and the arm it matches on is
+ * `:is(a, button)[style*='text-decoration: underline']`. The declaration is
+ * how an inline link announces itself to that rule. Drop it as dead style
+ * and the link silently loses its only hover state.
+ *
+ * ⚠ ONE COPY SINCE 2026-12-08, of two. `AtlasPaceRingCardFigma` imports it
+ * from here now; `AtlasPaceRingCard`, the older card it was forked from,
+ * keeps its own and is left alone under CLAUDE.md's rule about originals.
+ */
+export const INLINE_LINK: CSSProperties = {
+  display: 'inline',
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  font: 'inherit',
+  color: 'var(--color-compass-page-button)',
+  fontWeight: 700,
+  textDecoration: 'underline',
+  textUnderlineOffset: 2,
+  cursor: 'pointer',
+}

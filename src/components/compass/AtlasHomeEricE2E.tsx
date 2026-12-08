@@ -438,7 +438,13 @@ export function AtlasHomeEricE2E({
      the head's pre-expiry button off, so the two can be compared rather than
      drawn at once. See `AtlasExtensionBand` for why expired is excluded from
      the swap. */
-  const extensionV2 = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') === 'v2'
+  /* ⚠ ANY ARM BUT V1, NOT `=== 'v2'`. V3 is V2 with the offer written
+     into the sentence instead of a button (2026-12-08); it stands when V2
+     stands and suppresses what V2 suppresses, and the band itself picks
+     the treatment. Tested against 'v2' here, V3 would draw no band AND
+     leave the head's button suppressed — the offer gone from the page
+     with nothing erroring. */
+  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
   /* The head's DATE-expired state, which the `tier` prop below also reads. V2
      leaves this one alone: the band is not drawn once access has gone, so
      suppressing the head's button here too would take the only remaining
@@ -447,7 +453,7 @@ export function AtlasHomeEricE2E({
   /* An access date, not complete, not expired — the band's whole condition.
      It is deliberately NOT a countdown threshold: a standing offer is the
      thing V2 is asking about. */
-  const showExtensionBand = extensionV2 && Boolean(expiresOn) && !completedView && !expiredView && !accessGone
+  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView && !expiredView && !accessGone
   const courseMeta =
     expiresOn && accessDays != null ? (
       onWhite ? (
@@ -874,7 +880,7 @@ export function AtlasHomeEricE2E({
           onPurchaseExtension={
             // …and never at Ready 100% (2026-11-03, Eric's request).
             !completedView && !expiredView && accessDays != null && accessDays <= 1
-              ? extensionV2 && !accessGone
+              ? extensionBand && !accessGone
                 ? undefined
                 : NO_LINK
               : undefined

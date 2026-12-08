@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { HourglassClockThin } from '@/icons'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
-import { HEADER_BUTTON } from './compassButton'
+import { HEADER_BUTTON, INLINE_LINK } from './compassButton'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { STORE_URL } from './AtlasCourseCardFigmaV2'
 
@@ -67,6 +67,14 @@ export function AtlasExtensionBand({
      Which Home draws the band at all is the call site's decision, because
      the same answer also suppresses the head's button and its access row. */
   const ground = useFeatureFlag('atlas-extension-band-style').variant ?? 'quiet'
+  /* ⚠ V3 IS A TREATMENT, NOT A SECOND BAND (2026-12-08, Jillienne: "lets do
+     a V3 of this banner that uses a text link style cta"). Same band, same
+     deadline row, same icon — the offer stops being a button and becomes the
+     end of the sentence that asks the question. Read here for the same reason
+     the ground is: it changes how the offer LOOKS, not when it is made, and
+     the call sites already answer the only question that is theirs (whether
+     the band stands at all, which also suppresses the head's button). */
+  const asLink = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') === 'v3'
   /* ⚠ ONLY `solid` IS A DARK GROUND, and that is the only thing the rest of
      the band needs to know: it decides the icon's opacity trick and whether
      the access row flips its ink. Beige is a light ground like quiet, so it
@@ -94,13 +102,41 @@ export function AtlasExtensionBand({
           inverse={solid}
           rule="bottom"
         />
-        <p style={{ ...TITLE, ...tone.title }}>
-          Need more time to study and complete the course material?
-        </p>
+        {asLink ? (
+          /* ⚠ SHORTER COPY, AND THAT IS DELIBERATE — Jillienne's own wording
+             for this arm (2026-12-08): "Need more time to complete your
+             course? Purchase an extension." V2's line is the brief's, not to
+             be reworded; this one has to make room for the offer inside the
+             same sentence, and "study and complete the course material"
+             pushed the link onto a second line at the narrower widths.
+
+             The full stop sits OUTSIDE the link — the pace card's "customize
+             your pace here." does the same, and a period inside the link
+             reads as part of the thing you are clicking. */
+          <p style={{ ...TITLE, ...tone.title }}>
+            Need more time to complete your course?{' '}
+            <a
+              href={STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ ...INLINE_LINK, ...tone.link }}
+              data-testid="atlas-extension-band-cta"
+            >
+              Purchase an extension
+            </a>
+            .
+          </p>
+        ) : (
+          <p style={{ ...TITLE, ...tone.title }}>
+            Need more time to study and complete the course material?
+          </p>
+        )}
       </div>
       {/* "Purchase Extension", the course head's own label, unchanged — the
           two are the same offer and a learner comparing builds should not have
-          to work out whether they are. */}
+          to work out whether they are. V3 has already made the offer in the
+          sentence above; a button here as well would make it twice. */}
+      {asLink ? null : (
       <a
         href={STORE_URL}
         target="_blank"
@@ -111,6 +147,7 @@ export function AtlasExtensionBand({
       >
         Purchase Extension
       </a>
+      )}
     </div>
   )
 }
@@ -227,6 +264,7 @@ const QUIET = {
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
+  link: {},
 } satisfies Record<string, CSSProperties>
 
 /* BEIGE — the Course progress panel's ground (2026-12-08, Jillienne: "the
@@ -249,6 +287,7 @@ const BEIGE = {
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
+  link: {},
 } satisfies Record<string, CSSProperties>
 
 /* BEIGE, DEEP — "the darker beige color used in the progress" (2026-12-08,
@@ -269,6 +308,7 @@ const BEIGE_DEEP = {
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
+  link: {},
 } satisfies Record<string, CSSProperties>
 
 /* SOLID — the band is its own object: the upsell band's plum ground, white
@@ -282,6 +322,9 @@ const SOLID = {
   },
   icon: { color: 'rgb(255 255 255 / 0.55)' },
   title: { color: 'var(--color-text-inverse)' },
+  /* `INLINE_LINK`'s steel is a light-page colour; on CTA 700 the offer would
+     be the least readable thing in the band. */
+  link: { color: 'var(--color-text-inverse)' },
   /* ⚠ THE VARIABLE, NOT THE THREE PROPERTIES. `.cre-atlas-home-secondary`
      reads `--color-atlas-home-secondary-ink` for its ink, its border and the
      8% tint it mixes for hover, and it sets `border-color` with `!important`

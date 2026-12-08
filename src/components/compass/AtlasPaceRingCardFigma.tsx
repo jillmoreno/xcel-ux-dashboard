@@ -7,6 +7,7 @@ import {
 } from './atlasSectionEyebrow'
 import { noPaceMessage, type NoPaceReason } from './noPaceMessage'
 import { PACE_PLAN_LINK } from './paceStanding'
+import { INLINE_LINK } from './compassButton'
 
 /**
  * ERIC'S FIGMA PASS ON THE RING CARD — 2026-10-30 (Figma 592:457, "Progress, Pace & Completion"). A SIBLING of
@@ -758,18 +759,6 @@ function withPlanLink(message: string, onCustomize?: () => void): ReactNode {
   )
 }
 
-const INLINE_LINK: CSSProperties = {
-  display: 'inline',
-  padding: 0,
-  border: 'none',
-  background: 'none',
-  font: 'inherit',
-  color: 'var(--color-compass-page-button)',
-  fontWeight: 700,
-  textDecoration: 'underline',
-  textUnderlineOffset: 2,
-  cursor: 'pointer',
-}
 /* The week goal in the completion date's type — Playfair 19 / 19, lining figures (Figma 592:499 restyled, 2026-10-30). */
 const GOAL: CSSProperties = {
   fontFamily: 'var(--font-heading-serif)',

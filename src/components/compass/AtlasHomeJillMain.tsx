@@ -708,7 +708,13 @@ export function AtlasHomeJillMain({
      rows would sit on this Home's design bar changing nothing. V1 is this
      page as it stands — the head's button from seven usable days out. V2 is
      the standing band, with that button suppressed. */
-  const extensionV2 = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') === 'v2'
+  /* ⚠ ANY ARM BUT V1, NOT `=== 'v2'`. V3 is V2 with the offer written
+     into the sentence instead of a button (2026-12-08); it stands when V2
+     stands and suppresses what V2 suppresses, and the band itself picks
+     the treatment. Tested against 'v2' here, V3 would draw no band AND
+     leave the head's button suppressed — the offer gone from the page
+     with nothing erroring. */
+  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
   /* Access GONE. V2 leaves this state alone in every Home: the band is not
      drawn once the date has passed, so taking the head's primary Purchase
      Extension too would leave the one state where the offer is the only
@@ -716,7 +722,7 @@ export function AtlasHomeJillMain({
   const accessGone = expiryTier === 'expired'
   /* An access date, not complete, not expired. Deliberately not a countdown
      threshold — a standing offer is the thing V2 asks about. */
-  const showExtensionBand = extensionV2 && Boolean(expiresOn) && !completedView && !accessGone
+  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView && !accessGone
   /* ⚠ ONE IMPLEMENTATION, SHARED WITH THE DEV HANDOFF (2026-10-21). The White
      arm used to be inline here while the handoff's preview of this card drew
      its own approximation of it — so the thing a developer builds from and the
@@ -1344,7 +1350,7 @@ export function AtlasHomeJillMain({
           onPurchaseExtension={
             expiryTier === 'normal' || completedView
               ? undefined
-              : extensionV2 && !accessGone
+              : extensionBand && !accessGone
                 ? undefined
                 : NO_LINK
           }

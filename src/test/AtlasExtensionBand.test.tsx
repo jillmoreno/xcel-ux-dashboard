@@ -48,11 +48,19 @@ function renderHome(search: string) {
   )
 }
 
-/** Every Purchase Extension on the page, the head's button and the band's
- *  link alike — the count is the thing under test. */
+/** Every extension offer on the page, however it is worded: the head's
+ *  button, V2's band button, V3's inline link. The COUNT is the thing under
+ *  test, so this has to recognise all three.
+ *
+ *  ⚠ V3'S LABEL IS NOT THE OTHERS'. "Purchase an extension" reads as a
+ *  sentence because it is inside one. Matched on the exact two labels rather
+ *  than on /Purchase/, which would also catch the expired head's copy and
+ *  the pace card's grace-period sentence and quietly turn every count in
+ *  this file into a different number. */
+const OFFER_LABELS = ['Purchase Extension', 'Purchase an extension']
 const offers = () =>
   [...document.querySelectorAll('button, a')]
-    .filter((el) => (el.textContent ?? '').trim() === 'Purchase Extension')
+    .filter((el) => OFFER_LABELS.includes((el.textContent ?? '').trim()))
     .map((el) => el.tagName)
 
 const band = () => document.querySelector<HTMLElement>('[data-testid="atlas-extension-band"]')
@@ -76,25 +84,40 @@ describe.each(HOMES)('$name', ({ q }) => {
     expect(band()).toBeNull()
   })
 
-  it('V2 offers outside the warning window, where V1 offers nothing at all', () => {
-    /* The point of the band: 30 days out, V1's head has no button on any of
-       the three Homes. */
-    renderHome(at('30'))
-    expect(offers()).toEqual([])
-    cleanup()
-    renderHome(at('30', ',atlas-extension-offer:v2'))
-    expect(band()).not.toBeNull()
-    expect(offers()).toEqual(['A'])
-  })
+  /* ⚠ BOTH BAND ARMS MAKE THE SAME PROMISES. V3 is V2 with the offer
+     written into the sentence (2026-12-08), so it stands when V2 stands and
+     suppresses what V2 suppresses — and the way to keep that true is to ask
+     it of both rather than to trust that one implies the other. The Homes
+     gate on `!== 'v1'`; written as `=== 'v2'` every V3 case below fails,
+     which is the point. */
+  for (const arm of ['v2', 'v3'] as const) {
+    it(`${arm} offers outside the warning window, where V1 offers nothing at all`, () => {
+      /* The point of the band: 30 days out, V1's head has no button on any of
+         the three Homes. */
+      renderHome(at('30'))
+      expect(offers()).toEqual([])
+      cleanup()
+      renderHome(at('30', `,atlas-extension-offer:${arm}`))
+      expect(band()).not.toBeNull()
+      expect(offers()).toEqual(['A'])
+    })
 
-  it('V2 makes the offer ONCE inside the warning window', () => {
-    /* ⚠ THE CASE THE FLAG EXISTS FOR. Seven days out the head carries the
-       button on the Jill Homes and the band would sit under it — the same
-       offer twice on one screen. V2 suppresses the head's. */
-    renderHome(at('7', ',atlas-extension-offer:v2'))
-    expect(band()).not.toBeNull()
-    expect(offers()).toEqual(['A'])
-  })
+    it(`${arm} makes the offer ONCE inside the warning window`, () => {
+      /* ⚠ THE CASE THE FLAG EXISTS FOR. Seven days out the head carries the
+         button on the Jill Homes and the band would sit under it — the same
+         offer twice on one screen. The band arms suppress the head's. */
+      renderHome(at('7', `,atlas-extension-offer:${arm}`))
+      expect(band()).not.toBeNull()
+      expect(offers()).toEqual(['A'])
+    })
+
+    it(`${arm} moves the access row into the band — once, not twice`, () => {
+      renderHome(at('30', `,atlas-extension-offer:${arm}`))
+      const rows = screen.getAllByText(/Course Access End/)
+      expect(rows).toHaveLength(1)
+      expect(band()!.contains(rows[0])).toBe(true)
+    })
+  }
 
   it('V2 leaves the expired head alone — band gone, button kept', () => {
     /* ⚠ NOT SYMMETRY FOR ITS OWN SAKE. The band offers MORE time, which is
@@ -280,6 +303,52 @@ describe('the band’s own arms', () => {
     renderHome(`${v2},atlas-extension-band-style:quiet`)
     expect(band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!.style.borderColor)
       .toBe('transparent')
+  })
+
+  it('V3 writes the offer into the question, and draws no button', () => {
+    /* 2026-12-08, Jillienne: "a V3 of this banner that uses a text link style
+       cta. The 2nd line would read: Need more time to complete your course?
+       Purchase an extension." Her wording, and shorter than V2's on purpose
+       — the offer has to fit inside the sentence.
+
+       ⚠ THE SENTENCE IS ONE ELEMENT. The link is INSIDE the question's `<p>`,
+       not a sibling beside it: lift it out and it still reads correctly in a
+       screenshot while wrapping as its own block at every width below the
+       widest, which no count or presence check would notice. */
+    renderHome(`${v2.replace('offer:v2', 'offer:v3')}`)
+    const q = screen.getByText(/Need more time to complete your course/)
+    const link = band()!.querySelector<HTMLAnchorElement>('[data-testid="atlas-extension-band-cta"]')!
+    expect(q.contains(link)).toBe(true)
+    expect(link.tagName).toBe('A')
+    expect(link.textContent).toBe('Purchase an extension')
+    /* The full stop is the SENTENCE'S, not the link's — the pace card's
+       "customize your pace here." puts it outside too. */
+    expect((q.textContent ?? '').replace(/\s+/g, ' '))
+      .toBe('Need more time to complete your course? Purchase an extension.')
+    /* And V2's button is gone: the offer is made once. */
+    expect(offers()).toEqual(['A'])
+    expect(band()!.querySelector('.cre-compass-secondary')).toBeNull()
+  })
+
+  it('V3’s link keeps the hover step the app gives inline links', () => {
+    /* ⚠ THE UNDERLINE DECLARATION IS NOT DEAD STYLE. tokens.css strips every
+       underline with `!important`, so this never draws one — but the same
+       block steps a link one weight heavier on hover, and the arm it matches
+       is `:is(a, button)[style*='text-decoration: underline']`. The
+       declaration is how an inline link asks for its only hover state;
+       tidying it away as unused would remove that silently. */
+    renderHome(`${v2.replace('offer:v2', 'offer:v3')}`)
+    const link = band()!.querySelector<HTMLAnchorElement>('[data-testid="atlas-extension-band-cta"]')!
+    expect(link.style.textDecoration).toBe('underline')
+    expect(link.style.display).toBe('inline')
+  })
+
+  it('V3 on the solid ground does not leave the offer in light-page steel', () => {
+    /* `INLINE_LINK`'s colour is built for a white page; on CTA 700 the offer
+       would be the least readable thing in the band. */
+    renderHome(`${v2.replace('offer:v2', 'offer:v3')},atlas-extension-band-style:solid`)
+    const link = band()!.querySelector<HTMLAnchorElement>('[data-testid="atlas-extension-band-cta"]')!
+    expect(link.style.color).toBe('var(--color-text-inverse)')
   })
 
   it('leaves for the storefront, where the card sheet’s own extension goes', () => {
