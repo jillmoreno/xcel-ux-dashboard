@@ -754,7 +754,21 @@ function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expir
         <Icon size={15} aria-hidden style={{ flex: 'none' }} />
         {expired ? `Access ended ${date}` : lastDay ? 'Today is the last day' : `Access ends in ${accessCountLabel(days)}`}
       </p>
-      <p style={BOX_LINE}>{expired ? 'Your access to this course has ended.' : `Your access to this course ends ${date}.`}</p>
+      {/* ⚠ THE LAPSED CARD SAYS WHY THE BUTTON CHANGED (2026-12-08, Jillienne, on the grey card's copy: "reword it").
+             "Your access to this course has ended" is true of both expired cards, so with it on both, the only thing
+             telling the learner why one offers an extension and the other the whole course is the verb on the button
+             — which reads as a mistake rather than a rule. The line carries it instead.
+
+           ⚠ AND IT STOPS AT "cannot be extended". What buying the course again GIVES you — a fresh enrolment, or the
+             38% still standing on the card — nobody has decided, and this box is the wrong place to invent it. The
+             quiet copy the 2026-11-24 note above asks for: the fact, no persuasion. */}
+      <p style={BOX_LINE}>
+        {expired
+          ? extend
+            ? 'Your access to this course has ended.'
+            : 'Your access has ended and this course can no longer be extended.'
+          : `Your access to this course ends ${date}.`}
+      </p>
       {/* TO THE STORE (2026-11-24, Jillienne: "Button does nothing, it goes to ecomm site") — the XCEL storefront, in a
           new tab, since an extension is bought there and not in the LMS. The storefront's root for now: which page sells
           an extension is the xcel-purchase-extension handoff's open question. Primary once access has gone — nothing else

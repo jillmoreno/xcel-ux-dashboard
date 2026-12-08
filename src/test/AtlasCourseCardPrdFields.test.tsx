@@ -647,10 +647,16 @@ describe('Details →', () => {
     /* ⚠ THE PAIR, IN ONE CASE. Both cards are expired and both open a box; the whole of what is being pinned is that
        the two boxes do NOT say the same thing. Asserted apart, each would go on passing while the other drifted — and a
        grey card offering an extension is exactly the failure that renders perfectly. */
-    const extendable = within(open('Florida Personal Lines Pre-licensing')).getByTestId('sheet-extension')
+    let box = within(open('Florida Personal Lines Pre-licensing')).getByTestId('sheet-extension-box')
+    const extendable = within(box).getByTestId('sheet-extension')
     expect(extendable.textContent).toBe('Purchase Extension')
-    const lapsed = within(open('Florida Surplus Lines Pre-licensing')).getByTestId('sheet-extension')
+    expect(box.textContent).toContain('Your access to this course has ended.')
+    box = within(open('Florida Surplus Lines Pre-licensing')).getByTestId('sheet-extension-box')
+    const lapsed = within(box).getByTestId('sheet-extension')
     expect(lapsed.textContent).toBe('Purchase Course')
+    /* ⚠ AND THE LINE SAYS WHY, not just the button (2026-12-08: "reword it"). With both boxes reading "Your access to
+       this course has ended" the two verbs were the only difference on screen, which reads as a slip. */
+    expect(box.textContent).toContain('Your access has ended and this course can no longer be extended.')
     // Still the storefront, still a new tab — only the verb changed.
     expect(lapsed.getAttribute('href')).toBe(extendable.getAttribute('href'))
     expect(lapsed.getAttribute('target')).toBe('_blank')
