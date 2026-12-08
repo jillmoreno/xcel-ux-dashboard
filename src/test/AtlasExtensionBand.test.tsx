@@ -193,6 +193,63 @@ describe('the band’s own arms', () => {
     expect(row.style.borderBottomStyle).toBe('none')
   })
 
+  it('is the Study Pace card’s row: icon, hairline, deadline, hairline, question', () => {
+    /* 2026-12-08, Jillienne: "have the icon and the Course Access Ends UI
+       better follow what we did with the steady pace UI, and then have a
+       divider line on the right showing the Need more time...text."
+
+       ⚠ THE ORDER IS THE WHOLE DESIGN, so this reads the band's children in
+       sequence rather than counting hairlines. Two rules present but both on
+       one side of the deadline is a different band that looks almost right. */
+    renderHome(v2)
+    const kids = [...band()!.children]
+    const rule = (el: Element) => (el as HTMLElement).style.width === '1px'
+    expect(kids[0].querySelector('svg')).not.toBeNull()
+    expect(rule(kids[1])).toBe(true)
+    expect(kids[2].textContent).toMatch(/Course Access Ends/)
+    expect(rule(kids[3])).toBe(true)
+    expect(kids[4].textContent).toMatch(/Need more time/)
+  })
+
+  it('gives every ground a hairline it can actually be seen on', () => {
+    /* ⚠ THE SHAPE IS SHARED, THE COLOUR IS NOT, and leaving the colour alone
+       is the failure this pins. `ICON_RULE` carries the pace card's geometry
+       and its `--color-border-subtle`, a neutral 217 217 217 built for a
+       white card. On beige (224 219 205) that is seven units of a COOLER
+       grey — it renders as nothing, and the band looks like it simply has no
+       dividers rather than like anything is broken. */
+    for (const [ground, ink] of [
+      ['quiet', 'var(--color-compass-page-card-border)'],
+      ['beige', 'var(--color-atlas-tan-500)'],
+      /* Serialised as jsdom gives it back — it rewrites the space-separated
+         form into legacy `rgba()`, so the source's own string never matches. */
+      ['solid', 'rgba(255, 255, 255, 0.3)'],
+    ] as const) {
+      cleanup()
+      renderHome(`${v2},atlas-extension-band-style:${ground}`)
+      const rules = [...band()!.children].filter((el) => (el as HTMLElement).style.width === '1px')
+      expect(rules, ground).toHaveLength(2)
+      for (const r of rules) {
+        expect((r as HTMLElement).style.background, ground).toBe(ink)
+      }
+    }
+  })
+
+  it('keeps the question as the only segment that may give way', () => {
+    /* ⚠ BASIS 0, NOT `auto`. The icon and hairlines are fixed, the deadline
+       is `nowrap` and V2's offer is a button — the question is the only
+       thing that can yield. On `flex: 1 1 auto` it claimed its whole
+       max-content width while the line filled, which put the row eight
+       pixels over and threw the BUTTON onto a second line, left aligned
+       under the icon. Eight pixels is narrow enough to miss at one window
+       size and find at another, which is why this is pinned rather than
+       eyeballed. */
+    renderHome(v2)
+    const q = screen.getByText(/Need more time/)
+    expect(q.style.flex).toBe('1 1 0%')
+    expect(q.style.minWidth).toBe('0px')
+  })
+
   it('sets ONE type size for the whole band', () => {
     /* 2026-12-08, Jillienne: "have the font sizes match the same as the
        course acess ends font size". The question is read OFF THE ROW rather
@@ -246,10 +303,17 @@ describe('the band’s own arms', () => {
     renderHome(`${v2},atlas-extension-band-style:beige`)
     expect(band()!.style.background).toContain('--color-atlas-nav-rule')
     expect(band()!.style.background).not.toContain('tan-100')
-    /* And no edge. Transparent, not absent — quiet's hairline is part of the
-       band's height, so dropping the border outright would make this ground
-       a pixel shorter than the others. */
+    /* And no edge — on any ground now (2026-12-08, "remove the outline
+       stroke"), which is why the border moved onto the band itself.
+       Transparent, NOT absent: that pixel is the 32nd of the 31 + 1 inset
+       that lines the icon up with the cards below, so deleting it shifts
+       every ground a pixel out of the column. */
     expect(band()!.style.border).toBe('1px solid transparent')
+    for (const ground of ['quiet', 'solid'] as const) {
+      cleanup()
+      renderHome(`${v2},atlas-extension-band-style:${ground}`)
+      expect(band()!.style.border, ground).toBe('1px solid transparent')
+    }
   })
 
   it('and beige keeps the light ground’s ink — only solid flips the row', () => {

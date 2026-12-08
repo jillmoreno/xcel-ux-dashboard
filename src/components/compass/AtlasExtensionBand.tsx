@@ -3,6 +3,7 @@ import { HourglassClockThin } from '@/icons'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
 import { HEADER_BUTTON, INLINE_LINK } from './compassButton'
+import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { STORE_URL } from './AtlasCourseCardFigmaV2'
 
@@ -90,43 +91,54 @@ export function AtlasExtensionBand({
       <span aria-hidden style={{ ...ICON, ...tone.icon }}>
         <HourglassClockThin size={34} />
       </span>
-      <div style={COPY}>
-        {/* THE ACCESS ROW LEADS (2026-12-08): the deadline is the fact, and
-            the line under it is the question that fact raises. `inverse` on
-            the solid arm only — the row's ink is built for a light page.
-            `rule="none"` since Jillienne dropped the divider the same day:
-            two short lines inside one band do not need a line between them,
-            and the band's own edge is already the frame. */}
-        <WhiteCourseMeta
-          endsOn={endsOn}
-          days={days}
-          tier={tier}
-          complete={complete}
-          inverse={solid}
-          rule="none"
-        />
-        <p style={{ ...TITLE, ...tone.title }}>
-          {QUESTION}
-          {asLink ? (
-            <>
-              {' '}
-              {/* The full stop sits OUTSIDE the link — the pace card's
-                  "customize your pace here." does the same, and a period
-                  inside the link reads as part of what you are clicking. */}
-              <a
-                href={STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ ...INLINE_LINK, ...tone.link }}
-                data-testid="atlas-extension-band-cta"
-              >
-                Purchase an extension
-              </a>
-              .
-            </>
+      {/* ⚠ THE STUDY PACE CARD'S ROW, NOT A LOOKALIKE — 2026-12-08,
+          Jillienne: "have the icon and the Course Access Ends UI better
+          follow what we did with the steady pace UI, and then have a divider
+          line on the right showing the Need more time...text". That card is
+          icon, hairline, text (Figma 593:729), so the band is icon, hairline,
+          deadline, hairline, question — one line, segmented, rather than a
+          block of two stacked lines.
+
+          `rule="none"` on the meta row is what makes it work: the row's own
+          HORIZONTAL rule was dividing the two lines when they were stacked,
+          and these vertical ones divide the segments now. Both at once would
+          be a grid. */}
+      {/* ⚠ THE SHAPE IS SHARED, THE COLOUR CANNOT BE. `ICON_RULE` carries
+          the geometry — stretch to the row, 1px, 3 short at each end — which
+          is what "the same as the steady pace UI" means and what would
+          otherwise drift. Its colour is a neutral grey for a white card, and
+          every one of these grounds has to answer for itself. */}
+      <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
+      <WhiteCourseMeta
+        endsOn={endsOn}
+        days={days}
+        tier={tier}
+        complete={complete}
+        inverse={solid}
+        rule="none"
+      />
+      <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
+      <p style={{ ...TITLE, ...tone.title }}>
+        {QUESTION}
+        {asLink ? (
+          <>
+            {' '}
+            {/* The full stop sits OUTSIDE the link — the pace card's
+                "customize your pace here." does the same, and a period
+                inside the link reads as part of what you are clicking. */}
+            <a
+              href={STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ ...INLINE_LINK, ...tone.link }}
+              data-testid="atlas-extension-band-cta"
+            >
+              Purchase an extension
+            </a>
+            .
+          </>
           ) : null}
-        </p>
-      </div>
+      </p>
       {/* "Purchase Extension", the course head's own label, unchanged — the
           two are the same offer and a learner comparing builds should not have
           to work out whether they are. V3 has already made the offer in the
@@ -151,7 +163,8 @@ const BAND: CSSProperties = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: 18,
+  // 12 — the Study Pace card's gap, since this is now its row (2026-12-08).
+  gap: 12,
   /* ⚠ 31, NOT 32, AND THAT IS THE POINT (2026-12-08, Jillienne: the icon
      "should be lined up vertically in the same line" as the Study Pace and
      Course progress icons below). Those cards are inset 32 and their icons
@@ -161,6 +174,13 @@ const BAND: CSSProperties = {
      other pixel. At 24 the icon stood 7px left of the column below it, which
      is the kind of gap that reads as a mistake rather than a margin. */
   padding: '16px 31px',
+  /* ⚠ TRANSPARENT, AND IT HAS TO EXIST. Quiet carried a visible outline
+     until 2026-12-08 ("remove the outline stroke"), and with it gone no
+     ground draws an edge — but the border cannot simply go, because it is
+     the 32nd pixel of the 31 + 1 inset that lines the icon up with the cards
+     below. Delete it and every ground loses a pixel and the column breaks.
+     Here rather than per ground now that all three agree. */
+  border: '1px solid transparent',
   // The course head card's 20, so the band reads as the same object's second
   // storey rather than a card that happens to sit under it.
   borderRadius: 20,
@@ -174,18 +194,6 @@ const ICON: CSSProperties = {
   flexShrink: 0,
   display: 'grid',
   placeItems: 'center',
-}
-
-const COPY: CSSProperties = {
-  flex: 1,
-  minWidth: 240,
-  display: 'flex',
-  flexDirection: 'column',
-  /* 8. It was 2 when the two lines were one block of copy, then 8 to give
-     the rule between them room — and the rule has since gone (2026-12-08),
-     but 8 stays: these are a fact and the question it raises, not a
-     paragraph, and at 2 they re-read as one wrapped sentence. */
-  gap: 8,
 }
 
 /**
@@ -216,6 +224,16 @@ const TITLE: CSSProperties = {
      directly above the question. `INLINE_LINK` is `font: inherit`, so V3's
      offer follows this down without a second number to keep in step. */
   fontSize: 11,
+  /* ⚠ BASIS 0, NOT `auto`, AND `minWidth: 0` WITH IT. The question is the
+     only segment that CAN give way — the icon and the hairlines are fixed,
+     the deadline is `nowrap`, and V2's button is a button — so it has to be
+     the one that yields. On `flex: 1 1 auto` it instead claimed its whole
+     max-content width while the line was being filled, which put the row 8px
+     over on a 798-wide band and threw the BUTTON onto a second line, left
+     aligned under the icon, 112px tall. Eight pixels: wide enough to miss at
+     one window size and find at another. */
+  flex: '1 1 0%',
+  minWidth: 0,
   /* 500 — 2026-12-08, Jillienne: "reduce weight, doesnt need to be bold". It
      was 800, inherited from `WhatsNewUpsellBand`, whose title is a PITCH that
      has to carry the band on its own. This one is a question with the access
@@ -273,14 +291,17 @@ const CTA: CSSProperties = {
 /* QUIET — the band belongs to the page: the emphasis fill on a hairline, the
    page's own heading and body ink, and the CTA in Atlas's crimson on white. */
 const QUIET = {
-  band: {
-    background: 'var(--color-emphasis-fill)',
-    border: '1px solid var(--color-compass-page-card-border)',
-  },
+  band: { background: 'var(--color-emphasis-fill)' },
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
   link: {},
+  /* The page's card border, not `ICON_RULE`'s default: `--color-border-subtle`
+     is a neutral grey built for white, and on the emphasis fill it is barely
+     a line. This was also the band's own outline until that was removed
+     (2026-12-08) — the inner rules keep the colour, which is now the only
+     place on the quiet arm that line survives. */
+  rule: { background: 'var(--color-compass-page-card-border)' },
 } satisfies Record<string, CSSProperties>
 
 /* BEIGE — "the darker beige color used in the progress" (2026-12-08,
@@ -307,14 +328,16 @@ const QUIET = {
    nothing to restore it to — the same call as `atlas-extension-band-date`.
    The value is one line above, in this comment, if it is ever wanted back. */
 const BEIGE = {
-  band: {
-    background: 'var(--color-atlas-nav-rule)',
-    border: '1px solid transparent',
-  },
+  band: { background: 'var(--color-atlas-nav-rule)' },
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
   link: {},
+  /* ⚠ A WARM LINE ON A WARM GROUND. `ICON_RULE`'s `--color-border-subtle`
+     is 217 217 217 against this 224 219 205 — a cool grey seven units from
+     the tan it sits on, which renders as nothing at all. Tan 500 is the same
+     family, far enough down to be a line. */
+  rule: { background: 'var(--color-atlas-tan-500)' },
 } satisfies Record<string, CSSProperties>
 
 /* SOLID — the band is its own object: the upsell band's plum ground, white
@@ -322,15 +345,16 @@ const BEIGE = {
    white is `WhatsNewUpsellBand`'s own, for the same reason — a soft
    affordance on the ground rather than a hard tile. */
 const SOLID = {
-  band: {
-    background: 'var(--color-cta-700)',
-    border: '1px solid transparent',
-  },
+  band: { background: 'var(--color-cta-700)' },
   icon: { color: 'rgb(255 255 255 / 0.55)' },
   title: { color: 'var(--color-text-inverse)' },
   /* `INLINE_LINK`'s steel is a light-page colour; on CTA 700 the offer would
      be the least readable thing in the band. */
   link: { color: 'var(--color-text-inverse)' },
+  /* `--color-border-subtle` is a light-page hairline; on CTA 700 it is not
+     a quieter rule, it is no rule at all. The same translucent white the
+     access row's own rules use on this ground. */
+  rule: { background: 'rgb(255 255 255 / 0.3)' },
   /* ⚠ THE VARIABLE, NOT THE THREE PROPERTIES. `.cre-atlas-home-secondary`
      reads `--color-atlas-home-secondary-ink` for its ink, its border and the
      8% tint it mixes for hover, and it sets `border-color` with `!important`

@@ -8,6 +8,7 @@ import {
 import { noPaceMessage, type NoPaceReason } from './noPaceMessage'
 import { PACE_PLAN_LINK } from './paceStanding'
 import { INLINE_LINK } from './compassButton'
+import { ICON_RULE } from './compassRules'
 
 /**
  * ERIC'S FIGMA PASS ON THE RING CARD — 2026-10-30 (Figma 592:457, "Progress, Pace & Completion"). A SIBLING of
@@ -790,8 +791,6 @@ const PACE_NAME = 'Steady'
 /* The pace and completion rows: icon, hairline, text, 12 apart. */
 const ICON_ROW: CSSProperties = { display: 'flex', alignItems: 'center', gap: 12 }
 const ICON: CSSProperties = { display: 'inline-flex', flexShrink: 0, color: 'var(--color-compass-page-button)' }
-/* The hairline beside an icon — the row's height, a few short at each end (set at the call site). */
-const ICON_RULE: CSSProperties = { alignSelf: 'stretch', width: 1, flexShrink: 0, background: 'var(--color-border-subtle)' }
 /* The completion date and its note, under the calendar's hairline (Figma 593:767 / 593:768). */
 const DATE: CSSProperties = { ...GOAL }
 const DATE_NOTE: CSSProperties = {
