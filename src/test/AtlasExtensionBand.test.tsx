@@ -7,6 +7,7 @@ import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsP
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
 import { ATLAS_SECTION_EYEBROW } from '@/components/compass/atlasSectionEyebrow'
+import { accessDateLabel } from '@/components/compass/atlasCourseAccess'
 
 /**
  * THE EXTENSION OFFER'S SURFACE — `atlas-extension-offer`, 2026-12-07/08.
@@ -734,7 +735,11 @@ describe('the ground the state picks', () => {
       return {
         eyebrow: b.querySelector('p')!.getAttribute('style'),
         question: screen.getByText(/course/i, { selector: 'p[style*="flex"]' }).getAttribute('style'),
-        row: accessRow().style.color,
+        /* ⚠ UNDEFINED ONCE ACCESS HAS GONE, not missing — the expired band
+           draws no row at all; its eyebrow carries the date instead. Read as
+           `accessRow()` flat this threw rather than failed, which says
+           nothing about ink. */
+        row: accessLabels().length ? accessRow().style.color : null,
       }
     }
     renderHome(at('30', 'v2'))
@@ -746,7 +751,7 @@ describe('the ground the state picks', () => {
       const here = inks()
       expect(here.eyebrow).toBe(normal.eyebrow)
       expect(here.question).toBe(normal.question)
-      expect(here.row).toBe(normal.row)
+      if (here.row !== null) expect(here.row).toBe(normal.row)
     }
   })
 })
@@ -902,18 +907,47 @@ describe('the expired band leads the page', () => {
     expect(accessLabels()[0].textContent).toBe('Course Access Ends:')
   })
 
-  it('keeps the past tense on both arms, and the phone copy with it', () => {
+  it('gives the phone the same words as the screen', () => {
     /* ⚠ `data-short` IS WHAT THE PHONE DRAWS — the mobile breakpoint hides
        the label and renders `attr(data-short)` in its place. Add a wording
        arm and forget it and the label vanishes on a phone, which no desktop
        case would catch. On this arm there is no shorter way to say it, so
-       the two strings match; that is the assertion, not an accident. */
-    renderHome(at('-3'))
-    const label = accessLabels()[0]
-    expect(label.textContent).toBe('Ended on:')
-    expect(label.getAttribute('data-short')).toBe('Ended on:')
-    cleanup()
+       the two strings match; that is the assertion, not an accident.
+
+       ⚠ THE PAST-TENSE ARM IS NOT ASSERTED HERE, and cannot be: since the
+       expired band collapsed to its eyebrow (below) nothing draws this row
+       expired, so `ends-on`'s "Ended on:" is unreachable. It stays in
+       `WhiteCourseMeta` because a wording arm with only a present tense
+       would say "Ends on:" about a date that has gone the moment anything
+       draws the row expired again. This is the note to read if it does. */
     renderHome(at('30'))
-    expect(accessLabels()[0].getAttribute('data-short')).toBe('Ends on:')
+    const label = accessLabels()[0]
+    expect(label.textContent).toBe('Ends on:')
+    expect(label.getAttribute('data-short')).toBe('Ends on:')
+  })
+
+  it('collapses to the eyebrow once access has gone, date and all', () => {
+    /* 2026-12-08, Jillienne: "just show the eyebrow text but update it to
+       Your Course Access Ended on: mmddyyyy".
+     *
+     * ⚠ THE ROW HAS TO BE GONE, not merely quiet. Everywhere else this
+       segment is a label over a figure; expired there is no count to put
+       under the date — `WhiteCourseMeta` already drops it — so the row was
+       a date on a line of its own under a label naming the same thing. The
+       count here is the assertion: no row, one line, the date in it. */
+    renderHome(at('-3'))
+    expect(accessLabels()).toHaveLength(0)
+    const eyebrow = band()!.querySelector('p')!
+    expect(eyebrow.textContent).toBe('Your course access ended on: 05/08/2026')
+    /* ⚠ AND THE DATE IS THE ROW'S OWN FORMAT, read off `accessDateLabel`
+       rather than written again here. A second `toLocaleDateString` with its
+       own options is how one surface comes to read 05/08/2026 and the next
+       May 8, 2026 — the drift `WhiteCourseMeta` exists to prevent, one level
+       down. */
+    expect(eyebrow.textContent).toContain(accessDateLabel(new Date(2026, 4, 8)))
+    /* Still the eyebrow, not a sentence wearing its own styles: uppercase and
+       tracked, the way the column's four labels are. */
+    expect(eyebrow.getAttribute('style')).toContain('uppercase')
+    expect(eyebrow.getAttribute('style')).toContain(`letter-spacing: ${ATLAS_SECTION_EYEBROW.letterSpacing}`)
   })
 })

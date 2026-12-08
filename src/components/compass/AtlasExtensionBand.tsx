@@ -5,6 +5,7 @@ import { WhiteCourseMeta } from './WhiteCourseMeta'
 import { HEADER_BUTTON, INLINE_LINK } from './compassButton'
 import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
 import { atlasSectionEyebrow } from './atlasSectionEyebrow'
+import { accessDateLabel } from './atlasCourseAccess'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { STORE_URL } from './AtlasCourseCardFigmaV2'
 
@@ -121,6 +122,25 @@ export function AtlasExtensionBand({
      state; the button is the way out of it. Pinning it to the error ramp
      instead would also have been the one place in this file inventing a
      colour rather than taking the page's. */
+  /* ⚠ THE EXPIRED SEGMENT IS ONE LINE, NOT TWO (2026-12-08, Jillienne:
+     "just show the eyebrow text but update it to Your Course Access Ended
+     on: mmddyyyy"). Everywhere else this column is a label over a figure,
+     the way every section in the column beside it is built — because
+     everywhere else there is a count to put under the date, and the row is
+     what carries it.
+
+     Expired there is no count. `WhiteCourseMeta` already drops it ("there is
+     nothing left to count", 2026-10-21), so the row was reduced to a date on
+     a line of its own under a label naming the same thing, and the segment
+     was two lines doing one line's work. The eyebrow takes the sentence
+     whole.
+
+     ⚠ SO THE ROW IS NOT DRAWN AT ALL IN THIS STATE, which is why `label`'s
+     past-tense arm ("Ended on:") is now unreachable from this band. It stays
+     in `WhiteCourseMeta`: a wording arm with only a present tense would say
+     "Ends on:" about a date that has gone the moment anything draws the row
+     expired again, and that is a quieter failure than an unused string. */
+  const expired = tier === 'expired'
   const ctaClass = escalation === 'expired'
     ? 'cre-compass-primary cre-compass-btn-primary'
     : 'cre-compass-secondary cre-atlas-home-secondary'
@@ -178,7 +198,10 @@ export function AtlasExtensionBand({
             — so the band's label is the same label rather than a fourth
             thing that happens to measure the same today. Left, as all four
             of those are. */}
-        <p style={{ ...EYEBROW, ...tone.eyebrow }}>Course access</p>
+        <p style={{ ...EYEBROW, ...tone.eyebrow }}>
+          {expired ? `Your course access ended on: ${accessDateLabel(endsOn)}` : 'Course access'}
+        </p>
+        {expired ? null : (
         <WhiteCourseMeta
           endsOn={endsOn}
           days={days}
@@ -199,6 +222,7 @@ export function AtlasExtensionBand({
              above this row already says Course Access (2026-12-08). */
           label="ends-on"
         />
+        )}
       </div>
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
       <p style={{ ...TITLE, ...tone.title }}>

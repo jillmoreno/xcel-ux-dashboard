@@ -38,3 +38,22 @@ export function accessCountLabel(days: number): string {
   const weekPart = `${weeks} ${weeks === 1 ? 'week' : 'weeks'}`
   return rest === 0 ? weekPart : `${weekPart}, ${rest} ${rest === 1 ? 'day' : 'days'}`
 }
+
+/**
+ * The access date, as every surface that prints it prints it: 05/08/2026.
+ *
+ * ⚠ SHARED SINCE 2026-12-08, when the extension band's expired arm started
+ * drawing the date in its EYEBROW instead of in the row (Jillienne: "just
+ * show the eyebrow text but update it to Your Course Access Ended on:
+ * mmddyyyy"). That is a second place the same date is written, and a second
+ * `toLocaleDateString` call with its own options object is how one surface
+ * ends up reading 05/08/2026 and the next May 8, 2026 — the drift
+ * `WhiteCourseMeta` exists to prevent, reappearing one level down.
+ *
+ * `en-US` explicitly, not the runtime's locale: the row has printed
+ * month-first since it was written, and a build run under another locale
+ * would silently reorder the figures rather than fail.
+ */
+export function accessDateLabel(on: Date): string {
+  return on.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })
+}

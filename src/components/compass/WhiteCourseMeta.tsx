@@ -1,6 +1,6 @@
 import { CalendarExclamation, TriangleExclamation } from '@/icons'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
-import { accessCountLabel } from './atlasCourseAccess'
+import { accessCountLabel, accessDateLabel } from './atlasCourseAccess'
 import { META_LABEL, META_PAIR, META_ROW, META_VALUE } from './courseMetaStyles'
 
 /**
@@ -202,7 +202,7 @@ export function WhiteCourseMeta({
           {LABELS[label][expired ? 'past' : 'present']}
         </span>
         <span style={{ ...META_VALUE, ...(tone ? { color: 'inherit' } : null) }}>
-          {endsOn.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })}
+          {accessDateLabel(endsOn)}
           {/* Inside the value, so no gap before it; in the label's weight. The
               comma only earns its place when something follows it. */}
           {counts ? <span style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }}>,</span> : null}
