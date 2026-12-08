@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { HourglassClock } from '@/icons'
+import { HourglassClockThin } from '@/icons'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
 import { HEADER_BUTTON } from './compassButton'
@@ -80,7 +80,7 @@ export function AtlasExtensionBand({
       data-style={ground}
     >
       <span aria-hidden style={{ ...ICON, ...tone.icon }}>
-        <HourglassClock size={30} />
+        <HourglassClockThin size={34} />
       </span>
       <div style={COPY}>
         {/* THE ACCESS ROW LEADS (2026-12-08): the deadline is the fact, and
@@ -120,12 +120,24 @@ const BAND: CSSProperties = {
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: 18,
-  padding: '16px 24px',
+  /* ⚠ 31, NOT 32, AND THAT IS THE POINT (2026-12-08, Jillienne: the icon
+     "should be lined up vertically in the same line" as the Study Pace and
+     Course progress icons below). Those cards are inset 32 and their icons
+     sit flush at the inset, so the band's icon has to start at 32 too — and
+     the band carries a 1px border on EVERY ground (transparent on three of
+     them, so switching grounds cannot change its height). The border is the
+     other pixel. At 24 the icon stood 7px left of the column below it, which
+     is the kind of gap that reads as a mistake rather than a margin. */
+  padding: '16px 31px',
   // The course head card's 20, so the band reads as the same object's second
   // storey rather than a card that happens to sit under it.
   borderRadius: 20,
 }
 
+/* 34 and the THIN cut — the Study Pace card's gauge exactly (2026-12-08,
+   Jillienne: "same weight and style as the other icons below"). It was the
+   Light cut at 30, which next to a column of Thin 34s read as a heavier
+   family rather than a smaller one. */
 const ICON: CSSProperties = {
   flexShrink: 0,
   display: 'grid',

@@ -165,6 +165,22 @@ describe('the band’s own arms', () => {
     expect(row.style.borderBottom).toMatch(/1px solid/)
   })
 
+  it('insets its content 32 like the cards below — 31 of padding and its border', () => {
+    /* ⚠ 31 IS NOT A TYPO, AND IT IS THE ONLY REASON THIS CASE EXISTS
+       (2026-12-08, Jillienne: the icon "should be lined up vertically in the
+       same line" as the Study Pace and Course progress icons). Those cards
+       are inset 32 and their icons sit flush at the inset; the band shares
+       their left edge, so its icon has to start at 32 from that edge too.
+       The band carries a 1px border on EVERY ground — transparent on three
+       of them, so switching grounds cannot change its height — and that
+       border is the 32nd pixel. Round the padding up to 32 "for consistency"
+       and the icon moves one pixel right of the column, which nothing
+       catches by eye and no other test would see. */
+    renderHome(v2)
+    expect(band()!.style.padding).toBe('16px 31px')
+    expect(band()!.style.borderWidth || band()!.style.border).toMatch(/1px/)
+  })
+
   it('offers three grounds, quiet by default', () => {
     renderHome(v2)
     expect(band()!.getAttribute('data-style')).toBe('quiet')
