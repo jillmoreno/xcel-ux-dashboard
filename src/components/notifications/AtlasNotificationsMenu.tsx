@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Bell, Check } from '@/icons'
 import { AtlasHeaderMenu } from '@/components/layout/AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from '@/components/layout/atlasHeaderBadge'
@@ -227,6 +227,20 @@ export function AtlasNotificationsMenu() {
   /* E's survey row opens the mock survey (2026-12-08, Afsana) — the one row
      with somewhere to go that is not a route. */
   const [surveyOpen, setSurveyOpen] = useState(false)
+  /* ⚠ VIEW ALL KEEPS THE ADDRESS (2026-12-08, Afsana: the survey row was in
+     the bell and gone after View all). It linked to a bare
+     `?section=notifications`, which drops `demo=1`, `version` and `?ff=` —
+     and leaving demo mode restores the saved flags, discarding every pick made
+     on the demo and design bars. The profile menu's Notifications item keeps
+     the address (`shell` in `AtlasHeaderConnected`); this now does the same. */
+  const [params] = useSearchParams()
+  const viewAllHref = (() => {
+    const next = new URLSearchParams(params)
+    next.delete('coursePage')
+    next.delete('session')
+    next.set('section', 'notifications')
+    return `/dashboard-rebrand?${next.toString()}`
+  })()
 
   /* THE BADGE COUNTS THE WHOLE FEED, INCLUDING ROWS THE CAP HOLDS BACK.
      It read “the count of what the panel will show” until 2026-12-04, when
@@ -340,7 +354,7 @@ export function AtlasNotificationsMenu() {
               is what makes a short list a preview rather than a lie. */}
           <footer style={FOOTER}>
             <Link
-              to="/dashboard-rebrand?section=notifications"
+              to={viewAllHref}
               onClick={close}
               className="cre-alert-action"
               style={FOOTER_LINK}

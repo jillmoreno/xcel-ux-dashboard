@@ -258,6 +258,14 @@ describe('E · bell notification', () => {
     expect(screen.getByText('How was Florida Life and Health Pre-licensing?')).toBeTruthy()
     expect(screen.getByText(/Take the survey/)).toBeTruthy()
 
+    /* View all keeps demo mode and the pinned settings — a bare
+       ?section=notifications left demo mode and dropped the row. */
+    const viewAll = screen.getByRole('link', { name: /View all/ }).getAttribute('href') ?? ''
+    expect(viewAll).toContain('section=notifications')
+    expect(viewAll).toContain('demo=1')
+    expect(viewAll).toContain('version=jill-atlas-main')
+    expect(decodeURIComponent(viewAll)).toContain('atlas-survey-presentation:notification')
+
     /* Take the survey opens the mock's first page, and the arrow ends it. */
     fireEvent.click(screen.getByRole('button', { name: /How was Florida Life and Health Pre-licensing\?/ }))
     const survey = screen.getByRole('dialog', { name: 'Course survey' })
