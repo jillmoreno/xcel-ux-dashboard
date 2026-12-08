@@ -3764,9 +3764,10 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        the Home is Jill's, with no survey, whatever this is set to. */
     hiddenWhen: { flag: 'atlas-survey-required', variants: ['none'] },
     surface: 'design',
-    /* Home only — an undeclared surface carries no learner controls
-       (`InviteFlows.test.tsx` pins that list empty). */
-    surfaces: ['atlas:home'],
+    /* Home, and the Notifications page where E's row also lives (2026-12-08,
+       Afsana: "show it on the notifications page too"). An undeclared surface
+       carries no learner controls (`InviteFlows.test.tsx` pins that empty). */
+    surfaces: ['atlas:home', 'atlas:notifications'],
     versions: ['jill-atlas-main'],
     variants: [
       { value: 'jill', label: 'Jill’s row (baseline)' },

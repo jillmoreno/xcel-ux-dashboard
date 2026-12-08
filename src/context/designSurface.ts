@@ -58,6 +58,9 @@ export type DesignSurfaceId =
      profile dropdown's `?section=transcripts` — are one surface, because they
      render one body and a reviewer cannot tell which door they came through. */
   | 'atlas:transcripts'
+  /* The Notifications page (the bell's View all) — 2026-12-08, Afsana, so
+     the survey's Survey style control follows E's row there. */
+  | 'atlas:notifications'
   /* The lesson itself (`CompassSessionPage`), mounted from `PlatformShell`
      rather than through `CompassLearningPage` — it is where Rubi's rail
      lives, so it declares itself separately from the pages around it. */
@@ -178,6 +181,7 @@ export const DESIGN_SURFACE_LABELS: Record<DesignSurfaceId, string> = {
   'atlas:home': 'Home',
   'atlas:courses': 'My Courses',
   'atlas:transcripts': 'Certificates & Transcript',
+  'atlas:notifications': 'Notifications',
   'compass:session': 'Compass · Session',
   'compass:overview': 'Compass · Overview',
   'compass:course': 'Compass · Learn',

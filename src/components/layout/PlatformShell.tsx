@@ -323,7 +323,9 @@ function PlatformShellBody() {
           ? 'atlas:courses'
           : active === 'certificates' || active === 'transcripts'
             ? 'atlas:transcripts'
-            : null,
+            : active === 'notifications'
+              ? 'atlas:notifications'
+              : null,
   )
   /* Which course page Resume opens — see the branch below. Named
      `courseNavVariant` because `navVariant` is already this file's RAIL style;

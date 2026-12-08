@@ -203,6 +203,8 @@ describe('the demo bar’s Survey decides whether there is one', () => {
     const def = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-presentation')
     expect(def?.hiddenWhen).toEqual({ flag: 'atlas-survey-required', variants: ['none'] })
     expect(def?.label).toBe('Survey style')
+    /* On Home and on the Notifications page, where E's row also lives. */
+    expect(def?.surfaces).toEqual(['atlas:home', 'atlas:notifications'])
   })
 })
 
