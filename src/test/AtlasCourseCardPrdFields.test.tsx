@@ -421,7 +421,7 @@ describe('the phone', () => {
 describe('the Expired pill', () => {
   /* 2026-11-23, Jillienne: "Expired badge should be a dark charcoal color". Charcoal on THIS card only — the shared pill's
      catalog is unchanged, so the 2026-11-18 card keeps Error 100 (pinned under "the flag off"). */
-  it('is light grey — Neutral 100 with the primary ink — on BOTH expired cards', () => {
+  it('is light grey — Neutral 100 with the primary ink — on the plain expired card', () => {
     /* ⚠ THE DATE IS NOT WHAT FINDS THIS PILL ANY MORE (2026-12-08). It read
        `getByText('Expired - 04/20/2026')`, which was the pill's own label
        until the date moved down to the status row and the pill took up
@@ -436,13 +436,31 @@ describe('the Expired pill', () => {
        of its own for the extendable one means a new `AtlasCourseStatus`. The
        LABEL carries the difference, and this pins that the tone does not. */
     renderShell(DESIGN_CARDS)
-    for (const label of ['Expired - Purchase Extension', 'Expired']) {
-      // The label sits in an inner span since 2026-11-24; the pill is its parent.
-      const pill = screen.getByText(label, { selector: 'span' }).parentElement!
-      // Light grey with the primary ink since 2026-11-24 ("light gray background, and black text"; charcoal before).
-      expect(pill.style.background, label).toContain('--color-neutral-100')
-      expect(pill.style.color, label).toContain('--color-text-primary')
-    }
+    // The label sits in an inner span since 2026-11-24; the pill is its parent.
+    const pill = screen.getByText('Expired', { selector: 'span' }).parentElement!
+    // Light grey with the primary ink since 2026-11-24 ("light gray background, and black text"; charcoal before).
+    expect(pill.style.background).toContain('--color-neutral-100')
+    expect(pill.style.color).toContain('--color-text-primary')
+  })
+
+  it('goes amber when an extension can still be bought — the countdown’s own', () => {
+    /* 2026-12-08, Jillienne: "give it one … amber". Both expired cards were
+       grey for an hour, the label carrying the whole difference.
+     *
+     * ⚠ THE SAME AMBER AS THE COUNTDOWN, asserted against that pill rather
+       than against the `color-mix` string, which is the point of the change:
+       both say "there is still something you can do about this", one before
+       the date and one after it. Written as a literal here, a fourth warm
+       tint a shade off could be introduced and this would go on passing.
+     *
+     * ⚠ AND THE INK IS NOT CARRIED OVER. `expired` pins Text Primary for a
+       grey ground; spread onto amber it would be the one pill in the catalog
+       wearing an ink picked for a different fill. */
+    renderShell(DESIGN_CARDS)
+    const amber = screen.getByText('Expired - Purchase Extension', { selector: 'span' }).parentElement!
+    const countdown = screen.getByText(/^Access Ends \d+ days?$/, { selector: 'span' }).parentElement!
+    expect(amber.style.background).toBe(countdown.style.background)
+    expect(amber.style.color).not.toContain('--color-text-primary')
   })
 
   it('tells the two kinds of expired apart in the label, and dates both at the foot', () => {

@@ -136,6 +136,13 @@ export function AtlasCourseCardFigmaV2({
   // …and the Completed and Failed pills carry the score — "Completed - Score: 92%", "Failed - Score: 62%" (2026-11-24,
   // Jillienne). No score, no suffix: the platform does not always know one on a failed course.
   // …and the Expired pill carries the date it ended — "Expired - 04/20/2026" (2026-11-24, Jillienne). No date, "Expired".
+  /* ⚠ ONE FACT, TWO USES — the pill's words and the pill's colour. Expired
+     with an extension still on sale is a different thing from expired full
+     stop, and from 2026-12-08 the pill says so twice over. Derived once so
+     the two cannot come apart: an amber pill reading "Expired" alone, or a
+     grey one offering an extension, is the kind of wrong that renders
+     perfectly. */
+  const extendableExpired = pillStatus === 'expired' && data.actionLabel === 'Purchase Extension'
   const pillLabel =
     daysLeft != null
       ? `Access Ends ${Math.max(0, daysLeft)} ${daysLeft === 1 ? 'day' : 'days'}`
@@ -160,7 +167,7 @@ export function AtlasCourseCardFigmaV2({
                of its own means a new `AtlasCourseStatus`, which the filters,
                `statusFor` and the pill all read. The label carries the
                difference until that is asked for. */
-            data.actionLabel === 'Purchase Extension'
+            extendableExpired
             ? 'Expired - Purchase Extension'
             : /* ⚠ AND THE PLAIN ONE SAYS "Expired" ALONE — no date. It carried
                  one until 2026-12-08, and with the date now in the status row
@@ -237,7 +244,23 @@ export function AtlasCourseCardFigmaV2({
               label={pillLabel}
               iconNudge={0}
               fontSize={11}
-              {...PILL_TONES[pillStatus]}
+              /* ⚠ AMBER FOR AN EXPIRED COURSE THAT CAN STILL BE BOUGHT BACK
+                 (2026-12-08, Jillienne: "give it one … amber"), overridden
+                 HERE rather than in `PILL_TONES`. That map is keyed by
+                 `AtlasCourseStatus` and both expired cards hold the same
+                 status — a tone of its own in the map would mean a new
+                 status, which the filters, `statusFor` and the pill all
+                 read, to carry what is a presentation difference on one
+                 card. The grey stays the plain expired card's.
+
+                 ⚠ AND IT IS THE COUNTDOWN'S OWN AMBER, not a fourth warm
+                 tint: both pills say "there is still something you can do
+                 about this", one before the date and one after it. The ink
+                 goes back to the pill's default with it — `expired` pins
+                 Text Primary for a grey ground, and spreading that over
+                 amber would be the one tone in the catalog wearing an ink
+                 chosen for a different fill. */
+              {...(extendableExpired ? { fill: PILL_AMBER } : PILL_TONES[pillStatus])}
             />
           </span>
         )}
@@ -516,9 +539,15 @@ const IMAGE: CSSProperties = { display: 'block', width: '100%', height: 120, obj
    Expired badge should have light gray background, and black text") — the catalog's fill mixed half with Neutral 50 (white
    here; inverts with the ramp), so Due Soon, Completed and Failed are half-strength tints; Expired on Neutral 100 in the
    primary ink, where it was charcoal with light text. The catalog itself is unchanged for every other caller. */
+/* THE AMBER, ONCE (2026-12-08). Three pills wear it now — the countdown, the
+   affidavit, and an expired course an extension can still be bought for — and
+   it was written out twice before the third arrived. Half-strength over
+   Neutral 50, the whole catalog's shape since 2026-11-24 ("50% lighter"). */
+const PILL_AMBER = 'color-mix(in srgb, var(--color-warning-300) 50%, var(--color-neutral-50))'
+
 const PILL_TONES: Partial<Record<AtlasCourseStatus, { fill: string; ink?: string }>> = {
-  'due-soon': { fill: 'color-mix(in srgb, var(--color-warning-300) 50%, var(--color-neutral-50))' },
-  'awaiting-affidavit': { fill: 'color-mix(in srgb, var(--color-warning-300) 50%, var(--color-neutral-50))' },
+  'due-soon': { fill: PILL_AMBER },
+  'awaiting-affidavit': { fill: PILL_AMBER },
   completed: { fill: 'color-mix(in srgb, var(--color-success-200) 50%, var(--color-neutral-50))' },
   failed: { fill: 'color-mix(in srgb, var(--color-error-100) 50%, var(--color-neutral-50))' },
   expired: { fill: 'var(--color-neutral-100)', ink: 'var(--color-text-primary)' },
