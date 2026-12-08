@@ -80,7 +80,7 @@ export function AtlasExtensionBand({
      the access row flips its ink. Beige is a light ground like quiet, so it
      borrows quiet's ink wholesale and changes only what it sits on. */
   const solid = ground === 'solid'
-  const tone = solid ? SOLID : ground === 'beige' ? BEIGE : ground === 'beige-deep' ? BEIGE_DEEP : QUIET
+  const tone = solid ? SOLID : ground === 'beige' ? BEIGE : QUIET
   return (
     <div
       style={{ ...BAND, ...tone.band }}
@@ -93,14 +93,17 @@ export function AtlasExtensionBand({
       <div style={COPY}>
         {/* THE ACCESS ROW LEADS (2026-12-08): the deadline is the fact, and
             the line under it is the question that fact raises. `inverse` on
-            the solid arm only — the row's ink is built for a light page. */}
+            the solid arm only — the row's ink is built for a light page.
+            `rule="none"` since Jillienne dropped the divider the same day:
+            two short lines inside one band do not need a line between them,
+            and the band's own edge is already the frame. */}
         <WhiteCourseMeta
           endsOn={endsOn}
           days={days}
           tier={tier}
           complete={complete}
           inverse={solid}
-          rule="bottom"
+          rule="none"
         />
         <p style={{ ...TITLE, ...tone.title }}>
           {QUESTION}
@@ -178,8 +181,10 @@ const COPY: CSSProperties = {
   minWidth: 240,
   display: 'flex',
   flexDirection: 'column',
-  // 8, not the 2 this had when the two lines were both copy — there is a rule
-  // between them now, and 2 put the question hard against it.
+  /* 8. It was 2 when the two lines were one block of copy, then 8 to give
+     the rule between them room — and the rule has since gone (2026-12-08),
+     but 8 stays: these are a fact and the question it raises, not a
+     paragraph, and at 2 they re-read as one wrapped sentence. */
   gap: 8,
 }
 
@@ -201,12 +206,16 @@ const QUESTION = 'Need more time to complete your course?'
 const TITLE: CSSProperties = {
   margin: 0,
   fontFamily: 'var(--font-body)',
-  /* 14 — 2026-12-08, Jillienne: "this should be normal body text size". 16
-     is the document's base, not this surface's body: the Home sets its own
-     scale and reads at 13–14 throughout (the journey rows 13, the head's
-     buttons 13.5, the membership band's own sub 14). At 16 the question was
-     the largest text in the band by a step. */
-  fontSize: 14,
+  /* 11 — 2026-12-08, Jillienne: "have the font sizes match the same as the
+     course acess ends font size". The access row is 11, so the question is
+     11, and the band now sets ONE size for everything in it.
+
+     It went 16 → 14 ("normal body text size") → 11 within the day, and the
+     reason it kept moving is that the band is not body copy: it is a strip
+     of two short lines, and the only scale it has to agree with is the row
+     directly above the question. `INLINE_LINK` is `font: inherit`, so V3's
+     offer follows this down without a second number to keep in step. */
+  fontSize: 11,
   /* 500 — 2026-12-08, Jillienne: "reduce weight, doesnt need to be bold". It
      was 800, inherited from `WhatsNewUpsellBand`, whose title is a PITCH that
      has to carry the band on its own. This one is a question with the access
@@ -274,40 +283,30 @@ const QUIET = {
   link: {},
 } satisfies Record<string, CSSProperties>
 
-/* BEIGE — the Course progress panel's ground (2026-12-08, Jillienne: "the
-   Beige that matchs the course progress background"), which is
-   `--color-atlas-tan-100` and nothing else; read off the rendered panel
-   rather than guessed, so the band and the card down the page are the same
-   colour by construction. Quiet's ink throughout — it is a light ground.
-
-   ⚠ NO HAIRLINE (2026-12-08, Jillienne: "drop the hairline"). It had a tan
-   one, and the panel it is matching has none — an edge the panel does not
-   have is the band failing to be the same object. Transparent rather than
-   `none`, as on the solid arm: quiet's 1px border is part of the band's
-   height, and a ground that quietly measured two pixels shorter than the
-   other two would move the page when you switch between them. */
-const BEIGE = {
-  band: {
-    background: 'var(--color-atlas-tan-100)',
-    border: '1px solid transparent',
-  },
-  icon: { color: 'var(--color-atlas-cta)' },
-  title: { color: 'var(--color-text-secondary)' },
-  cta: {},
-  link: {},
-} satisfies Record<string, CSSProperties>
-
-/* BEIGE, DEEP — "the darker beige color used in the progress" (2026-12-08,
+/* BEIGE — "the darker beige color used in the progress" (2026-12-08,
    Jillienne, pointing at the Course progress dial). That is
    `--color-atlas-nav-rule`, the dial's own track, and it is used here as a
-   GROUND, which its name does not suggest — so: it is this token and not a
-   fill-ramp step because the ask was to match a colour on screen, and this
-   is the colour on screen. `--color-atlas-tan-300` is a near-twin (225 221
-   210 against 224 219 205) and would have been the tidier-sounding choice,
-   but near-twin is exactly what "matches the progress" rules out.
+   GROUND, which the token's name does not suggest — so: it is this token
+   and not a fill-ramp step because the ask was to match a colour on screen,
+   and this is the colour on screen. `--color-atlas-tan-300` is a near-twin
+   (225 221 210 against 224 219 205) and would read tidier, but near-twin is
+   exactly what "matches the progress" rules out.
 
-   Still a light ground, so still quiet's ink, and no edge, as beige. */
-const BEIGE_DEEP = {
+   A light ground, so quiet's ink. No hairline (2026-12-08, "drop the
+   hairline"): the panel it belongs beside has no edge either. Transparent
+   rather than `none`, as on the solid arm — quiet's 1px border is part of
+   the band's height, and a ground measuring a pixel shorter than the others
+   would move the page when you switch between them.
+
+   ⚠ THERE WAS A LIGHTER BEIGE HERE, AND IT WAS DROPPED (2026-12-08). It
+   was `--color-atlas-tan-100`, the Course progress PANEL's fill, asked for
+   first and built first — but at 249 248 246 against a white page it read
+   as a faintly warm white, so next to quiet it was mostly the absence of
+   quiet's blue rather than a beige of its own. No `ARCHIVED_ITEMS` row: it
+   was born on this branch this morning and never reached main, so there is
+   nothing to restore it to — the same call as `atlas-extension-band-date`.
+   The value is one line above, in this comment, if it is ever wanted back. */
+const BEIGE = {
   band: {
     background: 'var(--color-atlas-nav-rule)',
     border: '1px solid transparent',

@@ -73,7 +73,7 @@ export function WhiteCourseMeta({
    *  them. In the band it leads, so the top rule would only draw a line under
    *  the band's own padding, and the bottom one is doing the real work:
    *  separating the deadline from the question about it. */
-  rule?: 'both' | 'bottom'
+  rule?: 'both' | 'bottom' | 'none'
 }) {
   const expired = tier === 'expired'
   const urgent = tier === 'urgent'
@@ -134,7 +134,12 @@ export function WhiteCourseMeta({
            `style.borderTopWidth` came back empty and the case passed over
            a rule that was plainly on screen. */
         borderTop: rule === 'both' ? `1px solid ${RULE_INK(inverse)}` : 'none',
-        borderBottom: `1px solid ${RULE_INK(inverse)}`,
+        /* ⚠ AND `none` HERE FOR THE SAME REASON — `META_ROW`'s own rules are
+           what is being overridden, not an empty default. `rule="none"` is
+           the extension band (2026-12-08, Jillienne: "remove the divider
+           line"): inside a band of two short lines the rule was dividing a
+           sentence from the fact it answers. */
+        borderBottom: rule === 'none' ? 'none' : `1px solid ${RULE_INK(inverse)}`,
         ...(tone ? { color: tone } : null),
       }}
     >

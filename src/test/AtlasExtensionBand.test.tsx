@@ -173,19 +173,35 @@ describe('the band’s own arms', () => {
     const text = (band()!.textContent ?? '').replace(/\s+/g, ' ')
     expect(text.indexOf('Course Access Ends')).toBeGreaterThanOrEqual(0)
     expect(text.indexOf('Course Access Ends')).toBeLessThan(text.indexOf('Need more time'))
-    /* One rule, and it is the bottom one: the row leads, so a top rule would
-       only underline the band's own padding.
+    /* NO RULE AT ALL now (2026-12-08, Jillienne: "remove the divider
+       line") — it went top-and-bottom, then bottom only, then none. Two
+       short lines inside one band were being divided from each other when
+       the band's own edge is already the frame.
 
-       ⚠ `borderTopStyle`, NOT `borderTopWidth` AND NOT THE ATTRIBUTE. jsdom
-       will not expand a shorthand holding a `var()`, so `borderTopWidth`
-       reads empty whether or not the rule is there — which is how the first
-       version of this case passed while the line was plainly on screen. And
-       `border-top: none` serialises back out as `border-top: medium`, so the
-       attribute text is no good either. The style is the one part that
-       survives both. */
+       ⚠ `none` HAS TO BE WRITTEN, NOT OMITTED, AND THAT IS WHAT THIS PINS.
+       `META_ROW` carries rules of its own, so leaving the override out does
+       not clear the line — it shows the paler one underneath. The band
+       would look very nearly right and no other case would see it.
+
+       ⚠ AND IT IS READ AS A STYLE, NOT A WIDTH OR THE ATTRIBUTE. jsdom will
+       not expand a shorthand holding a `var()`, so `borderBottomWidth` reads
+       empty whether or not the rule is there — how an earlier version of
+       this case passed over a line plainly on screen — and `border: none`
+       serialises back out as `medium`. */
     const row = screen.getByText(/Course Access End/).closest('div')!
     expect(row.style.borderTopStyle).toBe('none')
-    expect(row.style.borderBottom).toMatch(/1px solid/)
+    expect(row.style.borderBottomStyle).toBe('none')
+  })
+
+  it('sets ONE type size for the whole band', () => {
+    /* 2026-12-08, Jillienne: "have the font sizes match the same as the
+       course acess ends font size". The question is read OFF THE ROW rather
+       than compared to the literal 11, so the two cannot drift apart if the
+       row's own size is ever revised — which is the whole content of the
+       instruction. */
+    renderHome(v2)
+    const row = screen.getByText(/Course Access End/).closest('div')!
+    expect(screen.getByText(/Need more time/).style.fontSize).toBe(row.style.fontSize)
   })
 
   it('insets its content 32 like the cards below — 31 of padding and its border', () => {
@@ -207,31 +223,36 @@ describe('the band’s own arms', () => {
   it('offers three grounds, quiet by default', () => {
     renderHome(v2)
     expect(band()!.getAttribute('data-style')).toBe('quiet')
-    for (const ground of ['solid', 'beige', 'beige-deep'] as const) {
+    for (const ground of ['solid', 'beige'] as const) {
       cleanup()
       renderHome(`${v2},atlas-extension-band-style:${ground}`)
       expect(band()!.getAttribute('data-style')).toBe(ground)
     }
   })
 
-  it('beige is the Course progress panel\u2019s own tan, not a near-enough one', () => {
-    /* \u26a0 THE TOKEN, READ OFF THE RENDERED PANEL (2026-12-08). "The Beige
-       that matchs the course progress background" is a match or it is
-       nothing \u2014 two warm greys a step apart down one page look like a
-       rendering fault, not a palette. */
+  it('beige is the progress dial’s own track, not a near-enough one', () => {
+    /* ⚠ THE TOKEN, READ OFF WHAT IS RENDERED (2026-12-08). "The darker
+       beige color used in the progress" is a match or it is nothing — two
+       warm greys a step apart down one page look like a rendering fault
+       rather than a palette. `--color-atlas-tan-300` is a near-twin (225 221
+       210 against 224 219 205) and is exactly what this rules out.
+
+       ⚠ THERE WERE TWO BEIGES AND THIS IS THE ONE THAT SURVIVED. The first,
+       `--color-atlas-tan-100`, was the progress PANEL's fill; at 249 248 246
+       against a white page it read as a faintly warm white, and Jillienne
+       dropped it the same day. The VALUE `beige` was reused for this arm
+       deliberately, so a link already shared against the old one lands on
+       the beige that is still here rather than on nothing. */
     renderHome(`${v2},atlas-extension-band-style:beige`)
-    expect(band()!.style.background).toContain('--color-atlas-tan-100')
-    /* And no edge: the panel it matches has none. Transparent, not absent —
-       quiet's hairline is part of the band's height, so dropping the border
-       outright would make this ground two pixels shorter than the others. */
-    expect(band()!.style.border).toBe('1px solid transparent')
-    cleanup()
-    // And the deep arm is the dial's own track, for the same reason.
-    renderHome(`${v2},atlas-extension-band-style:beige-deep`)
     expect(band()!.style.background).toContain('--color-atlas-nav-rule')
+    expect(band()!.style.background).not.toContain('tan-100')
+    /* And no edge. Transparent, not absent — quiet's hairline is part of the
+       band's height, so dropping the border outright would make this ground
+       a pixel shorter than the others. */
+    expect(band()!.style.border).toBe('1px solid transparent')
   })
 
-  it('and beige keeps the light ground\u2019s ink \u2014 only solid flips the row', () => {
+  it('and beige keeps the light ground’s ink — only solid flips the row', () => {
     renderHome(`${v2},atlas-extension-band-style:beige`)
     const row = screen.getByText(/Course Access End/).closest('div')!
     expect(row.style.color).not.toContain('text-inverse')
@@ -274,7 +295,7 @@ describe('the band’s own arms', () => {
        see is the two things that were actually wrong — that the anchor is
        classed at all (which is what takes it out of the text-link rule), and
        that no arm re-paints a background inline over the class. */
-    for (const ground of ['quiet', 'solid', 'beige', 'beige-deep'] as const) {
+    for (const ground of ['quiet', 'solid', 'beige'] as const) {
       cleanup()
       renderHome(`${v2},atlas-extension-band-style:${ground}`)
       const cta = band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!
