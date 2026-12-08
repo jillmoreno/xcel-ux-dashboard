@@ -445,15 +445,22 @@ export function AtlasHomeEricE2E({
      leave the head's button suppressed — the offer gone from the page
      with nothing erroring. */
   const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
-  /* The head's DATE-expired state, which the `tier` prop below also reads. V2
-     leaves this one alone: the band is not drawn once access has gone, so
-     suppressing the head's button here too would take the only remaining
-     action off the page. */
-  const accessGone = !expiredView && expiryTier === 'expired'
-  /* An access date, not complete, not expired — the band's whole condition.
-     It is deliberately NOT a countdown threshold: a standing offer is the
-     thing V2 is asking about. */
-  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView && !expiredView && !accessGone
+  /* ⚠ THE BAND NOW STANDS WHEN ACCESS HAS GONE TOO (2026-12-08, Jillienne:
+     "work on the different variants possible for expired, expiring soon
+     etc."). THIS REVERSES 2026-12-07, which read: the band offers MORE time,
+     which is not what an expired learner is buying, so it goes and the head
+     keeps its primary.
+
+     What changed is that the band is no longer a one-state strip. It carries
+     the deadline, the state's own sentence and the offer, and in the expired
+     state those are the three things the page has to say — so the argument
+     for sending the learner to a lone button in the head instead stopped
+     holding. The offer is still made exactly ONCE: the head's button is
+     suppressed in every tier now, not every tier but this one.
+
+     ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
+     layout, a different arrangement of the Home; it still draws no band. */
+  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView && !expiredView
   const courseMeta =
     expiresOn && accessDays != null ? (
       onWhite ? (
@@ -871,16 +878,15 @@ export function AtlasHomeEricE2E({
              The learner can still work today, so Begin/Resume stays; what they
              also need is the way to buy more time. Once access has GONE the
              head drops to the purchase CTA alone — see `beginLabel`. */
-          /* ⚠ V2 TAKES THIS BUTTON OFF — but only before access has gone
-             (2026-12-07). The band below makes the offer instead, from the
-             start rather than on the last day; leaving both would put the
-             same offer on one screen twice, which is the thing the band is
-             meant to replace. `accessGone` keeps the expired head's primary
-             Purchase Extension in both arms. */
+          /* ⚠ THE BAND ARMS TAKE THIS BUTTON OFF IN EVERY TIER (2026-12-08).
+             It was every tier BUT expired, because the band stood down there
+             and something had to carry the offer; now the band stands in
+             expired too, so the exception would put the same offer on one
+             screen twice — which is the thing the band replaces. */
           onPurchaseExtension={
             // …and never at Ready 100% (2026-11-03, Eric's request).
             !completedView && !expiredView && accessDays != null && accessDays <= 1
-              ? extensionBand && !accessGone
+              ? extensionBand
                 ? undefined
                 : NO_LINK
               : undefined

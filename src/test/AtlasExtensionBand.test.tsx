@@ -120,12 +120,35 @@ describe.each(HOMES)('$name', ({ q }) => {
     })
   }
 
-  it('V2 leaves the expired head alone — band gone, button kept', () => {
-    /* ⚠ NOT SYMMETRY FOR ITS OWN SAKE. The band offers MORE time, which is
-       not what an expired learner is buying, so it goes; the head's primary
-       is then the only action on the card and must stay. Suppressing both
-       would leave the page with no way forward and nothing would error. */
-    renderHome(at('-3', ',atlas-extension-offer:v2'))
+  for (const arm of ['v2', 'v3'] as const) {
+    it(`${arm} stands once access has gone, and still offers exactly once`, () => {
+      /* ⚠ THIS REVERSES 2026-12-07, which had the band stand down here and
+         the head keep its primary. The old reasoning was that the band
+         offers MORE time, which is not what an expired learner is buying.
+         What changed (2026-12-08, "work on the different variants possible
+         for expired, expiring soon etc.") is that the band stopped being a
+         one-state strip: it carries the deadline, the state's own sentence
+         and the offer, which in this state are the three things the page has
+         to say.
+
+         ⚠ THE COUNT IS STILL THE ASSERTION, and it is why the head's button
+         had to move in the same change. The band arms suppress that button
+         in every tier now; leaving the old exception in place would put the
+         same offer on one screen twice, and taking the band away without it
+         would leave an expired learner no offer at all. Both failures
+         render cleanly. */
+      renderHome(at('-3', `,atlas-extension-offer:${arm}`))
+      expect(band()).not.toBeNull()
+      /* An anchor either way: V2's band button and V3's inline link both
+         leave for the store, where the head's button was wired to nothing. */
+      expect(offers()).toEqual(['A'])
+    })
+  }
+
+  it('V1 still keeps the expired head’s own button', () => {
+    /* The baseline is untouched by any of this — main still draws the head's
+       primary once access has gone, and V1 is what main draws. */
+    renderHome(at('-3'))
     expect(band()).toBeNull()
     expect(offers()).toEqual(['BUTTON'])
   })
@@ -276,6 +299,45 @@ describe('the band’s own arms', () => {
     const segment = kids.find((el) => el.contains(eyebrow))!
     expect(segment.textContent).toMatch(/Course Access Ends/)
     expect(kids.indexOf(segment)).toBe(2)
+  })
+
+  it('says something different in each state, and the same in both arms', () => {
+    /* 2026-12-08, Jillienne: "work on the different variants possible for
+       expired, expiring soon etc."
+
+       ⚠ THE ROW ALREADY ESCALATED AND THE SENTENCE DID NOT. The deadline
+       goes amber at seven usable days and red at two, while the question
+       under it said the same mild thing in all four states — the band
+       shouting and murmuring at once. What this pins is that the four are
+       DISTINCT, not what any of them says: the copy is a first pass, the
+       escalation is the proposal.
+
+       ⚠ AND THAT BOTH ARMS SAY IT. V2 and V3 differ in how the offer is
+       made, never in what is being asked — one table feeds both, and a
+       rewording landing on one arm is the drift this catches. */
+    const seen = new Map<string, string>()
+    /* ⚠ THE FOUR VALUES ARE THE DEMO CONTROL'S, NOT THE TIER BOUNDARIES.
+       `dashboard-course-expiry` offers -3, 1, 7, 15, 30, 90, 120, 400 and
+       nothing else; a value it does not know falls back to the default
+       silently, which is how an earlier draft of this case tested `2` and
+       got the NORMAL copy back while reporting on urgent. 1 day is usable 0,
+       which is urgent; 7 days is usable 6, which is soon. */
+    for (const [days, state] of [['30', 'normal'], ['7', 'soon'], ['1', 'urgent'], ['-3', 'expired']] as const) {
+      for (const arm of ['v2', 'v3'] as const) {
+        cleanup()
+        renderHome(`?demo=1&ff=dashboard-course-expiry:${days},atlas-extension-offer:${arm}`)
+        const p = band()!.querySelector('p:not([style*="letter-spacing"])')!
+        /* V3 appends the offer to the sentence, so compare the lead only. */
+        const lead = (p.textContent ?? '').replace(/\s+/g, ' ').replace(/ ?Purchase an extension\.$/, '')
+        const prior = seen.get(state)
+        if (prior === undefined) seen.set(state, lead)
+        else expect(lead, `${state} differs between arms`).toBe(prior)
+      }
+    }
+    expect(seen.size).toBe(4)
+    /* Four states, four sentences — no two alike. */
+    expect(new Set(seen.values()).size).toBe(4)
+    expect(seen.get('expired')).toMatch(/has ended/)
   })
 
   it('sets ONE type size for the whole band', () => {

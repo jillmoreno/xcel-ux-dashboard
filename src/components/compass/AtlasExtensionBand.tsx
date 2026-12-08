@@ -130,7 +130,7 @@ export function AtlasExtensionBand({
       </div>
       <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
       <p style={{ ...TITLE, ...tone.title }}>
-        {QUESTION}
+        {QUESTIONS[tier]}
         {asLink ? (
           <>
             {' '}
@@ -223,19 +223,37 @@ const ICON: CSSProperties = {
 }
 
 /**
- * ⚠ ONE QUESTION FOR BOTH ARMS — 2026-12-08, Jillienne, asked whether V2
- * should take V3's shorter wording: "Yes, match them".
+ * THE QUESTION, PER STATE — 2026-12-08, Jillienne: "work on the different
+ * variants possible for expired, expiring soon etc."
  *
- * This OVERRIDES the brief's "do not reword", and knowingly: that instruction
- * was written when the band was one design, and the line it protected ("Need
- * more time to study and complete the course material?") was the only copy in
- * play. V3 needed a shorter question to fit the offer into the same sentence,
- * and two bands differing by a clause the learner never sees both of is a
- * difference nobody chose — it just reads as one of them being out of date.
+ * ⚠ ONE QUESTION PER TIER, SHARED BY BOTH ARMS. V2 and V3 ask the same thing
+ * and differ only in how the offer is made ("Yes, match them", the same day):
+ * a clause that moves between the two is a difference nobody chose, it just
+ * reads as one of them being out of date. One table, both arms, so the next
+ * rewording cannot land on one of them.
  *
- * Shared rather than copied so the next rewording cannot land on one arm.
+ * ⚠ THE ROW ABOVE ALREADY ESCALATES; THIS IS THE SENTENCE CATCHING UP. The
+ * deadline goes amber at seven usable days and red at two, and until today
+ * the question under it said the same mild thing in all four states — so the
+ * band shouted and murmured at once. The wording steps with it.
+ *
+ * ⚠ AND IT OVERRIDES THE BRIEF'S "do not reword", knowingly, as the shared
+ * question already did: that instruction was written when the band was one
+ * design with one line of copy.
+ *
+ * FIRST PASS, DELIBERATELY PLAIN. These four are a starting point to react
+ * to, not a decided voice — the escalation is the thing being proposed, and
+ * which words carry it is the open question.
  */
-const QUESTION = 'Need more time to complete your course?'
+const QUESTIONS: Record<CourseExpiryTier, string> = {
+  normal: 'Need more time to complete your course?',
+  soon: 'Running out of time to complete your course?',
+  urgent: 'Your course access is about to end.',
+  /* ⚠ PAST TENSE, AND NO QUESTION MARK. Asking someone whether they need
+     more time once their access has gone is asking about something that has
+     already happened to them. The offer is still the same offer. */
+  expired: 'Your course access has ended.',
+}
 
 const TITLE: CSSProperties = {
   margin: 0,

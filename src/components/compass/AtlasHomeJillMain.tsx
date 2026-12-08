@@ -719,10 +719,22 @@ export function AtlasHomeJillMain({
      drawn once the date has passed, so taking the head's primary Purchase
      Extension too would leave the one state where the offer is the only
      remaining action with no offer at all. */
-  const accessGone = expiryTier === 'expired'
-  /* An access date, not complete, not expired. Deliberately not a countdown
-     threshold — a standing offer is the thing V2 asks about. */
-  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView && !accessGone
+  /* ⚠ THE BAND NOW STANDS WHEN ACCESS HAS GONE TOO (2026-12-08, Jillienne:
+     "work on the different variants possible for expired, expiring soon
+     etc."). THIS REVERSES 2026-12-07, which read: the band offers MORE time,
+     which is not what an expired learner is buying, so it goes and the head
+     keeps its primary.
+
+     What changed is that the band is no longer a one-state strip. It carries
+     the deadline, the state's own sentence and the offer, and in the expired
+     state those are the three things the page has to say — so the argument
+     for sending the learner to a lone button in the head instead stopped
+     holding. The offer is still made exactly ONCE: the head's button is
+     suppressed in every tier now, not every tier but this one.
+
+     ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
+     layout, a different arrangement of the Home; it still draws no band. */
+  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView
   /* ⚠ ONE IMPLEMENTATION, SHARED WITH THE DEV HANDOFF (2026-10-21). The White
      arm used to be inline here while the handoff's preview of this card drew
      its own approximation of it — so the thing a developer builds from and the
@@ -1350,7 +1362,7 @@ export function AtlasHomeJillMain({
           onPurchaseExtension={
             expiryTier === 'normal' || completedView
               ? undefined
-              : extensionBand && !accessGone
+              : extensionBand
                 ? undefined
                 : NO_LINK
           }
