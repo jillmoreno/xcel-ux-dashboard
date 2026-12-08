@@ -172,7 +172,7 @@ describe('the band’s own arms', () => {
     renderHome(v2)
     const text = (band()!.textContent ?? '').replace(/\s+/g, ' ')
     expect(text.indexOf('Course Access Ends')).toBeGreaterThanOrEqual(0)
-    expect(text.indexOf('Course Access Ends')).toBeLessThan(text.indexOf('Need more time to study'))
+    expect(text.indexOf('Course Access Ends')).toBeLessThan(text.indexOf('Need more time'))
     /* One rule, and it is the bottom one: the row leads, so a top rule would
        only underline the band's own padding.
 
@@ -237,7 +237,7 @@ describe('the band’s own arms', () => {
     expect(row.style.color).not.toContain('text-inverse')
     /* And the question is the Journey rows' ink, a step below the headings
        (2026-12-08) — not the page heading's, which is the course title's. */
-    expect(screen.getByText(/Need more time to study/).style.color)
+    expect(screen.getByText(/Need more time/).style.color)
       .toBe('var(--color-text-secondary)')
   })
 
@@ -303,6 +303,26 @@ describe('the band’s own arms', () => {
     renderHome(`${v2},atlas-extension-band-style:quiet`)
     expect(band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!.style.borderColor)
       .toBe('transparent')
+  })
+
+  it('asks both arms the SAME question — V3 only adds the offer to it', () => {
+    /* 2026-12-08, Jillienne, asked whether V2 should take V3's shorter
+       wording: "Yes, match them". This OVERRIDES the brief's "do not
+       reword", and knowingly — that line was written when the band was one
+       design.
+
+       ⚠ SO THE ASSERTION IS THAT THEY AGREE, not what either one says. Two
+       arms of one comparison differing by a clause is the kind of drift
+       nobody decides on: a reviewer reads it as one of them being stale, and
+       a copy change landing on a single arm would never fail a test that
+       only checked its own string. */
+    renderHome(v2)
+    const v2Text = (screen.getByText(/Need more time/).textContent ?? '').replace(/\s+/g, ' ')
+    expect(v2Text).toBe('Need more time to complete your course?')
+    cleanup()
+    renderHome(v2.replace('offer:v2', 'offer:v3'))
+    const v3Text = (screen.getByText(/Need more time/).textContent ?? '').replace(/\s+/g, ' ')
+    expect(v3Text.startsWith(v2Text)).toBe(true)
   })
 
   it('V3 writes the offer into the question, and draws no button', () => {

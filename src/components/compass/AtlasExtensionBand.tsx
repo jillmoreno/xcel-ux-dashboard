@@ -102,35 +102,27 @@ export function AtlasExtensionBand({
           inverse={solid}
           rule="bottom"
         />
-        {asLink ? (
-          /* ⚠ SHORTER COPY, AND THAT IS DELIBERATE — Jillienne's own wording
-             for this arm (2026-12-08): "Need more time to complete your
-             course? Purchase an extension." V2's line is the brief's, not to
-             be reworded; this one has to make room for the offer inside the
-             same sentence, and "study and complete the course material"
-             pushed the link onto a second line at the narrower widths.
-
-             The full stop sits OUTSIDE the link — the pace card's "customize
-             your pace here." does the same, and a period inside the link
-             reads as part of the thing you are clicking. */
-          <p style={{ ...TITLE, ...tone.title }}>
-            Need more time to complete your course?{' '}
-            <a
-              href={STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ ...INLINE_LINK, ...tone.link }}
-              data-testid="atlas-extension-band-cta"
-            >
-              Purchase an extension
-            </a>
-            .
-          </p>
-        ) : (
-          <p style={{ ...TITLE, ...tone.title }}>
-            Need more time to study and complete the course material?
-          </p>
-        )}
+        <p style={{ ...TITLE, ...tone.title }}>
+          {QUESTION}
+          {asLink ? (
+            <>
+              {' '}
+              {/* The full stop sits OUTSIDE the link — the pace card's
+                  "customize your pace here." does the same, and a period
+                  inside the link reads as part of what you are clicking. */}
+              <a
+                href={STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ ...INLINE_LINK, ...tone.link }}
+                data-testid="atlas-extension-band-cta"
+              >
+                Purchase an extension
+              </a>
+              .
+            </>
+          ) : null}
+        </p>
       </div>
       {/* "Purchase Extension", the course head's own label, unchanged — the
           two are the same offer and a learner comparing builds should not have
@@ -190,6 +182,21 @@ const COPY: CSSProperties = {
   // between them now, and 2 put the question hard against it.
   gap: 8,
 }
+
+/**
+ * ⚠ ONE QUESTION FOR BOTH ARMS — 2026-12-08, Jillienne, asked whether V2
+ * should take V3's shorter wording: "Yes, match them".
+ *
+ * This OVERRIDES the brief's "do not reword", and knowingly: that instruction
+ * was written when the band was one design, and the line it protected ("Need
+ * more time to study and complete the course material?") was the only copy in
+ * play. V3 needed a shorter question to fit the offer into the same sentence,
+ * and two bands differing by a clause the learner never sees both of is a
+ * difference nobody chose — it just reads as one of them being out of date.
+ *
+ * Shared rather than copied so the next rewording cannot land on one arm.
+ */
+const QUESTION = 'Need more time to complete your course?'
 
 const TITLE: CSSProperties = {
   margin: 0,
