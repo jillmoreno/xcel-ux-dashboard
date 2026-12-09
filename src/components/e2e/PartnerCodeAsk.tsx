@@ -209,8 +209,9 @@ export function PartnerCodeAskModal({
 
 /* ── Styles ─────────────────────────────────────────────────────────────── */
 
-/* XCEL's contact page — the same address the Log In flow's Contact us opens. */
-const XCEL_CONTACT_US = 'https://www.xcelsolutions.com/contact'
+/* XCEL's contact page — the one address every Contact us opens (2026-12-08,
+   Afsana: /contact-us only; /contact until then). */
+const XCEL_CONTACT_US = 'https://www.xcelsolutions.com/contact-us'
 
 /* V3 — XCEL's modal body: centred, YES / NO 30 apart as on the live question
    page, the note and help line at 14px (the system has no footnote size). */
