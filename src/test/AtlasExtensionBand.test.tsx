@@ -90,11 +90,29 @@ const HOMES = [
 describe.each(HOMES)('$name', ({ q }) => {
   const at = (days: string, extra = '') =>
     `${q}${q.includes('ff=') ? ',' : '&ff='}dashboard-course-expiry:${days}${extra}`
+  /* ⚠ V1 HAS TO BE ASKED FOR NOW (2026-12-08, Jillienne on the V3 control:
+     "set this as the default when the course access is more then 7 days").
+     `defaultVariant` was 'v1' while the three arms were being compared, so
+     every case here about the HEAD's own arrangement got it by saying
+     nothing. It is V3's now, and saying nothing gets the band — so the head
+     cases name the arm they are about. Hunting these down one failure at a
+     time is the cost of a default that used to be the absence of a choice. */
+  const V1 = ',atlas-extension-offer:v1'
 
-  it('V1 is the default, and it draws no band', () => {
-    /* The baseline does not move until someone picks V2 — the whole reason
-       `defaultVariant` is 'v1' rather than the flag being off. */
+  it('draws the band by default, and the offer is in the sentence', () => {
+    /* ⚠ THE DEFAULT IS A DECISION NOW, not a baseline. Until this morning
+       picking nothing drew what main draws; from here it draws V3, which is
+       a flag whose committed default Ship has to decide rather than carry
+       over. Pinned on all three Homes because `versionInScope` makes the
+       e2e family answer for a control scoped to the demo — a default that
+       landed on one Home and not the others would be the harder bug. */
     renderHome(at('30'))
+    expect(band()).not.toBeNull()
+    expect(band()!.querySelector('a.cre-atlas-band-link')).not.toBeNull()
+  })
+
+  it('draws no band on V1, which is what main still draws', () => {
+    renderHome(at('30', V1))
     expect(band()).toBeNull()
   })
 
@@ -108,7 +126,7 @@ describe.each(HOMES)('$name', ({ q }) => {
     it(`${arm} offers outside the warning window, where V1 offers nothing at all`, () => {
       /* The point of the band: 30 days out, V1's head has no button on any of
          the three Homes. */
-      renderHome(at('30'))
+      renderHome(at('30', V1))
       expect(offers()).toEqual([])
       cleanup()
       renderHome(at('30', `,atlas-extension-offer:${arm}`))
@@ -161,13 +179,13 @@ describe.each(HOMES)('$name', ({ q }) => {
   it('V1 still keeps the expired head’s own button', () => {
     /* The baseline is untouched by any of this — main still draws the head's
        primary once access has gone, and V1 is what main draws. */
-    renderHome(at('-3'))
+    renderHome(at('-3', V1))
     expect(band()).toBeNull()
     expect(offers()).toEqual(['BUTTON'])
   })
 
   it('V1 keeps the access row in the header', () => {
-    renderHome(at('30'))
+    renderHome(at('30', V1))
     const rows = accessLabels()
     expect(rows).toHaveLength(1)
     expect(band()).toBeNull()
@@ -257,7 +275,12 @@ describe('the band’s own arms', () => {
        dividers rather than like anything is broken. */
     for (const [ground, ink] of [
       ['quiet', 'var(--color-compass-page-card-border)'],
-      ['beige', 'var(--color-atlas-tan-500)'],
+      /* ⚠ THE RULE MOVES WITH THE GROUND (2026-12-08). Tan 500 on the
+         lighter beige would be the same ink over half the distance — a
+         harder line on the quieter band, which is backwards. Each arm's
+         rule is about 25 units down from what it sits on. */
+      ['beige', 'var(--color-atlas-tan-400)'],
+      ['beige-deep', 'var(--color-atlas-tan-500)'],
       /* Serialised as jsdom gives it back — it rewrites the space-separated
          form into legacy `rgba()`, so the source's own string never matches. */
       ['solid', 'rgba(255, 255, 255, 0.3)'],
@@ -388,7 +411,7 @@ describe('the band’s own arms', () => {
   it('offers three grounds, quiet by default', () => {
     renderHome(v2)
     expect(band()!.getAttribute('data-style')).toBe('quiet')
-    for (const ground of ['solid', 'beige'] as const) {
+    for (const ground of ['solid', 'beige', 'beige-deep'] as const) {
       cleanup()
       renderHome(`${v2},atlas-extension-band-style:${ground}`)
       expect(band()!.getAttribute('data-style')).toBe(ground)
@@ -408,8 +431,16 @@ describe('the band’s own arms', () => {
        dropped it the same day. The VALUE `beige` was reused for this arm
        deliberately, so a link already shared against the old one lands on
        the beige that is still here rather than on nothing. */
-    renderHome(`${v2},atlas-extension-band-style:beige`)
+    renderHome(`${v2},atlas-extension-band-style:beige-deep`)
     expect(band()!.style.background).toContain('--color-atlas-nav-rule')
+    /* ⚠ AND THE LIGHTER ARM IS NOT THE SAME COLOUR, which is the whole of
+       what putting them both on the bar was for. Asserting only the deep
+       one would pass just as well if `beige` had been left pointing at it —
+       the state this arm was IN until this afternoon, when picking "Beige
+       (deep)" quietly drew the quiet band. */
+    cleanup()
+    renderHome(`${v2},atlas-extension-band-style:beige`)
+    expect(band()!.style.background).toContain('--color-atlas-tan-200')
     expect(band()!.style.background).not.toContain('tan-100')
     /* And no edge — on any ground now (2026-12-08, "remove the outline
        stroke"), which is why the border moved onto the band itself.
@@ -942,8 +973,8 @@ describe('the expired band leads the page', () => {
     expect(accessLabels()[0].textContent).toBe('Ends on:')
     expect(band()!.contains(accessLabels()[0])).toBe(true)
     cleanup()
-    // V1: no band, the head draws its own row.
-    renderHome('?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:30')
+    // V1: no band, the head draws its own row. Named since 2026-12-08, when V3 took the default.
+    renderHome('?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:30,atlas-extension-offer:v1')
     expect(band()).toBeNull()
     expect(accessLabels()[0].textContent).toBe('Course Access Ends:')
   })

@@ -99,7 +99,18 @@ export function AtlasExtensionBand({
      red are light grounds too — and an escalated band is never solid, so the
      row never flips. */
   const solid = ground === 'solid' && !escalation
-  const tone = escalation === 'expired' ? EXPIRED : escalation === 'amber' ? AMBER : solid ? SOLID : ground === 'beige' ? BEIGE : QUIET
+  const tone =
+    escalation === 'expired'
+      ? EXPIRED
+      : escalation === 'amber'
+        ? AMBER
+        : solid
+          ? SOLID
+          : ground === 'beige'
+            ? BEIGE
+            : ground === 'beige-deep'
+              ? BEIGE_DEEP
+              : QUIET
   /* ⚠ V3'S LINK IS A RESTING-STATE TREATMENT, and the escalation takes it
      back. The ladder the two arms climb together is link → outline button →
      filled button: V3 starts a rung below V2 and they converge, which is what
@@ -507,40 +518,64 @@ const QUIET = {
   rule: { background: 'var(--color-compass-page-card-border)' },
 } satisfies Record<string, CSSProperties>
 
-/* BEIGE — "the darker beige color used in the progress" (2026-12-08,
-   Jillienne, pointing at the Course progress dial). That is
-   `--color-atlas-nav-rule`, the dial's own track, and it is used here as a
-   GROUND, which the token's name does not suggest — so: it is this token
-   and not a fill-ramp step because the ask was to match a colour on screen,
-   and this is the colour on screen. `--color-atlas-tan-300` is a near-twin
-   (225 221 210 against 224 219 205) and would read tidier, but near-twin is
-   exactly what "matches the progress" rules out.
+/* BEIGE — Tan 200 (240 238 233), a warm ground a clear step off the page.
+ *
+ * ⚠ 2026-12-08, Jillienne, on the deep band: "this beige should be the
+   lighter beige". It carried `--color-atlas-nav-rule` (224 219 205), the
+   Course progress dial's own track, asked for that morning as "the darker
+   beige color used in the progress" — that arm is not gone, it has moved to
+   `BEIGE_DEEP` below so the two can be put side by side on the bar rather
+   than one replacing the other in the file.
+
+   ⚠ TAN 200 AND NOT TAN 100, WHICH IS THE OTHER "lighter beige" IN THIS
+   FILE'S HISTORY. Tan 100 (249 248 246) was the FIRST beige built this
+   morning, off the Course progress PANEL, and it was dropped the same day:
+   against a 251 251 251 page it read as a faintly warm white — next to
+   quiet it was mostly the absence of quiet's blue rather than a beige of its
+   own. Tan 200 is the step between that and the dial's track: lighter than
+   what was on screen when this was asked for, and still a band. If the ask
+   was for Tan 100 after all, it is one token away and the reason it lost is
+   in this paragraph.
 
    A light ground, so quiet's ink. No hairline (2026-12-08, "drop the
    hairline"): the panel it belongs beside has no edge either. Transparent
    rather than `none`, as on the solid arm — quiet's 1px border is part of
    the band's height, and a ground measuring a pixel shorter than the others
-   would move the page when you switch between them.
-
-   ⚠ THERE WAS A LIGHTER BEIGE HERE, AND IT WAS DROPPED (2026-12-08). It
-   was `--color-atlas-tan-100`, the Course progress PANEL's fill, asked for
-   first and built first — but at 249 248 246 against a white page it read
-   as a faintly warm white, so next to quiet it was mostly the absence of
-   quiet's blue rather than a beige of its own. No `ARCHIVED_ITEMS` row: it
-   was born on this branch this morning and never reached main, so there is
-   nothing to restore it to — the same call as `atlas-extension-band-date`.
-   The value is one line above, in this comment, if it is ever wanted back. */
+   would move the page when you switch between them. */
 const BEIGE = {
-  band: { background: 'var(--color-atlas-nav-rule)' },
+  band: { background: 'var(--color-atlas-tan-200)' },
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
   link: {},
   eyebrow: {},
-  /* ⚠ A WARM LINE ON A WARM GROUND. `ICON_RULE`'s `--color-border-subtle`
-     is 217 217 217 against this 224 219 205 — a cool grey seven units from
-     the tan it sits on, which renders as nothing at all. Tan 500 is the same
-     family, far enough down to be a line. */
+  /* ⚠ A WARM LINE ON A WARM GROUND, and one step shallower than the deep
+     arm's. `ICON_RULE`'s `--color-border-subtle` is a cool grey built for
+     white and reads as nothing on either tan. Tan 500 on this lighter ground
+     would be a harder line than it is on the deep one — the same ink, twice
+     the step — so the rule moves up with the ground: Tan 400 here, Tan 500
+     there, both about 25 units down from what they sit on. */
+  rule: { background: 'var(--color-atlas-tan-400)' },
+} satisfies Record<string, CSSProperties>
+
+/* BEIGE (DEEP) — "the darker beige color used in the progress" (2026-12-08,
+   Jillienne, pointing at the Course progress dial). That is
+   `--color-atlas-nav-rule`, the dial's own track, used here as a GROUND,
+   which the token's name does not suggest — so: it is this token and not a
+   fill-ramp step because the ask was to match a colour on screen, and this
+   is the colour on screen. `--color-atlas-tan-300` is a near-twin (225 221
+   210 against 224 219 205) and would read tidier, but near-twin is exactly
+   what "matches the progress" rules out.
+
+   ⚠ AND IT WAS ON THE BAR WITHOUT BEING WIRED. `beige-deep` has been a
+   variant of `atlas-extension-band-style` since the two beiges were first
+   drawn; when the lighter one was dropped that morning the deep colour took
+   over the `beige` key and this arm was left pointing at nothing, so picking
+   it on the design bar drew the QUIET band — a control that silently does
+   something other than what it says. Both arms are real now. */
+const BEIGE_DEEP = {
+  ...BEIGE,
+  band: { background: 'var(--color-atlas-nav-rule)' },
   rule: { background: 'var(--color-atlas-tan-500)' },
 } satisfies Record<string, CSSProperties>
 

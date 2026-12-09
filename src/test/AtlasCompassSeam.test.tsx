@@ -31,7 +31,27 @@ function Probe() {
   return <span data-testid="search">{search}</span>
 }
 
-function renderDashboard(search: string) {
+/* ⚠ V1, PINNED — 2026-12-08, when `atlas-extension-offer` took V3 as its
+   default ("set this as the default when the course access is more then 7
+   days"). V3 moves the access row and the Purchase Extension button OUT of
+   the course head and into the standing band, which is most of what this
+   file reads. Pinning the arm here keeps these cases about the HEAD's own
+   arrangement — which still exists, behind V1, and is still what main
+   draws. The band has its own file.
+
+   ⚠ NOT A WORKAROUND FOR A BROKEN DEFAULT. If the head stops being drawn
+   at all, these cases should be rewritten or retired, not re-pinned — the
+   pin says "this file is about V1", not "ignore the default". */
+const OFFER_V1 = 'atlas-extension-offer:v1'
+const withV1 = (search: string) =>
+  search.includes('atlas-extension-offer')
+    ? search
+    : search.includes('ff=')
+      ? search.replace('ff=', `ff=${OFFER_V1},`)
+      : `${search}${search.includes('?') ? '&' : '?'}ff=${OFFER_V1}`
+
+function renderDashboard(rawSearch: string) {
+  const search = withV1(rawSearch)
   window.history.replaceState({}, '', `${DASH}${search}`)
   return render(
     <MemoryRouter initialEntries={[`${DASH}${search}`]}>

@@ -3770,10 +3770,25 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        are the same offer made at two different moments, which is the
        question — not two treatments of one moment.
 
-       ⚠ V1 IS THE DEFAULT BECAUSE IT IS WHAT MAIN ALREADY DRAWS. The arm is
-       the question; the baseline is not. `defaultEnabled` is true only so the
-       control is live — picking V1 changes nothing, so this flag moves no
-       default until someone chooses.
+       ⚠ V3 IS THE DEFAULT SINCE 2026-12-08, Jillienne, on the V3 control:
+       "set this as the default when the course access is more then 7 days".
+       V1 held it until then, on the ground that the arm was the question and
+       the baseline was not — true while the three were being compared, and
+       the comparison has been decided.
+
+       ⚠ AND THE SEVEN DAYS ARE NOT A SECOND CONDITION TO WRITE. V3's link
+       IS the resting state and nothing else: `asLink` is
+       `offer === 'v3' && !escalation`, so inside seven usable days the band
+       escalates to amber with an outlined button, and once access has gone to
+       the expired ground with a filled one — exactly as V2 does. Choosing V3
+       chooses what the band looks like OUTSIDE the last week; the last week
+       was decided separately and is not reopened by this default. A `days > 7`
+       test at the call site would be that rule written twice, in two files,
+       free to disagree.
+
+       ⚠ AND THIS ONE DOES MOVE A DEFAULT ON MAIN, unlike the V1 arrangement
+       it replaces — so it is a FLAG REVIEW question at Ship, not a silent
+       carry-over.
 
        ⚠ THE SEVEN-DAY / ONE-DAY DISAGREEMENT IS WHY THIS EXISTS AT ALL. The
        `xcel-purchase-extension` handoff says the head's button appears from
@@ -3832,7 +3847,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'v2', label: 'V2 — standing band', description: 'The band, all along' },
       { value: 'v3', label: 'V3 — band, link offer', description: 'The same band, offer in the sentence' },
     ],
-    defaultVariant: 'v1',
+    defaultVariant: 'v3',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -3879,7 +3894,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     variants: [
       { value: 'quiet', label: 'Quiet', description: 'Emphasis fill, hairline, steel CTA' },
       { value: 'solid', label: 'Solid', description: 'Dark ground, white copy' },
-      { value: 'beige', label: 'Beige', description: 'The Course progress panel\u2019s tan' },
+      { value: 'beige', label: 'Beige', description: 'Tan 200, a warm step off the page' },
       { value: 'beige-deep', label: 'Beige (deep)', description: 'The progress dial\u2019s own track' },
     ],
     defaultVariant: 'quiet',

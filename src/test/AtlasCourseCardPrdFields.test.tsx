@@ -32,7 +32,10 @@ const BASELINE = 'jill-atlas-main'
 /* The card has no button and no links — the decision of 2026-11-23, and the only state since the Shown / Hidden control was
    retired on 2026-11-25 ("decision made, ctas will be hidden, remove the flag"). Its Certificate link lives at the foot. */
 /* …and the Home course's card on its own record, not the Affidavit journey's stage (2026-12-02) — that is its own test. */
-const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas,atlas-courses-card-affidavit:off'
+/* ⚠ AND V1 SINCE 2026-12-08, when `atlas-extension-offer` took V3 as its default. V3 moves the Home head's access
+   row into the standing band; the one case here that reads Home reads that row, and this file is about the CARD and
+   what Home does with the card it was opened from — not about where the offer lives. The band has its own file. */
+const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas,atlas-courses-card-affidavit:off,atlas-extension-offer:v1'
 
 function renderShell(rawQuery: string) {
   const query = rawQuery.includes('ff=') ? rawQuery.replace('ff=', `ff=${PINS},`) : `${rawQuery}&ff=${PINS}`
