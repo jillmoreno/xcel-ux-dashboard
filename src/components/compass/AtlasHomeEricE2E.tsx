@@ -2526,7 +2526,23 @@ const WHITE_COURSE_HEAD: CSSProperties = {
   ['--color-atlas-outlined-card' as string]: 'var(--color-primary-200)',
   // 40 all round (2026-10-14, Eric's requests: 32, then 24, then 32 with the
   // top trimmed to 24, then 16, back to 32 once the tabs were hidden, 48, 40).
-  padding: WHITE_HEAD_PAD,
+  /* ⚠ LONGHANDS, AND THIS WAS A SHORTHAND UNTIL 2026-12-08 (Jillienne, on
+     the head with V1 picked: "fix padding on this when v1 is selected").
+     `HEAD_PAD_WHEN_BAND` overrides the top and bottom when a band arm is on;
+     React, diffing `{padding, paddingTop, paddingBottom}` down to `{padding}`,
+     REMOVES the two longhands and does not re-apply the shorthand they were
+     covering — so switching V3 → V1 on a live page left the head with 40 at
+     the sides and ZERO top and bottom. A reload drew it correctly, which is
+     why it survived the morning: it is only wrong on the switch, and the
+     switch is how the three arms are compared.
+
+     `CARD` above carries the same note from 2026-10-13 and both Jill Homes
+     have had these four longhands since 2026-11-10. This file was the one
+     that still had the shorthand. */
+  paddingTop: WHITE_HEAD_PAD,
+  paddingRight: WHITE_HEAD_PAD,
+  paddingBottom: WHITE_HEAD_PAD,
+  paddingLeft: WHITE_HEAD_PAD,
   // 8 more below it, before the Progress row (2026-10-14, Eric's requests:
   // 8, then 8 more; 8 less on 2026-10-15).
   marginBottom: 8,

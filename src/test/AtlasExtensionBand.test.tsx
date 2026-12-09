@@ -1,4 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AccountProvider } from '@/context/AccountContext'
@@ -888,6 +890,42 @@ describe('the band’s mark', () => {
  * on the red band: "when expired, move this to the top of the page", and on
  * the amber one's label: 'Change this to "Ends on:"'.
  */
+describe('the head’s padding survives a switch between the arms', () => {
+  /* 2026-12-08, Jillienne, on the head with V1 picked: "fix padding on this when v1 is selected". The head sat at 40
+     a side with ZERO top and bottom — but only after SWITCHING to V1 on the design bar. Loaded straight from the
+     URL it drew correctly, which is how it survived a morning of that control being used.
+
+     `HEAD_PAD_WHEN_BAND` overrides the top and bottom while a band arm is on. React, diffing
+     `{padding, paddingTop, paddingBottom}` down to `{padding}`, REMOVES the two longhands and never re-applies the
+     shorthand they were covering. Four longhands and there is nothing left to re-apply.
+
+     ⚠ THIS READS THE SOURCE, WHICH IS NOT HOW THE REST OF THIS FILE WORKS, and it is the second choice. The
+     failure needs a RE-RENDER with a different flag value, and these cases mount `PlatformShell` while the design
+     controls that switch the arm live in `AppLayout` above it — there is no control in this tree to click, and a
+     fresh mount per arm is exactly the case that always passed. Pinning the rule that makes the bug impossible
+     catches it in all three Homes; pinning nothing was the alternative.
+
+     ⚠ ALL THREE, BECAUSE ONLY ONE WAS WRONG. Both Jill Homes have had these longhands since 2026-11-10 with a
+     comment saying why; the End-to-End Demo was the file that still carried the shorthand. A rule two files out of
+     three already follow is the one that comes back. */
+  const HOMES_SRC = ['AtlasHomeEricE2E', 'AtlasHomeJillMain', 'AtlasHomeAffidavitJourney']
+  for (const name of HOMES_SRC) {
+    it(`${name} writes the course head’s padding as longhands`, async () => {
+      /* `process.cwd()` and not `import.meta.url`: vitest rewrites the module's own URL, and the relative read
+         resolved to the filesystem root. The suite always runs from the repo root (`npx vitest run`). */
+      const src = await readFile(resolve(process.cwd(), `src/components/compass/${name}.tsx`), 'utf8')
+      const from = src.indexOf('const WHITE_COURSE_HEAD')
+      expect(from, name).toBeGreaterThan(-1)
+      const head = src.slice(from, src.indexOf('\n}', from))
+      for (const side of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft']) {
+        expect(head, `${name} ${side}`).toContain(`${side}: WHITE_HEAD_PAD`)
+      }
+      // …and NO shorthand beside them: one `padding:` here is the whole bug.
+      expect(head.includes('\n  padding:'), `${name} shorthand`).toBe(false)
+    })
+  }
+})
+
 describe('the expired band leads the page', () => {
   /* ⚠ THE `ff=` JOIN, THE SAME ONE `describe.each` USES ABOVE. One of the
      three Homes is reached by a flag of its own, so its query already
