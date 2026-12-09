@@ -279,7 +279,7 @@ describe('the band’s own arms', () => {
          lighter beige would be the same ink over half the distance — a
          harder line on the quieter band, which is backwards. Each arm's
          rule is about 25 units down from what it sits on. */
-      ['beige', 'var(--color-atlas-tan-400)'],
+      ['beige', 'var(--color-atlas-tan-300)'],
       ['beige-deep', 'var(--color-atlas-tan-500)'],
       /* Serialised as jsdom gives it back — it rewrites the space-separated
          form into legacy `rgba()`, so the source's own string never matches. */
@@ -291,6 +291,11 @@ describe('the band’s own arms', () => {
       expect(rules, ground).toHaveLength(2)
       for (const r of rules) {
         expect((r as HTMLElement).style.background, ground).toBe(ink)
+        /* ⚠ AND MORE AIR AFTER THE RULE THAN BEFORE IT (2026-12-08: "add a bit more padding to the right of the
+           dividers in this section"). The band's `gap` sets both sides equally, so this asymmetry only exists while
+           something adds to it — and a rule sitting equidistant between its two neighbours is the thing being
+           corrected, which no test about COLOUR would catch. */
+        expect((r as HTMLElement).style.marginRight, ground).toBe('8px')
       }
     }
   })
@@ -425,12 +430,14 @@ describe('the band’s own arms', () => {
        rather than a palette. `--color-atlas-tan-300` is a near-twin (225 221
        210 against 224 219 205) and is exactly what this rules out.
 
-       ⚠ THERE WERE TWO BEIGES AND THIS IS THE ONE THAT SURVIVED. The first,
-       `--color-atlas-tan-100`, was the progress PANEL's fill; at 249 248 246
-       against a white page it read as a faintly warm white, and Jillienne
-       dropped it the same day. The VALUE `beige` was reused for this arm
-       deliberately, so a link already shared against the old one lands on
-       the beige that is still here rather than on nothing. */
+       ⚠ AND BOTH BEIGES ARE HERE NOW. The lighter one, `--color-atlas-tan-100`,
+       is the progress PANEL's fill; it held the `beige` value, was dropped
+       the morning of 2026-12-08 for reading as a faintly warm white, and was
+       asked for again that evening. The deep one took the `beige` value
+       while the lighter was gone and has moved to `beige-deep`, where it
+       belonged — so a link shared against `beige` in that window lands on
+       the OTHER arm now. There is no way to tell those links apart, and the
+       cost of getting it wrong is a band one shade off in a screenshot. */
     renderHome(`${v2},atlas-extension-band-style:beige-deep`)
     expect(band()!.style.background).toContain('--color-atlas-nav-rule')
     /* ⚠ AND THE LIGHTER ARM IS NOT THE SAME COLOUR, which is the whole of
@@ -440,8 +447,10 @@ describe('the band’s own arms', () => {
        (deep)" quietly drew the quiet band. */
     cleanup()
     renderHome(`${v2},atlas-extension-band-style:beige`)
-    expect(band()!.style.background).toContain('--color-atlas-tan-200')
-    expect(band()!.style.background).not.toContain('tan-100')
+    /* ⚠ TAN 100, WHICH THIS CASE ONCE RULED OUT (2026-12-08: dropped in the morning for reading as a warm white,
+       asked for again that evening — "try Tan 100" — with the deep arm on the bar beside it, which is the
+       comparison it lost the first time without). The assertion is the token, not the argument. */
+    expect(band()!.style.background).toContain('--color-atlas-tan-100')
     /* And no edge — on any ground now (2026-12-08, "remove the outline
        stroke"), which is why the border moved onto the band itself.
        Transparent, NOT absent: that pixel is the 32nd of the 31 + 1 inset

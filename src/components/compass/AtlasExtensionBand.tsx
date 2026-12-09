@@ -200,7 +200,7 @@ export function AtlasExtensionBand({
           is what "the same as the steady pace UI" means and what would
           otherwise drift. Its colour is a neutral grey for a white card, and
           every one of these grounds has to answer for itself. */}
-      <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
+      <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...RULE_GAP, ...tone.rule }} />
       <div style={{ ...DEADLINE, ...(expired ? DEADLINE_WIDE : null) }}>
         {/* ⚠ THE COLUMN'S OWN EYEBROW, IMPORTED (2026-12-08, Jillienne:
             "add a Course Access eyebrow style text", selecting the Course
@@ -249,7 +249,7 @@ export function AtlasExtensionBand({
           one divider, which is what is left when the fifth leaves. */}
       {expired ? null : (
       <>
-      <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...tone.rule }} />
+      <span aria-hidden style={{ ...ICON_RULE, ...ICON_RULE_INSET, ...RULE_GAP, ...tone.rule }} />
       <p style={{ ...TITLE, ...tone.title }}>
         {QUESTIONS[tier]}
         {asLink ? (
@@ -360,6 +360,18 @@ const DEADLINE: CSSProperties = {
    segment claims its own max-content width while the line is being filled,
    which is how the CTA ended up on a second row the last time. */
 const DEADLINE_WIDE: CSSProperties = { flex: '1 1 0%', minWidth: 0 }
+/* ⚠ MORE AIR AFTER EACH DIVIDER THAN BEFORE IT (2026-12-08, Jillienne,
+   selecting the first rule: "add a bit more padding to the right of the
+   dividers in this section"). The band's `gap` is 12 and sets both sides, so
+   on its own each rule sat equidistant between the thing it closes and the
+   thing it opens — which reads as a column of three loose items rather than
+   as two groups with a line between them. 8 more on the right makes the rule
+   belong to what precedes it.
+
+   ⚠ LOCAL, NOT ON `ICON_RULE`. That constant is the Study pace card's
+   geometry, shared so the two cannot drift; the spacing around it is this
+   band's own layout and the pace card has never asked for it. */
+const RULE_GAP: CSSProperties = { marginRight: 8 }
 
 const ICON: CSSProperties = {
   flexShrink: 0,
@@ -518,7 +530,7 @@ const QUIET = {
   rule: { background: 'var(--color-compass-page-card-border)' },
 } satisfies Record<string, CSSProperties>
 
-/* BEIGE — Tan 200 (240 238 233), a warm ground a clear step off the page.
+/* BEIGE — Tan 100 (249 248 246), the Course progress PANEL's own fill.
  *
  * ⚠ 2026-12-08, Jillienne, on the deep band: "this beige should be the
    lighter beige". It carried `--color-atlas-nav-rule` (224 219 205), the
@@ -527,15 +539,18 @@ const QUIET = {
    `BEIGE_DEEP` below so the two can be put side by side on the bar rather
    than one replacing the other in the file.
 
-   ⚠ TAN 200 AND NOT TAN 100, WHICH IS THE OTHER "lighter beige" IN THIS
-   FILE'S HISTORY. Tan 100 (249 248 246) was the FIRST beige built this
-   morning, off the Course progress PANEL, and it was dropped the same day:
-   against a 251 251 251 page it read as a faintly warm white — next to
-   quiet it was mostly the absence of quiet's blue rather than a beige of its
-   own. Tan 200 is the step between that and the dial's track: lighter than
-   what was on screen when this was asked for, and still a band. If the ask
-   was for Tan 100 after all, it is one token away and the reason it lost is
-   in this paragraph.
+   ⚠ THIS IS THE BEIGE THAT WAS DROPPED THIS MORNING, PUT BACK ON PURPOSE
+   ("try Tan 100", same day). It was the first one built, and it went
+   because against a 251 251 251 page it read as a faintly warm white — next
+   to quiet it was mostly the absence of quiet's blue rather than a beige of
+   its own. That objection has not stopped being true; it has been
+   overruled, and it was overruled with the deep arm on the bar beside it,
+   which is the comparison it lost the first time without.
+
+   Tan 200 (240 238 233) was the middle step, and it held this arm for about
+   an hour between the two. If the band ever needs to be warmer than this
+   without going all the way to the dial's track, that is the value — it
+   wants no other change, the rule included.
 
    A light ground, so quiet's ink. No hairline (2026-12-08, "drop the
    hairline"): the panel it belongs beside has no edge either. Transparent
@@ -543,19 +558,19 @@ const QUIET = {
    the band's height, and a ground measuring a pixel shorter than the others
    would move the page when you switch between them. */
 const BEIGE = {
-  band: { background: 'var(--color-atlas-tan-200)' },
+  band: { background: 'var(--color-atlas-tan-100)' },
   icon: { color: 'var(--color-atlas-cta)' },
   title: { color: 'var(--color-text-secondary)' },
   cta: {},
   link: {},
   eyebrow: {},
-  /* ⚠ A WARM LINE ON A WARM GROUND, and one step shallower than the deep
+  /* ⚠ A WARM LINE ON A WARM GROUND, and two steps shallower than the deep
      arm's. `ICON_RULE`'s `--color-border-subtle` is a cool grey built for
-     white and reads as nothing on either tan. Tan 500 on this lighter ground
-     would be a harder line than it is on the deep one — the same ink, twice
-     the step — so the rule moves up with the ground: Tan 400 here, Tan 500
-     there, both about 25 units down from what they sit on. */
-  rule: { background: 'var(--color-atlas-tan-400)' },
+     white and reads as nothing on either tan. Tan 500 on this ground would
+     be a hard line on the quietest band in the set — the same ink over
+     twice the distance — so the rule moves with the ground: Tan 300 here,
+     Tan 500 there, each about 25 units down from what it sits on. */
+  rule: { background: 'var(--color-atlas-tan-300)' },
 } satisfies Record<string, CSSProperties>
 
 /* BEIGE (DEEP) — "the darker beige color used in the progress" (2026-12-08,

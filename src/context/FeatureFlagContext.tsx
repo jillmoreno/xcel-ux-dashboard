@@ -3894,7 +3894,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     variants: [
       { value: 'quiet', label: 'Quiet', description: 'Emphasis fill, hairline, steel CTA' },
       { value: 'solid', label: 'Solid', description: 'Dark ground, white copy' },
-      { value: 'beige', label: 'Beige', description: 'Tan 200, a warm step off the page' },
+      { value: 'beige', label: 'Beige', description: 'The Course progress panel\u2019s own fill' },
       { value: 'beige-deep', label: 'Beige (deep)', description: 'The progress dial\u2019s own track' },
     ],
     defaultVariant: 'quiet',
