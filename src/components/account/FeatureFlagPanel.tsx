@@ -210,6 +210,14 @@ const REBRAND_FLAGS = [
   'affidavit-v2-pattern',
   'affidavit-v2-middle',
   'affidavit-v2-loa',
+  /* The affidavit JOURNEY — the Colorado stages, 2026-12-01. Both are
+     `surface: 'design'` on `jill-atlas-main`; these two lines are what make
+     them findable in the panel as well. */
+  'atlas-affidavit-journey',
+  'atlas-affidavit-stage',
+  'atlas-survey-required',
+  // The optional survey's four presentations, 2026-12-08 (Afsana).
+  'atlas-survey-presentation',
   'atlas-home-long-title',
   'atlas-sheet-title-serif',
   // Eric's Figma pass on the ring card, 2026-10-30 — on/off.
@@ -223,6 +231,11 @@ const REBRAND_FLAGS = [
   // Every container at a 16 corner, 2026-11-03 — on/off.
   'atlas-card-radius-16',
   'atlas-exam-date-step',
+  /* The extension offer — V1 (the course head's button) vs V2 (the standing
+     band), and the band's style arm. On the design bar as well (2026-12-07);
+     here is where they are findable from anywhere in the version. */
+  'atlas-extension-offer',
+  'atlas-extension-band-style',
   'atlas-admin',
   'atlas-admin-left-nav',
   'atlas-admin-student-analysis',
@@ -267,14 +280,19 @@ const REBRAND_FLAGS = [
   'atlas-courses-card-style',
   'atlas-courses-card-prd-fields', // 2026-11-23 — the card to the My Courses PRD (section 3)
   'atlas-courses-from-library',
+  'atlas-courses-card-affidavit', // 2026-12-02 — the Home course's card follows the demo bar's Affidavit stage
   'atlas-courses-open-course',
   'atlas-certificates-card-style',
   'atlas-certificates-open-detail',
   'atlas-certificates-transcripts-body',
+  'transcripts-certificate-statuses', // 2026-11-25 — the Certificates & Transcript page to the PRD, on a copy of the panel
+  'atlas-account-nav-page-title', // 2026-11-30 — the profile pages' nav titled by the page, no rule, no title in the body
+  'atlas-header-nav-borderless', // 2026-12-01 — Home and My Courses in the header without their outline
+  'atlas-phone-menu-desktop-items', // 2026-12-01 — the phone's three-bar menu lists the desktop's items
+  'transcripts-empty-state', // 2026-12-01 — the Certificates & Transcript page's empty state, My Courses' card by value, on the design bar
   'atlas-rail-account-group',
   'atlas-header-my-courses',
   'atlas-account-profile-nav',
-  'atlas-header-logo',
   'e2e-walk-journey-steps',
   'atlas-header-v2',
   'atlas-white-top-nav',
@@ -348,6 +366,17 @@ const REBRAND_FLAGS = [
   'dashboard-journey-complete',
   'header-notifications',
   'notification-state',
+  /* What the feed CARRIES, beside each other because they are one surface
+     read from two headers. The bell's own shape — that it opens a dropdown
+     at all, and that the dropdown stops at five rows — stopped being a
+     question on 2026-12-09 and left this list with its flags. */
+  'course-expiry-notifications',
+  'affidavit-notifications',
+  'purchase-notifications',
+  /* The certificate notifications in the bell (2026-12-03, five since
+     2026-12-04) — the Certificates & Transcript page's statuses, as a feed.
+     Beside its two neighbours because it is the same surface. */
+  'transcript-notifications',
   // How the Study Pace card offers a choice — the clickable week Strip, or
   // three named Options. Variant-only; see the catalog entry.
   'study-pace-chooser',

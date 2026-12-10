@@ -18,6 +18,7 @@ import { isTestingGateway } from '@/data/gatewayMode'
    real cycle. */
 import { versionInScope } from '@/data/dashboardVersions'
 import { ATLAS_PROGRESS_LADDER } from '@/components/compass/atlasProgressLadder'
+import { ATLAS_AFFIDAVIT_LADDER, atlasAffidavitStagesHiddenByState } from '@/components/compass/atlasAffidavitLadder'
 import {
   COURSE_FLAG_KEY,
   EXPIRY_FLAG_KEY,
@@ -189,6 +190,24 @@ export type FeatureFlagDefinition = {
    */
   surfaces?: string[]
   /**
+   * PLATFORM-WIDE CHROME — 2026-12-02. Shows on EVERY surface, declared or
+   * not, and skips the surface test entirely.
+   *
+   * ⚠ IT EXISTS BECAUSE THE RULE CUTS BOTH WAYS. Brand, Headings, Background
+   * and Header are not about a page, they are about the whole skin; before
+   * the dashboard's pages declared themselves they rode along on all of them
+   * by naming no surface, and the moment Home said `atlas:home` that same
+   * silence would have taken them OFF Home. Listing every surface instead is
+   * a list that goes stale the day somebody adds a page — and the failure is
+   * silent, which is how this field earns its place over a long `surfaces`
+   * array.
+   *
+   * ⚠ IT IS NOT A WAY OUT OF SCOPING. A control that acts on one page names
+   * that page. This is for the five that genuinely act on all of them;
+   * `DesignBarScope.test.tsx` pins the list so a sixth has to be argued for.
+   */
+  everywhere?: boolean
+  /**
    * A note under a dropdown's options, in the panel — 2026-10-16. Anjani's
    * nudge menu ends with one, and it is load-bearing: it says these three
    * are batch nudges that never fire inside a lesson, which is the rule a
@@ -327,16 +346,30 @@ export function designControlsFor(
 ): FeatureFlagDefinition[] {
   /* `variantsHiddenWhen` — some arms off the bar while another control is on
      a named arm (2026-11-06). The picked arm stays, whatever the rule says. */
-  return designControlsUnnarrowed(versionId, versionOwner, surface).map((def) => {
-    if (!def.variantsHiddenWhen || !def.variants) return def
-    const { flag, hide } = def.variantsHiddenWhen
-    const other = FEATURE_FLAGS.find((f) => f.key === flag)
-    const arm = liveFlagsForDesignBarRef.current?.[flag]?.variant ?? other?.defaultVariant
-    const gone = (arm != null && hide[arm]) || []
-    if (!gone.length) return def
-    const picked = liveFlagsForDesignBarRef.current?.[def.key]?.variant ?? def.defaultVariant
-    return { ...def, variants: def.variants.filter((v) => v.value === picked || !gone.includes(v.value)) }
-  })
+  return designControlsUnnarrowed(versionId, versionOwner, surface).map(narrowVariants)
+}
+
+/**
+ * ONE CONTROL'S ARMS, NARROWED BY ANOTHER CONTROL'S — `variantsHiddenWhen`
+ * applied. The picked arm always stays, whatever the rule says, so a stored
+ * pin never turns into an empty dropdown.
+ *
+ * ⚠ EXPORTED SINCE 2026-12-03, because the DEMO bar needs it too. It was
+ * inline in `designControlsFor`, which is the design bar's catalog filter —
+ * and the demo bar reads `def.variants` straight off `FEATURE_FLAGS`. The
+ * Affidavit stage control is drawn by the demo bar and narrowed by the
+ * Affidavit state, so without this the dropdown would offer Kentucky an
+ * exam-door stage Kentucky has no document for.
+ */
+export function narrowVariants(def: FeatureFlagDefinition): FeatureFlagDefinition {
+  if (!def.variantsHiddenWhen || !def.variants) return def
+  const { flag, hide } = def.variantsHiddenWhen
+  const other = FEATURE_FLAGS.find((f) => f.key === flag)
+  const arm = liveFlagsForDesignBarRef.current?.[flag]?.variant ?? other?.defaultVariant
+  const gone = (arm != null && hide[arm]) || []
+  if (!gone.length) return def
+  const picked = liveFlagsForDesignBarRef.current?.[def.key]?.variant ?? def.defaultVariant
+  return { ...def, variants: def.variants.filter((v) => v.value === picked || !gone.includes(v.value)) }
 }
 
 function designControlsUnnarrowed(
@@ -386,8 +419,14 @@ function designControlsUnnarrowed(
        So now: ON a declared surface, only controls that name it. OFF one,
        only controls that name none. A surface is a room, not a tag — what is
        in it is what belongs to it. */
-    const named = def.surfaces != null && def.surfaces.length > 0
-    if (surface ? !(named && def.surfaces!.includes(surface)) : named) return false
+    /* ⚠ PLATFORM-WIDE CHROME SKIPS THE SURFACE TEST — 2026-12-02. See
+       `everywhere`: the skin is not about a page, and the both-ways rule
+       would otherwise take Brand and Headings off the first page that
+       declared itself. */
+    if (!def.everywhere) {
+      const named = def.surfaces != null && def.surfaces.length > 0
+      if (surface ? !(named && def.surfaces!.includes(surface)) : named) return false
+    }
     /* ⚠ THE VERSION STILL HAS TO AGREE, on a surface as much as off one. A
        surface narrows WHERE a control shows; it does not hand it a pass into
        a version it was never written for — Compass draws differently on the
@@ -2948,6 +2987,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-course-expiry',
+    surfaces: ['atlas:home'],
     /* HOW CLOSE THE ACCESS DEADLINE IS — 2026-10-07, the direct ask for a demo
        control showing the course expiring, nearly expired, and expired.
 
@@ -2987,6 +3027,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-pace-standing',
+    surfaces: ['atlas:home'],
     /* HOW THE LEARNER IS DOING AGAINST THEIR GOAL — 2026-10-07, the direct ask
        for "a demo tool that shows Pacing goals and include On Track, Off Track
        and all the other possible messaging we need to give the users".
@@ -3030,6 +3071,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-title-lesson',
+    surfaces: ['atlas:home'],
     /* THE CURRENT LESSON AS A LINE UNDER THE COURSE TITLE — 2026-10-07, the
        direct ask, and the counterpart to `hybrid-lesson-block` beside it.
 
@@ -3058,6 +3100,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-lesson-block',
+    surfaces: ['atlas:home'],
     /* THE CURRENT LESSON UNDER THE COUNTED STOP — 2026-10-07, the direct ask:
        "is showing this here triggered by a feature flag? if not - i want to put
        it behind a feature flag and hide it."
@@ -3092,6 +3135,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'hybrid-quick-links-style',
+    surfaces: ['atlas:home'],
     /* HYBRID V1'S QUICK LINKS SHAPE — 2026-10-05, the direct ask: bring back
        the tile treatment and put both within reach.
 
@@ -3122,6 +3166,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-brand-skin',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* ERIC'S BRAND SKIN, ON THE DESIGN BAR — 2026-10-05, converted the same way
        as `atlas-heading-font` beside it and for the same reason: brand COLOURS
        are a design decision, and the demo bar is the stakeholders' bar.
@@ -3202,6 +3248,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-brand-skin-v3',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* ERIC/ATLAS V3'S OWN BRAND CONTROL — 2026-10-09, Eric: "make the Global
        brand the default view on V3". A flag has ONE default for every version,
        so V3 gets its own copy of `atlas-brand-skin` (same variants, same
@@ -3249,6 +3297,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-heading-font',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* ERIC'S HEADING FACES, ON THE DESIGN BAR — 2026-10-05, the direct ask
        ("this should be part of the design controls for eric's stuff").
 
@@ -3457,7 +3507,6 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'IL', label: 'Illinois' },
       { value: 'KY', label: 'Kentucky' },
       { value: 'MN', label: 'Minnesota' },
-      { value: 'MS', label: 'Mississippi' },
       { value: 'NV', label: 'Nevada' },
       { value: 'NY', label: 'New York' },
       { value: 'OH', label: 'Ohio' },
@@ -3475,9 +3524,12 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     variantsHiddenWhen: {
       flag: 'affidavit-v2-moment',
       hide: {
-        pre: ['CO', 'CT', 'MS', 'NY', 'WI', 'WV', 'PA'],
-        exam: ['CA', 'IL', 'KY', 'NV', 'NY', 'OH', 'OR'],
-        post: ['FL', 'KY', 'MS', 'NV', 'OR', 'GEN', 'PA'],
+        pre: ['CO', 'CT', 'NY', 'WI', 'WV', 'PA'],
+        /* ⚠ OHIO LEFT THIS LIST ON 2026-11-16 — it signs its one final
+           affidavit before the exam as well as after (the combined Life &
+           Health exam), so the state has to be offered at that moment. */
+        exam: ['CA', 'IL', 'KY', 'NV', 'NY', 'OR'],
+        post: ['FL', 'KY', 'NV', 'OR', 'GEN', 'PA'],
       },
     },
     defaultVariant: 'FL',
@@ -3539,7 +3591,17 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        Health) and Ohio after it (Property). The arms are every line those
        forms name. A state that has no form for the chosen line shows its
        first one, as the explorer's own picker falls back, and every state
-       that signs one form for all lines ignores this. */
+       that signs one form for all lines ignores this.
+
+       ⚠ FLORIDA IS THE ONLY ONE LEFT (2026-11-13, decided in the affidavit
+       review). California's and Ohio's post-exam affidavits were keyed to
+       Life & Health and Property, which implied a split compliance's
+       inventory does not have — there is one post-exam affidavit per state
+       and every line signs it. Both are plain forms now, so this control
+       changes what opens for Florida's pre-course notices and for nothing
+       else. The `Property` arm is kept: it is stored in `?ff=` pins and
+       saved flag state, and dropping it would silently move anyone holding
+       it to Life & Health. */
     // OFF THE DESIGN BAR (2026-11-19, Eric: "on the learner side hide all design controls, except for breakpoint") — still in
     // the Feature Flag panel at its default. `surface: 'design'` puts it back.
     versions: ['jill-atlas-main', 'eric-atlas-e2e'],
@@ -3548,13 +3610,197 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Affidavit line of authority',
     description:
-      'For the states with a form per line of authority — Florida before the course begins (Life & Health or Property & Casualty), California and Ohio after the course exam. A state without a form for the chosen line shows its own; every other state ignores this.',
+      'Which of Florida\u2019s two pre-course study-manual notices opens — Life & Health or Property & Casualty. It is the only place a line of authority changes the document: California\u2019s and Ohio\u2019s post-exam affidavits are one form for every line (2026-11-13), and every other state signs one form whatever the line.',
     variants: [
       { value: 'Life & Health', label: 'Life & Health' },
       { value: 'Property & Casualty', label: 'Property & Casualty' },
       { value: 'Property', label: 'Property' },
     ],
     defaultVariant: 'Life & Health',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  /* ── THE AFFIDAVIT JOURNEY — 2026-12-01, `feat/atlas-affidavit-stages` ──
+     Colorado's two affidavits as stages: `CO_EXAM` before the course exam,
+     `CO_POST` after it and before the results. Both default ON, the "flags
+     default ON on your branch" rule, so the branch link shows the work;
+     whether either stays is Ship's flag review, not this branch's.
+
+     ⚠ SCOPED TO `jill-atlas-main` ALONE. The fork it chooses is a fork of
+     THAT version's Home — `AtlasHomeAffidavitJourney` — and no other
+     version renders it. The four `affidavit-v2-*` controls are untouched:
+     this Home writes Moment and State from the stage rather than reading
+     them. */
+  {
+    key: 'atlas-affidavit-journey',
+    /* ⚠ ON THE DEMO BAR TOO — 2026-12-02, Jillienne: "now move the affidavit
+       journey toggle to the demo tools too." It was the last design control
+       on the learner side, kept there as the comparison switch when the
+       stage and the survey moved; with it gone the learner bar is Eric's
+       2026-11-19 ruling again ("on the learner side hide all design
+       controls, except for breakpoint"), and the open question in the branch
+       notes is answered.
+
+       ⚠ WHICH IS DEFENSIBLE RATHER THAN JUST TIDY. This switch does not
+       choose between two treatments a designer is weighing — it swaps the
+       whole Home a stakeholder is looking at, and it decides what the bar's
+       own Progress MEANS (the six stages, or the ten rungs). A control that
+       changes the meaning of the control beside it belongs beside it.
+
+       ⚠ NO `surface`, AND NO `surfaces` EITHER. The page scoping was doing
+       its job — Home alone — but both fields are read by the DESIGN bar;
+       the demo bar is hand-built JSX and gates on `versions`, which stays as
+       the record of where this applies. */
+    versions: ['jill-atlas-main'],
+    group: 'Widgets',
+    label: 'Affidavit journey',
+    description:
+      'Colorado’s two affidavits as a journey, on Jill/Atlas-Main’s Home. On: the forked Home — four steps (Complete Coursework · Exam Prep · Pass State Exam · Get Licensed), the Affidavit row directly after the Certification Exam, a cover page for the course exam, and the demo bar’s Progress drawing the six stages with a Survey control beside it. Off: the Home as it is on main, three steps, and Progress back to its ten rungs.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-affidavit-stage',
+    /* WHICH OF THE SIX STAGES. The design bar's, not the demo bar's: it
+       shows a DESIGNER the decisions still open inside one exploration,
+       which is the line the two bars are split on. The demo bar's Progress
+       (`atlas-v3-progress`) still drives every other Home.
+
+       ⚠ BUILT FROM THE LADDER, NOT TYPED — the same rule the demo bar's
+       Progress follows. The stages were nearly listed here AND in the Home
+       AND in the ladder; adding one is an edit to `atlasAffidavitLadder.ts`
+       alone, and nothing can list a stage the Home cannot draw.
+
+       ⚠ OFF THE DESIGN BAR, ONTO THE DEMO ONE — 2026-12-02, Jillienne: "we
+       need to move the Affidavit stage to the demo tools, and consider that
+       the Student Progress/Affidavit stage should be combined." Which stage
+       a learner is at is a statement about the PRODUCT for a stakeholder,
+       not a decision a designer still has open — the line the two bars are
+       split on — and the design bar had just been stripped back to the
+       exploration's own switch.
+
+       ⚠ AND IT IS *THE* PROGRESS CONTROL, not a second one beside it. The
+       demo bar already replaces its generic Progress with `atlas-v3-progress`
+       on the Atlas versions rather than drawing both (2026-10-16,
+       Jillienne's call: "two progress dropdowns side by side was the
+       alternative"). One generation on, the same rule: with Affidavit
+       journey ON this ladder IS Progress, and with it off Progress goes back
+       to the ten rungs. `DemoControlsBar` picks between them.
+
+       ⚠ NO `surface`. That field means "draw me on the DESIGN bar"; the demo
+       bar is hand-built JSX, so a control reaches it by being rendered in
+       `DemoControlsBar`. `versions` is kept as the record of where it
+       applies, and the bar gates on the same list. */
+    versions: ['jill-atlas-main'],
+    group: 'Widgets',
+    label: 'Affidavit stage',
+    description:
+      'Which stage of the journey the Home shows — Before the course · Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. ⚠ THE LIST NARROWS TO THE AFFIDAVIT STATE (2026-12-03): the three gates are offered only where that state has a document at that moment, so Colorado shows six stages, Ohio seven, and Kentucky, Nevada and Oregon five. It IS the demo bar’s Progress while Affidavit journey is on, in place of the ten-rung ladder. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate — and in a state that signs nothing after the exam there is no 99 at all, because nothing is being waited on. ⚠ The percentages are the demo ladder’s invented figures.',
+    defaultEnabled: true,
+    defaultVariant: 'not-started',
+    variants: ATLAS_AFFIDAVIT_LADDER.map((r) => ({ value: r.key, label: r.label })),
+    /* ⚠ COMPUTED, NOT TYPED — `ENTRIES` in `affidavitForms.ts` is the matrix
+       and this reads it. A state gaining or losing a moment (Ohio gained one
+       on 2026-11-16, Mississippi left on 2026-12-02) moves this list without
+       anyone remembering to. */
+    variantsHiddenWhen: { flag: 'affidavit-v2-state', hide: atlasAffidavitStagesHiddenByState() },
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-survey-required',
+    /* DOES THIS COURSE ASK FOR A SURVEY? — 2026-12-02, Jillienne: "add a
+       separate row for the survey but only if there is a survey required
+       feature toggle checked on, (keep it off on default)".
+
+       The shared journey carries ONE row for two steps ("Survey &
+       Certificate"), which is fine while they always happen together and
+       wrong as soon as a course has no survey — the row then names a step
+       the learner will never be asked for. The affidavit journey splits
+       them: the certificate row is "Certificate Issued" and the survey is
+       its own row above it, because the survey is the last thing a learner
+       does BEFORE the certificate is issued.
+
+       ⚠ OFF BY DEFAULT, against the "flags default ON on your branch" rule
+       and on the direct ask. The rule is about showing a branch's WORK on
+       its own build; this toggle is not a design being explored, it is a
+       fact about a course — and the course this demo renders does not ask
+       for a survey. On is the exception the control exists to show.
+
+       ⚠ ON THE DEMO BAR, beside Progress — 2026-12-02. Whether a course
+       asks for a survey is a fact about the COURSE, the same kind of thing
+       as the bar's own Course, Expires and Pacing, and not a decision a
+       designer has open. It went onto the design bar with the row it adds
+       and moved the moment the two bars were sorted out.
+
+       ⚠ TWO VARIANTS, NOT AN ON/OFF. The demo bar is hand-built and draws
+       dropdowns; "Not required / Required" says in two words what a toggle
+       labelled Survey leaves a stakeholder to guess. Not required is the
+       default — the demo's course does not ask for one.
+
+       ⚠ AND THEY ARE NOT CALLED `on` AND `off`. `?ff=` reads those two words
+       as the TOGGLE grammar — `key:on` enables a flag and never reaches the
+       variant — so a variant named `on` is a value no link can pin and no
+       `?ff=` test can reach, silently. `required` / `none` are the values;
+       the labels are what a reviewer reads. */
+    versions: ['jill-atlas-main'],
+    variants: [
+      { value: 'none', label: 'Not required' },
+      { value: 'required', label: 'Required' },
+    ],
+    defaultVariant: 'none',
+    group: 'Widgets',
+    label: 'Survey required',
+    description:
+      'Whether this course asks for a completion survey. Required: Step 1 carries a Survey row of its own, above Certificate Issued — the survey is the last thing before the certificate. Not required (default): no survey row, and the certificate row stands alone. On the demo bar beside Progress, while Affidavit journey is on.',
+    /* ⚠ ENABLED, AND THE VARIANT CARRIES THE ANSWER. The off arm is a
+       variant now, not the flag being disabled — a disabled flag with a
+       `defaultVariant` reads as neither to a `?ff=` pin. */
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-survey-presentation',
+    /* HOW THE OPTIONAL END-OF-COURSE SURVEY IS SHOWN — 2026-12-08, Afsana,
+       `feat/atlas-survey-notification` (first built on `feat/atlas-survey-variations`). Four explorations beside Jill's row.
+       The survey opens once the Certification Exam is passed and every
+       required affidavit is signed; it is optional, and the certificate
+       never waits on it.
+
+       ⚠ `jill` IS THE BASELINE: Jill's `AtlasHomeAffidavitJourney`, untouched,
+       with its survey row governed by `atlas-survey-required` as before. Any
+       other value swaps in the sibling `AtlasHomeAffidavitJourneySurvey`,
+       which ignores `atlas-survey-required` (see its header).
+
+       ⚠ DEFAULT `optional-row` ON THIS BRANCH (the "default ON on your
+       branch" rule) so the build shows the work; Ship decides main's. Only
+       meaningful while Affidavit journey is on.
+
+       ⚠ ONLY WHILE THE COURSE HAS A SURVEY (2026-12-08, Afsana: "keep jills
+       control, and when it is set to required then there should be another
+       control that shows up showing variations"). Jill's demo-bar Survey
+       (`atlas-survey-required`) says WHETHER there is a survey; this says
+       how it is shown, so it leaves the design bar on Not required — and
+       the Home is Jill's, with no survey, whatever this is set to. */
+    hiddenWhen: { flag: 'atlas-survey-required', variants: ['none'] },
+    surface: 'design',
+    /* Home, and the Notifications page where E's row also lives (2026-12-08,
+       Afsana: "show it on the notifications page too"). An undeclared surface
+       carries no learner controls (`InviteFlows.test.tsx` pins that empty). */
+    surfaces: ['atlas:home', 'atlas:notifications'],
+    versions: ['jill-atlas-main'],
+    variants: [
+      { value: 'jill', label: 'Jill’s row (baseline)' },
+      { value: 'optional-row', label: 'A · Optional row' },
+      { value: 'home-card', label: 'B · Home card' },
+      { value: 'completion-prompt', label: 'C · Completion prompt' },
+      { value: 'journey-step', label: 'D · Journey step' },
+      { value: 'notification', label: 'E · Bell notification' },
+    ],
+    defaultVariant: 'optional-row',
+    group: 'Widgets',
+    label: 'Survey style',
+    description:
+      'Appears on the design bar only while the demo bar’s Survey is Required. How the optional end-of-course survey is shown on the affidavit journey’s Home. It opens once the Certification Exam is passed and every required affidavit is signed (the Complete stage), and the certificate never depends on it. Jill’s row: the baseline, a Survey row above Certificate Issued when Survey required is on. A · Optional row: below Step 1 past a dashed rule, tagged Optional, off the spine — visible from the start with what it is waiting on. B · Home card: nothing until the course is complete, then a card under Step 1 with Take survey and Not now. C · Completion prompt: a modal when the course turns complete; Not now leaves a quiet link under Step 1. D · Journey step: a row on Step 1’s spine between Affidavit and Certificate Issued, locked until the course is complete — and Certificate Issued ticks whether or not it is taken. E · Bell notification: nothing on Home; at the Complete stage the bell raises one unread notification, How was [course]?, in a new Course feedback category the learner can switch off, with no toast. In the demo Take survey marks it taken.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -3574,6 +3820,158 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     description:
       'Shows a deliberately long course title on Eric/Atlas V2\u2019s Home (\u201cNew York Property and Casualty Conversion Course Pre-licensing and Live Review Class\u201d) so a heading face can be judged at its worst wrap. Off: the course\u2019s real title. On End-to-End Demo it adds \u201cwith Comprehensive Exam Simulators\u201d to the course title on Home, Invited Product Detail and Checkout. Display only \u2014 the course behind it is unchanged.',
     defaultEnabled: false,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-extension-offer',
+    /* WHERE THE EXTENSION OFFER LIVES — 2026-12-07, Jillienne: "I want the
+       band to simply replace the logic in the course head, but I want to show
+       both of these options ... to compare".
+
+       V1 is today: no band, and the head's own Purchase Extension button,
+       which on THIS Home appears at one usable day or fewer. V2 is the
+       standing band under the head, offering from the moment the course has
+       an access date, with the head's pre-expiry button suppressed. The two
+       are the same offer made at two different moments, which is the
+       question — not two treatments of one moment.
+
+       ⚠ V3 IS THE DEFAULT SINCE 2026-12-08, Jillienne, on the V3 control:
+       "set this as the default when the course access is more then 7 days".
+       V1 held it until then, on the ground that the arm was the question and
+       the baseline was not — true while the three were being compared, and
+       the comparison has been decided.
+
+       ⚠ AND THE SEVEN DAYS ARE NOT A SECOND CONDITION TO WRITE. V3's link
+       IS the resting state and nothing else: `asLink` is
+       `offer === 'v3' && !escalation`, so inside seven usable days the band
+       escalates to amber with an outlined button, and once access has gone to
+       the expired ground with a filled one — exactly as V2 does. Choosing V3
+       chooses what the band looks like OUTSIDE the last week; the last week
+       was decided separately and is not reopened by this default. A `days > 7`
+       test at the call site would be that rule written twice, in two files,
+       free to disagree.
+
+       ⚠ AND THIS ONE DOES MOVE A DEFAULT ON MAIN, unlike the V1 arrangement
+       it replaces — so it is a FLAG REVIEW question at Ship, not a silent
+       carry-over.
+
+       ⚠ THE SEVEN-DAY / ONE-DAY DISAGREEMENT IS WHY THIS EXISTS AT ALL. The
+       `xcel-purchase-extension` handoff says the head's button appears from
+       seven usable days out, and `AtlasHomeJillMain`, `AtlasHomeAffidavitJourney`
+       and the handoff's own preview all gate on `expiryTier !== 'normal'`,
+       which is seven. This Home alone still gates on `accessDays <= 1`, as it
+       has since 2026-10-21 — the same day the other three moved. V2 does not
+       pick a winner: it takes the offer off that trigger entirely and makes it
+       standing, so the band and the head can be compared rather than reconciled.
+
+       ⚠ V3 IS V2 WITH A DIFFERENT CTA, NOT A THIRD MOMENT (2026-12-08,
+       Jillienne: "lets do a V3 of this banner that uses a text link style
+       cta"). It stands exactly when V2 stands and suppresses exactly what V2
+       suppresses; the offer leaves the button and becomes the end of the
+       question — "Need more time to complete your course? Purchase an
+       extension." So V1 vs V2 is a question about WHEN, and V2 vs V3 is a
+       question about HOW LOUD, and the two are decided separately.
+
+       ⚠ EXPIRED IS NOT PART OF THE SWAP. V2 suppresses the head's pre-expiry
+       button only; once access has gone the head keeps its primary Purchase
+       Extension and the band is not drawn. The band offers MORE time, which
+       is not what an expired learner is buying, and stripping both would
+       leave the one state where the offer is the only remaining action with
+       no offer on the page. */
+    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
+       "can we put that toggle in the design bar which is what is supposed to
+       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
+       learner side hide all design controls, except for breakpoint"), and
+       that emptiness was the END of a clear-out, not a rule against the bar
+       ever carrying a live question again. This is one: which surface makes
+       the extension offer is undecided, and the bar is where a designer
+       decides.
+
+       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
+       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
+       control scoped to the demo reaches its copy — the trap two Archive rows
+       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
+       mounted on the End-to-End Demo alone, so on her Home these three are
+       controls that change nothing. Mounting `AtlasExtensionBand` there as
+       well is the fix if that becomes a nuisance; it was deliberately out of
+       scope.
+
+       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
+       for its reason: the bar is the fast route while you are on the Home,
+       the panel is where it is findable from anywhere in the version. */
+    surface: 'design',
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:home'],
+    group: 'Widgets',
+    label: 'Extension offer',
+    description:
+      'Where the End-to-End Demo’s Home offers to buy more course time. V1 (today’s baseline): no band, and the course head’s own Purchase Extension button, which on this Home appears at one usable day or fewer. V2: a standing band under the course head — one line of copy, the course-access row moved down out of the header, and a CTA to the storefront — shown from the moment the course has an access date and is neither complete nor expired, with the head’s pre-expiry button suppressed so the offer is made once. Once access has gone both arms are identical: no band, and the head’s primary Purchase Extension. Band style only bites on V2.',
+    variants: [
+      { value: 'v1', label: 'V1 — course head', description: 'The head’s button, at the end' },
+      { value: 'v2', label: 'V2 — standing band', description: 'The band, all along' },
+      { value: 'v3', label: 'V3 — band, link offer', description: 'The same band, offer in the sentence' },
+    ],
+    defaultVariant: 'v3',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-extension-band-style',
+    /* HOW LOUD THE BAND IS. Quiet puts it on the page — the emphasis fill on
+       a hairline, the page's own ink, the CTA in Atlas's crimson on white.
+       Solid makes it its own object on the upsell band's plum, which is the
+       treatment the product already uses when it is selling something.
+
+       ⚠ QUIET IS THE DEFAULT, and not only as the safer arm: the offer stands
+       for the whole life of the course under V2, and a plum band shouting for
+       ninety days is a different proposition from one shouting for seven.
+       Nothing to decide until the band itself is decided. */
+    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
+       "can we put that toggle in the design bar which is what is supposed to
+       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
+       learner side hide all design controls, except for breakpoint"), and
+       that emptiness was the END of a clear-out, not a rule against the bar
+       ever carrying a live question again. This is one: which surface makes
+       the extension offer is undecided, and the bar is where a designer
+       decides.
+
+       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
+       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
+       control scoped to the demo reaches its copy — the trap two Archive rows
+       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
+       mounted on the End-to-End Demo alone, so on her Home these three are
+       controls that change nothing. Mounting `AtlasExtensionBand` there as
+       well is the fix if that becomes a nuisance; it was deliberately out of
+       scope.
+
+       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
+       for its reason: the bar is the fast route while you are on the Home,
+       the panel is where it is findable from anywhere in the version. */
+    surface: 'design',
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:home'],
+    group: 'Widgets',
+    label: 'Band style',
+    description:
+      'The extension band’s treatment on the End-to-End Demo’s Home — three grounds. Quiet (default): the emphasis fill on a hairline, the page’s heading ink, and a white pill CTA outlined in Atlas’s crimson — the band reads as part of the page. Beige: the same ink and CTA on the Course progress panel’s own tan (--color-atlas-tan-100), no edge, so the band and that card are one family down the page. Beige (deep): the same again on the progress dial’s track (--color-atlas-nav-rule), a step darker. Solid: the membership upsell band’s dark ground with white copy, a 55% white icon and a white outline CTA — the band reads as its own object, and the access row inside it moves to the light steps of its own tone ramps so the tier still reads. Only bites on V2 of Extension offer.',
+    variants: [
+      { value: 'quiet', label: 'Quiet', description: 'Emphasis fill, hairline, steel CTA' },
+      { value: 'solid', label: 'Solid', description: 'Dark ground, white copy' },
+      { value: 'beige', label: 'Beige', description: 'The Course progress panel\u2019s own fill' },
+      { value: 'beige-deep', label: 'Beige (deep)', description: 'The progress dial\u2019s own track' },
+    ],
+    /* ⚠ BEIGE SINCE THE SHIP OF 2026-12-09, and it is a decision rather than
+       a tidy-up. Quiet was the default while the band was being argued, on
+       the reasoning that a band nobody had agreed to should recede; the
+       band is agreed now, and at the normal tier quiet is close enough to
+       the page's own grey that the row reads as part of the card above it.
+       Tan 100 is a half step warmer — far enough to be its own object, not
+       so far that it reads as an advert. The three escalating tiers are
+       untouched either way: they tint and mark themselves. */
+    defaultVariant: 'beige',
+    defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
   {
@@ -3599,6 +3997,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-wip-quick-links-side',
+    surfaces: ['atlas:home'],
     /* WHICH SIDE ERIC/ATLAS WIP'S QUICK LINKS SITS, ON THE DESIGN BAR
        (2026-10-13, Eric's request). Left (default) — beside the course card
        on Home and before the cards on My Courses and Certificates, as it is
@@ -3622,6 +4021,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-background',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* WIP OR WHITE, ON THE DESIGN BAR (2026-10-14, Eric's request): the two
        versions show the same Home, Toned on WIP's warm page and White on a
        white one. Picking an option SWITCHES THE VERSION, and each version sets
@@ -3953,7 +4354,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Eric’s product page (V3)',
     description:
       'Invite Flow V3 opens Eric’s multi-product page — Products picks Multi-product, Premier, Standard, California or Multi-product (Old) — and Purchase goes on into V3’s checkout. Off: V3’s own product page.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {
@@ -4435,7 +4836,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Atlas Admin',
     description:
       'The Atlas Admin app at /atlas-admin \u2014 Students, Invites, Reports, Notifications, Resources and Settings, rebuilt from the colibri-b2b reference on demo data. Off: the route says the flag is off.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
     owner: 'eric',
   },
@@ -4454,7 +4855,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Left Nav',
     description:
       'Atlas Admin\u2019s sidebar. Standard: the reference\u2019s white sidebar with its rule. Lite: Home\u2019s Quick Links card, outlined, on the page colour.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     variants: [
       { value: 'standard', label: 'Standard' },
       { value: 'lite', label: 'Lite' },
@@ -4501,7 +4902,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Navigation',
     label: 'Background',
     description: 'The page behind every Atlas Admin page: Toned (the admin\u2019s off-white) or White.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     variants: [
       { value: 'toned', label: 'Toned' },
       { value: 'white', label: 'White' },
@@ -4767,7 +5168,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Navigation',
     label: 'Quick Links on Home and the learning pages',
     description:
-      'Whether Home, My Courses, Certificates & Transcripts and the account pages (Profile, Notifications, Transcripts, My Purchases) carry the Quick Links rail. Hidden (default, 2026-11-02): no rail, cards full width. Shown: the rail returns and the pages re-centre at their October width. \u26a0 Hidden also removes the only route between the two pages that does not go through Home. Eric\u2019s WIP and White keep their rail either way.',
+      'Whether Home, My Courses, Certificates & Transcript and the account pages (Profile, Notifications, Transcripts, My Purchases) carry the Quick Links rail. Hidden (default, 2026-11-02): no rail, cards full width. Shown: the rail returns and the pages re-centre at their October width. \u26a0 Hidden also removes the only route between the two pages that does not go through Home. Eric\u2019s WIP and White keep their rail either way.',
     defaultEnabled: true,
     // SHOWN on Eric's feat/quick-links (2026-11-03) — the rail beside the
     // cards, level with the crumb, as his breakpoints row. Hidden is
@@ -4941,7 +5342,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     // Atlas on Eric's feat/quick-links (2026-11-03) — the cards his
     // breakpoints row draws. Shared is Jillienne's baseline on main; which
     // ships is decided at merge.
-    defaultVariant: 'atlas',
+    defaultVariant: 'shared',
     variants: [
       { value: 'shared', label: 'Shared (LMS)' },
       { value: 'atlas', label: 'Atlas' },
@@ -4968,34 +5369,101 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
-    key: 'atlas-header-logo',
-    /* THE XCEL LOGO, OLD OR NEW (2026-11-19, Eric's request) — a Design-bar control for the Atlas header's logo. Old is the
-       lockup the header has drawn since 2026-09-09 (`/brand/xcel-logo.webp`); New is Figma "Atlas UX Design" 757:2138
-       (`/brand/xcel-logo-new.svg`), the two vector groups composed at their frame positions. Old by default, so nothing
-       moves until someone picks New. The header only — the other places the lockup appears are untouched. */
-    surface: 'design',
-    versions: ['eric-atlas-e2e'],
-    group: 'Layout',
-    label: 'XCEL logo',
-    description:
-      'Which XCEL logo the Atlas header draws. Old: the current lockup. New: the Figma 757:2138 logo — the mark and XCEL in brick over "Insurance Training by Colibri".',
-    defaultEnabled: true,
-    defaultVariant: 'old',
-    variants: [
-      { value: 'old', label: 'Old', description: 'The lockup the header has drawn since 2026-09-09.' },
-      { value: 'new', label: 'New', description: 'Figma 757:2138, drawn 110 wide like the old one.' },
-    ],
-    page: 'dashboard-rebrand',
-  },
-  {
     key: 'atlas-account-profile-nav',
     /* THE PROFILE PAGES' LEFT NAV (2026-11-19, Eric's request; Figma "Atlas UX Design" 754:2026) — `AtlasProfileNav`, a
-       "My Account" title (the file's "Profile:") over Profile, Notifications, Certificates & Transcripts and My Purchases, in the column the Quick
+       "My Account" title (the file's "Profile:") over Profile, Notifications, Certificates & Transcript and My Purchases, in the column the Quick
        Links rail stood in on the account pages. Off, those pages are as `atlas-pages-quick-links` leaves them. */
     group: 'Navigation',
     label: 'Profile pages: left nav',
     description:
       'The account pages (Profile, Notifications, Transcripts, My Purchases) carry the Figma 754:2026 Profile nav down their left side \u2014 a \u201cMy Account\u201d title over the four pages, the current one tinted with a chevron. Off, they follow the Quick Links control.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-courses-card-affidavit',
+    surfaces: ['atlas:courses'],
+    /* THE MY COURSES CARD FOLLOWS THE AFFIDAVIT STAGE (2026-12-02, Jillienne:
+       "i need to show a course card that also has the 99% and is awaiting the
+       affidavit. so when that affidavit progress is changed, can we change how
+       that card also looks in the my courses based on the status"). On, with
+       the Affidavit journey on, Home's course's card on My Courses reads the
+       demo bar's stage — the ladder's percent on its bar, Not Started / In
+       Progress / Awaiting Affidavit / Completed as the status, an "Awaiting
+       Affidavit" pill and a Sign Affidavit action at 99%, View Certificate at
+       100. Off: the card keeps its own record (45%, In Progress), whatever the
+       stage says. See `affidavitCourseCardFor`. */
+    versions: ['jill-atlas-main'],
+    group: 'Widgets',
+    label: 'My Courses card: affidavit stage',
+    description:
+      'On: on Jill/Atlas-Main with the Affidavit journey on, the Home course’s card on My Courses follows the demo bar’s Affidavit stage — the ladder’s percent on its bar, its status, an "Awaiting Affidavit" pill and a Sign Affidavit action at 99%, View Certificate at 100. Off: the card keeps its own record whatever the stage.',
+    defaultEnabled: true,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'transcripts-empty-state',
+    surfaces: ['atlas:transcripts'],
+    /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.
+       Reference the empty state from Erics My Courses page and follow similar
+       UI - put this view behind a feature flag toggle"). On, the Certificates &
+       Transcripts page draws its empty state in place of the count and the
+       table — My Courses' no-courses card by value, with the certificate glyph
+       and a Go to My Courses button — so it can be reviewed without emptying
+       the demo rows. Off: the rows; the empty state still draws itself when
+       the list is empty. */
+    group: 'Widgets',
+    label: 'Certificates & Transcript — empty',
+    description:
+      'On: the Certificates & Transcript page as a learner with no completions sees it — My Courses’ empty-state card with the certificate glyph, a two-line headline and Go to My Courses, in place of the count and the table. Off: the demo rows. A review control; the page shows the empty state on its own when the list is empty.',
+    defaultEnabled: false,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-phone-menu-desktop-items',
+    /* THE PHONE'S THREE-BAR MENU CARRIES THE DESKTOP'S ITEMS (2026-12-01,
+       Jillienne: "this needs to be updated to match the actual items in the
+       desktop view") — Home, My Courses, then the profile menu's four pages
+       (Profile, Notifications, Certificates & Transcript, My Purchases) and
+       Logout, in the desktop's own order and labels. Off: the 2026-11-04 menu —
+       Home, My Courses, My Certificates and the three information pages. */
+    group: 'Navigation',
+    label: 'Phone menu: the desktop’s items',
+    description:
+      'The phone’s three-bar menu lists what the desktop header and profile menu list — Home, My Courses, Profile, Notifications, Certificates & Transcript, My Purchases, Logout. Off: the earlier menu with My Certificates and the three information pages.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-header-nav-borderless',
+    /* THE HEADER'S NAV PILLS WITHOUT THEIR OUTLINE (2026-12-01, Jillienne:
+       "remove the outline for these buttons in the header") — Home and My
+       Courses keep their icon, label, hover tint and current fill, and lose the
+       1px border Figma 754:1964 gave them at rest. Off: the border, as on
+       2026-11-19. */
+    group: 'Navigation',
+    label: 'Top nav: pills without an outline',
+    description:
+      'Home and My Courses in the Atlas header draw without their 1px outline at rest and on hover; the icon, label, hover tint and the current page\u2019s fill stay. Off: the outlined pills of 2026-11-19.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-account-nav-page-title',
+    /* THE PROFILE PAGES' NAV TITLED BY THE PAGE (2026-11-30, Jillienne: the
+       pages the profile dropdown reaches "should not be in the left nav with
+       the divider line … it inherits the title of the item selected").
+       `AtlasProfileNavV2`: the current page's name as the title over the four
+       rows, no rule, no fill of its own; the body draws no title of its own.
+       Off: `AtlasProfileNav`, the 2026-11-19 nav — "My Account" over the rows,
+       a rule down its right, the page's title in the body. Only reaches the
+       pages when `atlas-account-profile-nav` is on. */
+    group: 'Navigation',
+    label: 'Profile pages: nav titled by the page',
+    description:
+      'The account pages\u2019 left nav carries the current page\u2019s name as its title \u2014 \u201cCertificates & Transcript\u201d, \u201cNotifications\u201d \u2014 with no divider rule beside it and no page title in the body. Off: \u201cMy Account\u201d over the rows, a rule, and the title in the body, as on 2026-11-19.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -5024,21 +5492,38 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Account group on the Quick Links rail',
     description:
       'Adds an Account row (circle-user) under State Licensing Requirements on the Quick Links rail, with the profile dropdown\u2019s links as sub-items that slide open while an account page is open. The account pages draw this rail instead of their own account card. Off, no Account row, and the account pages keep their card.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {
     key: 'atlas-certificates-transcripts-body',
     /* CERTIFICATES AND TRANSCRIPTS SHOWS THE TRANSCRIPTS (2026-11-19, Eric's
        request): the page keeps its name — the shell title still reads
-       "Certificates & Transcripts" — but its body is the account area's
+       "Certificates & Transcript" — but its body is the account area's
        `TranscriptsPanel`, the course-history table, in place of the
        certificate cards. Off restores the cards. `CertificatesSection` is
        untouched; the choice is made at its call site in `PlatformShell`. */
     group: 'Navigation',
     label: 'Certificates page shows the transcripts',
     description:
-      'The Certificates & Transcripts page keeps its title but renders the Transcripts course-history table (the account area\u2019s Transcripts panel) as its body. Off, it shows the certificate cards as before.',
+      'The Certificates & Transcript page keeps its title but renders the Transcripts course-history table (the account area\u2019s Transcripts panel) as its body. Off, it shows the certificate cards as before.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'transcripts-certificate-statuses',
+    /* CERTIFICATES & TRANSCRIPTS TO THE PRD (2026-11-25, Jillienne) — the
+       Certificates and Transcripts PRD (Chi Wang): no search, filters or
+       Download Transcript; the program a link to its course; one empty state;
+       five certificate statuses derived from the states' own expiry rules;
+       Chi's sub-heading in place of the "not official" disclaimer. On a COPY,
+       `TranscriptsPanelV2`; the 2026-11-19 page is untouched and is what Off
+       draws. Chosen at BOTH call sites in `PlatformShell` — the nav row's
+       `?section=certificates` and the profile dropdown's `?section=transcripts`. */
+    group: 'Navigation',
+    label: 'Certificates & Transcript — the PRD statuses',
+    description:
+      'The Certificates & Transcript page to the PRD: the pre-licensing history with a certificate status on every row (Ready, Expired, Action Required, None Issued — an unregulated state reads Ready), the program linking to its course, Chi\u2019s sub-heading, and no search, filters or Download Transcript. Off draws the 2026-11-19 page.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -5562,6 +6047,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   },
   {
     key: 'atlas-header-v2',
+    /* The skin, not a page — see `everywhere`. */
+    everywhere: true,
     /* THE ATLAS HEADER, ON THE DESIGN BAR (2026-10-13, Eric's request:
        "replace the nav … with the new nav"). On (default), Eric's Atlas
        versions draw `AtlasHeader` — Figma "Atlas UX Design" 333:594, the
@@ -6235,6 +6722,138 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'unread', label: 'Unread · 3', description: 'Three unread over five read. The default view.' },
       { value: 'all-read', label: 'All caught up', description: 'Same eight items, badge cleared.' },
       { value: 'empty', label: 'Nothing yet', description: 'No notifications at all — the new-learner empty state.' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* COURSE ACCESS RUNNING OUT, IN THE BELL (2026-12-03) — the first of the
+       four gaps the branch notes name, and the one that gives the feed its
+       second live destination.
+
+       ⚠ DERIVED FROM THE COURSES, NOT AUTHORED. `courseExpiryTier` has graded
+       every course since 2026-10-20 and the learner has only ever been told on
+       the card itself. These rows read that same function, so they cannot
+       disagree with the countdown beside them — and they MOVE WITH THE DEMO
+       DAY, which no authored row does.
+
+       ⚠ ONLY THE EXPIRED RUNG FIRES ON THE DEFAULT DEMO DAY, and the Demo
+       day control CANNOT REACH THE OTHER TWO: `MAX_OFFSET` in `demoDay.ts` is
+       6, which buys the `soon` rung (Annuity Suitability, +6) and no more.
+       `urgent` needs +11. That clamp is deliberate and shared — walking past
+       a course's expiry changes which state every other fixture is in — so
+       it is not moved for this.
+
+       Hence the `all-rungs` arm: it advances the clock FOR THIS LIST ONLY, so
+       all three can be reviewed at once. It is the one place in this feature
+       where a row does not agree with the course card beside it, and it says
+       so on the control. The default arm is the honest one. */
+    key: 'course-expiry-notifications',
+    group: 'Widgets',
+    label: 'Course expiry in the bell',
+    description:
+      'Add the course access deadline to the notification feed — one row per rung, derived live from `courseExpiryTier`, the same grading the course card’s countdown draws. Three rungs: `soon` (seven usable days, amber), `urgent` (two, red — the last moment an extension saves the course rather than restores it) and `expired` (information, not alarm: the thing already happened). Each names the course closest to the edge and counts the rest. ⚠ These carry `Purchase Extension`, one of only two live destinations in the bell.',
+    defaultEnabled: true,
+    defaultVariant: 'derived',
+    variants: [
+      {
+        value: 'derived',
+        label: 'Derived · today',
+        description:
+          'The truthful arm. Whatever the demo day actually grades — the expired Property & Casualty course on the default day, and Annuity Suitability as `soon` once Demo day reaches +6. The rows agree with the course cards because they read the same function.',
+      },
+      {
+        value: 'all-rungs',
+        label: 'All three rungs (review)',
+        description:
+          '⚠ A REVIEW ARM, NOT A STATE OF THE PRODUCT. It advances the clock for this list alone so `soon`, `urgent` and `expired` can be seen together — the Demo day control stops at +6 and `urgent` needs +11, so there is no honest day on which all three appear. The rows will disagree with the course cards on the page behind them. That is the cost, and it is why this is not the default.',
+      },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* THE WITHHELD CERTIFICATE, IN THE BELL (2026-12-03) — the second of the
+       four gaps the branch notes name, and the sharpest.
+
+       At `awaiting-affidavit` the exam is submitted, the pass is saved and the
+       ring reads 99%, while the certificate is held for the post-exam
+       affidavit. The Home draws that by withholding the View Certificate
+       button — and a missing button explains nothing. This is the row that
+       says what the ninety-ninth percent is waiting for.
+
+       ⚠ ONE RUNG. `exam-door` owes the pre-exam attestation while she is
+       standing at the exam door, which is the flow rather than a
+       notification; `complete` already shouts. Only the silent state speaks.
+
+       ⚠ IT DOES NOT TRAVEL. The affidavit opens as a modal on the Home, so
+       a link would land her there with nothing open. It keeps its action
+       label and goes nowhere, like almost every other row in the feed. */
+    key: 'affidavit-notifications',
+    group: 'Widgets',
+    label: 'The affidavit in the bell',
+    description:
+      'Raise a notification while a certificate is withheld for an outstanding post-exam affidavit — the `Awaiting affidavit 99%` stage. Derived from the stage through `affidavitWithholdsCertificate`, the same predicate the certificates page uses to yield nothing for this course, so the two surfaces cannot disagree about whether something is being held. ⚠ Needs Affidavit journey ON and the stage set to Awaiting affidavit; at every other stage it raises nothing. ⚠ Drawn, not wired — the affidavit is a modal on the Home, so the row carries `Sign the affidavit` as a label and no destination.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* THE BELL LEARNS THE CERTIFICATE STATUSES (2026-12-03) — the feed had
+       nothing from the Certificates & Transcript page, whose four statuses
+       shipped the same day. Three notifications, one per status that can
+       change WITHOUT the learner looking; None Issued gets none, because an
+       unregulated state never had a certificate to lose.
+
+       ⚠ THAT LAST SENTENCE WAS REVERSED ON 2026-12-04 and the two rows it
+       ruled out are now in the list — the completion is the event, and where
+       no certificate is coming the transcript row is the only proof there is.
+       The reasoning is kept in full beside the list in `notificationsFixtures`
+       rather than summarised here.
+
+       ⚠ ADDITIVE, AND A SIBLING LIST: `CERTIFICATE_NOTIFICATIONS` in
+       `notificationsFixtures.ts` is separate from the eight main ships, which
+       are untouched. Off is exactly main's feed — this is the house rule for
+       changing something that already exists, applied to a fixture. */
+    key: 'transcript-notifications',
+    group: 'Widgets',
+    label: 'Certificate notifications in the bell',
+    description:
+      'Five notifications drawn from the Certificates \u0026 Transcript page\u2019s own statuses \u2014 Georgia\u2019s Action Required, Ohio\u2019s 22-day expiry cue, Indiana\u2019s expired certificate, the newest certificate ISSUED (Life \u0026 Health Pre-Licensing, which opens the certificate document itself), and the Texas course that gets NO certificate, which points at the transcript row that is its only record. Merged into the feed by age. Each names a row a reviewer can go and look at, and the dates in the copy are the ones the records render. \u26a0 THE BADGE READS 5, NOT 3: Georgia and Ohio are unread and the other three are read, so the `Notification state` control\u2019s \u201cUnread \u00b7 3\u201d describes the list with THIS flag off. Off removes all five and the badge is 3 again.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* ORDERS AND REFUNDS IN THE BELL (2026-12-03) — the fourth and last of the
+       four gaps the branch notes name, and the one that turned out to be three
+       things with data for only one of them. See `purchaseNotifications.ts`:
+       gifts are dark for every brand since the 2026-09-08 strip, and there is
+       no extension flow to report on at all. */
+    key: 'purchase-notifications',
+    group: 'Widgets',
+    label: 'Orders and refunds in the bell',
+    description:
+      'Put what happened to the ACCOUNT in the notification feed — the newest order and the newest refund, derived live from the same `PurchaseRecord` the receipt card renders, through the same `formatMoney`. They carry a sixth notification category, **Purchases & receipts**, which appears in the preferences sheet: a receipt is not a promotion, and nobody who mutes discount emails wants to lose the refund confirmation. ⚠ BOTH ROWS READ ON THE DEFAULT DAY — the newest order a learner has actually placed is thirty-nine days old, and a receipt is a record rather than a demand. ⚠ BUILDING THIS FOUND AN ORDER DATED FOUR MONTHS INTO THE FUTURE — fixed at the source on 2026-12-04 (it now sits two days before the enrolment it pays for), and the guard that refuses a future-dated order stayed, because a derived list reading authored dates needs one.',
+    /* ⚠ OFF SINCE 2026-12-09, AND THAT IS THE SCOPE DECISION, NOT A BUG.
+       Jillienne named the four events the prototype shows — the certificate's
+       Action Required, the certificate expiring or expired, the affidavit
+       awaiting a signature, course access soon, urgent or out — and said
+       everything else is "possible follow-up … but not MVP". Orders and
+       refunds are built, tested and reachable from this control; they are
+       simply not in the MVP feed, so main's default does not raise them.
+       The sixth category stays defined for the same reason. */
+    defaultEnabled: false,
+    defaultVariant: 'newest',
+    variants: [
+      {
+        value: 'newest',
+        label: 'Newest order and refund',
+        description:
+          'Two rows. The newest order, because that is the receipt anybody is looking for, and the newest refund, because money coming back is the one a learner chases. The founding purchase stays silent — three months old, and the order she certainly remembers.',
+      },
+      {
+        value: 'all-orders',
+        label: 'Every order (review)',
+        description:
+          '⚠ A REVIEW ARM. One row per order — all four since the clock was settled on 2026-12-04. It is how the shape is seen; four receipts in an eight-row feed make the bell a billing page, which is why it is not the default.',
+      },
     ],
     page: 'dashboard-rebrand',
   },

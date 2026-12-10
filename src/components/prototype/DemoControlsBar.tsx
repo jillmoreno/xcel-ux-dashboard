@@ -62,6 +62,7 @@ import {
   useFeatureFlag,
   useFeatureFlags,
   FEATURE_FLAGS,
+  narrowVariants,
   type FeatureFlagDefinition,
   type FeatureFlagState,
 } from '@/context/FeatureFlagContext'
@@ -631,6 +632,55 @@ export function DemoControlsBar({
      applies. */
   const atlasProgressFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-v3-progress')
   const atlasProgressState = useFeatureFlag('atlas-v3-progress')
+  /*
+   * THE AFFIDAVIT JOURNEY'S LADDER, IN PROGRESS'S PLACE — 2026-12-02,
+   * Jillienne: "we need to move the Affidavit stage to the demo tools, and
+   * consider that the Student Progress/Affidavit stage should be combined."
+   *
+   * ⚠ COMBINED, NOT ADDED. This bar already replaces its generic Progress
+   * with Eric's Atlas ladder rather than drawing both, and for the same
+   * reason: two Progress dropdowns driving different cards is the thing that
+   * decision avoided. So with the Affidavit journey ON, Progress IS the six
+   * stages; with it off, Progress is the ten rungs again. One control,
+   * always driving what is on screen.
+   *
+   * ⚠ THE JOURNEY SWITCH ITSELF STAYS ON THE DESIGN BAR. Which Home renders
+   * is a design comparison — the exploration's own axis — and this is the
+   * stakeholders' bar.
+   */
+  const affidavitJourneyFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-affidavit-journey')
+  const affidavitJourneyState = useFeatureFlag('atlas-affidavit-journey')
+  /* ⚠ TWO FACTS, NOT ONE. `affidavitJourneyVersion` is whether this version
+     has the journey at all — which decides whether the bar draws the switch;
+     `affidavitJourneyOn` is whether it is turned on, which decides what
+     Progress draws. Folding them into one boolean is how the switch would
+     disappear the moment a reviewer turned it off. */
+  const affidavitJourneyVersion = versionInScope(affidavitJourneyFlag?.versions, activeVersionId)
+  const affidavitJourneyOn = affidavitJourneyVersion && affidavitJourneyState.enabled
+  /* ⚠ NARROWED, NOT RAW — 2026-12-03. The stage list is the AFFIDAVIT
+     STATE's: the three gates (Before the course, At the exam door, Awaiting
+     affidavit) exist only where that state has a document at that moment, so
+     Kentucky offers five stages and Ohio seven. The rule is on the flag
+     (`variantsHiddenWhen`, computed from `ENTRIES`); `narrowVariants` is what
+     applies it, and it was the design bar's alone until this control moved
+     here. */
+  const affidavitStageFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-affidavit-stage')
+  const affidavitStageDef = affidavitStageFlag ? narrowVariants(affidavitStageFlag) : undefined
+  const affidavitStageState = useFeatureFlag('atlas-affidavit-stage')
+  /* WHOSE COMPLIANCE THE JOURNEY DRAWS — the same flag the modal and the
+     forked Home read, so the bar, the stage list and the document cannot
+     name three different states (2026-12-03, Jillienne: "I do not see those
+     changes in the flow"). It was a design-bar control for Afsana's explorer
+     and a constant pinned to Colorado inside the Home; it is one control in
+     one place now. */
+  const affidavitStateFlag = FEATURE_FLAGS.find((f) => f.key === 'affidavit-v2-state')
+  const affidavitStateState = useFeatureFlag('affidavit-v2-state')
+  const surveyFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-required')
+  const surveyState = useFeatureFlag('atlas-survey-required')
+  /* Which flag Progress writes, and which list it draws. */
+  const progressFlagKey = affidavitJourneyOn ? 'atlas-affidavit-stage' : 'atlas-v3-progress'
+  const progressDef = affidavitJourneyOn ? affidavitStageDef : atlasProgressFlag
+  const progressPickState = affidavitJourneyOn ? affidavitStageState : atlasProgressState
   /* ⚠ `versionInScope`, NOT `.includes` — 2026-10-20. This decides whether the
      bar draws the ATLAS seven-state Progress ladder or falls back to the
      generic progress picker, and a literal match meant Jill/Atlas-Main — a
@@ -638,7 +688,7 @@ export function DemoControlsBar({
      bar reading "On Track ~63%" on a Home whose whole progress story is the
      ladder, with nothing erroring. One rule for both readers of `versions`;
      see the helper. */
-  const onAtlasProgressVersion = versionInScope(atlasProgressFlag?.versions, activeVersionId)
+  const onAtlasProgressVersion = affidavitJourneyOn || versionInScope(atlasProgressFlag?.versions, activeVersionId)
 
   const readinessReachable = !railHidesSection(
     searchParams.get('version') ?? defaultDiscoverabilityVersionFor(brand),
@@ -1355,28 +1405,79 @@ export function DemoControlsBar({
             })}
           </DemoDropdown>
         )}
-        {/* ERIC'S ATLAS PROGRESS, in the generic one's place on his versions
-            (2026-10-16). Five states that step the ring AND the readiness
-            bands together: Not Started 0% · Beginner 14% · Developing 36% ·
-            Proficient 75% · Ready 100%. */}
-        {onAtlasProgressVersion && (
+        {/* THE AFFIDAVIT JOURNEY — 2026-12-02, Jillienne: "now move the
+            affidavit journey toggle to the demo tools too."
+
+            ⚠ BEFORE PROGRESS, because it decides what Progress MEANS: on, the
+            dropdown below is the six stages; off, it is the ten rungs. A
+            control that changes the meaning of the next one along reads
+            wrong anywhere but in front of it. */}
+        {affidavitJourneyVersion && (
           <DemoDropdown
-            id="atlas-progress"
+            id="atlas-affidavit-journey"
             square
             hidden={!show('progress')}
-            label={
-              (atlasProgressFlag?.variants ?? []).find((o) => o.value === atlasProgressState.variant)
-                ?.label ?? 'Not Started 0%'
-            }
-            eyebrow="Progress"
+            label={affidavitJourneyOn ? 'On' : 'Off'}
+            eyebrow="Affidavit journey"
             openId={openId}
             onToggle={toggle}
             panelRole="radiogroup"
-            panelLabel="Course progress and readiness"
-            panelMinWidth={240}
+            panelLabel="Colorado’s affidavit journey"
+            panelMinWidth={200}
           >
-            {(atlasProgressFlag?.variants ?? []).map((opt) => {
-              const active = opt.value === atlasProgressState.variant
+            {[
+              { value: true, label: 'On', note: 'Four steps, the two affidavits, the six stages' },
+              { value: false, label: 'Off', note: 'Home as it is on main' },
+            ].map((opt) => {
+              const active = opt.value === affidavitJourneyOn
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setEnabled('atlas-affidavit-journey', opt.value)
+                    close()
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{opt.label}</span>
+                  {active && <Check size={15} aria-hidden />}
+                </button>
+              )
+            })}
+          </DemoDropdown>
+        )}
+        {/* WHOSE COMPLIANCE — the affidavit state, ahead of Progress because
+            it decides which stages Progress offers (2026-12-03). A statement
+            about the learner's jurisdiction, which is the product's business
+            and not a design question, so it is on this bar rather than the
+            other one; and it is the SAME flag the modal reads, so the
+            document that opens is always the state named here.
+
+            ⚠ ONLY WITH THE JOURNEY ON, like Survey. Off the journey, the
+            Home is main's and nothing on it asks for an affidavit, so the
+            control would name a jurisdiction nothing on screen answers to. */}
+        {affidavitJourneyOn && (
+          <DemoDropdown
+            id="atlas-affidavit-state"
+            square
+            hidden={!show('progress')}
+            label={
+              (affidavitStateFlag?.variants ?? []).find((o) => o.value === affidavitStateState.variant)?.label ??
+              'Colorado'
+            }
+            eyebrow="State"
+            openId={openId}
+            onToggle={toggle}
+            panelRole="radiogroup"
+            panelLabel="Which state’s affidavits the journey asks for"
+            panelMinWidth={220}
+          >
+            {(affidavitStateFlag?.variants ?? []).map((opt) => {
+              const active = opt.value === affidavitStateState.variant
               return (
                 <button
                   key={opt.value}
@@ -1386,7 +1487,91 @@ export function DemoControlsBar({
                   tabIndex={active ? 0 : -1}
                   className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
                   onClick={() => {
-                    setVariant('atlas-v3-progress', opt.value)
+                    setVariant('affidavit-v2-state', opt.value)
+                    close()
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{opt.label}</span>
+                  {active && <Check size={15} aria-hidden />}
+                </button>
+              )
+            })}
+          </DemoDropdown>
+        )}
+        {/* ERIC'S ATLAS PROGRESS, in the generic one's place on his versions
+            (2026-10-16). Five states that step the ring AND the readiness
+            bands together: Not Started 0% · Beginner 14% · Developing 36% ·
+            Proficient 75% · Ready 100%.
+            …or the affidavit journey's six stages, in ITS place, when that
+            journey is on (2026-12-02) — see `affidavitJourneyOn`. One
+            Progress at a time, whichever ladder the Home on screen reads. */}
+        {onAtlasProgressVersion && (
+          <DemoDropdown
+            id="atlas-progress"
+            square
+            hidden={!show('progress')}
+            label={
+              (progressDef?.variants ?? []).find((o) => o.value === progressPickState.variant)?.label ??
+              (progressDef?.variants ?? [])[0]?.label ??
+              'Not Started 0%'
+            }
+            eyebrow="Progress"
+            openId={openId}
+            onToggle={toggle}
+            panelRole="radiogroup"
+            panelLabel={affidavitJourneyOn ? 'Stage of the affidavit journey' : 'Course progress and readiness'}
+            panelMinWidth={240}
+          >
+            {(progressDef?.variants ?? []).map((opt) => {
+              const active = opt.value === progressPickState.variant
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setVariant(progressFlagKey, opt.value)
+                    close()
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{opt.label}</span>
+                  {active && <Check size={15} aria-hidden />}
+                </button>
+              )
+            })}
+          </DemoDropdown>
+        )}
+        {/* DOES THE COURSE ASK FOR A SURVEY (2026-12-02) — beside Progress,
+            because it is a fact about the course like Course and Expires, and
+            it only means anything while the journey that draws the row is on. */}
+        {affidavitJourneyOn && (
+          <DemoDropdown
+            id="atlas-survey"
+            square
+            hidden={!show('progress')}
+            label={(surveyFlag?.variants ?? []).find((o) => o.value === surveyState.variant)?.label ?? 'Not required'}
+            eyebrow="Survey"
+            openId={openId}
+            onToggle={toggle}
+            panelRole="radiogroup"
+            panelLabel="Whether the course asks for a completion survey"
+            panelMinWidth={200}
+          >
+            {(surveyFlag?.variants ?? []).map((opt) => {
+              const active = opt.value === surveyState.variant
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setVariant('atlas-survey-required', opt.value)
                     close()
                   }}
                 >

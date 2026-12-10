@@ -22,12 +22,11 @@ const HOME_ROWS = [
   // Home back at the top (2026-11-12, Eric: "add a button above My Courses for Home").
   'Home',
   'My Courses',
-  'Certificates & Transcripts',
+  'Certificates & Transcript',
   // Exam Information and Applying for a License off the rail since 2026-11-18 (Eric).
   'State Licensing Requirements',
-  // Account last (2026-11-19, Eric) — `atlas-rail-account-group`. Its children are collapsed off an account page, so
-  // they are hidden and not counted here.
-  'Account',
+  // Account last (2026-11-19, Eric) — `atlas-rail-account-group` — is OFF on main since the 2026-12-03 ship's flag
+  // review (Jillienne left it off), so the row is not drawn by default; it returns with the flag.
 ]
 /* The course's own pages. `withoutCoursePages` is what keeps them off this
    rail, and it is the prop the previews dropped. */

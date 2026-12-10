@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>The affidavit journey — branch notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS — the notes page's own chrome. Warm paper, the product's San Juan
+   as the one accent. The SPECIMENS below do not use these: they carry the XCEL
+   brand's real values, pinned, so a row drawn on this page is the row in the
+   build. See .xc. Same tokens as demos/transcripts-certificate-statuses.html
+   and demos/my-courses-card.html, on purpose — every notes page should look
+   like the last one.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --open:#8a3a2a; --open-soft:#f6e6e1;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --open:#d79a86; --open-soft:#2a1b16;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --open:#d79a86; --open-soft:#2a1b16;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+h4{font-family:'Open Sans',sans-serif; font-size:13px; font-weight:700; letter-spacing:.02em; margin:0 0 10px}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--faint); margin:0;
+}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted)}
+
+/* --- masthead ----------------------------------------------------------- */
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:22ch}
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.btn{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:'Open Sans',sans-serif; font-size:14px; font-weight:600;
+  text-decoration:none; padding:11px 20px; border-radius:3px;
+  border:1px solid var(--accent); color:var(--accent-ink); background:transparent;
+}
+.btn.primary{background:var(--accent); color:var(--paper); border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+button.btn{cursor:pointer; line-height:normal}
+.btn.done{border-color:var(--now); color:var(--now)}
+.meta{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint);
+}
+.meta b{color:var(--muted); font-weight:500}
+
+/* --- nav ---------------------------------------------------------------- */
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);
+}
+.jump a{
+  font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none;
+  color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent;
+}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+.sub{margin:44px 0 18px; display:flex; flex-direction:column; gap:6px; max-width:72ch}
+.sub h3{font-size:22px}
+
+/* --- the specimen canvas ------------------------------------------------ */
+.canvas{
+  background:var(--panel-2); border:1px solid var(--rule); border-radius:3px;
+  padding:34px; overflow-x:auto;
+}
+.canvas + .canvas{margin-top:22px}
+.canvas-label{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:22px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+.twoup{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:34px; align-items:start}
+.spec{display:flex; flex-direction:column; gap:14px}
+.spec-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.tag{
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 8px; border-radius:2px;
+}
+.tag.was{background:var(--was-soft); color:var(--was)}
+.tag.now{background:var(--now-soft); color:var(--now)}
+.tag.open{background:var(--open-soft); color:var(--open)}
+.spec-head .name{font-size:13px; font-weight:700}
+.spec .cap{font-size:12.5px; line-height:1.55; color:var(--muted)}
+
+/* --- change list -------------------------------------------------------- */
+.changes{display:flex; flex-direction:column; border-top:1px solid var(--rule)}
+.change{
+  display:grid; grid-template-columns:36px 1fr; gap:0 18px;
+  padding:22px 0; border-bottom:1px solid var(--rule);
+  max-width:92ch;
+}
+.change .n{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--faint);
+  padding-top:4px;
+}
+.change h3{margin:0 0 7px; font-size:19px}
+.change .prevents{
+  margin-top:9px; padding-left:15px; border-left:2px solid var(--rule-strong);
+  font-size:14px; line-height:1.6; color:var(--muted);
+}
+.change .prevents b{color:var(--ink); font-weight:700}
+
+/* --- ledgers ------------------------------------------------------------ */
+.ledger{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden}
+.lrow{display:grid; grid-template-columns:1fr 1.5fr; gap:1px; background:var(--rule)}
+.lrow>div{background:var(--panel); padding:18px 20px; font-size:14px; line-height:1.6}
+.lrow.h>div{background:var(--panel-2); padding:11px 20px}
+.lrow.h span{font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--faint)}
+.lrow .d b{font-weight:700}
+.lrow .why{color:var(--muted); font-size:13.5px}
+.ledger.qs .lrow{grid-template-columns:1.2fr 1.6fr .6fr .8fr}
+.ledger.qs .owner{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted)}
+@media (max-width:760px){ .lrow, .ledger.qs .lrow{grid-template-columns:1fr} }
+
+/* --- click list --------------------------------------------------------- */
+.clicks{width:100%; border-collapse:collapse; max-width:96ch}
+.clicks th{
+  text-align:left; font-family:'IBM Plex Mono',monospace; font-size:10.5px;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:500;
+  padding:0 20px 10px 0; border-bottom:1px solid var(--rule-strong);
+}
+.clicks td{
+  padding:16px 20px 16px 0; border-bottom:1px solid var(--rule);
+  vertical-align:top; font-size:14.5px; line-height:1.58;
+}
+.clicks td:first-child{font-weight:700; width:27%}
+.clicks td:nth-child(2){color:var(--muted)}
+.clicks.three td:first-child{width:22%}
+.clicks.three td:nth-child(2){width:26%; color:var(--ink); font-weight:400}
+.clicks.three td:nth-child(3){color:var(--muted)}
+.dead{
+  display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--open);
+  background:var(--open-soft); padding:2px 7px; border-radius:2px; margin-left:8px;
+  vertical-align:2px;
+}
+@media (max-width:640px){.clicks.three td:first-child,.clicks.three td:nth-child(2){width:auto}}
+
+/* --- the stage grid ----------------------------------------------------- */
+.stages{display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:30px 26px}
+.stage{display:flex; flex-direction:column; gap:12px}
+.stage .when{font-size:13.5px; line-height:1.58; color:var(--muted)}
+.stage .why{
+  font-size:13px; line-height:1.58; color:var(--muted);
+  padding-left:13px; border-left:2px solid var(--rule-strong);
+}
+
+/* --- rule cards --------------------------------------------------------- */
+.logic{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:26px}
+.rule{
+  background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:20px 22px;
+  font-size:13.5px; line-height:1.6; color:var(--muted);
+}
+.rule h4{color:var(--ink)}
+.rule ol,.rule ul{margin:0; padding-left:20px}
+.rule li{margin:4px 0}
+.rule li b{color:var(--ink); font-weight:600}
+.rule .mono{font-size:12px; color:var(--ink)}
+.rule.wide{grid-column:1 / -1}
+
+/* =========================================================================
+   THE XCEL SPECIMEN SCOPE — the real brand values, pinned, so a row drawn
+   here is the row in the build. Taken from src/styles/tokens.css under
+   [data-brand='xcel'] and measured on the branch build at 1440.
+   ====================================================================== */
+.xc{
+  --primary-100:#e9eef2; --primary-200:#c7d4dd; --primary-500:#2d5872; --primary-700:#1d3849;
+  --neutral-50:#ffffff; --neutral-200:#d9d9d9; --neutral-700:#616161; --neutral-800:#404040;
+  --secondary-100:#fff8e3;
+  --tan-100:#f5f0e9; --tan-300:#d2c2a8;
+  --success-400:#33a05f; --success-500:#018937;
+  --warning-300:#fbd27e; --warning-400:#fac353; --warning-700:#956c18;
+  --text-primary:#3a3a3a; --text-secondary:#666666;
+  --page-button:#3d5a73; --page-heading:#1f1d18;
+  --meta-rule:#cfd6dc; --dial-track:#e0dbcd;
+  /* The build's serif headings ask for 'Playfair', which is not loaded, so they draw in Georgia — drawn here the same. */
+  --serif:Georgia,'Playfair Display',serif;
+  color:var(--text-primary); font-family:'Open Sans',system-ui,sans-serif; font-size:13px; line-height:1.5;
+}
+
+/* the course card, at the 800 the build gives it */
+.xc .card{width:800px; max-width:100%; background:var(--neutral-50); border-radius:20px; overflow:hidden}
+.xc .head{background:var(--tan-100); padding:40px; display:flex; gap:32px; align-items:flex-start; border-radius:20px}
+.xc .cover{width:260px; height:146px; flex:none; border-radius:12px; background:linear-gradient(160deg,#9ec7dd 0%,#cfe3ee 45%,#e8dcc6 100%)}
+.xc .headtext{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:12px}
+.xc .ey{font-size:11px; line-height:16.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--neutral-800); margin:0}
+.xc .ttl{font-family:var(--serif); font-size:40px; line-height:42px; font-weight:700; letter-spacing:-.03em; color:var(--page-heading); margin:0}
+.xc .ttl.sm{font-size:26px; line-height:30px}
+.xc .metarow{display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--meta-rule); border-bottom:1px solid var(--meta-rule); font-size:11px; line-height:14px; white-space:nowrap; flex-wrap:wrap}
+.xc .metarow .lb{font-weight:500; color:var(--neutral-700)}
+.xc .metarow .vl{font-weight:600; color:var(--text-primary)}
+.xc .div{width:1px; align-self:stretch; background:var(--primary-200)}
+.xc .btns{display:flex; gap:12px; flex-wrap:wrap; margin-top:4px}
+.xc .b{display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:5px 16px; border-radius:9px; font-size:13.5px; font-weight:700; border:1px solid var(--page-button); color:var(--page-button); background:transparent; white-space:nowrap}
+.xc .b.pri{background:var(--page-button); color:#fff}
+
+/* the dial, 149 as the build draws it */
+.xc .dial{width:149px; height:149px; position:relative; flex:none}
+.xc .dial .fig{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px}
+.xc .dial .pct{font-family:var(--serif); font-size:38px; line-height:40px; font-weight:700; letter-spacing:-.06em; color:var(--page-heading)}
+.xc .dial .cap{font-size:10px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--neutral-700)}
+
+/* ⚠ EVERY SPECIMEN SITS ON THE PRODUCT'S OWN GROUND. The notes page follows
+   the reader's light/dark setting; the product's ink does not, so a specimen
+   drawn straight onto the canvas is black-on-black for half the readers. The
+   plate is the white surface the build draws these on. */
+.xc .plate{background:var(--neutral-50); border:1px solid var(--primary-200); border-radius:16px; padding:22px 24px}
+
+/* the journey column, at its 335 */
+.xc .journey{width:335px; max-width:100%; display:flex; flex-direction:column; gap:28px}
+.xc .step{display:flex; flex-direction:column; gap:14px}
+.xc .stitle{font-family:var(--serif); font-size:22px; line-height:24px; font-weight:700; letter-spacing:-.03em; color:var(--text-primary); margin:0}
+.xc ol.rows{list-style:none; margin:0; padding:3px 0; display:flex; flex-direction:column; gap:2px}
+.xc ol.rows li{display:flex; gap:8px; align-items:flex-start; min-height:36px}
+.xc .mark{width:14px; flex:none; align-self:stretch; display:flex; flex-direction:column; align-items:center; gap:3px; padding-top:3px}
+.xc .mark.cur{padding-top:7px}
+.xc .ring{width:11px; height:11px; border-radius:50%; border:1.5px solid var(--primary-300,#9db3c2); flex:none}
+.xc .ring.on{width:12px; height:12px; border:2px solid var(--page-button)}
+.xc .chk{width:14px; height:14px; flex:none; color:var(--success-500)}
+.xc .spine{width:1.5px; flex:1 1 auto; background:var(--primary-200); border-radius:1px}
+.xc .spine.done{background:var(--success-500)}
+.xc .lbl{flex:1 1 0; min-width:0; font-size:13px; line-height:18px; color:var(--text-secondary); padding-bottom:18px}
+.xc .lbl.cur{font-weight:600; color:var(--page-button); padding-top:5px}
+/* ⚠ `.hr`, NOT `.rule` — the page's own `.rule` is the card in section 05,
+   and a specimen hairline wearing that name inherits its padding and border. */
+.xc .hr{display:block; height:1px; background:var(--primary-100)}
+
+/* the exam cover page */
+.xc .coverpage{width:640px; max-width:100%; background:var(--neutral-50); border:1px solid var(--primary-200); border-radius:20px; padding:40px; display:flex; flex-direction:column; align-items:flex-start; gap:16px}
+.xc .coverpage .ey{font-size:10px; letter-spacing:.08em}
+.xc .notice{display:flex; gap:10px; width:100%; padding:16px; border-radius:12px; border:1px solid var(--warning-300); background:var(--tan-100); font-size:13px; line-height:19px; color:var(--text-primary)}
+.xc .notice.ok{border-color:var(--primary-200)}
+.xc .notice b{font-weight:600}
+.xc .next{display:flex; gap:8px; margin:0; font-size:12px; line-height:18px; color:var(--neutral-700)}
+.xc .body{font-size:13px; line-height:20px; color:var(--text-secondary); margin:0}
+
+/* the affidavit modal, drawn to its head and foot only */
+.xc .modal{width:420px; max-width:100%; background:var(--neutral-50); border-radius:10px; box-shadow:0 12px 36px rgb(0 0 0 / .14); overflow:hidden}
+.xc .modal .mh{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:20px 24px 14px}
+.xc .modal h5{font-family:var(--serif); font-size:19px; line-height:24px; font-weight:400; margin:0; color:var(--page-heading)}
+.xc .modal .x{font-size:16px; color:var(--neutral-700); flex:none}
+.xc .modal .mb{padding:0 24px 18px; font-size:13px; line-height:19px; color:var(--text-secondary)}
+.xc .modal .mf{padding:14px 24px 20px; display:flex; justify-content:flex-end}
+.xc .seg{display:flex; gap:4px; padding:0 24px 14px}
+.xc .seg i{height:3px; flex:1 1 0; border-radius:2px; background:var(--primary-200); display:block}
+.xc .seg i.on{background:var(--page-button)}
+/* The modal's field stack, pinned to affidavitModalV2.css as it stands on this branch. */
+.xc .modal.wide{width:520px}
+.xc .fld{padding:0 24px 16px; display:flex; flex-direction:column; gap:14px}
+.xc .fld .lab{display:block; margin-bottom:6px; font-size:13px; font-weight:600; color:#4a4a4a}
+.xc .fld .inp{height:40px; border:1px solid #767f88; border-radius:8px; background:#fff; display:flex; align-items:center; padding:0 12px; font-size:13px; color:#3a3a3a}
+.xc .fld .inp.opt{border-color:#8d969e}
+.xc .fld .inp.ro{background:#f1f1f1; color:#666; border-color:#c9ced3}
+.xc .fld .r2{display:grid; grid-template-columns:1.4fr 1fr; gap:12px}
+.xc .fld .r3{display:grid; grid-template-columns:1.6fr .9fr 1fr; gap:12px}
+.xc .fld .rpe{display:grid; grid-template-columns:1fr 1.3fr; gap:12px}
+/* `tick` and not `chk` — the page already uses .chk for the 14px green check in the stage table. */
+.xc .tick{display:flex; align-items:center; gap:12px; font-size:13px; font-weight:600; min-height:44px; color:var(--text-primary)}
+.xc .tick i{width:24px; height:24px; flex:none; border:1px solid #767f88; border-radius:6px; background:#fff; display:block}
+.xc .tick i.on{background:#2d5872; border-color:#2d5872; position:relative}
+.xc .tick i.on::after{content:"✓"; position:absolute; inset:0; color:#fff; font-size:15px; line-height:22px; text-align:center}
+.xc .tick.old i{width:18px; height:26px; border-radius:0}
+.xc .actor{margin:0 0 14px; padding:7px 0 7px 13px; border-left:3px solid #1fbdd2; font-size:13px; color:#666}
+.xc .actor.proctor{border-left-color:#fac353}
+.xc .actor b{font-weight:700; color:#105f69}
+.xc .bannerold{display:flex; gap:10px; align-items:flex-start; margin:4px 0 14px; padding:10px 12px; border:1px solid #1fbdd2; border-radius:8px; background:#bcebf1; color:#105f69; font-size:13px; line-height:1.4}
+.xc .bannerold .eb{display:block; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+.xc .bannerold .bd{font-weight:600}
+.xc .mf.split{justify-content:space-between; align-items:center}
+.xc .dated{font-family:var(--mono,ui-monospace,monospace); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#666}
+.xc .summary{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid #d9a3a5; border-radius:8px; background:#fbeeee; color:#6d1619; font-size:12.5px; line-height:1.45}
+
+/* ----------------------------------------------------------------------
+   THE MY COURSES CARD — AtlasCourseCardFigmaV2, drawn at its real 265.
+   Every number pinned from the component: 24 padding, 12 corners, a 120
+   image at 6, the pill straddling the image's top-left corner by half its
+   height, a 5-tall Neutral 200 track at 2.5 with the status's strong fill
+   over it. The fill is the card's own mix of Secondary 100 and white.
+   ---------------------------------------------------------------------- */
+.mc-card{
+  width:265px; box-sizing:border-box; padding:24px; border-radius:12px;
+  background:#fffcf1; box-shadow:inset 0 0 0 1px var(--primary-100);
+  display:flex; flex-direction:column; gap:8px;
+}
+.mc-wrap{position:relative}
+.mc-img{display:block; height:120px; border-radius:6px; background:linear-gradient(155deg,#8ec3de 0%,#cfe0e4 45%,#e4d6b6 100%)}
+.mc-pill{
+  position:absolute; top:-10.5px; left:-10px; display:inline-flex; align-items:center; gap:5px;
+  height:21px; padding:0 9px; border-radius:14px; background:#fde9bf; color:var(--text-primary);
+  font-size:10px; line-height:13px; font-weight:600; white-space:nowrap; box-shadow:0 1px 2px rgb(0 0 0 / .12);
+}
+.mc-pill svg{width:10px; height:10px; flex:none}
+.mc-tblock{display:flex; flex-direction:column; gap:8px; padding:4px 0 8px; border-bottom:1px solid var(--primary-100)}
+.mc-ttl{margin:0; font-family:var(--serif); font-weight:700; font-size:18px; line-height:20px; color:var(--neutral-800)}
+.mc-facts{display:flex; gap:8px; font-size:11px; line-height:14px; color:var(--text-secondary)}
+.mc-facts span + span{border-left:1px solid var(--meta-rule); padding-left:8px}
+.mc-ends{font-size:11px; line-height:14px; color:var(--text-secondary)}
+.mc-ends b{color:var(--text-primary); font-weight:600}
+.mc-srow{display:flex; justify-content:space-between; align-items:baseline; font-size:11px; line-height:14px; color:var(--text-secondary); margin-top:6px}
+.mc-srow .pc{font-weight:700; color:var(--text-primary)}
+.mc-track{position:relative; height:5px; border-radius:2.5px; background:var(--neutral-200); overflow:hidden}
+.mc-fill{position:absolute; top:0; bottom:0; left:0; border-radius:2.5px}
+.mc-foot{display:flex; justify-content:space-between; align-items:baseline; margin-top:6px}
+.mc-cert{font-size:11px; line-height:14px; color:var(--page-button); font-weight:600}
+.mc-cert::before{content:"\25CE"; margin-right:5px}
+.mc-det{align-self:flex-end; font-size:11px; line-height:14px; color:var(--page-button); font-weight:600; margin-top:6px}
+/* A SPEC-HEAD IS THE PAGE'S CHROME, NOT A SPECIMEN (2026-12-03). It sits inside
+   .xc so it can label the drawing beneath it, and inherited the brand's pinned
+   Text Primary — a dark grey, which all but disappeared on the dark ground. The
+   page's own ink instead; the drawing below it keeps the brand's values. */
+.xc .spec-head .name{color:var(--ink)}
+.mc-row{display:flex; flex-wrap:wrap; gap:30px 26px; align-items:flex-start}
+.mc-row > .spec{flex:0 0 auto; width:315px; max-width:100%}
+.xc .plate:has(> .mc-card){width:max-content; max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL · Atlas Home, My Courses &amp; the affidavit modal · fifteen states</p>
+  <h1>The affidavit journey</h1>
+  <p class="lede">A state can ask a learner to sign an affidavit at three moments: before the course, before the exam, after it. This branch puts those moments on Home as a journey you can step through — including the stage the product has never been able to draw, where the course reads finished but the certificate is not hers yet. The journey is <b>built from the state's own entries</b>, so Colorado's seven rungs and Kentucky's five are the same code reading different data. It reaches <b>My Courses</b>, so the card for the course she is in says what Home says. And the modal that carries all 34 documents was rebuilt to the <b>Affidavit Width Study</b>'s decisions: 720 wide, a real form, and errors that name the field.</p>
+
+  <div class="actions">
+    <a class="btn primary" href="https://feat-atlas-affidavit-stages--ux-design-xceldashboard.netlify.app/dashboard-rebrand?demo=1&amp;version=jill-atlas-main">Open the build&nbsp;→</a>
+    <button class="btn" type="button" id="share" aria-live="polite">Copy link to these notes</button>
+  </div>
+
+  <p class="meta">
+    <span><b>Branch</b> feat/atlas-affidavit-stages</span>
+    <span><b>Flags</b> four on the demo bar — atlas-affidavit-journey · on &nbsp;·&nbsp; affidavit-v2-state · Florida (drawn as State) &nbsp;·&nbsp; atlas-affidavit-stage · Not started (drawn as Progress) &nbsp;·&nbsp; atlas-survey-required · none &nbsp;—&nbsp; one on the design bar, My Courses — atlas-courses-card-affidavit · on</span>
+    <span><b>Built from</b> AtlasHomeAffidavitJourney.tsx · atlasAffidavitLadder.ts · affidavitForms.ts · AffidavitModalV2.tsx · affidavitCourseCard.ts · AtlasCourseCardFigmaV2.tsx</span>
+    <span><b>Updated</b> 2026-12-03</span>
+    <span><b>Jill</b></span>
+  </p>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#changed">What changed</a>
+  <a href="#why">Why</a>
+  <a href="#clicks">Where to click</a>
+  <a href="#stages">Every stage</a>
+  <a href="#care">Handle with care</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<!-- ====================================================================== -->
+<section id="changed">
+  <div class="sechead">
+    <p class="eyebrow">01 · The journey</p>
+    <h2>What changed, on two pages</h2>
+    <p class="note">Most of it is Home: two parts of the course card move, the head row at the top and the step list down the right. Everything else on Home — Quick Links, the header, the course tabs, the exam-date question, Course Overview — is untouched. The fourth part is a page away: the <b>My Courses</b> card for the course she is in, which until 2026-12-02 kept its own record whatever the stage said. Drawn at the sizes the build uses at 1440: the Home card is 800 wide, the step column 335, the My Courses card 265.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The head row · Awaiting affidavit · AtlasCourseHeadRow</span><span class="tag now">now</span></div>
+    <div class="xc">
+      <div class="card">
+        <div class="head">
+          <div class="cover" aria-hidden="true"></div>
+          <div class="headtext">
+            <p class="ey">Current course</p>
+            <p class="ttl">Florida Life and Health Pre-licensing</p>
+            <div class="metarow">
+              <span class="lb">Course Access Ends:</span><span class="vl">06/10/2026</span>
+              <span class="div" aria-hidden="true"></span>
+              <span class="lb">Days to complete:</span><span class="vl">29 days</span>
+            </div>
+            <div class="btns">
+              <span class="b">Course Overview</span>
+              <span class="b pri">Sign Affidavit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap" style="margin-top:14px; max-width:70ch">The exam is passed and the grade is saved. The eyebrow still reads <b>Current course</b>, the primary button is the affidavit, and there is no View Certificate — because the certificate is not hers until the affidavit is signed.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The step list</h3>
+    <p class="note">Three steps became four, and two rows moved out of the first one.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>Step 1 and Step 2 · the journey column at 335</span></div>
+    <div class="xc twoup">
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag was">was</span><span class="name">Three steps, six rows in the first</span></div>
+        <div class="plate"><div class="journey">
+          <div class="step">
+            <p class="ey">Step 1</p>
+            <p class="stitle">Complete Coursework</p>
+            <ol class="rows">
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Pre-Licensing Education (0 of 36 completed)</span></li>
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Certification Exam</span></li>
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Prep Review (23)</span></li>
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">State Exam Simulators (3)</span></li>
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Affidavit</span></li>
+              <li><span class="mark"><span class="ring"></span></span><span class="lbl">Survey &amp; Certificate</span></li>
+            </ol>
+          </div>
+          <span class="hr" aria-hidden="true"></span>
+          <div class="step"><p class="ey">Step 2</p><p class="stitle">Pass State Exam</p></div>
+          <span class="hr" aria-hidden="true"></span>
+          <div class="step"><p class="ey">Step 3</p><p class="stitle">Get Licensed in Florida</p></div>
+        </div></div>
+        <p class="cap">The affidavit sits after the simulators — two steps after it is actually signed. One row carries the survey and the certificate together.</p>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">now</span><span class="name">Four steps, four rows in the first</span></div>
+        <div class="plate"><div class="journey">
+          <div class="step">
+            <p class="ey">Step 1</p>
+            <p class="stitle">Complete Coursework</p>
+            <ol class="rows">
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Pre-Licensing Education (0 of 36 completed)</span></li>
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Certification Exam</span></li>
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Affidavit</span></li>
+              <li><span class="mark"><span class="ring"></span></span><span class="lbl">Certificate Issued</span></li>
+            </ol>
+          </div>
+          <span class="hr" aria-hidden="true"></span>
+          <div class="step">
+            <p class="ey">Step 2</p>
+            <p class="stitle">Exam Prep</p>
+            <ol class="rows">
+              <li><span class="mark"><span class="ring"></span><span class="spine"></span></span><span class="lbl">Prep Review (23)</span></li>
+              <li><span class="mark"><span class="ring"></span></span><span class="lbl">State Exam Simulators (3)</span></li>
+            </ol>
+          </div>
+          <span class="hr" aria-hidden="true"></span>
+          <div class="step"><p class="ey">Step 3</p><p class="stitle">Pass State Exam</p></div>
+          <span class="hr" aria-hidden="true"></span>
+          <div class="step"><p class="ey">Step 4</p><p class="stitle">Get Licensed in Florida</p></div>
+        </div></div>
+        <p class="cap">The affidavit sits directly after the Certification Exam, which is when it is signed. Prep Review and the simulators get a step of their own, because they prepare for the <b>state</b> exam, not the course one. The last row names what the learner is waiting for.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The exam cover page</h3>
+    <p class="note">New. The Certification Exam row has never had a destination, so the affidavit before the exam had nothing to stand in front of.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>CompassExamCover · gate and open</span><span class="tag now">new</span></div>
+    <div class="xc twoup">
+      <div class="spec">
+        <div class="spec-head"><span class="name">At the exam door</span></div>
+        <div class="coverpage">
+          <p class="ey">Florida Life and Health Pre-licensing</p>
+          <p class="ttl sm">Certification Exam</p>
+          <p class="body">This is the exam that completes your coursework. Take it in one sitting, on your own, with no course material or help from anyone.</p>
+          <div class="notice"><span aria-hidden="true" style="color:var(--warning-700)">🔒</span><span><b>Colorado requires an attestation before this exam.</b> Start Exam opens it. You cannot begin until it is signed, and it is asked again each time you come back to this page.</span></div>
+          <span class="b pri">Start Exam</span>
+          <p class="next"><span aria-hidden="true">📄</span>After you submit, Colorado asks for one more affidavit before your results and your certificate.</p>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="name">In the exam</span></div>
+        <div class="coverpage">
+          <p class="ey">Florida Life and Health Pre-licensing</p>
+          <p class="ttl sm">Certification Exam</p>
+          <p class="body">Your attempt is open. Finish every question, then submit — your answers are not recorded until you do.</p>
+          <div class="notice ok"><span aria-hidden="true" style="color:var(--page-button)">✓</span><span><b>Attestation signed.</b> It covers this sitting of the exam only.</span></div>
+          <span class="b pri">Submit Exam</span>
+          <p class="next"><span aria-hidden="true">📄</span>After you submit, Colorado asks for one more affidavit before your results and your certificate.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The affidavits, and the modal that carries them</h3>
+    <p class="note">The documents are the states' own, rendered word for word — nothing in them is retyped here or anywhere on this branch. What this branch decides is <b>when</b> each opens, <b>whether there is a way out</b>, and — since the <b>Affidavit Width Study</b> of 2026-12-02 — <b>how the form around the document behaves</b>. The study read the markup of all 34 renders; its decisions are built here. The box below is the one the audit watched.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>AffidavitModalV2 · the box · 560 → 720 · drawn at 420 and 520, in proportion, not at real size</span><span class="tag now">now</span></div>
+    <div class="xc twoup">
+      <div class="spec">
+        <div class="spec-head"><span class="tag was">was</span><span class="name">560 wide, every field full width</span></div>
+        <div class="modal">
+          <div class="mh"><h5>Colorado Pre-licensing Insurance — Affidavit of Personal Responsibility</h5><span class="x" aria-hidden="true">✕</span></div>
+          <div class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+          <div class="fld">
+            <div class="bannerold"><span><span class="eb">Student action required</span><span class="bd">Must be completed and signed by the student</span></span></div>
+            <div><span class="lab">Address Line 1 *</span><div class="inp">88 Library Lane</div></div>
+            <div><span class="lab">Address Line 2 (Optional)</span><div class="inp">Apt, suite, unit, etc.</div></div>
+            <div><span class="lab">City *</span><div class="inp">Springfield</div></div>
+            <div><span class="lab">Zip *</span><div class="inp">62701</div></div>
+            <div><span class="lab">Today's Date *</span><div class="inp ro">12/03/2026</div></div>
+            <div class="tick old"><i></i><span>I confirm that the above information is accurate *</span></div>
+          </div>
+          <div class="mf"><span class="b pri">Next</span></div>
+        </div>
+        <p class="cap">Eleven stacked fields on the enrolment agreements, each one stretched to the full 660. A five-digit ZIP as wide as the modal reads as a mistake. The banner spends about 60px saying one thing twice. Today's Date is a greyed box with a required asterisk on something nobody can type in — fourteen of them. Three pages, and the button says one of six different things.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">now</span><span class="name">720 wide, fields sized to what goes in them</span></div>
+        <div class="modal wide">
+          <div class="mh"><h5>Colorado Pre-licensing Insurance — Affidavit of Personal Responsibility</h5><span class="x" aria-hidden="true">✕</span></div>
+          <div class="seg" aria-hidden="true"><i class="on"></i><i></i></div>
+          <div class="fld">
+            <p class="actor">Page 1 of 2 · <b>You</b> — to be completed and signed by you</p>
+            <div class="r2">
+              <div><span class="lab">Address Line 1 *</span><div class="inp">88 Library Lane</div></div>
+              <div><span class="lab">Address Line 2 (Optional)</span><div class="inp opt">Apt, suite, unit, etc.</div></div>
+            </div>
+            <div class="r3">
+              <div><span class="lab">City *</span><div class="inp">Springfield</div></div>
+              <div><span class="lab">State *</span><div class="inp">CO</div></div>
+              <div><span class="lab">ZIP *</span><div class="inp">62701</div></div>
+            </div>
+            <div class="tick"><i class="on"></i><span>I confirm that the above information is accurate *</span></div>
+          </div>
+          <div class="mf split"><span class="dated">Dated 3 December 2026</span><span class="b pri">Continue</span></div>
+        </div>
+        <p class="cap">The same eleven fields become five rows — nothing reordered, only paired. The banner is gone; what survives is the handover line, merged with the page indicator. Today's Date reads in the footer, beside the action that applies it, with the value in a hidden input so nothing downstream changes. Two pages, and the button says <b>Continue</b> then <b>Confirm</b>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The refusal · .aff2-summary in the footer</span><span class="tag now">now</span></div>
+    <div class="xc twoup">
+      <div class="spec">
+        <div class="spec-head"><span class="tag was">was</span><span class="name">A disabled button, and no way to ask why</span></div>
+        <div class="modal">
+          <div class="mf"><span class="b pri" style="opacity:.45">I Attest and Confirm</span></div>
+        </div>
+        <p class="cap">The CTA stayed grey until every box was ticked. A disabled button is not focusable and a screen reader skips it, so a learner who could not finish had no way to find out what was missing. Where an error did render, it sat inside the scrolling region — in production one sits above the visible area with its label out of view, and another is cut off at the bottom edge.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">now</span><span class="name">The press is taken, and answered</span></div>
+        <div class="modal wide">
+          <div class="mf split" style="flex-direction:column; align-items:stretch; gap:12px">
+            <div class="summary"><span>Three fields still need an answer: <b>City</b>, <b>ZIP</b> and <b>Signature</b>.</span></div>
+            <div style="display:flex; justify-content:space-between; align-items:center"><span class="dated">Dated 3 December 2026</span><span class="b pri">Confirm</span></div>
+          </div>
+        </div>
+        <p class="cap">The button is always live. Pressing it with the form unfinished names and counts what is missing, in the footer, which never scrolls — and moves focus there. Production says “Still needed: complete the required fields” whether one field is missing or six.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>The card on My Courses</h3>
+    <p class="note">A page away from Home, and the third surface in the note that started this branch: the pass is saved, the grade is saved, and the certificate is withheld until the affidavit is signed — at Learner Home, My Courses and Certificates &amp; Transcript alike. Home and the certificates page were drawn first; the card was the one left saying something else.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>AtlasCourseCardFigmaV2 · 265 wide · the stage at Awaiting affidavit</span></div>
+    <div class="xc twoup">
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag was">was</span><span class="name">The card kept its own record</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.6 1.6"/></svg>Access Ends 5 days</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>In Progress</span><span class="pc">45%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:45%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">45% and <b>In Progress</b>, whatever the stage said — a fixture figure that never moved. Step the demo bar through all six stages and this card does not change once. Home reads 99% and Sign Affidavit; the card a click away reads 45% and In Progress, for the same course on the same screen-full.</p>
+      </div>
+
+      <div class="spec">
+        <div class="spec-head"><span class="tag now">now</span><span class="name">The card follows the stage</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8.6V13A1.5 1.5 0 0 1 12 14.5H3A1.5 1.5 0 0 1 1.5 13V4A1.5 1.5 0 0 1 3 2.5h4.4"/><path d="M11.1 1.9a1.45 1.45 0 0 1 2 2L7.6 9.4l-2.6.6.6-2.6z"/></svg>Awaiting Affidavit</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Awaiting Affidavit</span><span class="pc">99%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:99%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">The rung's percent on the bar, the rung's status in the row, and a seventh pill. <b>Awaiting Affidavit replaces Access Ends 5 days</b> rather than sitting beside it — the access clock is still ticking, but it is not what stands between her and the certificate. Only one card on the page changes.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The same card at the three stages that look different</span></div>
+    <div class="xc mc-row">
+      <div class="spec">
+        <div class="spec-head"><span class="tag">1</span><span class="name">Not started</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.6 1.6"/></svg>Access Ends 5 days</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Not Started</span><span class="pc">0%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:0%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">0%, an empty track, and the access pill back — nothing is owed, so nothing outranks the clock.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag open">5</span><span class="name">Awaiting affidavit</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8.6V13A1.5 1.5 0 0 1 12 14.5H3A1.5 1.5 0 0 1 1.5 13V4A1.5 1.5 0 0 1 3 2.5h4.4"/><path d="M11.1 1.9a1.45 1.45 0 0 1 2 2L7.6 9.4l-2.6.6.6-2.6z"/></svg>Awaiting Affidavit</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Awaiting Affidavit</span><span class="pc">99%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:99%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">99%, never 100. The ring on Home and the bar here stop at the same place, for the same reason.</p>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="tag">6</span><span class="name">Complete</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#cce7d7"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M5.2 8.2l2 2 3.6-4.1"/></svg>Completed</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Completed - 05/11/2026</span><span class="pc">100%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:100%; background:var(--success-400)"></span></div>
+            <div class="mc-foot"><span class="mc-cert">Certificate</span><span class="mc-det" style="margin:0">Details&nbsp;→</span></div>
+          </div></div>
+        <p class="cap">100%, a green bar, the completion date in the status row, and a <b>Certificate</b> link at the foot beside Details — the only stage where the card grows a second link. The certificate exists now, so the page behind Quick Links yields it too.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px; max-width:72ch">Stages 2, 3 and 4 — In progress, At the exam door, In the exam — all draw as <b>In Progress</b> at 36%, 80% and 80%, with the access pill back. They are not drawn separately because the card has nothing to say about where the exam is; that is Home's half of the story.</p>
+    <p class="note" style="margin-top:10px; max-width:72ch">⚠ <b>The bar takes its colour from the pill, not from the progress.</b> This demo course is five days from expiry, so it is Due Soon on every stage that is not the affidavit or the finish — which is why its bar is amber at 36% while the card beside it is navy at 30%. Nothing on this branch changed that; it is worth knowing before you read the amber at 99% as the affidavit's own colour. The two happen to be the same Warning 400, which is deliberate in the pill catalog and a coincidence here.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>Which card · the one Home is on</span></div>
+    <div class="xc mc-row">
+      <div class="spec">
+        <div class="spec-head"><span class="name">The course she is in</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-pill" style="background:#fde9bf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8.6V13A1.5 1.5 0 0 1 12 14.5H3A1.5 1.5 0 0 1 1.5 13V4A1.5 1.5 0 0 1 3 2.5h4.4"/><path d="M11.1 1.9a1.45 1.45 0 0 1 2 2L7.6 9.4l-2.6.6.6-2.6z"/></svg>Awaiting Affidavit</span><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Life and Health Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Life and Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>05/17/2026, (5 days)</b></p>
+            <div class="mc-srow"><span>Awaiting Affidavit</span><span class="pc">99%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:99%; background:var(--warning-400)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+      </div>
+      <div class="spec">
+        <div class="spec-head"><span class="name">Every other card</span></div>
+        <div class="plate"><div class="mc-card">
+            <div class="mc-wrap"><span class="mc-img"></span></div>
+            <div class="mc-tblock">
+              <p class="mc-ttl">Florida Health Insurance Pre-licensing</p>
+              <div class="mc-facts"><span>FL</span><span>Licensing</span><span>Health</span></div>
+            </div>
+            <p class="mc-ends">Access Ends: <b>03/01/2027, (293 days)</b></p>
+            <div class="mc-srow"><span>In Progress</span><span class="pc">30%</span></div>
+            <div class="mc-track"><span class="mc-fill" style="width:30%; background:var(--primary-500)"></span></div>
+            <p class="mc-det">Details&nbsp;→</p>
+          </div></div>
+        <p class="cap">Untouched, at whatever its own record says. Seven cards on this page; six of them do not know the affidavit exists.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="why">
+  <div class="sechead">
+    <p class="eyebrow">02 · The reasoning</p>
+    <h2>Each change, and what it prevents</h2>
+    <p class="note">If a change here has no failure under it, it is a changelog entry and should be cut. These all have one.</p>
+  </div>
+
+  <div class="changes">
+
+    <div class="change">
+      <p class="n">01</p>
+      <div>
+        <h3>Finished, and certificate issued, are two different facts</h3>
+        <p class="note">Every stage declares for itself whether the course is complete and whether the certificate is available. Neither is worked out from the percentage.</p>
+        <p class="prevents"><b>Prevents:</b> a ring reading 100% over “Congrats! You have completed this course.” while an affidavit is still outstanding. On the Home this forked from, one switch drives the congratulation, the Review Course label and the View Certificate button together — so “passed, but not finished” is a thing that page cannot say.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">02</p>
+      <div>
+        <h3>The ring stops at 99% while the affidavit is owed</h3>
+        <p class="note">100% belongs to the stage that has the certificate.</p>
+        <p class="prevents"><b>Prevents:</b> the dial claiming what the certificate has not granted. The affidavit is the last thing the course asks for, so a full circle beside an unsigned one is the same false promise in a different place.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">03</p>
+      <div>
+        <h3>The affidavit row moves up to sit after the Certification Exam</h3>
+        <p class="note">That is when it is signed. The old order had it two rows later, after the exam simulators.</p>
+        <p class="prevents"><b>Prevents:</b> a learner reading the list and planning for the affidavit after their state-exam practice, when in fact it stands between them and their results.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">04</p>
+      <div>
+        <h3>Exam Prep becomes Step 2 of four</h3>
+        <p class="note">Prep Review and the State Exam Simulators leave “Complete Coursework”, because they prepare for the state exam rather than the course one — which is how Compass already treats them.</p>
+        <p class="prevents"><b>Prevents:</b> a step called Complete Coursework containing work that is not coursework, so a learner cannot tell what has to be done before the exam and what comes after it.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">05</p>
+      <div>
+        <h3>The count of finished rows is kept per step</h3>
+        <p class="note">One number used to say both “rows done in Step 1” and “rows done overall”. With two rows moving out, it is a count per step.</p>
+        <p class="prevents"><b>Prevents:</b> a stage whose name promises one thing and whose green ticks show another — the dropdown saying “at the exam door” while the exam row already carries a check.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">06</p>
+      <div>
+        <h3>The exam gets a cover page</h3>
+        <p class="note">A page the learner walks into from the journey, with the attestation standing in front of Start Exam.</p>
+        <p class="prevents"><b>Prevents:</b> an affidavit with nothing to gate. Without somewhere the exam is entered, the pre-exam attestation is a modal that appears for no reason and blocks nothing.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">07</p>
+      <div>
+        <h3>Nothing about the attestation is remembered</h3>
+        <p class="note">Close it, or leave the cover page, and the next arrival asks again.</p>
+        <p class="prevents"><b>Prevents:</b> one signature covering later sittings of the exam. The attestation is about <em>this</em> attempt, and a remembered one would be a compliance record that is quietly false.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">08</p>
+      <div>
+        <h3>Signing is a different event from closing</h3>
+        <p class="note">The form's own button and the ✕ now do different things.</p>
+        <p class="prevents"><b>Prevents:</b> walking away counting as attesting. The two have to land in different places — one opens the exam, the other leaves her at the door — and a single “closed” signal cannot tell them apart.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">09</p>
+      <div>
+        <h3>Every affidavit closes; the stage is what blocks</h3>
+        <p class="note">Both have a ✕, and neither lets anyone past. Close the post-exam one and Home still reads 99%, still withholds the certificate, and still offers Sign Affidavit as the only way on.</p>
+        <p class="prevents"><b>Prevents:</b> two failures at once — a learner stepping past the one thing the state requires, and a learner held inside a dialog with no way out, unable to read the page they are blocked on or to check anything before signing. Putting the wall in the stage rather than in the modal is what stops the second without giving up the first.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">10</p>
+      <div>
+        <h3>The certificate is withheld on the certificates page too</h3>
+        <p class="note">While the affidavit is owed, this course's certificate is not listed there either.</p>
+        <p class="prevents"><b>Prevents:</b> the page one click away handing over exactly what Home has just withheld — which would teach a learner that the affidavit is optional.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">11</p>
+      <div>
+        <h3>The survey is its own row, and only when a course asks for one</h3>
+        <p class="note">A switch, off by default. On, Survey sits above Certificate Issued.</p>
+        <p class="prevents"><b>Prevents:</b> a row naming a step this course never asks for. One row covering two steps is only honest while both always happen.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">12</p>
+      <div>
+        <h3>This Home is a copy, not an edit</h3>
+        <p class="note">The Home on main and the progress list four other Homes read are untouched; a switch chooses between them.</p>
+        <p class="prevents"><b>Prevents:</b> three new states appearing in four other reviewers' dropdowns on pages that cannot draw them — and anyone else's work on the same Home colliding with this exploration.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">13</p>
+      <div>
+        <h3>My Courses tells the same story as Home</h3>
+        <p class="note">The card for the course she is in reads the same six stages Home does: the rung's percent on its bar, the rung's status in its row, and the certificate only once the affidavit is signed.</p>
+        <p class="prevents"><b>Prevents:</b> two answers for one course, a click apart. Home saying 99% · Sign Affidavit while My Courses says 45% · In Progress is not a stale figure a learner forgives — it is the page she goes to in order to find out where she stands, disagreeing with the page she just left. The whole point of stage 5 is that “passed but not finished” is visible; a card still reading In Progress hides it again.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">14</p>
+      <div>
+        <h3>Awaiting Affidavit is a seventh pill, not a re-labelled one</h3>
+        <p class="note">Added to the status catalog beside Due Soon, Expired, Failed, Not Started, In Progress and Completed. Warning 300 with a pen, because it is the same kind of fact Due Soon is — something owed before the course is done.</p>
+        <p class="prevents"><b>Prevents:</b> changing what In Progress means for the other six cards on the page in order to describe one of them. A status that means “partway through the lessons” on five cards and “passed, graded, waiting on a signature” on the sixth is a status that has stopped carrying information.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">15</p>
+      <div>
+        <h3>The affidavit outranks the access clock</h3>
+        <p class="note">At stage 5 the Awaiting Affidavit pill <b>replaces</b> Access Ends 5 days rather than sitting beside it — the affidavit is tested before the access window in the card's status order.</p>
+        <p class="prevents"><b>Prevents:</b> a card whose one badge names the deadline that is not the problem. Her access does end in five days, and that is worth knowing; but what stands between her and the certificate is a signature, and a pill is one line. The access date is still on the card, two rows down, and the sheet still carries the whole Access ends box with Purchase Extension.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">16</p>
+      <div>
+        <h3>Only the course she is in follows the stage</h3>
+        <p class="note">The card that moves is the one Home is on — the course param Home's Active Courses tabs write, and that a card writes when it opens Home. Absent, the first card. Every other card keeps its own record.</p>
+        <p class="prevents"><b>Prevents:</b> seven cards all claiming to be waiting on the same affidavit, which would make the page a demo of a flag rather than a drawing of a learner. It also means a reviewer can switch courses on Home and watch the badge move, which is the quickest way to see that the card is reading the stage rather than being told to look a certain way.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">17</p>
+      <div>
+        <h3>A mapping over the data, not a second card</h3>
+        <p class="note">One function turns a rung into the fields the card already draws. The card itself learned one new field and one new status; it did not learn about affidavits.</p>
+        <p class="prevents"><b>Prevents:</b> a fork of the My Courses card three weeks after the last one was decided. The card is drawn for the whole page and for the catalog behind it; a copy of it carrying a journey's rules is a second thing to keep in step with the PRD, and the PRD card is already the card.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">18</p>
+      <div>
+        <h3>The journey is the state's, derived from its own entries</h3>
+        <p class="note">The ladder is filtered by which moments that state actually has a document for. Colorado draws seven rungs, Kentucky five, Florida six with no post-exam gate, New York six with no exam gate. The percentages do not move — only which rungs exist.</p>
+        <p class="prevents"><b>Prevents:</b> a journey that shows every state Colorado's gates. A Kentucky learner walking a step list with two affidavit rows they will never be asked for is being told their course is longer than it is, and the one state whose shape is drawn becomes the shape everyone assumes.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">19</p>
+      <div>
+        <h3>The modal is 720 wide, and the fields are sized to what goes in them</h3>
+        <p class="note">Address Line 1 and 2 pair onto a row; City, State and ZIP onto another; Phone and Email onto a third. Nothing is reordered — a run folds only where the fields are already adjacent and already in that order.</p>
+        <p class="prevents"><b>Prevents:</b> eleven stacked boxes reading as eleven unrelated questions. At 560 every field stretched to the full 660 whatever went in it, so a five-digit ZIP was as wide as the modal — which reads as a mistake, and invites the learner to look for what else they were meant to type.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">20</p>
+      <div>
+        <h3>It is a real form, and the button is never disabled</h3>
+        <p class="note">A <code>&lt;form novalidate&gt;</code> wraps the fields and the footer, the primary is <code>type="submit"</code>, and pressing it with the form unfinished names and counts what is missing.</p>
+        <p class="prevents"><b>Prevents:</b> a learner who cannot finish and cannot find out why. A disabled button is not focusable and a screen reader skips it, so the reason was unreachable by exactly the people who needed it. It also prevents Enter doing nothing — on Minnesota after the exam that is 29 fields filled without the key most people reach for.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">21</p>
+      <div>
+        <h3>The refusal sits in the footer, and names the fields</h3>
+        <p class="note">The footer never scrolls. Focus moves to the message when it appears.</p>
+        <p class="prevents"><b>Prevents:</b> an error the learner cannot see. Errors rendered inside the scrolling region get clipped — in production one sits above the visible area with its label out of view and another is cut off at the bottom edge. And “complete the required fields” said whether one field was missing or six.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">22</p>
+      <div>
+        <h3>The student / proctor banner becomes one line, on five forms only</h3>
+        <p class="note">Of 20 banners, 10 sat on single-actor forms. What survives is the handover on the five two-page forms, merged with the page indicator: <b>Page 2 of 2 · Proctor — to be completed by exam monitor</b>.</p>
+        <p class="prevents"><b>Prevents:</b> 60px spent telling a learner, in a modal only the learner can open, that they are the learner — and spent saying it twice, because “STUDENT ACTION REQUIRED” and “Must be completed and signed by the student” carry identical information. It also gives the proctor case a modifier of its own, instead of leaving it the unmodified amber default that read as a warning.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">23</p>
+      <div>
+        <h3>Today's Date becomes a footer eyebrow</h3>
+        <p class="note">It reads <b>Dated 3 December 2026</b> beside the buttons, with the value in a hidden input. “Dated” rather than “Signed”, because before the button is pressed nothing has been signed.</p>
+        <p class="prevents"><b>Prevents:</b> a required asterisk on something nobody can edit, fourteen times over — and a date written 11/12/2026, which reads as two different days either side of the Atlantic. The field stack is questions only now.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">24</p>
+      <div>
+        <h3>Required fields carry a firmer outline, and the controls grow to 24px</h3>
+        <p class="note">Optional fields sit at 3.00:1 against white and required at 4.07:1. The checkbox is drawn rather than native, so it can have soft corners; radios stay circular.</p>
+        <p class="prevents"><b>Prevents:</b> a control boundary under what WCAG 1.4.11 asks of one. The shipped <code>#c9ced3</code> is 1.58:1, so every input in the modal already failed it. Round means pick one and square means tick any — losing that distinction would cost more than matching the fields' corners gains.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">25</p>
+      <div>
+        <h3>The intro line says why, not how</h3>
+        <p class="note">“Kentucky requires you to read and sign this before you start the course.” Three strings, one per moment, in place of eight. XCEL's own forms claim nothing on a state's behalf and read “You need to…” instead.</p>
+        <p class="prevents"><b>Prevents:</b> a sentence that names the document three times in about forty pixels — in the line, on the link and on the checkbox under it — and never once says why the learner has been stopped. The wording itself is still open; see section 06.</p>
+      </div>
+    </div>
+
+    <div class="change">
+      <p class="n">26</p>
+      <div>
+        <h3>A two-page form holds at the height of its taller page</h3>
+        <p class="note">The scrolling region keeps the tallest page it has seen as a floor.</p>
+        <p class="prevents"><b>Prevents:</b> the buttons moving out from under the cursor at the moment the learner has just pressed one. Wisconsin collapsed 407px between page 1 and page 2; Colorado and Connecticut moved 177px.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="clicks">
+  <div class="sechead">
+    <p class="eyebrow">03 · Interaction</p>
+    <h2>Everything you can click</h2>
+    <p class="note">Including the ones that are drawn and do nothing — this demo deliberately refuses to leave Home, so most links are inert, and that is the demo rather than the design. Home first, then the My Courses card, then the reviewer switches.</p>
+  </div>
+
+  <table class="clicks">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Begin / Resume Course</td><td><span class="dead">drawn, not wired</span> The first two stages. Opening the course is what this demo will not do.</td></tr>
+      <tr><td>Resume Course <span class="note">(at the exam door)</span></td><td>Opens the exam cover page.</td></tr>
+      <tr><td>Return to Exam</td><td>Opens the exam cover page, with the attempt running.</td></tr>
+      <tr><td>Sign Affidavit</td><td>Opens Colorado's post-exam affidavit.</td></tr>
+      <tr><td>Review Course</td><td><span class="dead">drawn, not wired</span> The last stage, like Resume.</td></tr>
+      <tr><td>View Certificate</td><td>Opens Certificates &amp; Transcript. Only on the last stage.</td></tr>
+      <tr><td>The Certification Exam row</td><td>Opens the exam cover page, at the two stages where there is an exam to walk into.</td></tr>
+      <tr><td>The Affidavit row</td><td>Opens the post-exam affidavit, while one is owed.</td></tr>
+      <tr><td>Every other journey row</td><td><span class="dead">drawn, not wired</span> As on the Home this forked from.</td></tr>
+      <tr><td>Start Exam</td><td>Opens the pre-exam attestation.</td></tr>
+      <tr><td>Confirm <span class="note">(pre-exam attestation)</span></td><td>Opens the exam — the cover page switches to the running attempt, and the stage moves with it. The button reads <b>Confirm</b> on every form's last step now, and <b>Continue</b> on page 1 of the five two-page ones; it used to read one of six different things.</td></tr>
+      <tr><td>Confirm, with the form unfinished</td><td>Refuses, and says what is missing by name in the footer — “Three fields still need an answer: City, ZIP and Signature.” Focus moves to the message. The button is never greyed out.</td></tr>
+      <tr><td>Enter, in any field</td><td>Submits the form — Continue on page 1 of a two-page form, Confirm on the last. There was no form element at all before this branch, so Enter did nothing across all 34 modals.</td></tr>
+      <tr><td>The document link</td><td>Marks the document opened. Confirming before it has been opened is refused with “Open … first”. The modal shows no document — the link is the only way to the text.</td></tr>
+      <tr><td>The attestation's ✕ <span class="note">(before the exam)</span></td><td>Closes it and leaves her at the exam door. Nothing is remembered, so the next arrival asks again.</td></tr>
+      <tr><td>The affidavit's ✕ <span class="note">(after the exam)</span></td><td>Closes it and leaves her at stage 5 — 99%, no certificate, Sign Affidavit still the primary. It does not move her forward.</td></tr>
+      <tr><td>Submit Exam</td><td>Saves the pass status and the grade, and opens the post-exam affidavit before the results.</td></tr>
+      <tr><td>Confirm <span class="note">(post-exam affidavit)</span></td><td>Signs it. The certificate is released and the course reads complete.</td></tr>
+      <tr><td>Back to course home</td><td>Leaves the cover page with the stage exactly where it was.</td></tr>
+      <tr><td>The affidavit's title bar</td><td>A reviewer shortcut: fills the page's required fields so you can walk the form without typing.</td></tr>
+      <tr><td>Course Overview, Add Date, Exam Information, Applying for a License</td><td>Unchanged from the Home this forked from.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub">
+    <h3>On My Courses</h3>
+    <p class="note">The card's own buttons are off for every card on this page — decided 2026-11-25, the sheet carries them and the card opens Home. So the stage's action lives in the sheet, not under the bar.</p>
+  </div>
+  <table class="clicks">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>The card <span class="note">(anywhere but Details)</span></td><td>Opens Home on that course, with the demo bar's Progress and Expires set as if picked there. From the affidavit card that lands on stage 5.</td></tr>
+      <tr><td>Details&nbsp;→</td><td>Opens the course details sheet. Its head carries the same status row and bar as the card — Awaiting Affidavit, 99%, amber.</td></tr>
+      <tr><td>Sign Affidavit <span class="note">(in the sheet)</span></td><td><span class="dead">wired, wrong destination</span> It opens the <b>course player</b>, like Resume Course — the sheet's primary button goes to the course whatever its label says. On Home the same words open the affidavit. See section 06.</td></tr>
+      <tr><td>Course Overview <span class="note">(in the sheet)</span></td><td>Unchanged from every other card.</td></tr>
+      <tr><td>Purchase Extension <span class="note">(in the sheet)</span></td><td><span class="dead">drawn, not wired</span> Unchanged. The Access ends box stays on the sheet at stage 5 — the access window is still running even while the affidavit is what blocks.</td></tr>
+      <tr><td>The Outline <span class="note">(in the sheet)</span></td><td><span class="dead">drawn, does not follow the stage</span> It reads the shared ten-rung ladder off the percent, so at 99% it ticks the <b>Affidavit</b> row — the one row stage 5 says is still owed. Section 05.</td></tr>
+      <tr><td>Every other card on the page</td><td>Untouched at every stage, including their pills, bars and sheets.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub">
+    <h3>For reviewers: the demo bar</h3>
+    <p class="note">Four switches, all on the demo bar. Learners never see them.</p>
+  </div>
+  <table class="clicks three">
+    <thead><tr><th>Switch</th><th>Positions</th><th>What you see</th></tr></thead>
+    <tbody>
+      <tr><td>Affidavit journey</td><td>On · Off</td><td>This Home, or the Home as it is on main — three steps, "Survey &amp; Certificate" as one row, and Progress back to its ten rungs. The comparison switch: everything on this page is on one side of it. It sits first because it decides what Progress means.</td></tr>
+      <tr><td>State</td><td>Fifteen — thirteen states, Pennsylvania, and Non-state specific</td><td>Which state's documents the journey and the modal use. It decides <b>which rungs exist</b>: Minnesota and Ohio draw all seven, Colorado six, Kentucky five. It sits before Progress because it decides what Progress can offer — and Progress narrows to that state's stages, so a stage the state cannot draw is not on the list.</td></tr>
+      <tr><td>Progress</td><td>That state's stages — seven at most</td><td>Which stage Home opens on — section 04 is the list. It <b>is</b> Progress while the journey is on, in place of the ten-rung ladder, so there is one Progress on the bar and it always drives what is on screen. Pick a state that cannot draw the stage you are on and it rewrites itself to one that state has.</td></tr>
+      <tr><td>Survey</td><td>Not required · Required</td><td>Whether this course asks for a completion survey, and so whether Step 1 carries a Survey row above Certificate Issued. It leaves the bar with the journey, having nothing to say about the Home on main.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note" style="margin-top:14px; max-width:72ch">All four are on the <b>demo</b> bar and none on the design one, which is the two-bar rule rather than a filing decision: the demo controls say what the product is doing for a learner — which stage they are at, what their course demands, which Home they are being shown — and the design controls say what is still open inside one exploration. None of these three is a detail anyone is still choosing between.</p>
+
+  <div class="sub" style="margin-top:34px">
+    <h3>For reviewers: the design bar, on My Courses</h3>
+    <p class="note">One switch, and it is only on screen while you are on My Courses.</p>
+  </div>
+  <table class="clicks three">
+    <thead><tr><th>Switch</th><th>Positions</th><th>What you see</th></tr></thead>
+    <tbody>
+      <tr><td>My Courses card: affidavit stage</td><td>On · Off</td><td><b>On</b> — the card for the course Home is on follows the demo bar's stage. <b>Off</b> — it keeps its own record, 45% and In Progress, whatever the stage says. That is the card as it was before 2026-12-02, and it is the comparison this page's Was column draws. It does nothing at all with the Affidavit journey switched off.</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:14px; max-width:72ch">So the <b>design</b> bar on Home carries nothing at all, which is where the learner side was left in November — and the one switch this branch does put on the design bar is on My Courses, because whether the card should follow the stage is exactly the kind of thing still being weighed. The bar only ever shows what belongs to the page you are on: this card control on My Courses, the row and cell controls on Certificates &amp; Transcript, nothing on Home, and the bar names the page it is scoped to beside the version. If you are on Home looking for the card switch, that is why you cannot see it.</p>
+</section>
+
+<!-- ====================================================================== -->
+<section id="stages">
+  <div class="sechead">
+    <p class="eyebrow">04 · State coverage</p>
+    <h2>Seven stages, and which states draw them</h2>
+    <p class="note">The whole of the overview's behaviour, then the same stages on the My Courses card. Anything not named here does not move between stages. <b>A state draws only the rungs it has a document for</b> — the six below are Colorado's, which is every rung except the pre-course one, and the table under them says who draws what. The percentages never move; only which rungs exist.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The head row and the dial, stage by stage</span></div>
+    <div class="xc stages">
+
+      <div class="stage">
+        <div class="spec-head"><span class="tag">1</span><span class="name">Not started</span></div>
+        <div class="plate" style="display:flex; gap:18px; align-items:center">
+          <span class="dial"><svg width="149" height="149" viewBox="0 0 149 149" aria-hidden="true"><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--dial-track)" stroke-width="3"></circle></svg><span class="fig"><span class="pct">0%</span><span class="cap">Complete</span></span></span>
+          <div style="display:flex; flex-direction:column; gap:8px"><p class="ey">Current course</p><span class="b pri" style="width:max-content">Begin Course</span></div>
+        </div>
+        <p class="when">Nothing checked.</p>
+      </div>
+
+      <div class="stage">
+        <div class="spec-head"><span class="tag">2</span><span class="name">In progress</span></div>
+        <div class="plate" style="display:flex; gap:18px; align-items:center">
+          <span class="dial"><svg width="149" height="149" viewBox="0 0 149 149" aria-hidden="true"><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--dial-track)" stroke-width="3"></circle><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--page-button)" stroke-width="6" stroke-linecap="round" stroke-dasharray="158.3 439.8" transform="rotate(-90 74.5 74.5)"></circle></svg><span class="fig"><span class="pct">36%</span><span class="cap">Complete</span></span></span>
+          <div style="display:flex; flex-direction:column; gap:8px"><p class="ey">Current course</p><span class="b pri" style="width:max-content">Resume Course</span></div>
+        </div>
+        <p class="when">Partway through the lessons — the Education row counts up with the dial.</p>
+      </div>
+
+      <div class="stage">
+        <div class="spec-head"><span class="tag">3</span><span class="name">At the exam door</span></div>
+        <div class="plate" style="display:flex; gap:18px; align-items:center">
+          <span class="dial"><svg width="149" height="149" viewBox="0 0 149 149" aria-hidden="true"><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--dial-track)" stroke-width="3"></circle><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--page-button)" stroke-width="6" stroke-linecap="round" stroke-dasharray="351.9 439.8" transform="rotate(-90 74.5 74.5)"></circle></svg><span class="fig"><span class="pct">80%</span><span class="cap">Complete</span></span></span>
+          <div style="display:flex; flex-direction:column; gap:8px"><p class="ey">Current course</p><span class="b pri" style="width:max-content">Resume Course</span></div>
+        </div>
+        <p class="when">Education ticked. The Certification Exam is the current row, and it opens the cover page.</p>
+        <p class="why">The affidavit is what stands between her and the exam.</p>
+      </div>
+
+      <div class="stage">
+        <div class="spec-head"><span class="tag">4</span><span class="name">In the exam</span></div>
+        <div class="plate" style="display:flex; gap:18px; align-items:center">
+          <span class="dial"><svg width="149" height="149" viewBox="0 0 149 149" aria-hidden="true"><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--dial-track)" stroke-width="3"></circle><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--page-button)" stroke-width="6" stroke-linecap="round" stroke-dasharray="351.9 439.8" transform="rotate(-90 74.5 74.5)"></circle></svg><span class="fig"><span class="pct">80%</span><span class="cap">Complete</span></span></span>
+          <div style="display:flex; flex-direction:column; gap:8px"><p class="ey">Current course</p><span class="b pri" style="width:max-content">Return to Exam</span></div>
+        </div>
+        <p class="when">The attempt is open and there is no result yet. The exam row stays unticked.</p>
+        <p class="why">Study pace goes quiet under the dial — there is no studying left to pace.</p>
+      </div>
+
+      <div class="stage">
+        <div class="spec-head"><span class="tag open">5</span><span class="name">Awaiting affidavit</span></div>
+        <div class="plate" style="display:flex; gap:18px; align-items:center">
+          <span class="dial"><svg width="149" height="149" viewBox="0 0 149 149" aria-hidden="true"><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--dial-track)" stroke-width="3"></circle><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--page-button)" stroke-width="6" stroke-linecap="round" stroke-dasharray="435.4 439.8" transform="rotate(-90 74.5 74.5)"></circle></svg><span class="fig"><span class="pct">99%</span><span class="cap">Complete</span></span></span>
+          <div style="display:flex; flex-direction:column; gap:8px"><p class="ey">Current course</p><span class="b pri" style="width:max-content">Sign Affidavit</span></div>
+        </div>
+        <p class="when">Education and the exam ticked; the Affidavit row is current. No congratulation, no View Certificate, and Certificates &amp; Transcript yields nothing for this course.</p>
+        <p class="why">The one to get right: passed, graded, and not finished.</p>
+      </div>
+
+      <div class="stage">
+        <div class="spec-head"><span class="tag">6</span><span class="name">Complete</span></div>
+        <div class="plate" style="display:flex; gap:18px; align-items:center">
+          <span class="dial"><svg width="149" height="149" viewBox="0 0 149 149" aria-hidden="true"><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--dial-track)" stroke-width="3"></circle><circle cx="74.5" cy="74.5" r="70" fill="none" stroke="var(--page-button)" stroke-width="6" stroke-linecap="round" stroke-dasharray="439.8 439.8" transform="rotate(-90 74.5 74.5)"></circle></svg><span class="fig"><span class="pct">100%</span><span class="cap">Complete</span></span></span>
+          <div style="display:flex; flex-direction:column; gap:8px"><p class="ey" style="text-transform:none; letter-spacing:0; font-size:11px">Congrats! You have completed this course.</p><span class="b pri" style="width:max-content">Review Course</span></div>
+        </div>
+        <p class="when">Every row in Step 1 ticked. View Certificate appears beside Review Course, and the congratulation replaces the eyebrow.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The same six, as a table</span></div>
+    <table class="clicks three" style="max-width:none">
+      <thead><tr><th>Stage</th><th>Eyebrow · button · ring</th><th>What else is true</th></tr></thead>
+      <tbody>
+        <tr><td>Not started</td><td>Current course · Begin Course · 0%</td><td>Nothing checked.</td></tr>
+        <tr><td>In progress</td><td>Current course · Resume Course · 36%</td><td>The lesson count follows the dial.</td></tr>
+        <tr><td>At the exam door</td><td>Current course · Resume Course · 80%</td><td>Education ticked. The exam row is current and opens the cover page.</td></tr>
+        <tr><td>In the exam</td><td>Current course · Return to Exam · 80%</td><td>No weekly goal, no completion date — nothing left to pace.</td></tr>
+        <tr><td>Awaiting affidavit</td><td>Current course · Sign Affidavit · 99%</td><td>Exam ticked. No congratulation, no certificate anywhere.</td></tr>
+        <tr><td>Complete</td><td>Congrats! … · Review Course · 100%</td><td>All four rows ticked. View Certificate appears.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>The same six on the My Courses card</span></div>
+    <table class="clicks three" style="max-width:none">
+      <thead><tr><th>Stage</th><th>Pill · status row · bar</th><th>What else is true</th></tr></thead>
+      <tbody>
+        <tr><td>Not started</td><td>Access Ends 5 days · Not Started · 0%</td><td>An empty track. Nothing is owed, so nothing outranks the access clock.</td></tr>
+        <tr><td>In progress</td><td>Access Ends 5 days · In Progress · 36%</td><td>The percent is the rung's, not the fixture's 45.</td></tr>
+        <tr><td>At the exam door</td><td>Access Ends 5 days · In Progress · 80%</td><td>The card cannot say where the exam is; stages 3 and 4 are identical on it.</td></tr>
+        <tr><td>In the exam</td><td>Access Ends 5 days · In Progress · 80%</td><td>Identical to the stage before it.</td></tr>
+        <tr><td>Awaiting affidavit</td><td>Awaiting Affidavit · Awaiting Affidavit · 99%</td><td>The pill replaces the access one. No Certificate link. The sheet's primary reads Sign Affidavit.</td></tr>
+        <tr><td>Complete</td><td>Completed · Completed - 05/11/2026 · 100%</td><td>Green bar, and a Certificate link joins Details at the foot.</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:14px; max-width:72ch">The <b>pill</b> decides the bar's colour, which is why the first four rows are amber on this course and would be navy on one with more than five days left. The affidavit's own Warning 400 at stage 5 is the same value Due Soon uses — the catalog puts them on one colour deliberately, as two kinds of “owed”.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Which state draws which rung</h3>
+    <p class="note">Read off <code>ENTRIES</code> in affidavitForms.ts, which is compliance's own inventory. An entry still counts as a gate when its document has not been collected yet — the modal shows its “not available yet” arm, and the learner is still stopped.</p>
+  </div>
+
+  <table class="clicks three">
+    <thead><tr><th>Rung</th><th>States that draw it</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td>Before the course · 0%</td><td>CA · FL · IL · KY · MN · NV · OH · OR · Non-state specific</td><td>Terms, an enrolment agreement or a registration form, signed before the course opens. Nine of the fifteen.</td></tr>
+      <tr><td>Before the exam</td><td>CO · CT · FL · MN · OH · PA · WI · WV · Non-state specific</td><td>An attestation at the exam door. Four of them — Colorado, Connecticut, West Virginia and Wisconsin — are gates whose document compliance has not supplied yet.</td></tr>
+      <tr><td>After the exam · 99%</td><td>CA · CO · CT · IL · MN · NY · OH · WI · WV</td><td>The affidavit that stands between the pass and the certificate. This is the rung the branch exists for.</td></tr>
+      <tr><td>The other four</td><td>all fifteen</td><td>Not started, In progress, At the exam, and Complete are the course's own and have no document behind them.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note" style="margin-top:14px; max-width:72ch"><b>Minnesota and Ohio</b> are the longest at seven — the only two asking at all three moments. Six states have six rungs: <b>Colorado, Connecticut, Wisconsin and West Virginia</b> ask at the exam and after it, <b>California and Illinois</b> before the course and after it, and <b>Florida</b> before the course and at the exam. Five have five: <b>Kentucky, Nevada and Oregon</b> ask once before the course, <b>Pennsylvania</b> once at the exam, and <b>New York</b> once after it.</p>
+  <p class="note" style="margin-top:10px; max-width:72ch">Worth stepping through both ends. <b>Florida</b> has no post-exam gate, so its journey reaches 100% with nothing withheld — it is the shape where this branch's headline behaviour does not happen, and it is also where the build opens. <b>Ohio</b> is the only state where you can meet an affidavit three times in one course.</p>
+
+  <div class="sub">
+    <h3>Unchanged across all six</h3>
+  </div>
+  <div class="logic">
+    <div class="rule">
+      <h4>The exam-date question</h4>
+      “When is your exam?” and Add Date are about the <b>state</b> exam, which none of these stages touches. It stays in Step 3 throughout.
+    </div>
+    <div class="rule">
+      <h4>Exam readiness</h4>
+      Off by default, and this branch leaves that switch alone.
+    </div>
+    <div class="rule">
+      <h4>The rest of the card</h4>
+      Course Overview, the cover image, the course tabs, Expires and Days to complete, and every Quick Links row all behave as they do on main.
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="care">
+  <div class="sechead">
+    <p class="eyebrow">05 · Before you build</p>
+    <h2>Right in the prototype, wrong in a build</h2>
+  </div>
+
+  <div class="logic">
+    <div class="rule">
+      <h4>The state is a reviewer switch; the course is Florida</h4>
+      The demo course resolves to Florida, and the State control picks whose affidavits the journey uses, so any state's shape can be seen against the same course. In the product the jurisdiction comes from the course and there is no switch. The seam is left visible rather than hidden.
+    </div>
+    <div class="rule">
+      <h4>The journey opens on Florida, which is the quiet shape</h4>
+      <code>affidavit-v2-state</code> defaults to Florida, and Florida has no post-exam gate — so the branch's headline behaviour, 99% with the certificate withheld, is not what you see first. Pick <b>Colorado</b> to get it. Whether the default should move is a flag-review question.
+    </div>
+    <div class="rule">
+      <h4>A gate can exist without its document</h4>
+      Colorado, Connecticut, West Virginia and Wisconsin have a pre-exam entry whose document compliance has not supplied. The journey still stops the learner there and the modal shows its “not available yet” arm. That is deliberate — the obligation is known even where the paper is not — but it means four of the gates you can step through have nothing to read behind the link.
+    </div>
+    <div class="rule">
+      <h4>The exam is not built</h4>
+      Submit Exam stands in for sitting the exam. There is no question player behind the cover page.
+    </div>
+    <div class="rule">
+      <h4>Nothing survives a reload</h4>
+      The attestation, the signature and the stage are all page state and a reviewer switch. None of it is a record.
+    </div>
+    <div class="rule">
+      <h4>Stepping forward is a convenience</h4>
+      Attesting and submitting move the stage so a reviewer can walk the whole journey. In the product those transitions come from the exam and the signature, not from the page.
+    </div>
+    <div class="rule">
+      <h4>Certificates &amp; Transcript has two bodies</h4>
+      The withholding acts on the certificate card list. The newer transcripts table lists programs rather than this course's certificate, so it has nothing to withhold yet — its own withheld state is still to build.
+    </div>
+    <div class="rule">
+      <h4>The cover page carries no exam figures</h4>
+      No question count, time limit, passing score or attempts left. Nothing in the fixtures holds the course exam's, and inventing four numbers for a compliance review is how invented figures get quoted back as fact.
+    </div>
+    <div class="rule">
+      <h4>The details sheet's Outline does not follow the stage</h4>
+      It reads the <b>shared</b> ten-rung ladder off the card's percent, so at 99% it ticks every row above the last — including <b>Affidavit</b>, the one row stage 5 exists to say is still owed. It also ticks Prep Review and the State Exam Simulators, which this journey holds at zero on every stage. Home's step list and the sheet's outline are two different pieces of code reading two different ladders. Do not copy the sheet's.
+    </div>
+    <div class="rule">
+      <h4>Sign Affidavit in the sheet opens the course</h4>
+      The sheet's primary button goes to the course player whatever its label says, so at stage 5 it reads <b>Sign Affidavit</b> and behaves like Resume Course. On Home the same two words open the affidavit. One of the two has to change.
+    </div>
+    <div class="rule">
+      <h4>The card's own buttons are off, by decision</h4>
+      Nothing is missing from the card's foot: every card on this page had its button block switched off on 2026-11-25, the sheet carries the actions and the card opens Home. So <code>Sign Affidavit</code> is set on the card's data and drawn only in the sheet. A build that turns the card's buttons back on gets it on the card too, with no further work.
+    </div>
+    <div class="rule">
+      <h4>Only one card knows</h4>
+      The other six read their own fixtures, and three of them are Completed, Expired and Failed regardless of the stage. That is correct — they are other courses — but it means the page cannot be used to check how a cohort looks mid-affidavit.
+    </div>
+    <div class="rule wide">
+      <h4>The button labels are proposals</h4>
+      <b>Return to Exam</b> and <b>Sign Affidavit</b> name actions the product has never had a word for, and the cover page's copy is drafted rather than approved. Nothing inside either affidavit is drafted — those documents are rendered word for word.
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<section id="open">
+  <div class="sechead">
+    <p class="eyebrow">06 · Still open</p>
+    <h2>Fourteen questions, one answered</h2>
+  </div>
+
+  <div class="ledger qs">
+    <div class="lrow h"><div><span>Question</span></div><div><span>UX suggestion / comments</span></div><div><span>Owner</span></div><div><span>Decision</span></div></div>
+
+    <div class="lrow">
+      <div class="d"><b>Which five states confirm the home address inside the pre-exam affidavit?</b></div>
+      <div class="why">The note says the address is collected there, confirm-not-type, in five more states. Which five is not written down anywhere, so nothing is drawn for it here.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>What do the buttons say?</b></div>
+      <div class="why">Return to Exam and Sign Affidavit are drafts. So is everything on the exam cover page.</div>
+      <div class="owner">Jill</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>What does the exam cover page tell a learner about the exam?</b></div>
+      <div class="why">Question count, time limit, passing score, attempts left. None of them exist in the demo data; a cover page would normally carry all four.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does a withheld certificate get a row on Certificates &amp; Transcript, or no row at all?</b></div>
+      <div class="why">Today it is withheld outright. That page already has an Action Required status, which may be the better answer — it tells the learner why instead of leaving a gap.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should any of this be on the learner-side design bar?</b></div>
+      <div class="why">All three went to the demo bar instead — a stage, a course's requirements and which Home is on screen are things the product is doing, not things a designer is weighing. The design bar on <b>Home</b> is empty again, as it was left in November. The card switch added the day after is the exception that fits the rule: whether My Courses should follow the stage at all <i>is</i> something still being weighed, so it went to the design bar, on the page it belongs to.</div>
+      <div class="owner">Jill</div>
+      <div class="why">Decided 2026-12-02 — all three on the demo bar.</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does the survey row ship on or off?</b></div>
+      <div class="why">Off here, because the demo course does not ask for a survey. Whether any course does is the real question.</div>
+      <div class="owner">Jill</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should the details sheet's Outline follow the affidavit stage?</b></div>
+      <div class="why">Today it reads the shared ladder off the percent and ticks the Affidavit row at 99% — the opposite of what the card beside it says. Either the sheet reads this journey's ladder, or the outline comes off the sheet while a stage is driving the card.</div>
+      <div class="owner">Jill</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>What should Sign Affidavit do from My Courses?</b></div>
+      <div class="why">It opens the course player today, because the sheet's primary always does. Open the affidavit, like Home's button of the same name — or open Home at stage 5 and let her sign it there, which is one more click but keeps one place where affidavits are signed.</div>
+      <div class="owner">Jill</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Does the card follow the stage on main, or stay behind the switch?</b></div>
+      <div class="why">On by default here, on the design bar, so it can be turned off beside the card as it was. The switch is the comparison, not a hedge — it is the kind of thing that gets decided at the flag review rather than left on.</div>
+      <div class="owner">Jillienne</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Is “[State] requires you to read and sign this…” a claim XCEL will make?</b></div>
+      <div class="why">Question 5 of the width study, and it is live on fourteen states' forms here. The line states a legal obligation in our words rather than the state's; the compliance copy itself is the document behind the link, untouched. XCEL's own generic set reads “You need to read and sign this before…” instead, which is also what anything without a state name falls back to. If the answer is no, it is one function to change.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should a signature that does not match the typed name be a warning or a hard block?</b></div>
+      <div class="why">Nothing checks it today. On the recording that started the audit the proctor's name was entered as Rajesh Simha and the signature typed as <i>rajesh</i>, and the form submitted. The same form took Florida as a street address with a Jacksonville ZIP and a New York city. The answer decides whether this is a soft prompt or a validation rule, and it is the last thing holding the address-validation work.</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Should every form ask the learner to attest twice?</b></div>
+      <div class="why">Two checkboxes appear across the set — “I have read [document]…” under the link, and “I confirm that the above information is accurate” at the end. They attest to different things. The coverage is what is worth the eye rather than the duplication: 15 forms carry both, 7 carry only “I have read”, and 5 carry only “I confirm”. Is one of the three patterns correct, or is the difference deliberate per state?</div>
+      <div class="owner">Chi</div>
+      <div class="why">—</div>
+    </div>
+
+    <div class="lrow">
+      <div class="d"><b>Four decisions from the audit are agreed but not built.</b></div>
+      <div class="why">The radio group's error should bind to its <code>&lt;fieldset&gt;</code> rather than to the last option, so it does not read as an error on “Licensed Agent”. ZIP and city have to agree — 32207 with Queens submits today, on a document signed under penalty of perjury. The close needs a discard guard; the address modals carry Not now and Cancel while the affidavit keeps a bare ✕. And the page indicator needs an accessible name and value — <code>.aff2-prog</code> renders with no text beside it. None blocks a review of this branch; all four are work.</div>
+      <div class="owner">Jillienne</div>
+      <div class="why">—</div>
+    </div>
+  </div>
+</section>
+
+<footer style="margin-top:72px; padding-top:20px; border-top:1px solid var(--rule)">
+  <p class="meta" style="margin:0">
+    <span>Branch notes · feat/atlas-affidavit-stages</span>
+    <span>Written 2026-12-02 · redrawn 2026-12-03 for the per-state journey and the width study’s field pass</span>
+    <span>The build is the real thing. This page is a drawing of it on that date.</span>
+  </p>
+</footer>
+
+</div>
+
+<script>
+/* The share link: this page's own URL — on the branch build, the link a reviewer pastes to send someone here. Copies
+   to the clipboard; falls back to the device's share sheet, then to a prompt the reader can copy from. */
+(function () {
+  var b = document.getElementById('share'); if (!b) return;
+  var label = b.textContent, url = location.href.split('#')[0], t;
+  function said(text, ok) { b.textContent = text; b.classList.toggle('done', !!ok); clearTimeout(t); t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 2200); }
+  b.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { said('Link copied', true); }, function () { fallback(); });
+    } else { fallback(); }
+  });
+  function fallback() {
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    window.prompt('Copy this link', url);
+  }
+})();
+</script>
+</body>
+</html>

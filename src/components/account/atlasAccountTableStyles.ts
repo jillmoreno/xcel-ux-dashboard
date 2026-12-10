@@ -41,7 +41,10 @@ export const ATLAS_TH: CSSProperties = {
   background: 'transparent',
   borderBottom: 'none',
 }
-/* A body cell: 13 / 19.5 in Text, 12 in (20 on the first), a 1px rule above each row. */
+/* A body cell: 13 / 19.5, 12 in (20 on the first), a 1px rule above each row. IN THE PRODUCT'S TEXT INK since 2026-11-30
+   (Jillienne, on the transcript table: "All other should be black. check with the my purchases table too") — the admin
+   table's slate (`--admin-text`, #475569) read as a second grey beside the page's own text; every account table shares
+   this cell, so My Purchases, Notifications and both transcript tables took the change together. Only a link is blue. */
 export const ATLAS_TD: CSSProperties = {
   paddingTop: 12,
   paddingRight: 12,
@@ -51,15 +54,15 @@ export const ATLAS_TD: CSSProperties = {
   fontSize: 13,
   lineHeight: '19.5px',
   fontWeight: 400,
-  color: 'var(--admin-text)',
+  color: 'var(--color-text-primary)',
   verticalAlign: 'middle',
   textAlign: 'left',
   borderTop: '1px solid var(--admin-rule)',
   borderBottom: 'none',
 }
 export const ATLAS_FIRST_CELL: CSSProperties = { paddingLeft: 20 }
-/* The row's lead cell — a name, a course — 13 semibold in Ink. */
-export const ATLAS_NAME_CELL: CSSProperties = { fontWeight: 600, color: 'var(--admin-ink)' }
+/* The row's lead cell — a name, a course — 13 semibold, in the same ink as the row since 2026-11-30 (the admin Ink before). */
+export const ATLAS_NAME_CELL: CSSProperties = { fontWeight: 600, color: 'var(--color-text-primary)' }
 
 /* The admin table header's filter pills: 13 semibold capsules, 6 × 12 — Brand
    with white when on, white with a 1px inset rule when off. */

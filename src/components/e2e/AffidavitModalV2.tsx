@@ -12,14 +12,17 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { acquireBodyScrollLock } from '@/utils/bodyScrollLock'
-import { ArrowUpRightFromSquare, Check, FileText, TriangleExclamation, User, X } from '@/icons'
+import { ArrowUpRightFromSquare, Check, FileText, X } from '@/icons'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import {
   DOCS,
   MOMENTS,
   STATES,
   STATUS,
+  bareId,
   docWordFor,
+  FIELD_ROWS,
+  introLineFor,
   type AffBlock,
   type AffEntry,
   type AffField,
@@ -280,11 +283,38 @@ type FieldCtx = {
   vals: Vals
   readOnly: string[]
   set: (id: string, value: string) => void
+  /** The ids a failed submit named, so the field can mark itself. Empty
+   *  until the learner presses the button — see `AffidavitBody`. */
+  bad: string[]
+}
+
+/**
+ * THE LABEL, WITH ITS ASTERISK AND — AFTER A FAILED SUBMIT — ITS FLAG.
+ *
+ * ⚠ A NODE, NOT A STRING. It was interpolated (`${label} *`), which left
+ * nowhere to put the "Required" flag except a second element under the
+ * field — and a message line that appears on submit makes the form grow and
+ * reflow under the cursor. In the label it costs no height.
+ */
+function FieldLabel({ x, bad }: { x: AffField; bad: boolean }) {
+  return (
+    <>
+      {x.label ?? ''}
+      {x.required ? ' *' : ''}
+      {bad ? <span className="aff2-req">Required</span> : null}
+    </>
+  )
 }
 
 function Field({ x, ctx }: { x: AffField; ctx: FieldCtx }) {
   const id = `${ctx.uid}-${x.id}`
-  const label = `${x.label ?? ''}${x.required ? ' *' : ''}`
+  /* ⚠ BOTH THE CLASS AND THE ATTRIBUTE, from the one source. The CSS needs
+     `[aria-invalid]` to outrank the resting border rules, and a screen
+     reader needs it to announce the field as invalid; setting one without
+     the other is how the red border silently stops appearing. */
+  const bad = !!x.id && ctx.bad.includes(x.id)
+  const invalid = bad || undefined
+  const label = <FieldLabel x={x} bad={bad} />
   const v = ctx.vals[x.id ?? ''] ?? ''
   const set = (value: string) => x.id && ctx.set(x.id, value)
 
@@ -308,7 +338,15 @@ function Field({ x, ctx }: { x: AffField; ctx: FieldCtx }) {
         <legend>{label}</legend>
         {(x.options ?? []).map((o, i) => (
           <label key={o} htmlFor={`${id}-${i}`}>
-            <input type="radio" id={`${id}-${i}`} name={id} value={o} checked={o === v} onChange={() => set(o)} />
+            <input
+              type="radio"
+              id={`${id}-${i}`}
+              name={id}
+              value={o}
+              checked={o === v}
+              required={x.required}
+              onChange={() => set(o)}
+            />
             <span>{o}</span>
           </label>
         ))}
@@ -317,7 +355,14 @@ function Field({ x, ctx }: { x: AffField; ctx: FieldCtx }) {
   if (x.type === 'checkbox')
     return (
       <label className="aff2-chk" htmlFor={id}>
-        <input id={id} type="checkbox" checked={v === 'y'} onChange={(e) => set(e.target.checked ? 'y' : '')} />
+        <input
+          id={id}
+          type="checkbox"
+          checked={v === 'y'}
+          required={x.required}
+          aria-invalid={invalid}
+          onChange={(e) => set(e.target.checked ? 'y' : '')}
+        />
         <span>{label}</span>
       </label>
     )
@@ -325,7 +370,14 @@ function Field({ x, ctx }: { x: AffField; ctx: FieldCtx }) {
     return (
       <div>
         <label htmlFor={id}>{label}</label>
-        <select id={id} value={v} autoComplete={x.ac} onChange={(e) => set(e.target.value)}>
+        <select
+          id={id}
+          value={v}
+          required={x.required}
+          aria-invalid={invalid}
+          autoComplete={x.ac}
+          onChange={(e) => set(e.target.value)}
+        >
           <option value="">{x.placeholder}</option>
           {(x.options ?? []).map((o) => <option key={o}>{o}</option>)}
         </select>
@@ -340,6 +392,8 @@ function Field({ x, ctx }: { x: AffField; ctx: FieldCtx }) {
         type={x.type ?? 'text'}
         value={v}
         readOnly={ro}
+        required={x.required && !ro}
+        aria-invalid={invalid}
         aria-readonly={ro || undefined}
         className={ro ? 'is-ro' : undefined}
         autoComplete={x.ac}
@@ -377,52 +431,132 @@ function FieldItem({ x, ctx }: { x: AffField; ctx: FieldCtx }): ReactNode {
      The red `flagGroup` sections (names, SSN) are a different setting and
      are untouched. */
   if (x.block) return <div className="aff2-fblock"><Blocks blocks={[x.block]} /></div>
-  if (x.row) return <div className="aff2-row">{x.row.map((y, i) => <Field key={y.id ?? i} x={y} ctx={ctx} />)}</div>
+  if (x.row)
+    return (
+      <div className={`aff2-row${rowKind(x.row)}`}>
+        {x.row.map((y, i) => <Field key={y.id ?? i} x={y} ctx={ctx} />)}
+      </div>
+    )
+  /* ⚠ THE SIGNING DATE IS NOT DRAWN AS A FIELD (2026-12-03). It reads
+     "DATED 3 DECEMBER 2026" in the footer instead — see `DATED_IDS`. */
+  if (x.id && DATED_IDS.includes(x.id)) return null
   return <Field x={x} ctx={ctx} />
 }
+
+/**
+ * WHICH OF THE THREE PAIRINGS A ROW IS, by the ids in it.
+ *
+ * ⚠ DERIVED, NOT DECLARED. The alternative was a `kind` on the row in
+ * `affidavitForms.ts` — fifty-odd rows to label by hand across fifteen
+ * states, each one a chance to label it wrong, on a file that is otherwise
+ * verbatim from the source documents. The ids already say what the row is.
+ *
+ * ⚠ AND IT READS THE SAME LIST THAT MADE THE ROW. `FIELD_ROWS` is what
+ * pairs the fields in `affidavitForms.ts`; this gives each pairing its
+ * ratios. One list, so a row cannot exist with no class or a class with no
+ * row. `bareId` comes from there too: the proctor's address (`p_addr1`),
+ * the exam location's (`loc_city`) and Minnesota's mailing block
+ * (`mail_zip`) get the same ratios as the learner's own, because three
+ * people's addresses laying out differently would read as three different
+ * kinds of address.
+ */
+/** One class per entry in FIELD_ROWS, in its order. */
+const ROW_CLASSES = [' aff2-row--addr', ' aff2-row--csz', ' aff2-row--pe']
+function rowKind(row: AffField[]): string {
+  const ids = row.map((y) => bareId(y.id)).join(',')
+  const at = FIELD_ROWS.findIndex((want) => want.join(',') === ids)
+  return at < 0 ? '' : (ROW_CLASSES[at] ?? '')
+}
+
+/**
+ * THE FIELDS THAT ARE TODAY'S DATE — filled and locked by `prefillVals`,
+ * and as of 2026-12-03 not drawn in the field stack at all.
+ *
+ * ⚠ `examdate` IS NOT ONE OF THEM. The date of the exam is a question the
+ * learner answers; these three are the date the system is recording. The
+ * audit counted fourteen of them — a greyed input carrying a required
+ * asterisk on something nobody can edit.
+ *
+ * ⚠ THE VALUE STILL RIDES ALONG, in a hidden input, so nothing downstream
+ * changes. What goes is the row, not the data.
+ */
+const DATED_IDS = ['date', 's_date', 'sigdate']
+
+/** "3 DECEMBER 2026" — the month spelled out, because 11/12/2026 reads as
+ *  two different days either side of the Atlantic. */
+function datedLabel(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  if (!y || !m || !d) return iso
+  return `${d} ${MONTHS[m - 1]} ${y}`
+}
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
 
 function Fields({ list, ctx }: { list: AffField[] | undefined; ctx: FieldCtx }) {
   if (!list || list.length === 0) return null
   return <div className="aff2-fld">{list.map((x, i) => <FieldItem key={x.id ?? i} x={x} ctx={ctx} />)}</div>
 }
 
-/* `signs`: the fields under this banner include the student's Signature box —
-   the whole form for a form-level banner, the page for a student page, so a
-   certification page with nothing to sign does not say "signed" (2026-11-10). */
-/* The banner's shape, shared by both actors (Jill, 2026-11-10): an eyebrow
-   naming who must ACT, the document's own sentence under it, and an icon that
-   differs so the two never read alike at a glance. */
-function Banner({ tone, eyebrow, children }: { tone: 'student' | 'proctor'; eyebrow: string; children: ReactNode }) {
-  return (
-    <div className={tone === 'student' ? 'aff2-banner is-student' : 'aff2-banner'} role="note">
-      {tone === 'student' ? <User size={16} aria-hidden /> : <TriangleExclamation size={16} aria-hidden />}
-      <span className="aff2-banner__text">
-        <span className="aff2-banner__eyebrow">{eyebrow}</span>
-        <span className="aff2-banner__body">{children}</span>
-      </span>
-    </div>
-  )
-}
-
-function WhoBanner({ who, form, signs }: { who?: 'student' | 'proctor'; form: AffForm; signs?: AffField[] }) {
+/**
+ * WHO MUST ACT — one line, and only where two people touch one document.
+ *
+ * ⚠ THE FILLED BOX IS GONE (2026-12-03, the width study's second audit).
+ * It spent about 60px saying one thing twice: "STUDENT ACTION REQUIRED"
+ * over "Must be completed and signed by the student" carry identical
+ * information. Of twenty banners, TEN sat on single-actor forms — telling
+ * a learner, in a modal only the learner can open, that they are the
+ * learner. Those render nothing now.
+ *
+ * ⚠ WHAT SURVIVES IS THE HANDOVER. On the five two-page forms the document
+ * genuinely changes hands, and there the line is the page indicator's: it
+ * names the page and then who that page belongs to. That is the one case
+ * where the information was never redundant.
+ *
+ * ⚠ AND IT GOES FROM BOTH SKINS, which is worth stating plainly. The
+ * Design bar's "Affidavit modal" switch is ONE markup and a block of
+ * scoped CSS — that is the whole point of it — so there was no way to drop
+ * the filled box under the house style and keep it under Afsana's. The
+ * `Banner` component and its `.aff2-banner` rules are gone with it.
+ */
+function WhoBanner({
+  who,
+  form,
+  signs,
+  page,
+  pages,
+}: {
+  who?: 'student' | 'proctor'
+  form: AffForm
+  signs?: AffField[]
+  /** 0-based, and only passed on the paginated path. */
+  page?: number
+  pages?: number
+}) {
   if (!who) return null
-  if (who === 'student') {
-    /* Only where the student signs, and in cyan (2026-11-11, Afsana). "Must be
-       completed by the student" is gone: the student is the only one using
-       the modal, so a page they fill without signing needs no banner. */
-    if (!flatList(signs).some((x) => x.id === 'sig')) return null
-    return <Banner tone="student" eyebrow="Student action required">Must be completed and signed by the student</Banner>
-  }
+  /* ⚠ SINGLE-ACTOR FORMS DRAW NOTHING. One page, or a form whose every page
+     is the same person's — there is nobody to hand it to. */
+  if (!pages || pages < 2) return null
+  const student = who === 'student'
+  if (student && !flatList(signs).some((x) => x.id === 'sig')) return null
   // The document's word for them — "exam monitor" on CO, CT and WI, "the proctor" on WV and MN —
-  // and "signed" when they sign there (2026-11-10, Afsana). Stays amber.
-  const text = `Must be completed${flatList(signs).some((x) => x.id === 'p_sig') ? ' and signed' : ''} by ${form.proctorWord ?? 'the proctor'}`
-  return <Banner tone="proctor" eyebrow="Proctor action required">{text}</Banner>
+  // and "signed" when they sign there (2026-11-10, Afsana).
+  const text = student
+    ? 'to be completed and signed by you'
+    : `to be completed by ${form.proctorWord ?? 'the proctor'}`
+  return (
+    <p className={student ? 'aff2-actor' : 'aff2-actor is-proctor'} role="note">
+      Page {(page ?? 0) + 1} of {pages} · <b>{student ? 'You' : 'Proctor'}</b> — {text}
+    </p>
+  )
 }
 
 /* ── The modal ──────────────────────────────────────────────────────────── */
 
 export function AffidavitModalV2({
   onClose,
+  onAgree,
   moment: momentProp,
   state: stateProp,
   language: languageProp,
@@ -432,6 +566,29 @@ export function AffidavitModalV2({
    *  which affidavit shows (see the header). */
   kind?: AffidavitKind
   onClose: () => void
+  /**
+   * SIGNING IS NOT THE SAME EVENT AS LEAVING — 2026-12-01,
+   * `feat/atlas-affidavit-stages`.
+   *
+   * The form's own button (I Agree, Attest, Acepto…) fired `onClose`, which
+   * a caller cannot tell from the ✕ or Escape. The affidavit journey needs
+   * them apart: attesting opens the exam, walking away leaves the learner at
+   * the door.
+   *
+   * ⚠ OPTIONAL, AND ABSENT IS WHAT THIS MODAL ALWAYS DID — it falls back to
+   * `onClose`, so every existing call site is unchanged by construction.
+   */
+  onAgree?: () => void
+  /* ⚠ A `dismissible` PROP LIVED HERE FOR A DAY (2026-12-01 to 2026-12-02)
+     and is gone. It hid the ✕ and stopped Escape, for the reading that the
+     post-exam affidavit being "the only way forward" meant the modal itself
+     had to be the wall. Jillienne, 2026-12-02: "there should be an X in all
+     of the forms to be able to close out. it will not progress them forward,
+     they will still be blocked." The wall is the STAGE — closing returns the
+     learner to a Home that still withholds the certificate — so EVERY
+     affidavit closes, and this modal is back to one way out and one way on.
+     Nothing in it was kept: the ✕ and the Escape listener are
+     unconditional again. */
   /** Overrides for the Design bar's controls — tests and the handoff. */
   moment?: AffidavitMoment
   state?: string
@@ -519,9 +676,10 @@ export function AffidavitModalV2({
           <AffidavitBody
             key={`${moment}|${state}|${lineOfAuthority}|${language}|${pattern}|${middleFlag}`}
             form={form}
+            moment={moment}
             state={state}
             pattern={pattern}
-            onAgree={onClose}
+            onAgree={onAgree ?? onClose}
             ref={body}
           />
         ) : (
@@ -538,7 +696,7 @@ export function AffidavitModalV2({
                     } ${MOMENTS.find((m) => m.id === moment)?.label.toLowerCase()}. Pick another state or moment on the Design bar.`}
             </div>
             <div className="aff2-foot">
-              <button type="button" className="aff2-btn" disabled>I Agree</button>
+              <button type="button" className="aff2-btn" disabled>Confirm</button>
             </div>
           </>
         )}
@@ -576,12 +734,14 @@ export function LinkedDocument({ form, onBack }: { form: AffForm; onBack: () => 
 
 function AffidavitBody({
   form,
+  moment,
   state,
   pattern,
   onAgree,
   ref,
 }: {
   form: AffForm
+  moment: AffidavitMoment
   state: string
   pattern: AffidavitPattern
   onAgree: () => void
@@ -593,12 +753,47 @@ function AffidavitBody({
   const [reached, setReached] = useState<Record<number, boolean>>({})
   const [opened, setOpened] = useState(false)
   const terms = useRef<HTMLDivElement>(null)
+  /*
+   * ⚠ A TWO-PAGE FORM HOLDS AT ITS TALLER PAGE (2026-12-02, the width study).
+   *
+   * Wisconsin collapsed 407px between page 1 and page 2 — the buttons moved
+   * out from under the cursor at the exact moment the learner had just
+   * pressed one. Colorado and Connecticut moved 177px.
+   *
+   * ⚠ IT IS A FLOOR, NOT A HEIGHT. The tallest page seen so far becomes a
+   * `min-height` on the scrolling region, so the box never shrinks on the
+   * way forward and never jumps on the way Back. `max-height` still caps it,
+   * so a long page scrolls rather than pushing the modal off-screen.
+   *
+   * ⚠ MEASURED, NOT DECLARED — the pages are 34 forms' worth of state
+   * documents and nothing in the data knows how tall they render. jsdom has
+   * no layout, so `scrollHeight` is 0 there and this stays inert in the
+   * suite; what the tests can pin is that it only ever grows.
+   */
+  const [floor, setFloor] = useState(0)
+  useLayoutEffect(() => {
+    const h = terms.current?.scrollHeight ?? 0
+    if (h > floor) setFloor(h)
+  }, [page, floor])
   const last = form.pages.length - 1
+
+  /*
+   * WHAT A FAILED SUBMIT FOUND — the ids it named, and the sentence for the
+   * summary. Empty until the learner presses the button: `:invalid` and a
+   * red border on an untouched form would be scolding someone for not
+   * having filled in a form they have just opened.
+   */
+  const [bad, setBad] = useState<string[]>([])
+  const [problem, setProblem] = useState<string | null>(null)
+  const summary = useRef<HTMLDivElement>(null)
 
   const set = useCallback((id: string, value: string) => {
     setForm((prev) => ({ ...prev, vals: { ...prev.vals, [id]: value } }))
+    /* Answering a field clears its own flag, so the red does not sit there
+       while the learner works through the list. */
+    setBad((prev) => (prev.includes(id) ? prev.filter((k) => k !== id) : prev))
   }, [])
-  const ctx: FieldCtx = { uid, form, vals, readOnly, set }
+  const ctx: FieldCtx = { uid, form, vals, readOnly, set, bad }
 
   /* The quick-fill also clears the two gates that are not fields: the
      document counts as opened (Link out), and every page as read to its
@@ -634,22 +829,115 @@ function AffidavitBody({
     if (list) return procPages.some((p) => p.fields === list) ? [] : flatList(list)
     return flatList(form.pages.filter((p) => p.who !== 'proctor').flatMap((p) => p.fields ?? []).concat(form.fields))
   }
-  const filled = (list?: AffField[]) => isFilled(required(list), vals)
-  const agreeLabel = form.agreeLabel ?? 'I Agree'
+  /** The required fields of this list that are still unanswered, in the
+   *  order they are drawn — so the summary names them the way the form
+   *  reads rather than the way the data happens to be stored. */
+  const missing = (list?: AffField[]): FlatField[] =>
+    required(list).filter((x) => !isFilled([x], vals))
+
+  /*
+   * ⚠ THE BUTTON IS ALWAYS ENABLED, AND THIS IS WHY IT HAS TO BE. A
+   * disabled button is not focusable and screen readers skip it, so a
+   * learner who could not finish the form had no way to find out WHAT was
+   * stopping them — the only signal was a `title` on a control they could
+   * not reach. The gate has not moved; it has become something that
+   * answers back.
+   *
+   * ⚠ AND IT ANSWERS IN THE FOOTER. `.aff2-terms` scrolls, so a message
+   * rendered there can sit above or below the visible area — in production
+   * one does, with its own label out of view. The footer never scrolls.
+   *
+   * ⚠ THE COUNT IS IN THE SENTENCE. Production says "Still needed: complete
+   * the required fields" whether one field is missing or six.
+   */
+  const names = (list: FlatField[]) =>
+    list.map((x) => (x.label ?? '').replace(/\s*\*$/, '')).filter(Boolean)
+  const say = (list: FlatField[]) => {
+    const n = names(list)
+    if (n.length === 0) return 'Something on this page is still needed.'
+    if (n.length === 1) return `${n[0]} is still needed.`
+    if (n.length <= 4) return `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]} are still needed.`
+    return `${n.length} fields are still needed, starting with ${n[0]}.`
+  }
+  /** Runs the gates in the order the learner meets them, and returns the
+   *  first thing in the way — or null when there is nothing. */
+  const block = (list: FlatField[], gate?: string | null): string | null => {
+    if (gate) return gate
+    return list.length ? say(list) : null
+  }
+  const refuse = (list: FlatField[], message: string) => {
+    setBad(list.map((x) => x.id ?? '').filter(Boolean))
+    setProblem(message)
+    /* Moves focus to the summary rather than to the first bad field: the
+       summary says how many there are, and a learner dropped straight into
+       field three of six has no way to know that. */
+    requestAnimationFrame(() => summary.current?.focus())
+  }
+  const pass = () => {
+    setBad([])
+    setProblem(null)
+  }
+  /* ⚠ `Confirm` IS THE WORD (2026-11-13, decided in the affidavit review).
+     It was `I Agree`, with six variations carried per form; the attestation
+     is already made by the checkboxes above the button, so the button is the
+     act of submitting and says so once. `agreeLabel` survives for the three
+     Spanish forms, which name their own button in their own text. */
+  const agreeLabel = form.agreeLabel ?? 'Confirm'
+
+  /*
+   * THE DATE THIS WILL BE SIGNED ON, as a statement in the footer.
+   *
+   * ⚠ THE VALUE RIDES IN A HIDDEN INPUT so nothing downstream changes — the
+   * form still carries `date` / `s_date` / `sigdate`, they are simply no
+   * longer drawn as greyed boxes with a required asterisk on something
+   * nobody can type in.
+   */
+  const datedIso = DATED_IDS.map((k) => vals[k]).find(Boolean)
+  const dated = datedIso ? (
+    <>
+      <span className="aff2-dated">Dated {datedLabel(datedIso)}</span>
+      {DATED_IDS.filter((k) => vals[k]).map((k) => <input key={k} type="hidden" name={k} value={vals[k]} />)}
+    </>
+  ) : null
+  /* The one loud element. `tabIndex={-1}` so focus can be moved to it
+     without putting a stop in the tab order. */
+  const summaryNode = problem ? (
+    <div ref={summary} className="aff2-summary" role="alert" tabIndex={-1}>
+      <span>
+        <b>Not quite finished</b>
+        <span>{problem}</span>
+      </span>
+    </div>
+  ) : null
 
   if (pattern === 'link') {
+    /*
+     * ⚠ THE GATES ARE NOW MESSAGES, in the order the learner meets them:
+     * open the document, swear to it, then answer what is left. Each one
+     * used to be an invisible reason a disabled button did nothing.
+     */
+    const onSubmit = () => {
+      const gate = !opened
+        ? `Open ${form.title} first — the ${docWordFor(form)} has to be reviewed before you can confirm.`
+        : vals.linkread !== 'y'
+          ? 'Tick the box to swear the statements above are true.'
+          : null
+      const out = missing().filter((x) => x.id !== 'linkread')
+      const why = block(out, gate)
+      if (why) return refuse(gate ? [] : out, why)
+      pass()
+      onAgree()
+    }
     const hasFields = flatFields(form).length > 0
-    const canAgree = opened && vals.linkread === 'y' && filled()
     return (
-      <>
+      <form className="aff2-form" noValidate onSubmit={(e) => { e.preventDefault(); onSubmit() }}>
         <div ref={terms} className="aff2-terms" tabIndex={0} aria-label="Affidavit text">
           <WhoBanner who={form.who} form={form} signs={flatFields(form)} />
-          {/* Says what to do with the link, and calls the document what it is (2026-11-11, Afsana):
-              `docWordFor` in affidavitForms.ts. */}
-          <p>
-            Before you begin, you must click the link below to review the {docWordFor(form)}
-            {hasFields ? ' and complete the form below:' : '.'}
-          </p>
+          {/* ⚠ WHY, NOT HOW (2026-12-02, the width study). It named the
+              document three times in forty pixels and never said why the
+              learner had been stopped; `introLineFor` in affidavitForms.ts
+              carries the decision and the question still open on it. */}
+          <p>{introLineFor(moment, state)}</p>
           <button
             type="button"
             className="aff2-link"
@@ -694,28 +982,66 @@ function AffidavitBody({
           ) : null}
         </div>
         <div className="aff2-foot">
-          <button type="button" className="aff2-btn" disabled={!canAgree} onClick={onAgree}>
+          {summaryNode}
+          {dated}
+          <button type="submit" className="aff2-btn">
             {agreeLabel}
           </button>
         </div>
-      </>
+      </form>
     )
   }
 
   const current = form.pages[page]
   const pageFields = current?.fields
-  const nextOk = !!reached[page] && (!pageFields || filled(pageFields))
+  /*
+   * ⚠ ENTER SUBMITS THE PAGE, NOT THE FORM. On a two-page affidavit page
+   * one hands the document to the proctor; Enter there has to reach
+   * Continue, and only the last page's Enter may reach Confirm. One
+   * `onSubmit` on the wrapping form, branching on the page, is what gets
+   * that right — a second `<form>` per page would nest, which is invalid.
+   */
+  const onSubmit = () => {
+    const scrolled = !!reached[page]
+    const gate = scrolled ? null : 'Scroll to the end of this page first.'
+    if (page < last) {
+      const out = missing(pageFields)
+      const why = block(out, gate)
+      if (why) return refuse(gate ? [] : out, why)
+      pass()
+      setPage(page + 1)
+      return
+    }
+    const out = missing()
+    const why = block(out, gate)
+    if (why) return refuse(gate ? [] : out, why)
+    pass()
+    onAgree()
+  }
   return (
-    <>
+    <form className="aff2-form" noValidate onSubmit={(e) => { e.preventDefault(); onSubmit() }}>
       <div className="aff2-prog" style={{ gridTemplateColumns: `repeat(${form.pages.length}, minmax(0, 1fr))` }}>
         {form.pages.map((_, k) => <i key={k} className={k <= page ? 'is-on' : undefined} />)}
       </div>
-      <div ref={terms} className="aff2-terms" tabIndex={0} aria-label="Affidavit text" onScroll={check}>
+      <div
+        ref={terms}
+        className="aff2-terms"
+        tabIndex={0}
+        aria-label="Affidavit text"
+        onScroll={check}
+        style={floor ? { minHeight: floor } : undefined}
+      >
         {/* A form that is the student's alone carries its banner at the top of the first page (2026-11-09). */}
         {current?.who ? (
-          <WhoBanner who={current.who} form={form} signs={current.fields} />
+          <WhoBanner who={current.who} form={form} signs={current.fields} page={page} pages={form.pages.length} />
         ) : (
-          <WhoBanner who={page === 0 ? form.who : undefined} form={form} signs={flatFields(form)} />
+          <WhoBanner
+            who={page === 0 ? form.who : undefined}
+            form={form}
+            signs={flatFields(form)}
+            page={page}
+            pages={form.pages.length}
+          />
         )}
         <Blocks blocks={current?.blocks ?? []} />
         <Fields list={pageFields} ctx={ctx} />
@@ -727,26 +1053,29 @@ function AffidavitBody({
         ) : null}
       </div>
       <div className="aff2-foot">
+        {summaryNode}
         {page > 0 ? (
-          <button type="button" className="aff2-btn is-sec" onClick={() => setPage(page - 1)}>Back</button>
-        ) : null}
-        {page < last ? (
           <button
             type="button"
-            className="aff2-btn"
-            disabled={!nextOk}
-            title={nextOk ? undefined : reached[page] ? 'Fill the required fields on this page to continue' : 'Scroll to the end of this page to continue'}
-            onClick={() => setPage(page + 1)}
+            className="aff2-btn is-sec"
+            onClick={() => {
+              pass()
+              setPage(page - 1)
+            }}
           >
-            Next
+            Back
           </button>
-        ) : (
-          <button type="button" className="aff2-btn" disabled={!(reached[page] && filled())} onClick={onAgree}>
-            {agreeLabel}
-          </button>
-        )}
+        ) : null}
+        {page === last ? dated : null}
+        <button type="submit" className="aff2-btn">
+          {/* ⚠ `Continue`, NOT `Next` (2026-11-13). Page one of a two-page
+              form submits nothing — it hands the form to the proctor — and
+              `Next` reads as pagination rather than as passing a sworn
+              document on. */}
+          {page < last ? 'Continue' : agreeLabel}
+        </button>
       </div>
-    </>
+    </form>
   )
 }
 

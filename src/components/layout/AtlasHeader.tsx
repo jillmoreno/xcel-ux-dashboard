@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, FileText, HouseRegular, LogOut, Receipt, User } from '@/icons'
 import { AtlasHeaderMenu, AtlasHeaderMenuDivider, AtlasHeaderMenuItem } from './AtlasHeaderMenu'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
+import { ATLAS_HDR_BADGE } from './atlasHeaderBadge'
 import './atlasHeader.css'
 
 /**
@@ -70,14 +70,31 @@ export function AtlasHeader({
   onHelp,
   extraNav = [],
   outlinedNav = false,
+  navOutline = true,
   modeMenu,
   quickLinksMenu = false,
   phoneLinks,
+  notificationsMenu,
 }: {
   /** Which nav pill is filled. */
   current?: 'home' | 'courses' | null
   user: AtlasHeaderUser
   notificationCount?: number
+  /**
+   * THE BELL AS A DROPDOWN (2026-12-03) — supplied, this renders IN PLACE OF
+   * the plain bell button below, badge and all.
+   *
+   * A slot rather than a branch inside this file, because the feed needs
+   * `NotificationsContext` and this component is presentational: everything
+   * it draws arrives as a prop, which is what lets `/atlas-header-preview`
+   * render it with no providers at all. `AtlasHeaderConnected` is the one
+   * that reads the flag and passes `<AtlasNotificationsMenu />`.
+   *
+   * ⚠ ABSENT IS THE OLD BEHAVIOUR, UNCHANGED — the button that navigates to
+   * the Notifications page (Eric, 2026-11-18). Nothing about this prop moves
+   * the bell, its glyph or its badge.
+   */
+  notificationsMenu?: ReactNode
   courses: readonly AtlasHeaderCourse[]
   links?: AtlasHeaderLinks
   onLogout?: () => void
@@ -99,6 +116,10 @@ export function AtlasHeader({
   /** The main nav buttons as Figma 754:1964 draws them (2026-11-19, Eric) — an icon before each label, and Default / Hover /
    *  Active states (`.cre-atlas-hdr-pill--nav`, atlasHeader.css). Absent, every pill is the transparent one. */
   outlinedNav?: boolean
+  /** With `outlinedNav`, whether the pills keep their 1px border at rest (Figma 754:1964's). `false` draws them without it
+   *  (2026-12-01, Jillienne: "remove the outline for these buttons in the header") — the icon, the label, the hover tint
+   *  and the current fill stay. */
+  navOutline?: boolean
   /** Learner / Admin mode — see `AtlasHeaderMode`. */
   modeMenu?: AtlasHeaderMode
   /** The profile menu's links in Quick Links' hover — no fill; the ink to
@@ -110,8 +131,7 @@ export function AtlasHeader({
   phoneLinks?: { label: string; icon?: ReactNode; count?: number | null; onSelect: () => void }[]
 }) {
   const trail = quickLinksMenu ? <AngleRightRegular size={13} aria-hidden /> : undefined
-  const logoNew = useFeatureFlag('atlas-header-logo').variant === 'new'
-  const navPill = outlinedNav ? 'cre-atlas-hdr-pill cre-atlas-hdr-pill--nav' : 'cre-atlas-hdr-pill'
+  const navPill = outlinedNav ? `cre-atlas-hdr-pill cre-atlas-hdr-pill--nav${navOutline ? '' : ' cre-atlas-hdr-pill--borderless'}` : 'cre-atlas-hdr-pill'
   /* With `outlinedNav` each button carries its 12 FA Regular icon before the label (Figma 754:1964) — house for Home, book
      for My Courses (Quick Links' icon for the same page); a label with no icon here gets none. */
   const navLabel = (label: string) =>
@@ -163,14 +183,10 @@ export function AtlasHeader({
         {/* `links.logo` when given, else Home — the End-to-End Demo's goes back to
             Invited Product Detail (2026-10-15). */}
         <a {...go(links.logo ? 'logo' : 'home')} className="cre-atlas-hdr-logo" aria-label="XCEL Insurance Training by Colibri — home" style={{ display: 'flex', flex: 'none' }}>
-          {/* Old or New — the Design bar's XCEL logo (`atlas-header-logo`, 2026-11-19). New is Figma 757:2138 at the old
-              one's 110 width: 144 × 65 scaled, so 49.65 tall, inside the row's 72. */}
-          {logoNew ? (
-            // 1 lower than centred (2026-11-19, Eric).
-            <img src="/brand/xcel-logo-new.svg" alt="" width={110} height={49.65} style={{ display: 'block', position: 'relative', top: 1 }} />
-          ) : (
-            <img src="/brand/xcel-logo.webp" alt="" width={110} height={40} style={{ display: 'block' }} />
-          )}
+          {/* The lockup the header has drawn since 2026-09-09. For five days (2026-11-19, Eric) a Design-bar control,
+              `atlas-header-logo`, offered Figma 757:2138's new logo beside it; retired 2026-11-24 (Jillienne: "remove this
+              flag") with Old the winner — `public/brand/xcel-logo-new.svg` stays, with an Archive row. */}
+          <img src="/brand/xcel-logo.webp" alt="" width={110} height={40} style={{ display: 'block' }} />
         </a>
 
         <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 32 }}>
@@ -209,6 +225,11 @@ export function AtlasHeader({
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
+          {/* THE BELL IS A DROPDOWN WHEN ONE IS SUPPLIED (2026-12-03) — see
+              `notificationsMenu`. It draws its own trigger, so the button
+              below is the alternative, not a wrapper around it. */}
+          {notificationsMenu ?? (
+          <>
           {/* Opens the Notifications page (2026-11-18, Eric: "add link to the Notifications page") — `links.notifications`,
               the profile menu's own Notifications address; a button with no click before. Without one, it still does nothing. */}
           <button
@@ -224,11 +245,13 @@ export function AtlasHeader({
             {/* Glyph width (the bell's viewBox is 448×512), not a 22px square — as the icon font draws it. */}
             <Bell size={22} aria-hidden style={{ width: (22 * 448) / 512 }} />
             {notificationCount ? (
-              <span aria-hidden style={BADGE}>
+              <span aria-hidden style={ATLAS_HDR_BADGE}>
                 {notificationCount}
               </span>
             ) : null}
           </button>
+          </>
+          )}
 
           <AtlasHeaderMenu
             align="right"
@@ -333,7 +356,7 @@ export function AtlasHeader({
                     Notifications
                   </AtlasHeaderMenuItem>
                   <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={<FileText size={18} />}>
-                    {/* "Certificates & Transcripts" since 2026-11-19 (Eric), the Quick Links row's name for the same table. */}
+                    {/* "Certificates & Transcript" since 2026-11-19 (Eric), the Quick Links row's name for the same table. */}
                     Certificates &amp; Transcripts
                   </AtlasHeaderMenuItem>
                   <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={<Receipt size={18} />}>
@@ -447,25 +470,6 @@ const MAIN = {
 
 /* 20px across: a 16px disc inside a 2px white ring, over the bell's top
    right — its top 4px above the bell's, as in the reference. */
-const BADGE = {
-  position: 'absolute',
-  top: -1,
-  left: 16,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minWidth: 16,
-  height: 16,
-  padding: '0 1px',
-  fontFamily: 'var(--font-body)',
-  fontSize: 10,
-  lineHeight: '16px',
-  fontWeight: 700,
-  color: 'var(--atlas-hdr-surface)',
-  background: 'var(--atlas-hdr-badge)',
-  border: '2px solid var(--atlas-hdr-surface)',
-  borderRadius: 9999,
-} as const
 
 const COURSES_PANEL = {
   minWidth: 256,

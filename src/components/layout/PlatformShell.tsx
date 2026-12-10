@@ -21,7 +21,6 @@ import { CatalogPage } from '@/pages/CatalogPage'
 import { MyCoursesPage } from '@/pages/MyCoursesPage'
 import { AtlasAccountLinksCard, AtlasJourneyLinksCard, QUICK_LINKS_W } from '@/components/compass/AtlasJourneyLinksCard'
 import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
-import { AtlasCourseCardFigma } from '@/components/compass/AtlasCourseCardFigma'
 import { AtlasCourseCardFigmaV2 } from '@/components/compass/AtlasCourseCardFigmaV2'
 import {
   ATLAS_COURSE_CARD_W,
@@ -33,6 +32,7 @@ import {
   CERTIFICATES_PAGE,
   atlasHomeStateFor,
 } from '@/data/atlasCourseCards'
+import { affidavitCourseCardFor } from '@/data/affidavitCourseCard'
 import type { AtlasCourseCardData } from '@/components/compass/AtlasCourseCard'
 import { WHITE_COURSE_PARAM } from '@/data/atlasWhiteCourses'
 import { LearningPathPage } from '@/pages/LearningPathPage'
@@ -47,6 +47,7 @@ import { AtlasNoCoursesState } from '@/components/courses/AtlasNoCoursesState'
 import { AtlasCourseErrorState } from '@/components/courses/AtlasCourseErrorState'
 import { InlineStudyCalendar } from '@/components/learning/study-calendar/InlineStudyCalendar'
 import { useCeStudyPlanEnabled, useCourseDemo, useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
+import { useDeclareDesignSurface } from '@/context/designSurface'
 import { StudyWeekSummary } from '@/components/learning/study-calendar/StudyWeekSummary'
 import { LoFiWidgetBody } from '@/components/lo-fi/LoFiPlaceholders'
 import { useTheme, type NavVariant } from '@/context/ThemeContext'
@@ -58,7 +59,10 @@ import {
 } from '@/components/account/AccountSectionLayout'
 import { isAccountSection, type AccountSectionId } from '@/components/account/accountSections'
 import { TranscriptsPanel } from '@/components/account/TranscriptsPanel'
+import { TranscriptsPanelV2 } from '@/components/account/TranscriptsPanelV2'
 import { AtlasProfileNav, PROFILE_NAV_ROWS } from '@/components/account/AtlasProfileNav'
+import { AtlasProfileNavV2 } from '@/components/account/AtlasProfileNavV2'
+import { usePhoneLayout } from './usePhoneLayout'
 import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
 import { GiftRecipientsPanel } from '@/components/account/purchases/GiftRecipientsPanel'
 import { PurchasesSection } from '@/components/account/purchases/PurchasesPanel'
@@ -288,6 +292,41 @@ function PlatformShellBody() {
      conditional return is the `rules-of-hooks` trap three notes in
      `LearnerFocusedBand` already record. */
   const launcherStyle = useFeatureFlag('course-launcher-style').variant ?? 'lo-fi'
+  /*
+   * WHICH PAGE THE DESIGN BAR IS ON — 2026-12-02, Jillienne: "the design
+   * controls … should be showing based on the page the user is currently on.
+   * The Home page should never be showing the Courses card toggles, or the
+   * Certs & Transcripts rows."
+   *
+   * ⚠ THE MECHANISM WAS ALREADY THERE and had simply never been taught about
+   * these pages: a flag names `surfaces`, a surface declares itself, and
+   * `designControlsFor` is exclusive in both directions. Compass, the invite
+   * flow and Atlas Admin all declared themselves; the dashboard's own pages
+   * never did, so every control naming no surface showed on all of them.
+   *
+   * ⚠ ONE DECLARATION, HERE, rather than three in three pages. This is where
+   * `active` is resolved, so navigation moves the surface for free and the
+   * certificates page's two routes land on one id.
+   *
+   * ⚠ NULL WHILE THE LAUNCHER IS UP. Compass opens INSIDE this shell with the
+   * section still `dashboard`, and its own pages declare their surfaces
+   * deeper in the tree; two declarations for one context means the deeper one
+   * clears the value when it unmounts and Home is left with no controls at
+   * all. Standing down is what keeps Compass's own scoping working.
+   */
+  useDeclareDesignSurface(
+    launcherOpen
+      ? null
+      : active === 'dashboard'
+        ? 'atlas:home'
+        : active === 'courses'
+          ? 'atlas:courses'
+          : active === 'certificates' || active === 'transcripts'
+            ? 'atlas:transcripts'
+            : active === 'notifications'
+              ? 'atlas:notifications'
+              : null,
+  )
   /* Which course page Resume opens — see the branch below. Named
      `courseNavVariant` because `navVariant` is already this file's RAIL style;
      two different navigations, and the shorter name was taken. Read with the
@@ -1538,7 +1577,7 @@ function PlatformShellBody() {
               // "Certificates and Transcripts" since 2026-11-18 (Eric), to match its Quick Links row; written with an
               // ampersand since 2026-11-19 (Eric), here and on the Quick Links row alike — the heading and the path's
               // last crumb both read it.
-              title={active === 'certificates' ? 'Certificates & Transcripts' : SECTION_TITLES[active]}
+              title={active === 'certificates' ? 'Certificates & Transcript' : SECTION_TITLES[active]}
               onBack={() => handleSelect('dashboard')}
               /* THE MY ACCOUNT PAGES' PATH — "Home / My Account / Profile" on every width (2026-11-10, Eric; until then the
                  phone's alone, and through Profile: "Home / Profile / Transcripts"). My Account opens its first page, Profile. */
@@ -2777,11 +2816,6 @@ function MyCoursesSection() {
      short-circuits the hook, so switching versions in the picker would change
      the hook COUNT between renders — React throws, and the page goes white. */
   const cardStyle = useFeatureFlag('atlas-courses-card-style').variant
-  /* WHICH ATLAS CARD (2026-11-23): the PRD-fields copy (`AtlasCourseCardFigmaV2`) or Eric's 2026-11-18 card, untouched.
-     Read unconditionally, like the rest — see the note above. */
-  const prdFieldsFlag = useFeatureFlag('atlas-courses-card-prd-fields')
-  // The design bar's "Old card / New card" (2026-11-23); `:off` in a link is the old card too.
-  const prdFields = prdFieldsFlag.enabled && (prdFieldsFlag.variant ?? 'new') !== 'old'
   /* VIEW CERTIFICATE STAYS IN THE SHELL (2026-11-23). The card's `certificateHref` is the product route,
      /my-learning/certificates — and `AppLayout`'s guard blocks exactly that from inside the rebrand with a toast ("the two
      are kept apart"), which would make the PRD's one working button a dead end. So this page re-points it to the shell's
@@ -2799,7 +2833,18 @@ function MyCoursesSection() {
   const quickLinksHidden = baseline && quickLinksMode !== 'shown'
   const fromLibrary = baseline && fromLibraryFlag
   const showQuickLinks = atlas && !quickLinksHidden
-  const cards = fromLibrary ? atlasCoursesFor(brand) : ATLAS_MY_COURSES
+  /* THE HOME COURSE'S CARD FOLLOWS THE AFFIDAVIT STAGE (2026-12-02, Jillienne: "when that affidavit progress is changed,
+     can we change how that card also looks in the my courses based on the status") — on the baseline with the Affidavit
+     journey on, the card for Home's course reads the demo bar's stage (`atlas-affidavit-stage`, the ladder the journey Home
+     draws) through `affidavitCourseCardFor`: the ladder's percent, its status, and at 99% the Awaiting Affidavit pill.
+     Behind `atlas-courses-card-affidavit` on the design bar. ⚠ READ UNCONDITIONALLY, THEN ANDed — the hook-count rule. */
+  const affidavitJourneyOn = useFeatureFlag('atlas-affidavit-journey').enabled
+  const affidavitStage = useFeatureFlag('atlas-affidavit-stage').variant
+  const cardFollowsAffidavit = useFeatureFlag('atlas-courses-card-affidavit').enabled
+  const journeyCourseId = params.get(ATLAS_HOME_COURSE_PARAM) ?? ATLAS_MY_COURSES[0]?.id
+  const followAffidavit = baseline && affidavitJourneyOn && cardFollowsAffidavit
+  const baseCards = fromLibrary ? atlasCoursesFor(brand) : ATLAS_MY_COURSES
+  const cards = followAffidavit ? baseCards.map((c) => (c.id === journeyCourseId ? affidavitCourseCardFor(c, affidavitStage) : c)) : baseCards
   /* THE CARD OPENS HOME IN ITS OWN STATE (2026-11-04, Eric's request) — see
      `atlasHomeStateFor`. The demo bar's Progress and Expires are set as if
      picked there, then Home opens on `?atlasCourse=`. */
@@ -2903,9 +2948,11 @@ function MyCoursesSection() {
             {cards.map((c, i) =>
               /* Figma 706:2416's card (2026-11-12, Eric: "rework the course cards to match") — `AtlasCourseCard`, the 213:3619
                  card, is kept unreferenced for the way back (White's Primary 100 fill was its `activeFill`; this card is Primary
-                 100 already). Since 2026-11-23 the flag picks its PRD-fields copy (`atlas-courses-card-prd-fields`); the
-                 original is drawn untouched when the flag is off. */
-              prdFields ? (
+                 100 already). Its PRD-fields copy, `AtlasCourseCardFigmaV2`, has been THE card since 2026-12-02, when the
+                 "Old card / New card" flag (`atlas-courses-card-prd-fields`, 2026-11-23) was retired with the new card
+                 decided; `AtlasCourseCardFigma`, the 2026-11-18 card, is kept unreferenced — Archive row
+                 `atlas-courses-card-2026-11-18`. */
+              (
                 <AtlasCourseCardFigmaV2
                   key={c.id}
                   data={c}
@@ -2913,13 +2960,6 @@ function MyCoursesSection() {
                   onAction={actionFor(i)}
                   onOpen={() => openHomeFor(c)}
                   certificateTo={c.completed ? certificateTo(c) : undefined}
-                />
-              ) : (
-                <AtlasCourseCardFigma
-                  key={c.id}
-                  data={c}
-                  onAction={actionFor(i)}
-                  onOpen={() => openHomeFor(c)}
                 />
               ),
             )}
@@ -2951,6 +2991,14 @@ function AccountSection({
      nav for now" on the rest) — read unconditionally (hook count). */
   const railHidden = useFeatureFlag('atlas-pages-quick-links').variant !== 'shown'
   const profileNav = useFeatureFlag('atlas-account-profile-nav').enabled
+  /* THE NAV TITLED BY THE PAGE (2026-11-30) — `AtlasProfileNavV2`, no rule, and the body's own title off, since the nav's
+     title is the page's. Read unconditionally (hook count). */
+  const navPageTitle = useFeatureFlag('atlas-account-nav-page-title').enabled
+  /* ON A PHONE, WITH THE TITLED NAV (2026-12-01, with the transcripts' card list): the nav's crumb and title go across the
+     top and its list goes — the header's three-bar menu lists the same pages — and the body takes the width under them,
+     16 in. The same switch as Home's phone layout. Read unconditionally (hook count). */
+  const phone = usePhoneLayout()
+  const phoneStack = navPageTitle && phone
   /* THE PROFILE PAGES' OWN NAV (2026-11-19, Eric; Figma 754:2026) — `AtlasProfileNav` in the column the rail stood in, its
      "Profile:" title level with the crumb as the rail's top was. The same frame, so the page and its title sit where they
      did with the rail. */
@@ -2964,15 +3012,28 @@ function AccountSection({
       /* At least as tall as the shell's content row — its own floor, `calc(100vh - 64px)` (2026-11-19, Eric: the nav's right
          rule "always goes full browser depth"). Without it a short page — My Purchases' four orders — ended the column, and
          its rule, halfway down the window. */
-      <div style={{ display: 'flex', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)' }}>
-        <AtlasProfileNav active={active} onSelect={onSelect} />
-        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: '32px 40px 140px' }}>
-          {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's
-              left edge, as admin's titles do. */}
-          {/* Named as its row in the nav names it (2026-11-19, Eric) — Transcripts reads "Certificates & Transcripts". */}
-          <h1 className="cre-compass-course-title" style={ACCOUNT_PAGE_TITLE}>
-            {PROFILE_NAV_ROWS.find((r) => r.id === active)?.label ?? SECTION_TITLES[active]}
-          </h1>
+      /* With the nav titled by the page (2026-12-01) the frame still runs edge to edge — the body needs the width for the
+         transcript table — and the NAV carries the alignment: its left inset is computed so its title starts where the
+         section header puts My Courses' title (AtlasProfileNavV2's PINNED).
+         A size container, so that inset reads this layout's width rather than the window's (2026-12-01) — inside the
+         Hub's device frame the two differ, and the title sat right of My Courses'. */
+      <div style={{ display: 'flex', flexDirection: phoneStack ? 'column' : 'row', alignItems: 'stretch', margin: '0 -40px -64px', minHeight: 'calc(100vh - 64px)', containerType: 'inline-size' }}>
+        {navPageTitle ? <AtlasProfileNavV2 active={active} onSelect={onSelect} onHome={onHome} phone={phoneStack} /> : <AtlasProfileNav active={active} onSelect={onSelect} />}
+        {/* With the nav titled by the page (2026-11-30) the body starts level with that title — the nav's 32 — and draws
+            no title of its own. */}
+        {/* 16 on the right with the titled nav (2026-12-01; 40 before): the nav's inset follows the window and the transcript
+            table needs the width it leaves. */}
+        <div className="cre-atlas-account-body" style={{ flex: '1 1 0', minWidth: 0, padding: phoneStack ? '20px 16px 80px' : navPageTitle ? '48px 16px 140px 24px' : '32px 40px 140px' }}>
+          {navPageTitle ? null : (
+            <>
+              {/* The page's own title, which the shell draws over the centred column elsewhere — here it sits on the page's
+                  left edge, as admin's titles do. */}
+              {/* Named as its row in the nav names it (2026-11-19, Eric) — Transcripts reads "Certificates & Transcript". */}
+              <h1 className="cre-compass-course-title" style={ACCOUNT_PAGE_TITLE}>
+                {PROFILE_NAV_ROWS.find((r) => r.id === active)?.label ?? SECTION_TITLES[active]}
+              </h1>
+            </>
+          )}
           {body}
         </div>
       </div>
@@ -3066,24 +3127,34 @@ const WIP_QUICK_LINKS_LIFTED: CSSProperties = { ...WIP_QUICK_LINKS, marginTop: -
    count and filter rail, and status tabs (2026-10-13, Eric's request), and
    takes Quick Links as a right rail at My Courses' width — the shell drops
    its left rail there (`wipCertificates`). The other versions keep all. */
-/* Certificates & Transcripts keeps its title (the shell's `<h1>`) but can
+/* Certificates & Transcript keeps its title (the shell's `<h1>`) but can
    render the Transcripts course-history table as its body —
    `atlas-certificates-transcripts-body`, on by default on this branch
    (2026-11-19, Eric). The flag is read here rather than inside
    `CertificatesSection` so that component is untouched.
 
    The page keeps ITS OWN left rail — the Quick Links card Certificates draws
-   (Home · My Courses · Certificates & Transcripts · State Licensing
+   (Home · My Courses · Certificates & Transcript · State Licensing
    Requirements), under the same conditions — and the table sits in the
    account pages' frame (`AccountSection`): the same max width, the same left
    column and gap, the same `.cre-atlas-account-body` scope. So the table is
    exactly as wide, and starts exactly where, it does on the Transcripts page
    the profile dropdown opens. */
+/* The profile dropdown's Transcripts page: the same two panels as the Certificates row's body, chosen by the same flag
+   (2026-11-25) — the page is reached two ways and must be the same page both ways. */
+function TranscriptsSection() {
+  const prdStatuses = useFeatureFlag('transcripts-certificate-statuses').enabled
+  return prdStatuses ? <TranscriptsPanelV2 /> : <TranscriptsPanel />
+}
+
 function CertificatesOrTranscripts() {
   const [params] = useSearchParams()
   const { brand } = useAccount()
   const sectionVersion = resolveDashboardVersion(params.get('version'), brand)
   const transcriptsBody = useFeatureFlag('atlas-certificates-transcripts-body').enabled
+  /* THE PRD'S PAGE OR THE 2026-11-19 ONE (2026-11-25) — `transcripts-certificate-statuses`, read here so neither panel
+     knows about the other. The same choice is made under `?section=transcripts` below. */
+  const prdStatuses = useFeatureFlag('transcripts-certificate-statuses').enabled
   // As `CertificatesSection` decides its rail — read unconditionally, ANDed after (the hook-count trap).
   const quickLinksRight = useFeatureFlag('atlas-wip-quick-links-side').variant === 'right'
   const quickLinksMode = useFeatureFlag('atlas-pages-quick-links').variant
@@ -3114,7 +3185,7 @@ function CertificatesOrTranscripts() {
     >
       {links && !quickLinksRight ? links : null}
       <div style={{ minWidth: 0 }}>
-        <TranscriptsPanel />
+        {prdStatuses ? <TranscriptsPanelV2 /> : <TranscriptsPanel />}
       </div>
       {links && quickLinksRight ? links : null}
     </div>
@@ -3296,8 +3367,10 @@ function renderBody(
       ) : active === 'transcripts' ? (
         /* The course history (2026-11-02), from Figma 2009:28153. It was an
            `AccountSectionPlaceholder` reading "Transcripts — not built yet",
-           which is what the TODO below used to cover. */
-        <TranscriptsPanel />
+           which is what the TODO below used to cover. The PRD's page or the
+           2026-11-19 one — `TranscriptsSection` reads the flag (2026-11-25),
+           because this function is not a component. */
+        <TranscriptsSection />
       ) : active === 'notifications' ? (
         // The header bell's "View all" lands here. It was an
         // `AccountSectionPlaceholder` until the bell shipped, which made the

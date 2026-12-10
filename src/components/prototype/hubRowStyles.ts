@@ -82,14 +82,26 @@ export const hubNameStyle: CSSProperties = {
    title + 2 lines only fills ~62px of it. The third line uses space that was
    already being paid for, and the text column lost ~96px to the bigger tile —
    at two lines the blurbs were cutting mid-word. */
-export const hubBlurbStyle: CSSProperties = {
-  fontSize: 12.5,
-  lineHeight: 1.5,
-  color: 'var(--ux-text-2)',
-  display: '-webkit-box',
-  WebkitLineClamp: 3,
-  WebkitBoxOrient: 'vertical',
-  overflow: 'hidden',
+export function hubBlurbStyle(lines = 3): CSSProperties {
+  return {
+    fontSize: 12.5,
+    lineHeight: 1.5,
+    color: 'var(--ux-text-2)',
+    display: '-webkit-box',
+    /* ⚠ CLAMPED BY LINES, NOT BY CHARACTERS (2026-11-20, Jillienne asked for
+       "the body character limit … so its only 2 lines of a quick summary").
+       A character count cuts at a different point on every row, because the
+       text is proportional — two rows with the same count end at different
+       widths and the list looks ragged. The clamp ends every row on the same
+       line with the browser's own ellipsis, which is the thing actually being
+       asked for: a fixed number of LINES.
+
+       The note is not truncated in the store — only in the row. Opening the
+       row still shows all of it, so this costs nothing but the scroll. */
+    WebkitLineClamp: lines,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  }
 }
 
 /** A quiet third line under the description — the one fact a row may carry
@@ -147,17 +159,52 @@ export const hubIconTagStyle: CSSProperties = {
  *  between them. */
 export const HUB_TAG_COL = 156
 
-export const hubTagStackStyle: CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: `${HUB_TAG_COL}px`,
-  alignItems: 'center',
-  gap: 6,
-}
+/** The COMPACT column (2026-11-20, Jillienne, on the Research board): "shift
+ *  these tags to the right, closer to the chevron so there is more text for
+ *  the copy, this will allow better vertical spacing for these cards."
+ *
+ *  WIDENED 124 → 152 (2026-12-01, Jillienne, on the Design board): "these
+ *  cards should be able to read the updated time stamp." 124 was sized for
+ *  "Added 2026-11-20" (109px) on the assumption that the long "Updated <date>,
+ *  <time>" form was a Prototypes row's tag and no link board wrote one. It
+ *  was not: `LinkBoardPanel` writes `Updated ${formatUpdated(updatedAt)}`
+ *  whenever a row carries a server stamp, which is most of them — so EVERY
+ *  dated row on Design, Research and PRDs had been ellipsing its clock
+ *  ("Updated Dec 1, 5:4…") since the column was introduced.
+ *
+ *  152 is measured, not guessed — the widest stamp the formatter can produce
+ *  is a two-digit day with a two-digit 12-hour time, "Updated Sep 30, 11:48
+ *  PM", at 149px in the tag's own 10.5px/600 Open Sans with its 8px padding
+ *  and 1px border. Keep it ≥ 149 if that type ever changes. THIS NUMBER IS
+ *  THE ONLY THING HOLDING THE STAMP: `hubTagStyle.maxWidth` (156) does not
+ *  bind here, because `HubRow` overrides it to `100%` in compact mode so the
+ *  tag can right-align against the chevron — the column IS the cap.
+ *  The cost is 28px of description width on every board row, which Jillienne
+ *  took knowingly over dropping either the word "Updated" or the time.
+ *
+ *  Still 4px narrower than the full column, and the tags still right-align in
+ *  this mode, so they sit against the chevron rather than floating mid-column.
+ *
+ *  ⚠ STILL A FIXED WIDTH, not `auto`. Each row is its own grid, so a
+ *  content-sized column would be a different width on every row and the tags
+ *  would wander down the list — the opposite of the alignment rule this file
+ *  exists to hold ("have these all vertically align"). */
+export const HUB_TAG_COL_COMPACT = 152
 
-export function hubTagAreaStyle(statusWidth?: number): CSSProperties {
+export function hubTagStackStyle(compact = false): CSSProperties {
   return {
     display: 'grid',
-    gridTemplateColumns: statusWidth ? `${HUB_TAG_COL}px ${statusWidth}px` : `${HUB_TAG_COL}px`,
+    gridTemplateColumns: `${compact ? HUB_TAG_COL_COMPACT : HUB_TAG_COL}px`,
+    alignItems: 'center',
+    gap: 6,
+  }
+}
+
+export function hubTagAreaStyle(statusWidth?: number, compact = false): CSSProperties {
+  const col = compact ? HUB_TAG_COL_COMPACT : HUB_TAG_COL
+  return {
+    display: 'grid',
+    gridTemplateColumns: statusWidth ? `${col}px ${statusWidth}px` : `${col}px`,
     alignItems: 'center',
     gap: 6,
     flex: 'none',

@@ -7,7 +7,7 @@ import type { AccountSectionId } from './accountSections'
  * the same day "to the same format as the admin left nav": Atlas Admin's Standard sidebar (`AtlasAdminLayout`).
  *
  * · The sidebar: white, a 1 right rule (--admin-chrome-rule), 20 / 16 / 24 padding, pinned under the global header and as
- *   tall as the window. Wider than admin's 200 so "Certificates & Transcripts" fits on its row — `PROFILE_NAV_W`.
+ *   tall as the window. Wider than admin's 200 so "Certificates & Transcript" fits on its row — `PROFILE_NAV_W`.
  * · The rows are admin's own class, `.cre-admin-side-row` (tokens.css): 34 tall, 4 / 8 / 4 / 16 padding, 8 corners, a 16
  *   FA Light icon 10 from a 13/17 label in #616161; hover and the page you are on in #eceef0, the current one #3d5a73
  *   SemiBold. No chevron — admin's rows have none.
@@ -21,7 +21,7 @@ import type { AccountSectionId } from './accountSections'
 export const PROFILE_NAV_ROWS: readonly { id: AccountSectionId; label: string; icon: ReactNode }[] = [
   { id: 'profile', label: 'Profile', icon: <HouseLight size={16} aria-hidden /> },
   { id: 'notifications', label: 'Notifications', icon: <BookLight size={16} aria-hidden /> },
-  { id: 'transcripts', label: 'Certificates & Transcripts', icon: <FileCertificateLight size={16} aria-hidden /> },
+  { id: 'transcripts', label: 'Certificates & Transcript', icon: <FileCertificateLight size={16} aria-hidden /> },
   { id: 'purchases', label: 'My Purchases', icon: <ClipboardListLight size={16} aria-hidden /> },
 ]
 

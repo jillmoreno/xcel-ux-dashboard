@@ -1,0 +1,10 @@
+/* The survey mock's close, hovered — the affidavit house style's
+   (`.aff2-modal.is-house .aff2-close:hover`). */
+.cre-survey-close:hover {
+  background: var(--color-aff-chip);
+  color: var(--color-aff-ink);
+}
+.cre-survey-close:focus-visible {
+  outline: 2px solid var(--color-aff-focus);
+  outline-offset: 2px;
+}

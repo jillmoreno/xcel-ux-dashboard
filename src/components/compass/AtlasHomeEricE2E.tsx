@@ -16,13 +16,18 @@ import {
   BookOpen,
   FileCertificateLight,
   LockRegular,
-  CalendarExclamation,
-  TriangleExclamation,
 } from '@/icons'
-import { COMPASS_BUTTON } from './compassButton'
-import { accessCountLabel } from './atlasCourseAccess'
+import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { courseExpiryTier, usableDaysLeft } from '@/data/courseExpiry'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
+import { AtlasExtensionBand } from './AtlasExtensionBand'
+/* The access row and its styles live in their own module since 2026-12-08 —
+   the extension band draws the row too, and the band is imported here. */
+import { META_DIVIDER, META_LABEL, META_PAIR, META_ROW, META_VALUE } from './courseMetaStyles'
+import { WhiteCourseMeta } from './WhiteCourseMeta'
+/* Re-exported because `AtlasHandoffPreviews`, `AtlasHomeJillMain` and
+   `AtlasHomeAffidavitJourney` have imported it from here since 2026-10-21. */
+export { WhiteCourseMeta } from './WhiteCourseMeta'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasExamDateStep } from './AtlasExamDateStep'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
@@ -427,6 +432,55 @@ export function AtlasHomeEricE2E({
     today,
   )
   const expiresOn = dateFromIso(accessIso)
+  /* WHICH SURFACE MAKES THE EXTENSION OFFER — `atlas-extension-offer`, 2026-12-07.
+     V1 is this page as it stands: no band, the head's button at one usable day
+     or fewer. V2 moves the offer into a standing band below the head and takes
+     the head's pre-expiry button off, so the two can be compared rather than
+     drawn at once. See `AtlasExtensionBand` for why expired is excluded from
+     the swap. */
+  /* ⚠ ANY ARM BUT V1, NOT `=== 'v2'`. V3 is V2 with the offer written
+     into the sentence instead of a button (2026-12-08); it stands when V2
+     stands and suppresses what V2 suppresses, and the band itself picks
+     the treatment. Tested against 'v2' here, V3 would draw no band AND
+     leave the head's button suppressed — the offer gone from the page
+     with nothing erroring. */
+  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
+  /* ⚠ THE BAND NOW STANDS WHEN ACCESS HAS GONE TOO (2026-12-08, Jillienne:
+     "work on the different variants possible for expired, expiring soon
+     etc."). THIS REVERSES 2026-12-07, which read: the band offers MORE time,
+     which is not what an expired learner is buying, so it goes and the head
+     keeps its primary.
+
+     What changed is that the band is no longer a one-state strip. It carries
+     the deadline, the state's own sentence and the offer, and in the expired
+     state those are the three things the page has to say — so the argument
+     for sending the learner to a lone button in the head instead stopped
+     holding. The offer is still made exactly ONCE: the head's button is
+     suppressed in every tier now, not every tier but this one.
+
+     ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
+     layout, a different arrangement of the Home; it still draws no band. */
+  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView && !expiredView
+  /* ⚠ EXPIRED PUTS THE BAND ABOVE THE HEAD (2026-12-08, Jillienne, on the
+     red band: "when expired, move this to the top of the page"). In every
+     other state the band is the course's own business and reads under the
+     title that names the course. Once access has gone it is not business,
+     it is the reason nothing else on the page can be done — and a learner
+     who scrolls past a Begin Course button to find out why it will not work
+     has been told in the wrong order.
+
+     ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
+     configured differently in the two places. */
+  const extensionBandEl =
+    showExtensionBand && expiresOn ? (
+      <AtlasExtensionBand
+        endsOn={expiresOn}
+        days={accessDays ?? 0}
+        tier={expiredView ? 'expired' : expiryTier}
+        complete={completedView}
+      />
+    ) : null
+  const bandAboveHead = expiryTier === 'expired'
   const courseMeta =
     expiresOn && accessDays != null ? (
       onWhite ? (
@@ -787,7 +841,27 @@ export function AtlasHomeEricE2E({
             tabs hidden), with no
             rule under it (2026-10-14, Eric's request). On WIP the wrapper is
             `display: contents`, so nothing about WIP's layout moves. */}
-        <div ref={onWhite ? setHeadEl : undefined} style={onWhite ? WHITE_COURSE_HEAD : { display: 'contents' }}>
+        {/* ⚠ TIGHTER TOP AND BOTTOM UNDER V2 — 2026-12-08, Jillienne, on the card
+   with the row gone: "top and bottom padding can be reduced". The 40 was set
+   around a head that carried the access row; without it the card is a title
+   and two buttons in a space built for three things. 28, which keeps the
+   sides at 40 and leaves the card's own 24 gap alone.
+
+   ⚠ V1 KEEPS ITS 40. The row is still in the head there, and the padding is
+   not what is being asked about — it follows the row out, and comes back
+   with it. */}
+        {/* THE EXPIRED BAND LEADS THE PAGE — see `bandAboveHead`. */}
+        {bandAboveHead ? extensionBandEl : null}
+        {/* ⚠ NAMED SO THE BAND CAN BE READ AGAINST IT (2026-12-08). The
+            expired band moves above this wrapper and stays below it in every
+            other state, and "above the head" is the whole of that change —
+            the Jill Homes put a CourseBoxes picker above both, so the
+            section's first child is not the line that moved. */}
+        <div
+          data-testid="atlas-course-head"
+          ref={onWhite ? setHeadEl : undefined}
+          style={onWhite ? { ...WHITE_COURSE_HEAD, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead) } : { display: 'contents' }}
+        >
         {/* No tabs on White (2026-10-14, Eric's request). */}
         {SHOW_COURSE_TABS && !onWhite && tabs.length > 1 ? (
           <AtlasCourseTabs courses={tabs} activeId={activeTab?.id ?? path.id} onSelect={selectCourse} onAllCourses={onAllCourses ?? (() => go('courses'))} />
@@ -807,14 +881,14 @@ export function AtlasHomeEricE2E({
             onOverview={LINKS_OFF && !overviewOpensCompass ? NO_LINK : onOverview}
             onBegin={completedView ? onBeginCta : LINKS_OFF ? NO_LINK : onBegin}
             beginLabel={beginLabel}
-            meta={courseMeta}
+            meta={showExtensionBand ? undefined : courseMeta}
           />
         ) : (
         <AtlasCourseHeadRow
           onWhite={onWhite}
           cover={shownCover ?? undefined}
           title={shownTitle}
-          meta={courseMeta}
+          meta={showExtensionBand ? undefined : courseMeta}
           eyebrow={
             expiredView
               ? 'Expired'
@@ -832,9 +906,18 @@ export function AtlasHomeEricE2E({
              The learner can still work today, so Begin/Resume stays; what they
              also need is the way to buy more time. Once access has GONE the
              head drops to the purchase CTA alone — see `beginLabel`. */
+          /* ⚠ THE BAND ARMS TAKE THIS BUTTON OFF IN EVERY TIER (2026-12-08).
+             It was every tier BUT expired, because the band stood down there
+             and something had to carry the offer; now the band stands in
+             expired too, so the exception would put the same offer on one
+             screen twice — which is the thing the band replaces. */
           onPurchaseExtension={
             // …and never at Ready 100% (2026-11-03, Eric's request).
-            !completedView && !expiredView && accessDays != null && accessDays <= 1 ? NO_LINK : undefined
+            !completedView && !expiredView && accessDays != null && accessDays <= 1
+              ? extensionBand
+                ? undefined
+                : NO_LINK
+              : undefined
           }
           /* ⚠ BOTH, AT 100% (2026-10-21). Review Course reopens the material;
              this opens the thing they finished it for. `go('certificates')` is
@@ -855,6 +938,12 @@ export function AtlasHomeEricE2E({
 
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
+
+        {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
+            (2026-12-07, Jillienne). Under the head, above the two columns, so
+            it reads as the course's own business rather than the page's —
+            in every state but expired, which leads the page instead. */}
+        {bandAboveHead ? null : extensionBandEl}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}
@@ -2078,7 +2167,9 @@ export function AtlasCourseHeadRow({
   /** The line above the title. It carries the course's STATUS, not a fixed
    *  label: "Current course" normally, "Expired" when access has gone, and the
    *  congratulation at 100% (2026-10-21). */
-  eyebrow?: string
+  /** A string, or a node when a host lays something beside it — Jill/Atlas-Main's phone puts an Edit link at the line's
+   *  right (2026-11-25). The row only places it; `EYEBROW` still styles it. */
+  eyebrow?: ReactNode
   beginLabel: string
   /** Flips to the other header layout. A review affordance, not a feature. */
   /** A click on the cover swaps the header's layout. Absent, the cover is
@@ -2278,122 +2369,6 @@ export function AtlasCourseHeadRow({
   )
 }
 
-/**
- * THE COURSE-ACCESS META ROW under the course title — "Course Access Ends:
- * 06/10/2026, 29 days to complete", ruled above and below.
- *
- * Its own component since 2026-10-21, for the same reason `WhiteStyleHead` is:
- * the dev handoff renders the course head live, and anything the page builds
- * inline has to be rebuilt there by hand. One implementation, drawn by the page
- * and by its own handoff.
- *
- * THREE ARMS, not a `complete` boolean (2026-10-21):
- *
- *  - `counting` — the normal row. The date, then the days still needed.
- *  - `complete` — the date alone. "18 days to complete" is time the learner
- *    still needs; at the end it is time they no longer have any use for, and a
- *    countdown beside a finished course reads as something still owed. ⚠ THE
- *    CONGRATULATION MOVED TO THE EYEBROW (2026-10-21, Jillienne: "when
- *    completed, change the Eyebrow to this Congrats message") — it sat here
- *    from 2026-10-19, which put a celebration in the row that answers "how
- *    long have I got" and left the eyebrow saying "Current course" about a
- *    course that is finished.
- *  - `expired` — past tense, with a calendar mark: "Course Access Ended:
- *    05/08/2026". No count at all; there is nothing left to count.
- *
- * THE ACCESS DATE STAYS IN ALL THREE — access really does end then,
- * certificate or no certificate.
- */
-export function WhiteCourseMeta({
-  endsOn,
-  days,
-  tier,
-  complete = false,
-}: {
-  endsOn: Date
-  /** USABLE days left — expiry minus one, clamped at 0. See `usableDaysLeft`. */
-  days: number
-  /** The urgency tier, from `courseExpiryTier`. */
-  tier: CourseExpiryTier
-  /** 100%: the count goes and the congratulation moves to the EYEBROW. */
-  complete?: boolean
-}) {
-  const expired = tier === 'expired'
-  const urgent = tier === 'urgent'
-  const soon = tier === 'soon'
-  /* ⚠ THE TIER IS NOT THIS COMPONENT'S TO DECIDE (2026-10-21, reconciling two
-     branches). It used to take a five-arm `state` of its own and derive amber
-     from a 15-day constant that lived next door; `courseExpiryTier` had
-     already settled the question — 7 usable days amber, 2 red, counted in
-     days a learner can actually study in — and it is what the Home, the pace
-     model and `resolveCeiling` all read. Two spans for one deadline is the
-     drift this component exists to prevent, so the caller passes the tier and
-     this draws it.
-
-     ⚠ AND THE TONES ARE THE HOME'S, not a second palette: Warning 700, Error
-     600, Neutral 800. Picking "near enough" stops here would put the handoff
-     preview a shade off the page it documents. */
-  const tone = soon
-    ? 'var(--color-warning-700)'
-    : urgent
-      ? 'var(--color-error-600)'
-      : expired
-        ? 'var(--color-neutral-800)'
-        : undefined
-  /* ⚠ THE ICON IS PART OF THE STATE, NOT DECORATION. It is the cue that
-     survives a greyscale screen, where the tone alone says nothing. */
-  const icon = soon ? (
-    <TriangleExclamation size={13} aria-hidden style={{ color: tone, flex: 'none' }} />
-  ) : urgent || expired ? (
-    <CalendarExclamation size={13} aria-hidden style={{ color: tone, flex: 'none' }} />
-  ) : null
-  /* ⚠ ZERO IS "TODAY IS THE LAST DAY", NOT "0 DAYS". On the last usable day
-     there are no further days to study in, and a literal "0 days to complete"
-     reads as a bug rather than as urgency. */
-  const lastDay = urgent && days === 0
-  const counts = !complete && !expired
-  return (
-    <div
-      /* Primary 200 rules on the panel's Primary 100 (2026-10-14), where the
-         card's own 100 would not show. */
-      style={{
-        ...META_ROW,
-        borderTop: '1px solid var(--color-primary-200)',
-        borderBottom: '1px solid var(--color-primary-200)',
-        ...(tone ? { color: tone } : null),
-      }}
-    >
-      <span style={META_PAIR}>
-        {icon}
-        <span style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }} className="cre-atlas-meta-label" data-short={expired ? 'Access Ended:' : 'Access Ends:'}>
-          {expired ? 'Course Access Ended:' : 'Course Access Ends:'}
-        </span>
-        <span style={{ ...META_VALUE, ...(tone ? { color: 'inherit' } : null) }}>
-          {endsOn.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })}
-          {/* Inside the value, so no gap before it; in the label's weight. The
-              comma only earns its place when something follows it. */}
-          {counts ? <span style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }}>,</span> : null}
-        </span>
-      </span>
-      {counts ? (
-        /* One line — "…05/29/2026, 18 days to complete" — no divider
-           (2026-10-14, Eric's request). The COUNT is the part that carries the
-           tone: it is the figure the learner is being asked to act on. */
-        <span style={{ ...META_PAIR, marginLeft: -4 }}>
-          <span style={{ ...META_VALUE, ...(tone ? { color: 'inherit', fontWeight: 700 } : null) }}>
-            {lastDay ? 'Today is the last day!' : accessCountLabel(days)}
-          </span>
-          {lastDay ? null : (
-            <span style={{ ...META_LABEL, ...(tone ? { color: 'inherit' } : null) }}>
-              {soon || urgent ? 'left to complete' : 'to complete'}
-            </span>
-          )}
-        </span>
-      ) : null}
-    </div>
-  )
-}
-
 /*
  * END-TO-END DEMO'S HOME — 2026-10-14, Eric's request ("Duplicate the white
  * version and create a new version called End-to-End Demo"). A copy of
@@ -2490,24 +2465,6 @@ const RAIL_CARD_BORDER: CSSProperties = { border: '1px solid var(--color-primary
    either side of a 1px Primary 100 divider the row's height (2026-10-13; 24
    apart with no divider before), 4 inside each; Open Sans 11/14 — the label
    Medium in Neutral 700, the value SemiBold in the text colour. */
-const META_ROW: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  padding: '6px 0',
-  borderTop: '1px solid var(--color-primary-100)',
-  borderBottom: '1px solid var(--color-primary-100)',
-  fontFamily: 'var(--font-body)',
-  fontSize: 11,
-  lineHeight: '14px',
-  whiteSpace: 'nowrap',
-}
-const META_PAIR: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 4 }
-// Primary 200, a step darker than the rules above and below (2026-10-13, Eric's request).
-const META_DIVIDER: CSSProperties = { width: 1, alignSelf: 'stretch', flex: 'none', background: 'var(--color-primary-200)' }
-const META_LABEL: CSSProperties = { fontWeight: 500, color: 'var(--color-neutral-700)' }
-const META_VALUE: CSSProperties = { fontWeight: 600, color: 'var(--color-text-primary)' }
-
 /* Eric/Atlas White's Progress + Readiness panel (Figma 286:9455, 2026-10-14):
    a Primary 200 outline, 20 corners, 24 / 32 in, 16 between. The hairline
    between them is the design's #E7E0D6 — tan 300 is the nearest token. */
@@ -2536,6 +2493,29 @@ const WHITE_PROGRESS_RULE: CSSProperties = { display: 'block', height: 1, backgr
 /* White's course-head padding. The cover is the left rail's width less this,
    so its right edge stays on the rail's below. */
 const WHITE_HEAD_PAD = 40
+/* ⚠ TIGHTER TOP AND BOTTOM UNDER V2 — 2026-12-08, Jillienne, on the card
+   with the row gone: "top and bottom padding can be reduced". The 40 was set
+   around a head that carried the access row; without it the card is a title
+   and two buttons in a space built for three things. 28, which keeps the
+   sides at 40 and leaves the card's own 24 gap alone.
+
+   ⚠ V1 KEEPS ITS 40. The row is still in the head there, and the padding is
+   not what is being asked about — it follows the row out, and comes back
+   with it. */
+/* ⚠ AND THE BAND PULLS IN 8 (2026-12-08, Jillienne, on the head and the band together: "reduce padding between
+   these"). The head carries `marginBottom: 8` for the PROGRESS ROW it used to sit above — with the section's own 24
+   that is 32 between two panels that are about the same thing, far enough apart to read as unrelated furniture. 16
+   reads as one block in two parts, which is what the band is.
+
+   ⚠ WRITTEN AS A NEGATIVE MARGIN, deliberately, rather than by tightening the section's `gap`: that gap also sets
+   the space to the progress section below the band, which nobody has asked to move. The 8 stays where it is and this
+   takes it back only where the band is the next thing.
+
+   ⚠ AND IT FOLLOWS THE BAND TO THE TOP. Expired, the band leads the page and the head's margin faces the progress
+   row again — untouched — so the 8 comes off the head's TOP instead, and the pair sits 16 apart either way round. */
+const HEAD_PAD_WHEN_BAND = (band: boolean, bandAbove: boolean): CSSProperties | null =>
+  band ? { paddingTop: 28, paddingBottom: 28, ...(bandAbove ? { marginTop: -8 } : { marginBottom: -8 }) } : null
+
 const WHITE_COURSE_HEAD: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -2546,7 +2526,23 @@ const WHITE_COURSE_HEAD: CSSProperties = {
   ['--color-atlas-outlined-card' as string]: 'var(--color-primary-200)',
   // 40 all round (2026-10-14, Eric's requests: 32, then 24, then 32 with the
   // top trimmed to 24, then 16, back to 32 once the tabs were hidden, 48, 40).
-  padding: WHITE_HEAD_PAD,
+  /* ⚠ LONGHANDS, AND THIS WAS A SHORTHAND UNTIL 2026-12-08 (Jillienne, on
+     the head with V1 picked: "fix padding on this when v1 is selected").
+     `HEAD_PAD_WHEN_BAND` overrides the top and bottom when a band arm is on;
+     React, diffing `{padding, paddingTop, paddingBottom}` down to `{padding}`,
+     REMOVES the two longhands and does not re-apply the shorthand they were
+     covering — so switching V3 → V1 on a live page left the head with 40 at
+     the sides and ZERO top and bottom. A reload drew it correctly, which is
+     why it survived the morning: it is only wrong on the switch, and the
+     switch is how the three arms are compared.
+
+     `CARD` above carries the same note from 2026-10-13 and both Jill Homes
+     have had these four longhands since 2026-11-10. This file was the one
+     that still had the shorthand. */
+  paddingTop: WHITE_HEAD_PAD,
+  paddingRight: WHITE_HEAD_PAD,
+  paddingBottom: WHITE_HEAD_PAD,
+  paddingLeft: WHITE_HEAD_PAD,
   // 8 more below it, before the Progress row (2026-10-14, Eric's requests:
   // 8, then 8 more; 8 less on 2026-10-15).
   marginBottom: 8,
@@ -2716,14 +2712,6 @@ const EXAM_SPINE: CSSProperties = {
 }
 /* The course card's actions — the page's main button size (the Begin Course
    button's, 13.5 / 20.25 with 5×8 padding), side by side. */
-const HEADER_BUTTON: CSSProperties = {
-  ...COMPASS_BUTTON,
-  minHeight: 0,
-  padding: '5px 8px',
-  fontSize: 13.5,
-  lineHeight: '20.25px',
-}
-
 /* The primary (Begin / Resume Course): 8 more each side, 16 (2026-10-15,
    Eric's request). */
 const HEADER_PRIMARY: CSSProperties = { ...HEADER_BUTTON, padding: '5px 16px' }

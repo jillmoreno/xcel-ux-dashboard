@@ -25,6 +25,8 @@ import { AtlasHomeEricV3 } from '@/components/compass/AtlasHomeEricV3'
 import { AtlasHomeEricWhite } from '@/components/compass/AtlasHomeEricWhite'
 import { AtlasHomeEricE2E } from '@/components/compass/AtlasHomeEricE2E'
 import { AtlasHomeJillMain } from '@/components/compass/AtlasHomeJillMain'
+import { AtlasHomeAffidavitJourney } from '@/components/compass/AtlasHomeAffidavitJourney'
+import { AtlasHomeAffidavitJourneySurvey } from '@/components/compass/AtlasHomeAffidavitJourneySurvey'
 import { HybridHomeV1 } from '@/components/compass/HybridHomeV1'
 import { HybridPacingHome } from '@/components/compass/HybridPacingHome'
 import {
@@ -745,6 +747,16 @@ export function LearnerFocusedBand({
      unreachable: the file would compile, render nowhere, and look like it
      worked. */
   const jillAtlasMain = hybridVersionId === 'jill-atlas-main'
+  /* ⚠ THE FORK CHOOSES HERE, WHICH IS THE WHOLE OF THE FLAG'S JOB
+     (2026-12-01, `feat/atlas-affidavit-stages`). `AtlasHomeJillMain` is
+     never touched: with Affidavit journey off this call site is what it was,
+     and with it on the affidavit journey's Home renders instead. The flag is
+     scoped to `jill-atlas-main`, so the `jillAtlasMain` test below is what
+     keeps it from reaching any other version. */
+  const affidavitJourney = useFeatureFlag('atlas-affidavit-journey').enabled
+  /* The survey's variations — only while the demo bar says the course has a survey. */
+  const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
+  const surveyPresentation = useFeatureFlag('atlas-survey-presentation').variant ?? 'optional-row'
   /* NOT ON THE ATLAS HOME (merged 2026-10-02): its Study Pace card is part of
      the Atlas design (the brand's hover fill, the Primary 200 stroke), so the
      baseline's hiding flag does not reach it. */
@@ -1344,7 +1356,12 @@ export function LearnerFocusedBand({
        false to bring it back. */
     const Home =
       jillAtlasMain
-        ? AtlasHomeJillMain
+        ? affidavitJourney
+          ? /* The optional survey's variations, 2026-12-08 — `jill` is Jill's file untouched. */
+            surveyRequired && surveyPresentation !== 'jill'
+            ? AtlasHomeAffidavitJourneySurvey
+            : AtlasHomeAffidavitJourney
+          : AtlasHomeJillMain
       : ericAtlasE2E
         ? AtlasHomeEricE2E
         : ericAtlasWhite && !WHITE_SHOWS_WIP_HOME

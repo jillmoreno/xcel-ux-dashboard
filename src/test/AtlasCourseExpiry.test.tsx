@@ -26,7 +26,27 @@ import { isoPlusDays } from '@/lib/studyPace'
  */
 afterEach(cleanup)
 
-function renderHome(search: string) {
+/* ⚠ V1, PINNED — 2026-12-08, when `atlas-extension-offer` took V3 as its
+   default ("set this as the default when the course access is more then 7
+   days"). V3 moves the access row and the Purchase Extension button OUT of
+   the course head and into the standing band, which is most of what this
+   file reads. Pinning the arm here keeps these cases about the HEAD's own
+   arrangement — which still exists, behind V1, and is still what main
+   draws. The band has its own file.
+
+   ⚠ NOT A WORKAROUND FOR A BROKEN DEFAULT. If the head stops being drawn
+   at all, these cases should be rewritten or retired, not re-pinned — the
+   pin says "this file is about V1", not "ignore the default". */
+const OFFER_V1 = 'atlas-extension-offer:v1'
+const withV1 = (search: string) =>
+  search.includes('atlas-extension-offer')
+    ? search
+    : search.includes('ff=')
+      ? search.replace('ff=', `ff=${OFFER_V1},`)
+      : `${search}${search.includes('?') ? '&' : '?'}ff=${OFFER_V1}`
+
+function renderHome(rawSearch: string) {
+  const search = withV1(rawSearch)
   /* ⚠ THE SEARCH HAS TO BE ON `window.location`, NOT ONLY ON THE ROUTER
      ENTRY. The demo controls read the real address, so a `replaceState` that
      drops the query renders the 30-day default and every pinned case quietly
@@ -265,7 +285,11 @@ describe('Complete Coursework once access has ended', () => {
        to be shown as Calendar-exclamation icon instead of the open circles
        that they could select." The rings are spans with no glyph, so an icon
        on every row is the assertion — one each, never two. */
-    renderHome('?demo=1&ff=dashboard-course-expiry:-3')
+    /* ⚠ COLORADO IS PINNED so Step 1 is its four rows (2026-12-03). The
+       stages are per state now and the Affidavit row goes in a state that
+       signs nothing after the exam — the count below is a sanity guard on
+       the list this case reads, not the subject of it. */
+    renderHome('?demo=1&ff=dashboard-course-expiry:-3,affidavit-v2-state:CO')
     const rows = [...journeyList().children]
     expect(rows.length).toBeGreaterThan(3)
     for (const li of rows) {
@@ -408,7 +432,15 @@ describe('an expired course has been studied', () => {
     /* ⚠ ONE `ff`, COMMA-SEPARATED — the parser reads `get('ff')` and splits
        on commas, so a second `ff=` in the query is silently dropped and the
        case would test the default rung instead of a picked one. */
-    renderHome('?demo=1&ff=dashboard-course-expiry:-3,atlas-v3-progress:milestone')
+    /* ⚠ AND THE AFFIDAVIT JOURNEY PINNED OFF (2026-12-01,
+       `feat/atlas-affidavit-stages`). That flag defaults ON on its branch —
+       the rule for product work — and its Home reads its own six-stage
+       ladder rather than `atlas-v3-progress`, so on the branch build this
+       case pinned a rung the Home on screen does not read and landed back on
+       the default. The case is about THIS Home's Progress axis, so it names
+       the Home it is about. `AtlasAffidavitJourney.test.tsx` carries the
+       same guarantee for the fork's own ladder. */
+    renderHome('?demo=1&ff=dashboard-course-expiry:-3,atlas-v3-progress:milestone,atlas-affidavit-journey:off')
     expect(screen.getByLabelText('Course progress 75% complete')).toBeTruthy()
   })
 })

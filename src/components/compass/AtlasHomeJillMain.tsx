@@ -45,7 +45,7 @@
  */
 import { cloneElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ATLAS_SECTION_EYEBROW } from './atlasSectionEyebrow'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { isEricAtlasWhiteLike, resolveDashboardVersion } from '@/data/dashboardVersions'
 import {
   useBeginOpensCompassSession,
@@ -62,7 +62,7 @@ import { AngleDownRegular,
   FileCertificateLight,
   LockRegular,
 } from '@/icons'
-import { COMPASS_BUTTON } from './compassButton'
+import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
@@ -75,6 +75,7 @@ import { AtlasPaceRingCard } from './AtlasPaceRingCard'
 import { AtlasPaceRingCardFigma } from './AtlasPaceRingCardFigma'
 import { AtlasReadinessCard } from './AtlasReadinessCard'
 import { useFeatureFlag, useFeatureFlags, useCourseDemo } from '@/context/FeatureFlagContext'
+import { usePhoneLayout } from '@/components/layout/usePhoneLayout'
 import { AtlasCourseTabs, type AtlasCourseTab } from './AtlasCourseTabs'
 import { WHITE_COURSE_PARAM } from '@/data/atlasWhiteCourses'
 import { ATLAS_HOME_COURSE_PARAM, ATLAS_MY_COURSES, atlasHomeCourseFor, atlasHomeStateFor } from '@/data/atlasCourseCards'
@@ -91,6 +92,7 @@ import { paceIconFor } from './paceStyleIcon'
 import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
 import { AtlasCourseHeadRow, WhiteCourseMeta } from './AtlasHomeEricE2E'
+import { AtlasExtensionBand } from './AtlasExtensionBand'
 import { AtlasExamCalendar } from './AtlasExamCalendar'
 import { EXAM_DETAILS_STEP_ID } from '@/data/examDetails'
 import './atlasJourneyLink.css'
@@ -310,6 +312,17 @@ export function AtlasHomeJillMain({
      renders equal. */
   const { brand: e2eBrand } = useAccount()
   const onWhite = isEricAtlasWhiteLike(resolveDashboardVersion(searchParams.get('version'), e2eBrand))
+  /* A MY COURSES CARD'S COURSE, when the learner came from one (2026-11-04, Eric's request) — its title and cover, and
+     SINCE 2026-11-24 ITS ACCESS DATE AND ITS PROGRESS TOO (Jillienne: "when clicking on a card from the my courses page, it
+     needs to update accordingly on this atlas home page, the access ends should match logic, as well as the course progress
+     should match logic"). Read up here because the access window below is built from it. The card still sets the demo
+     bar's Progress and Expires on its way here (`atlasHomeStateFor`, to the NEAREST presets), so the bar is close to what
+     Home shows — but the bar's rows are fixed steps (7 · 15 · 30 · 90 days; 14% · 36% · 75%) and a card's own figures
+     rarely sit on one, so while `?atlasCourse=` is on the address the CARD is the source of the date and the percent and
+     those two bar controls are not. Leave My Courses and come back by another route and the bar rules again. */
+  const atlasCourseParam = searchParams.get(ATLAS_HOME_COURSE_PARAM)
+  // Memoised so the pace model's `useMemo` below sees a stable dependency (the React Compiler lint asks for it).
+  const cardCourse = useMemo(() => atlasHomeCourseFor(atlasCourseParam, e2eBrand), [atlasCourseParam, e2eBrand])
   /* The demo's course title — short, or long when the Long title control is
      on, and FOLLOWING THE COURSE CONTROL since 2026-10-15. This is the
      dashboard, so it shows the course the reviewer picked; the invite door at
@@ -361,7 +374,8 @@ export function AtlasHomeJillMain({
   /* The list copy of the progress panel is drawn at the Mobile breakpoint
      only — see `ringListCopy` below. Rendered, not hidden: a hidden copy is
      still a second copy of every figure on the card. */
-  const phoneFrame = useFeatureFlag('home-breakpoint').variant === 'mobile'
+  // …or the live page in a phone-wide window (2026-11-25) — `usePhoneLayout`.
+  const phoneFrame = usePhoneLayout()
   // Above the card or in it — the design bar's Course tabs (2026-11-10, Eric).
   const coursePlace = useFeatureFlag('atlas-course-tabs-place').variant ?? 'off'
   const coursePickerAbove = coursePlace === 'above'
@@ -372,9 +386,13 @@ export function AtlasHomeJillMain({
      cycled by a click on the panel's bottom-left corner: the two columns, the
      list (`listProgress`), and one row at a time under tabs. A demo toggle in
      page state, like the course head's cover click. */
-  // The tabs are the phone's default since 2026-11-04 (Eric's request); the
+  // The tabs were the phone's default from 2026-11-04 (Eric's request); the
   // corner still cycles on to the two columns and the list.
-  const [phoneLayout, setPhoneLayout] = useState<'columns' | 'list' | 'tabs'>('tabs')
+  /* THE STACK IS THE PHONE'S DEFAULT (2026-11-25, Jillienne, with the desktop panel selected: "on mobile, this section UI
+     should remain the same, do not shrink into tabs"): the ring card exactly as the desktop column draws it — the dial
+     centred under its eyebrow, Study Pace and Estimated Completion under their rules — at the phone's width. It takes
+     the list copy's class so the two-column rules skip it, and `data-layout="stack"` so the phone's dial rules do too. */
+  const [phoneLayout, setPhoneLayout] = useState<'columns' | 'list' | 'tabs' | 'stack'>('stack')
   const [phoneTab, setPhoneTab] = useState<PacePhoneTab>('progress')
   /* Whether the column carries Exam readiness at all — a design-bar on/off,
      see `atlas-readiness-section`. */
@@ -431,7 +449,8 @@ export function AtlasHomeJillMain({
      record of where the number came from ("at 0% should default to 30 days
      for course access", 2026-10-16) and the thing to restore if Expires ever
      regains a per-state arm. */
-  const accessIso = accessExpiresAt
+  // The card's own access date when the learner came from a card (2026-11-24); the Expires control's window otherwise.
+  const accessIso = cardCourse?.expiresAt ?? accessExpiresAt
   /**
    * EXPIRY IMPLIES THE LEARNER HAD STARTED (2026-10-20, Jillienne: "when
    * expired, lets show some sort of progress as most users would have at
@@ -682,6 +701,60 @@ export function AtlasHomeJillMain({
      11/04/2026 and 27 days. Like the rest of the card, it is the first
      course's whichever tab is picked. */
   const expiresOn = dateFromIso(accessIso)
+  /* THE EXTENSION OFFER'S SURFACE — `atlas-extension-offer`, 2026-12-08.
+     Mounted here as well as on the End-to-End Demo because the control
+     reaches this version whether or not the band does: `versionInScope` hands
+     a flag scoped to `eric-atlas-e2e` to its copy, so without this the three
+     rows would sit on this Home's design bar changing nothing. V1 is this
+     page as it stands — the head's button from seven usable days out. V2 is
+     the standing band, with that button suppressed. */
+  /* ⚠ ANY ARM BUT V1, NOT `=== 'v2'`. V3 is V2 with the offer written
+     into the sentence instead of a button (2026-12-08); it stands when V2
+     stands and suppresses what V2 suppresses, and the band itself picks
+     the treatment. Tested against 'v2' here, V3 would draw no band AND
+     leave the head's button suppressed — the offer gone from the page
+     with nothing erroring. */
+  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
+  /* Access GONE. V2 leaves this state alone in every Home: the band is not
+     drawn once the date has passed, so taking the head's primary Purchase
+     Extension too would leave the one state where the offer is the only
+     remaining action with no offer at all. */
+  /* ⚠ THE BAND NOW STANDS WHEN ACCESS HAS GONE TOO (2026-12-08, Jillienne:
+     "work on the different variants possible for expired, expiring soon
+     etc."). THIS REVERSES 2026-12-07, which read: the band offers MORE time,
+     which is not what an expired learner is buying, so it goes and the head
+     keeps its primary.
+
+     What changed is that the band is no longer a one-state strip. It carries
+     the deadline, the state's own sentence and the offer, and in the expired
+     state those are the three things the page has to say — so the argument
+     for sending the learner to a lone button in the head instead stopped
+     holding. The offer is still made exactly ONCE: the head's button is
+     suppressed in every tier now, not every tier but this one.
+
+     ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
+     layout, a different arrangement of the Home; it still draws no band. */
+  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView
+  /* ⚠ EXPIRED PUTS THE BAND ABOVE THE HEAD (2026-12-08, Jillienne, on the
+     red band: "when expired, move this to the top of the page"). In every
+     other state the band is the course's own business and reads under the
+     title that names the course. Once access has gone it is not business,
+     it is the reason nothing else on the page can be done — and a learner
+     who scrolls past a Begin Course button to find out why it will not work
+     has been told in the wrong order.
+
+     ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
+     configured differently in the two places. */
+  const extensionBandEl =
+    showExtensionBand && expiresOn ? (
+      <AtlasExtensionBand
+        endsOn={expiresOn}
+        days={accessDays ?? 0}
+        tier={expiryTier}
+        complete={completedView}
+      />
+    ) : null
+  const bandAboveHead = expiryTier === 'expired'
   /* ⚠ ONE IMPLEMENTATION, SHARED WITH THE DEV HANDOFF (2026-10-21). The White
      arm used to be inline here while the handoff's preview of this card drew
      its own approximation of it — so the thing a developer builds from and the
@@ -791,8 +864,12 @@ export function AtlasHomeJillMain({
      how far down Step 1 the checks reach. `expired` is off the picker and
      resolves to its own stage. */
   const rung = atlasRungFor(progressPick)
+  /* THE FIGURE: the card's own progress when the learner came from a card (2026-11-24) — the ring, the journey titles and
+     the lesson count all read it — else the rung's. The rung still supplies the stage, the readiness band and how far down
+     Step 1 the checks reach; a finished card's 100 and the preset's 100 agree, and an expired card keeps its last figure. */
+  const shownPercent = cardCourse?.progress != null && progressPick !== 'expired' ? cardCourse.progress : rung.percent
   const progress: { stage: ProgressStage; percent?: number } =
-    progressPick === 'expired' ? V3_EXPIRED : { stage: rung.stage, percent: rung.percent }
+    progressPick === 'expired' ? V3_EXPIRED : { stage: rung.stage, percent: shownPercent }
   /* ⚠ THE LESSON COUNT FOLLOWS THE DEMO'S PROGRESS (2026-10-16, Jillienne:
      "as user progresses through the course progress options, the 23 of 36
      completed should update accordingly").
@@ -809,7 +886,7 @@ export function AtlasHomeJillMain({
      total stays the path's — and only where the title already has that
      shape, so a title without it is left exactly as it is. */
   const journeyStops: readonly JourneyStop[] = shownStops.map((stop) => {
-    const title = journeyTitleFor(stop.title, rung.percent)
+    const title = journeyTitleFor(stop.title, shownPercent)
     return title === stop.title ? stop : { ...stop, title }
   })
   /* ⚠ WHICH ROWS CARRY THE GREEN CHECK (2026-10-16, Jillienne: "add to the
@@ -832,7 +909,7 @@ export function AtlasHomeJillMain({
     0,
     journeyStops.findIndex((s) => isLessonRowTitle(s.title)),
   )
-  const doneRows = rung.percent > 0 ? lessonRowIdx + rung.stepsDone : 0
+  const doneRows = shownPercent > 0 ? lessonRowIdx + rung.stepsDone : 0
   /* ⚠ NOTHING IS "CURRENT" WHEN EVERYTHING IS DONE. A filled current-dot
      among green checks would say the learner is still on that row. */
   const currentRowIdx = doneRows < journeyStops.length ? doneRows : -1
@@ -869,7 +946,7 @@ export function AtlasHomeJillMain({
   const homeRail = useFeatureFlag('atlas-pages-quick-links').variant === 'shown'
   // Desktop, i.e. not the tablet or phone frame (2026-11-18) — see the row's left padding below.
   const homeBreakpointVariant = useFeatureFlag('home-breakpoint').variant
-  const homeBreakpointDesktop = homeBreakpointVariant !== 'mobile' && homeBreakpointVariant !== 'tablet'
+  const homeBreakpointDesktop = !phoneFrame && homeBreakpointVariant !== 'tablet'
   // COMPLETED (Design bar's Progress = Completed 100%, 2026-10-09, Eric): no
   // Course progress card, and Step 1 becomes the Congratulations block.
   // Clicking the Course progress card steps the Design bar's Progress itself
@@ -969,16 +1046,16 @@ export function AtlasHomeJillMain({
   const pickedTabId = homeCourseParam != null && !tabs.some((t) => t.id === homeCourseParam) ? '' : (activeTab?.id ?? path.id)
   // The demo's course: the one Invited Product Detail sells (2026-10-15,
   // Eric's request), in place of the course data's title.
-  /* A My Courses card's course, when the learner came from one (2026-11-04,
-     Eric's request) — its title and cover; the card set Progress and Expires
-     on its way here. See `atlasHomeStateFor`. */
-  const cardCourse = atlasHomeCourseFor(searchParams.get(ATLAS_HOME_COURSE_PARAM), e2eBrand)
+  // `cardCourse` — the card the learner came from — is read near the top, where the access window needs it (2026-11-24).
   // A course tab's title too, not only its cover (2026-11-10, Eric: "clicking one of the course tabs, change the course image and
   // title"); the first tab is the demo's own course, so it keeps the demo's title.
   // The picked tab's title and cover — the first tab's when none is picked (2026-11-12).
   // The design bar's long title is the last word when there is no course at all.
   const shownTitle = cardCourse?.title ?? activeTab?.title ?? e2eTitle ?? (longTitle ? V2_LONG_TITLE : courseTitle)
   const shownCover = cardCourse?.imageUrl ?? activeTab?.coverUrl ?? coverUrl
+  /* NO DESCRIPTION UNDER THE TITLE (2026-11-24, Jillienne: "keep description hidden, and remove this flag"). For a day
+     (2026-11-23) the course's description sat here through the head row's `meta` slot behind `atlas-course-description`;
+     decided hidden and the flag retired — commit a3990f69 is the last with it. */
   const selectCourse = (id: string) => {
     setParams((prev) => {
       const next = new URLSearchParams(prev)
@@ -1211,7 +1288,15 @@ export function AtlasHomeJillMain({
         {SHOW_COURSE_BOXES && tabs.length > 1 ? (
           <CourseBoxes courses={tabs} pickedId={pickedTabId} onPick={selectCourse} />
         ) : null}
+        {/* THE EXPIRED BAND LEADS THE PAGE — see `bandAboveHead`. */}
+        {bandAboveHead ? extensionBandEl : null}
+        {/* ⚠ NAMED SO THE BAND CAN BE READ AGAINST IT (2026-12-08). The
+            expired band moves above this wrapper and stays below it in every
+            other state, and "above the head" is the whole of that change —
+            the Jill Homes put a CourseBoxes picker above both, so the
+            section's first child is not the line that moved. */}
         <div
+          data-testid="atlas-course-head"
           style={
             onWhite
               ? expiryTier === 'expired'
@@ -1223,8 +1308,8 @@ export function AtlasHomeJillMain({
                      card in another state. `--color-atlas-tan-100` is what
                      the left column is drawn on, so the expired card and the
                      dial beside it are now one material. */
-                  { ...WHITE_COURSE_HEAD, ...headTop, background: 'var(--color-atlas-tan-100)' }
-                : { ...WHITE_COURSE_HEAD, ...headTop }
+                  { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead), background: 'var(--color-atlas-tan-100)' }
+                : { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead) }
               : { display: 'contents' }
           }
         >
@@ -1250,7 +1335,7 @@ export function AtlasHomeJillMain({
             onOverview={LINKS_OFF && !overviewOpensCompass ? NO_LINK : onOverview}
             onBegin={completedView ? onBeginCta : LINKS_OFF ? NO_LINK : onBegin}
             beginLabel={beginLabel}
-            meta={courseMeta}
+            meta={showExtensionBand ? undefined : courseMeta}
             /* Layout 2 is one click away on the cover — the two must not
                disagree about whether the course is current. */
             eyebrow={courseEyebrow}
@@ -1262,12 +1347,31 @@ export function AtlasHomeJillMain({
           coverRadius={4}
           cover={shownCover ?? undefined}
           title={shownTitle}
-          meta={courseMeta}
+          meta={showExtensionBand ? undefined : courseMeta}
           /* ⚠ THE CONGRATULATION IS THE EYEBROW AT 100% (2026-10-21). It used
              to sit in the meta row beside the access date, which left that row
              carrying a countdown and a celebration at once; the eyebrow is the
              card's status line, and a finished course is a status. */
-          eyebrow={completedView ? 'Congrats! You have completed this course.' : courseEyebrow}
+          /* AN EDIT LINK AT THE LINE'S RIGHT ON THE PHONE, when more than one course is active (2026-11-25, Jillienne: "if
+             there are multiple courses active, have an edit link. User will click this and it will take them to the my
+             courses page to select a different course to become active"). My Courses is where a card makes its course the
+             active one, so the link goes there. The Active Courses strip above keeps its chips; this is the phone's
+             second door to the same choice. A real link to `?section=courses` with the rest of the query kept, because
+             `go` is switched off with the other in-page links (`LINKS_OFF`) and a dead Edit is the one thing it must not be. */
+          eyebrow={
+            completedView ? (
+              'Congrats! You have completed this course.'
+            ) : phoneFrame && tabs.length > 1 ? (
+              <span style={EYEBROW_WITH_EDIT}>
+                {courseEyebrow}
+                <Link to={{ search: `?${withSection(searchParams, 'courses')}` }} style={EYEBROW_EDIT}>
+                  Edit
+                </Link>
+              </span>
+            ) : (
+              courseEyebrow
+            )
+          }
           beginLabel={beginLabel}
           // No layout swap on a cover click any more (2026-11-03, Eric's request).
           showOverview={LINKS_OFF || Boolean(onOverview)}
@@ -1279,7 +1383,17 @@ export function AtlasHomeJillMain({
              access lasts, primary and alone once it has gone. Still wired to
              nothing, deliberately: what extending DOES is undecided. */
           // Never at Ready 100% — a finished course has nothing left to extend for (2026-11-03, Eric's request).
-          onPurchaseExtension={expiryTier === 'normal' || completedView ? undefined : NO_LINK}
+          /* ⚠ V2 TAKES THIS OFF before access has gone — the band below makes
+             the offer instead, and from the start rather than from seven days
+             out. `accessGone` keeps the expired head's primary button in both
+             arms. */
+          onPurchaseExtension={
+            expiryTier === 'normal' || completedView
+              ? undefined
+              : extensionBand
+                ? undefined
+                : NO_LINK
+          }
           /* ⚠ BOTH, AT 100%. Review Course reopens the material; this opens the
              thing they finished it for. */
           onViewCertificate={completedView ? () => go('certificates') : undefined}
@@ -1291,6 +1405,12 @@ export function AtlasHomeJillMain({
 
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
+
+        {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
+            (2026-12-07, Jillienne). Under the head, above the two columns, so
+            it reads as the course's own business rather than the page's —
+            in every state but expired, which leads the page instead. */}
+        {bandAboveHead ? null : extensionBandEl}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}
@@ -1322,6 +1442,7 @@ export function AtlasHomeJillMain({
                  list and tab rules in home-breakpoints/mobile.css target. */
               className={phoneAltLayout ? 'cre-atlas-pace-list-copy' : undefined}
               data-tab={phoneAltLayout && phoneLayout === 'tabs' ? phoneTab : undefined}
+              data-layout={phoneAltLayout && phoneLayout === 'stack' ? 'stack' : undefined}
               style={{
                 ...(onWhite
                   ? paceCard === 'ring'
@@ -1337,7 +1458,7 @@ export function AtlasHomeJillMain({
               <button
                 type="button"
                 aria-label={`Progress layout: ${phoneLayout}. Switch layout`}
-                onClick={() => setPhoneLayout((l) => (l === 'columns' ? 'list' : l === 'list' ? 'tabs' : 'columns'))}
+                onClick={() => setPhoneLayout((l) => (l === 'columns' ? 'list' : l === 'list' ? 'tabs' : l === 'tabs' ? 'stack' : 'columns'))}
                 style={PACE_LAYOUT_SWITCH}
               />
             ) : null}
@@ -1359,7 +1480,7 @@ export function AtlasHomeJillMain({
                  hardcoded week count is how those two start describing
                  different plans. `HybridHomeV1` pins its 3 deliberately and
                  records the derivation it dropped — this one keeps it. */
-              phoneAltLayout ? cloneElement(ringCard, { listProgress: true, listPace: phoneLayout === 'list' }) : ringCard
+              phoneAltLayout && phoneLayout !== 'stack' ? cloneElement(ringCard, { listProgress: true, listPace: phoneLayout === 'list' }) : ringCard
             ) : completedView ? null : (
             <AtlasCourseProgressStates
               bare={onWhite}
@@ -2801,6 +2922,29 @@ const WHITE_PROGRESS_RULE: CSSProperties = { display: 'block', height: 1, backgr
 /* White's course-head padding. The cover is the left rail's width less this,
    so its right edge stays on the rail's below. */
 const WHITE_HEAD_PAD = 40
+/* ⚠ TIGHTER TOP AND BOTTOM UNDER V2 — 2026-12-08, Jillienne, on the card
+   with the row gone: "top and bottom padding can be reduced". The 40 was set
+   around a head that carried the access row; without it the card is a title
+   and two buttons in a space built for three things. 28, which keeps the
+   sides at 40 and leaves the card's own 24 gap alone.
+
+   ⚠ V1 KEEPS ITS 40. The row is still in the head there, and the padding is
+   not what is being asked about — it follows the row out, and comes back
+   with it. */
+/* ⚠ AND THE BAND PULLS IN 8 (2026-12-08, Jillienne, on the head and the band together: "reduce padding between
+   these"). The head carries `marginBottom: 8` for the PROGRESS ROW it used to sit above — with the section's own 24
+   that is 32 between two panels that are about the same thing, far enough apart to read as unrelated furniture. 16
+   reads as one block in two parts, which is what the band is.
+
+   ⚠ WRITTEN AS A NEGATIVE MARGIN, deliberately, rather than by tightening the section's `gap`: that gap also sets
+   the space to the progress section below the band, which nobody has asked to move. The 8 stays where it is and this
+   takes it back only where the band is the next thing.
+
+   ⚠ AND IT FOLLOWS THE BAND TO THE TOP. Expired, the band leads the page and the head's margin faces the progress
+   row again — untouched — so the 8 comes off the head's TOP instead, and the pair sits 16 apart either way round. */
+const HEAD_PAD_WHEN_BAND = (band: boolean, bandAbove: boolean): CSSProperties | null =>
+  band ? { paddingTop: 28, paddingBottom: 28, ...(bandAbove ? { marginTop: -8 } : { marginBottom: -8 }) } : null
+
 const WHITE_COURSE_HEAD: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -2992,14 +3136,6 @@ const EXAM_SPINE: CSSProperties = {
 }
 /* The course card's actions — the page's main button size (the Begin Course
    button's, 13.5 / 20.25 with 5×8 padding), side by side. */
-const HEADER_BUTTON: CSSProperties = {
-  ...COMPASS_BUTTON,
-  minHeight: 0,
-  padding: '5px 8px',
-  fontSize: 13.5,
-  lineHeight: '20.25px',
-}
-
 /* The chevron beside a collapsible heading. */
 const CHEVRON: CSSProperties = {
   display: 'inline-flex',
@@ -3384,6 +3520,28 @@ const COURSE_BOX: CSSProperties = {
   color: 'var(--color-text-primary)',
   textAlign: 'left',
   cursor: 'pointer',
+}
+/** The current query with `section` re-pointed and no `coursePage` — what `go` would set, as an href. */
+function withSection(params: URLSearchParams, section: string): string {
+  const next = new URLSearchParams(params)
+  next.set('section', section)
+  next.delete('coursePage')
+  return next.toString()
+}
+/* The eyebrow with its Edit link at the right (2026-11-25): the label and the link on one line, the link in the Atlas text
+   link's clothes — the course card's "Details →" — in sentence case against the eyebrow's capitals. */
+const EYEBROW_WITH_EDIT: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }
+const EYEBROW_EDIT: CSSProperties = {
+  margin: 0,
+  padding: 0,
+  textDecoration: 'none',
+  fontFamily: 'var(--font-body)',
+  fontSize: 11,
+  lineHeight: '16.5px',
+  fontWeight: 700,
+  letterSpacing: 0,
+  textTransform: 'none',
+  color: 'var(--color-primary-500)',
 }
 // The picked course never shrinks — its whole title, SemiBold, its angle-down 8 after it.
 const COURSE_BOX_PICKED: CSSProperties = { ...COURSE_BOX, flex: 'none', fontWeight: 600, background: 'var(--color-secondary-100)' }

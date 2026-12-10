@@ -28,6 +28,39 @@ import { createContext, useContext, useEffect } from 'react'
  * `HYBRID_COMPASS_PAGES` out of `CompassCoursePlayer.tsx`.
  */
 export type DesignSurfaceId =
+  /* ⚠ THE DASHBOARD'S OWN PAGES — 2026-12-02, Jillienne: "the design controls
+     … should be showing based on the page the user is currently on. The Home
+     page should never be showing the Courses card toggles, or the Certs &
+     Transcripts rows."
+
+     The rule was never broken; it had only ever been taught about Compass,
+     the invite flow and Atlas Admin. Home, My Courses and Certificates &
+     Transcript declared NOTHING, so all three read as "no surface" and every
+     control naming none showed on all of them — which, once the Certificates
+     and My Courses work landed, was nine page-specific controls on every
+     learner page.
+
+     ⚠ DECLARED BY THE SHELL, not by three pages. `PlatformShell` already
+     resolves which section is on screen (`active`), so one hook there says
+     what the surface is and changes it on navigation. Declaring from each
+     page would be three effects racing the shell's, and the certificates
+     page has two routes into it.
+
+     ⚠ AND IT STANDS DOWN FOR COMPASS. The launcher opens Compass INSIDE the
+     shell while the section is still `dashboard`, and Compass's own pages
+     declare their surfaces deeper in the tree. Two declarations for one
+     context is a fight nobody wins — the deeper one would clear the value on
+     unmount and leave Home with no controls at all — so the shell declares
+     null while the launcher is up. */
+  | 'atlas:home'
+  | 'atlas:courses'
+  /* Both routes into the page — the nav row's `?section=certificates` and the
+     profile dropdown's `?section=transcripts` — are one surface, because they
+     render one body and a reviewer cannot tell which door they came through. */
+  | 'atlas:transcripts'
+  /* The Notifications page (the bell's View all) — 2026-12-08, Afsana, so
+     the survey's Survey style control follows E's row there. */
+  | 'atlas:notifications'
   /* The lesson itself (`CompassSessionPage`), mounted from `PlatformShell`
      rather than through `CompassLearningPage` — it is where Rubi's rail
      lives, so it declares itself separately from the pages around it. */
@@ -145,6 +178,10 @@ export function useDeclareDesignSurface(id: DesignSurfaceId | null) {
  * his. Name the thing actually doing the scoping.
  */
 export const DESIGN_SURFACE_LABELS: Record<DesignSurfaceId, string> = {
+  'atlas:home': 'Home',
+  'atlas:courses': 'My Courses',
+  'atlas:transcripts': 'Certificates & Transcript',
+  'atlas:notifications': 'Notifications',
   'compass:session': 'Compass · Session',
   'compass:overview': 'Compass · Overview',
   'compass:course': 'Compass · Learn',

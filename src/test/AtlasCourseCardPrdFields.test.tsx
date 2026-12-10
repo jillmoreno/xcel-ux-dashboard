@@ -10,12 +10,14 @@ import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsP
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
 import { AtlasCourseCardFigmaV2 } from '@/components/compass/AtlasCourseCardFigmaV2'
+import { DeviceFrame, DeviceFrameProvider, DeviceFrameToggle } from '@/components/layout/DeviceFrameContext'
 import { ATLAS_MY_COURSES, atlasCoursesFor, atlasHomeStateFor } from '@/data/atlasCourseCards'
 import { myCoursesFor } from '@/data/myCoursesFixtures'
 
 /**
  * THE MY COURSES CARD, TO THE PRD — 2026-11-23, section 3 of the My Courses
- * PRD (Chi Wang, 2026-11-16), behind `atlas-courses-card-prd-fields`.
+ * PRD (Chi Wang, 2026-11-16). The card outright since 2026-12-02 — its Old card /
+ * New card flag was retired with the new card decided.
  *
  * Four things the PRD makes non-negotiable, pinned here: the Completed card's
  * button is a LINK to a certificate and is not disabled ("No dead ends"); every
@@ -29,7 +31,11 @@ const BASELINE = 'jill-atlas-main'
 /* The Atlas card, the PRD copy of it. Library on or off is each test's own. */
 /* The card has no button and no links — the decision of 2026-11-23, and the only state since the Shown / Hidden control was
    retired on 2026-11-25 ("decision made, ctas will be hidden, remove the flag"). Its Certificate link lives at the foot. */
-const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas,atlas-courses-card-prd-fields:on'
+/* …and the Home course's card on its own record, not the Affidavit journey's stage (2026-12-02) — that is its own test. */
+/* ⚠ AND V1 SINCE 2026-12-08, when `atlas-extension-offer` took V3 as its default. V3 moves the Home head's access
+   row into the standing band; the one case here that reads Home reads that row, and this file is about the CARD and
+   what Home does with the card it was opened from — not about where the offer lives. The band has its own file. */
+const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas,atlas-courses-card-affidavit:off,atlas-extension-offer:v1'
 
 function renderShell(rawQuery: string) {
   const query = rawQuery.includes('ff=') ? rawQuery.replace('ff=', `ff=${PINS},`) : `${rawQuery}&ff=${PINS}`
@@ -80,24 +86,6 @@ const dateLines = () =>
     while (walker.nextNode()) parts.push(walker.currentNode.textContent ?? '')
     return parts.join(' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim()
   })
-
-describe('the flag', () => {
-  it('is in the catalog, on by default on this branch, and on the Widgets group of dashboard-rebrand', () => {
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-courses-card-prd-fields')!
-    expect(flag).toBeTruthy()
-    expect(flag.defaultEnabled).toBe(true)
-    expect(flag.group).toBe('Widgets')
-    expect(flag.page).toBe('dashboard-rebrand')
-    expect(flag.description).toMatch(/2026-11-16/)
-  })
-
-  it('is on the design bar as Old card / New card (2026-11-23)', () => {
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-courses-card-prd-fields')!
-    expect(flag.surface).toBe('design')
-    expect(flag.defaultVariant).toBe('new')
-    expect(flag.variants!.map((v) => v.label)).toEqual(['New card', 'Old card'])
-  })
-})
 
 describe('the Completed card', () => {
   it('draws Certificate as a live link at the foot, not a disabled Completed button', () => {
@@ -325,7 +313,20 @@ describe('the labels', () => {
 describe('Home follows the card it was opened from', () => {
   /* 2026-11-24, Jillienne: "when clicking on a card from the my courses page, it needs to update accordingly on this atlas
      home page, the access ends should match logic, as well as the course progress should match logic". */
-  // Not ported to erics-atlas-primary (2026-12-01): Home reading the card's access date is a separate change on feat/atlas-updates-11-23.
+  it('shows the card’s own access date, day count and progress on Home', () => {
+    renderShell(`${DESIGN_CARDS}`)
+    fireEvent.click(screen.getByRole('article', { name: 'Florida Health Insurance Pre-licensing' }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Florida Health Insurance Pre-licensing' })).toBeTruthy()
+    const access = screen.getByText(/Course Access Ends:/).closest('div')!.textContent!.replace(/\s+/g, ' ')
+    expect(access).toContain('03/01/2027')
+    // Ten months out, Home counts in weeks; what matters is that it is the card's window, not the bar's 30 days.
+    expect(access).toMatch(/4\d weeks/)
+    expect(access).not.toContain('06/10/2026')
+    // The card is at 30%; the ring and the Step 1 titles read it, not the bar's Developing 36%.
+    expect(screen.queryByText(/36%/)).toBeNull()
+    expect(screen.getAllByText(/30%/).length).toBeGreaterThan(0)
+  })
+
   it('sets the bar to the nearest presets on the way', () => {
     const card = ATLAS_MY_COURSES.find((c) => c.id === 'demo-fl-health-prelicensing')!
     expect(atlasHomeStateFor(card)).toEqual({ progress: 'developing', expiry: '400' })
@@ -389,19 +390,103 @@ describe('the phone', () => {
     expect(card.parentElement!.className).toContain('cre-atlas-courses-grid')
   })
 
-  // Not ported to erics-atlas-primary (2026-12-01): the Mobile view frame is a separate change on feat/atlas-updates-11-23.
+  it('draws the app inside the 402 frame when the Mobile icon is pressed, and clears it on Desktop', () => {
+    // The toggle and the frame are AppLayout's, not the shell's — rendered on their own here, around a marker.
+    window.history.replaceState({}, '', '/dashboard-rebrand?demo=1')
+    render(
+      <MemoryRouter initialEntries={['/dashboard-rebrand?demo=1']}>
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <DeviceFrameProvider>
+              <DeviceFrameToggle />
+              <DeviceFrame>
+                <div data-testid="inside" />
+              </DeviceFrame>
+            </DeviceFrameProvider>
+          </FeatureFlagProvider>
+        </AccountProvider>
+      </MemoryRouter>,
+    )
+    const mobile = screen.getByRole('button', { name: 'Mobile view' })
+    expect(mobile.hasAttribute('disabled')).toBe(false)
+    fireEvent.click(mobile)
+    const frame = document.querySelector('[data-home-bp="mobile"]') as HTMLElement
+    expect(frame).toBeTruthy()
+    expect(frame.style.width).toBe('402px')
+    expect(frame.querySelector('[data-testid="inside"]')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Mobile view' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Desktop view' }))
+    expect(document.querySelector('[data-home-bp="mobile"]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Mobile view' }).getAttribute('aria-pressed')).toBe('false')
+  })
 })
 
 describe('the Expired pill', () => {
   /* 2026-11-23, Jillienne: "Expired badge should be a dark charcoal color". Charcoal on THIS card only — the shared pill's
      catalog is unchanged, so the 2026-11-18 card keeps Error 100 (pinned under "the flag off"). */
-  it('is light grey — Neutral 100 with the primary ink — on the PRD card', () => {
+  it('is light grey — Neutral 100 with the primary ink — on the plain expired card', () => {
+    /* ⚠ THE DATE IS NOT WHAT FINDS THIS PILL ANY MORE (2026-12-08). It read
+       `getByText('Expired - 04/20/2026')`, which was the pill's own label
+       until the date moved down to the status row and the pill took up
+       whether an extension can still be bought. The string still existed, in
+       the row at the foot — so this case went on matching, took that span's
+       parent, and asserted the PROGRESS ROW's background. Found by label, and
+       both labels, so neither pill can quietly lose its tone.
+
+       ⚠ AND BOTH ARE GREY ON PURPOSE (2026-12-08, Jillienne: "add another
+       course card that is just expired that keeps the gray black").
+       `PILL_TONES` is keyed by status and both of these ARE `expired`; a tone
+       of its own for the extendable one means a new `AtlasCourseStatus`. The
+       LABEL carries the difference, and this pins that the tone does not. */
     renderShell(DESIGN_CARDS)
     // The label sits in an inner span since 2026-11-24; the pill is its parent.
-    const pill = screen.getByText('Expired - 04/20/2026', { selector: 'span' }).parentElement! // dated since 2026-11-24
-    // Light grey with the primary ink since later that day ("light gray background, and black text"; charcoal before).
+    const pill = screen.getByText('Expired', { selector: 'span' }).parentElement!
+    // Light grey with the primary ink since 2026-11-24 ("light gray background, and black text"; charcoal before).
     expect(pill.style.background).toContain('--color-neutral-100')
     expect(pill.style.color).toContain('--color-text-primary')
+  })
+
+  it('goes amber when an extension can still be bought — the countdown’s own', () => {
+    /* 2026-12-08, Jillienne: "give it one … amber". Both expired cards were
+       grey for an hour, the label carrying the whole difference.
+     *
+     * ⚠ THE SAME AMBER AS THE COUNTDOWN, asserted against that pill rather
+       than against the `color-mix` string, which is the point of the change:
+       both say "there is still something you can do about this", one before
+       the date and one after it. Written as a literal here, a fourth warm
+       tint a shade off could be introduced and this would go on passing.
+     *
+     * ⚠ AND THE INK IS NOT CARRIED OVER. `expired` pins Text Primary for a
+       grey ground; spread onto amber it would be the one pill in the catalog
+       wearing an ink picked for a different fill. */
+    renderShell(DESIGN_CARDS)
+    const amber = screen.getByText('Expired - Purchase Extension', { selector: 'span' }).parentElement!
+    const countdown = screen.getByText(/^Access Ends \d+ days?$/, { selector: 'span' }).parentElement!
+    expect(amber.style.background).toBe(countdown.style.background)
+    expect(amber.style.color).not.toContain('--color-text-primary')
+  })
+
+  it('tells the two kinds of expired apart in the label, and dates both at the foot', () => {
+    /* 2026-12-08, Jillienne: "include the Expired date here Expired -
+       mm/dd/yyyy", then "Expired - Purchase Extension is another badge we
+       need to account for".
+     *
+     * ⚠ THE PAIR IS THE ASSERTION. One expired course can still be bought
+       back and one cannot, and that is the only thing in this grid a learner
+       can act on — so the pill says it and the status row carries the date
+       for both. Asserted together because each half reads as correct alone:
+       two pills saying "Expired" is a grid that has lost a distinction, and
+       two saying "Purchase Extension" is one that invented an offer. */
+    renderShell(DESIGN_CARDS)
+    const extendable = screen.getByRole('article', { name: 'Florida Personal Lines Pre-licensing' })
+    const plain = screen.getByRole('article', { name: 'Florida Surplus Lines Pre-licensing' })
+    expect(within(extendable).getByText('Expired - Purchase Extension')).toBeTruthy()
+    expect(within(plain).getByText('Expired')).toBeTruthy()
+    /* The date is at the FOOT on both, in the milestone format every
+       Completed: / Expired: line uses — and it is NOT in the plain card's
+       pill as well, which is where it sat until today. */
+    expect(within(extendable).getByText('Expired - 04/20/2026')).toBeTruthy()
+    expect(within(plain).getAllByText('Expired - 11/30/2025')).toHaveLength(1)
   })
 
   it('draws the other pills as half-strength tints of the catalog’s fills', () => {
@@ -553,6 +638,33 @@ describe('Details →', () => {
     expect(within(dialog).queryByTestId('sheet-extension-box')).toBeNull()
   })
 
+  /* 2026-12-08, Jillienne: "if the expired is grey, they should not have a purchase extension option, it would be a
+     Purchase Course". */
+  it('offers the COURSE, not an extension, where the grey pill says the extension has lapsed', () => {
+    const open = (title: string) => {
+      cleanup()
+      renderShell(`${DESIGN_CARDS}`)
+      fireEvent.click(within(screen.getByRole('article', { name: title })).getByRole('button', { name: 'Details' }))
+      return screen.getByRole('dialog', { name: `${title} details` })
+    }
+    /* ⚠ THE PAIR, IN ONE CASE. Both cards are expired and both open a box; the whole of what is being pinned is that
+       the two boxes do NOT say the same thing. Asserted apart, each would go on passing while the other drifted — and a
+       grey card offering an extension is exactly the failure that renders perfectly. */
+    let box = within(open('Florida Personal Lines Pre-licensing')).getByTestId('sheet-extension-box')
+    const extendable = within(box).getByTestId('sheet-extension')
+    expect(extendable.textContent).toBe('Purchase Extension')
+    expect(box.textContent).toContain('Your access to this course has ended.')
+    box = within(open('Florida Surplus Lines Pre-licensing')).getByTestId('sheet-extension-box')
+    const lapsed = within(box).getByTestId('sheet-extension')
+    expect(lapsed.textContent).toBe('Purchase Course')
+    /* ⚠ AND THE LINE SAYS WHY, not just the button (2026-12-08: "reword it"). With both boxes reading "Your access to
+       this course has ended" the two verbs were the only difference on screen, which reads as a slip. */
+    expect(box.textContent).toContain('Your access has ended and this course can no longer be extended.')
+    // Still the storefront, still a new tab — only the verb changed.
+    expect(lapsed.getAttribute('href')).toBe(extendable.getAttribute('href'))
+    expect(lapsed.getAttribute('target')).toBe('_blank')
+  })
+
   it('wires the course verb to the card’s action, and View Certificate to the shell’s certificates page', () => {
     const onAction = vi.fn()
     const live = ATLAS_MY_COURSES.find((c) => c.actionLabel === 'Resume Course')!
@@ -593,31 +705,3 @@ describe('Details →', () => {
   })
 })
 
-describe('the flag off', () => {
-  it('draws the 2026-11-18 card untouched — the disabled Completed button and no date line', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:off`)
-    for (const b of screen.getAllByRole('button', { name: 'Completed' })) expect(b.hasAttribute('disabled')).toBe(true) // two completed cards since 2026-11-24
-    expect(screen.queryByRole('link', { name: 'View Certificate' })).toBeNull()
-    expect(screen.queryByTestId('atlas-card-date')).toBeNull()
-  })
-
-  it('is also reached by the bar’s Old card arm, not only by :off', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:old`)
-    for (const b of screen.getAllByRole('button', { name: 'Completed' })) expect(b.hasAttribute('disabled')).toBe(true)
-    expect(screen.queryByTestId('atlas-card-date')).toBeNull()
-  })
-
-  it('keeps Course Details under the title (the 2026-11-18 card)', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:off`)
-    const card = screen.getByRole('article', { name: 'Florida Life and Health Pre-licensing' })
-    const button = within(card).getByRole('button', { name: 'Resume Course' })
-    const details = within(card).getByRole('button', { name: 'Course Details' })
-    expect(details.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('keeps the Expired pill on Error 100 — the pill catalog is untouched', () => {
-    renderShell(`section=courses&version=${BASELINE}&ff=atlas-courses-from-library:off,atlas-courses-card-prd-fields:off`)
-    const pill = screen.getByText('Expired', { selector: 'span' }).parentElement!
-    expect(pill.style.background).toContain('--color-error-100')
-  })
-})

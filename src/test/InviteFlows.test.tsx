@@ -120,8 +120,18 @@ describe('the checkout audience flag', () => {
       /* The learner bar is Breakpoint alone since 2026-11-19 (Eric: "on the learner side hide all design controls, except
          for breakpoint") — Long title, Course tabs, Brand, Readiness, the Affidavit set, Exam date step and Pace card: Figma
          are all panel-only now. */
-      // …and Breakpoint left it too, "for now" (same day); the XCEL logo control (Old / New) is its one control since.
-      expect(onAtlas).toEqual(['atlas-header-logo'])
+      // …and Breakpoint left it too, "for now" (same day). The XCEL logo control (Old / New) was its one control from
+      // 2026-11-19 until Jillienne retired it on 2026-11-24; her own card controls carry `versions` of their own.
+      /* ⚠ AND IT IS EMPTY AGAIN (2026-12-02). The affidavit journey's three
+         controls sat here for a day: the stage and the survey have moved to
+         the DEMO bar (they state what the product is doing, not what a
+         designer is still choosing), and the journey switch names
+         `atlas:home`, so an UNDECLARED surface no longer carries it —
+         `DesignBarScope.test.tsx` is where it is pinned to the page it
+         belongs on.
+         ⚠ STILL AN EXACT LIST, not a loosened one: one control appearing on
+         an undeclared learner bar by accident still fails here. */
+      expect(onAtlas).toEqual([])
     })
 
     it('brings the whole flow\u2019s bar with it, not just this control', () => {

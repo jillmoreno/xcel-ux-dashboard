@@ -197,6 +197,7 @@ import SignsPostSolidSvg from './signs-post-solid.svg?react'
 import HourglassClockSvg from './hourglass-clock.svg?react'
 import CalendarDaySvg from './calendar-day.svg?react'
 import CalendarExclamationSvg from './calendar-exclamation.svg?react'
+import CalendarExclamationThinSvg from './calendar-exclamation-thin.svg?react'
 import CalendarPenSvg from './calendar-pen.svg?react'
 import TrashSvg from './trash.svg?react'
 import ThumbtackSvg from './thumbtack.svg?react'
@@ -468,6 +469,10 @@ export const SignsPostSolid = makeIcon(SignsPostSolidSvg) // FA sharp-solid sign
 export const HourglassClock = makeIcon(HourglassClockSvg)
 export const CalendarDay = makeIcon(CalendarDaySvg)
 export const CalendarExclamation = makeIcon(CalendarExclamationSvg)
+/* The Thin cut, for the 34px slot in the extension band (2026-12-08) — the
+   column it lines up with is Thin, and the Light one reads a family heavier
+   rather than a size larger. */
+export const CalendarExclamationThin = makeIcon(CalendarExclamationThinSvg)
 export const CalendarPen = makeIcon(CalendarPenSvg)
 export const Trash = makeIcon(TrashSvg)
 export const Thumbtack = makeIcon(ThumbtackSvg) // FA: thumbtack

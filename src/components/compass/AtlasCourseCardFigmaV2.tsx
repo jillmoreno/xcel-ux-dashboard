@@ -19,7 +19,7 @@ import { AtlasCourseDetailsSheetV2 } from './AtlasCourseDetailsSheetV2'
 /**
  * THE ATLAS COURSE CARD, TO THE MY COURSES PRD — 2026-11-23, Jillienne. Section 3 of the My Courses PRD (Chi Wang,
  * 2026-11-16), on a COPY of `AtlasCourseCardFigma` as Eric left it on 2026-11-18. The original is never edited; the flag
- * `atlas-courses-card-prd-fields` chooses between the two in `MyCoursesSection`, so nobody collides with his card.
+ * `MyCoursesSection` draws this one outright since 2026-12-02 (the `atlas-courses-card-prd-fields` flag that chose between the two is retired), and his card is kept unreferenced, so nobody collides with it.
  *
  * WHAT THIS CARD ADDS, every one of them a field the PRD confirms:
  *   · FL | Category | Line of authority BACK ON THE CARD as one ruled row (the sheet still has them, with the package paragraph);
@@ -77,6 +77,8 @@ export function AtlasCourseCardFigmaV2({
   const steppedBack = data.completed || data.badge === 'Expired' || data.actionLabel === 'Retake Course'
   const expired = data.badge === 'Expired' && !data.completed
   const failed = data.actionLabel === 'Retake Course'
+  // The Affidavit journey's 99% (2026-12-02): the affidavit is the one thing left, and the card says so.
+  const awaitingAffidavit = !!data.affidavitPending && !data.completed
   /* THE STATUS ROW SAYS THE STATUS (2026-11-25, Jillienne, from the handoff's open question): "Expired" and "Failed", the
      words the pill already carries — the two labels on one card used to disagree ("Expired - 04/20/2026" over "Progress
      Made"). "Progress Made" was the 2026-11-12 card's word for both (Eric), on the thought that the bar shows how far the
@@ -88,12 +90,28 @@ export function AtlasCourseCardFigmaV2({
       ? `Completed - ${formatMilestoneDate(data.completedOn)}`
       : 'Completed'
     : expired
-      ? 'Expired'
+      ? /* ⚠ AND SO DOES AN EXPIRED ONE, from 2026-12-08 (Jillienne, with
+           this label selected: "include the Expired date here Expired -
+           mm/dd/yyyy"). It is the Completed arm above, in the same shape and
+           the same `formatMilestoneDate` — the two milestones a card can
+           have, said the same way.
+
+           ⚠ THE PILL NO LONGER REPEATS IT. Until today the pill carried
+           "Expired - 04/20/2026" and this row said "Expired" alone, which
+           was the 2026-11-25 fix for the two disagreeing. The date has
+           moved down here and the pill says what the row cannot — whether
+           an extension can still be bought. A record with no date says
+           "Expired" alone, as Completed does. */
+        data.expiresAt
+        ? `Expired - ${formatMilestoneDate(data.expiresAt)}`
+        : 'Expired'
       : failed
         ? 'Failed'
-        : progress > 0
-        ? 'In Progress'
-        : 'Not Started'
+        : awaitingAffidavit
+          ? 'Awaiting Affidavit'
+          : progress > 0
+            ? 'In Progress'
+            : 'Not Started'
   /* NO DATE BLOCK ON A FINISHED CARD (2026-11-24, Jillienne, with the expired and completed lines selected: "dont need
      this, showing elsewhere on card"): the end date is on the Expired pill, the completion date on the status row, the score
      on the pill, the last progress on the bar's marker. The failed card's "Score: 62%" line went with them for the same
@@ -118,13 +136,48 @@ export function AtlasCourseCardFigmaV2({
   // …and the Completed and Failed pills carry the score — "Completed - Score: 92%", "Failed - Score: 62%" (2026-11-24,
   // Jillienne). No score, no suffix: the platform does not always know one on a failed course.
   // …and the Expired pill carries the date it ended — "Expired - 04/20/2026" (2026-11-24, Jillienne). No date, "Expired".
+  /* ⚠ ONE FACT, TWO USES — the pill's words and the pill's colour. Expired
+     with an extension still on sale is a different thing from expired full
+     stop, and from 2026-12-08 the pill says so twice over. Derived once so
+     the two cannot come apart: an amber pill reading "Expired" alone, or a
+     grey one offering an extension, is the kind of wrong that renders
+     perfectly. */
+  const extendableExpired = pillStatus === 'expired' && extensionOnSale(data)
   const pillLabel =
     daysLeft != null
       ? `Access Ends ${Math.max(0, daysLeft)} ${daysLeft === 1 ? 'day' : 'days'}`
       : (pillStatus === 'completed' || pillStatus === 'failed') && data.score != null
         ? `${pillStatus === 'completed' ? 'Completed' : 'Failed'} - Score: ${data.score}%`
-        : pillStatus === 'expired' && data.expiresAt
-          ? `Expired - ${formatMilestoneDate(data.expiresAt)}`
+        : pillStatus === 'expired'
+          ? /* ⚠ TWO KINDS OF EXPIRED (2026-12-08, Jillienne: "Expired -
+               Purchase Extension is another badge we need to account for, so
+               add another course card that is just expired"). One can still
+               be bought back and one cannot, and that is the only thing a
+               learner scanning this grid can act on — so it is what the pill
+               says now that the date has moved to the status row below.
+
+               ⚠ READ OFF `actionLabel`, the way `failed` is read off
+               'Retake Course' twenty lines up. Keying display copy is not
+               what I would choose cold, but a second field saying the same
+               thing as the button's label is the drift this file keeps
+               guarding against, and the convention is already here.
+
+               ⚠ AND THE TONE IS OVERRIDDEN AT THE CALL SITE, not in
+               `PILL_TONES`: that map is keyed by status and both of these
+               ARE `expired`, so a tone of its own there would mean a new
+               `AtlasCourseStatus` the filters, `statusFor` and the pill all
+               read. */
+            extendableExpired
+            ? 'Expired - Purchase Extension'
+            : /* ⚠ AND THE PLAIN ONE SAYS "Expired" ALONE — no date. It carried
+                 one until 2026-12-08, and with the date now in the status row
+                 at the foot the card said "Expired - 11/30/2025" twice, once
+                 over the image and once under it. That is the pair of labels
+                 the 2026-11-25 note below is about, reappearing the other way
+                 round: the pill used to hold the date and the row the word,
+                 and they have swapped. `undefined` lets the pill fall back to
+                 its status's own word. */
+              undefined
           : undefined
   /* THE RULED ROW ABBREVIATES THE STATE — "FL", not "Florida" (2026-11-23, Jillienne: "use the ruled row, have the state be
      abbreviated to help with wrapping issues"). `STATE_ABBR` is the catalog's map; a name it does not know, or a record
@@ -191,7 +244,23 @@ export function AtlasCourseCardFigmaV2({
               label={pillLabel}
               iconNudge={0}
               fontSize={11}
-              {...PILL_TONES[pillStatus]}
+              /* ⚠ AMBER FOR AN EXPIRED COURSE THAT CAN STILL BE BOUGHT BACK
+                 (2026-12-08, Jillienne: "give it one … amber"), overridden
+                 HERE rather than in `PILL_TONES`. That map is keyed by
+                 `AtlasCourseStatus` and both expired cards hold the same
+                 status — a tone of its own in the map would mean a new
+                 status, which the filters, `statusFor` and the pill all
+                 read, to carry what is a presentation difference on one
+                 card. The grey stays the plain expired card's.
+
+                 ⚠ AND IT IS THE COUNTDOWN'S OWN AMBER, not a fourth warm
+                 tint: both pills say "there is still something you can do
+                 about this", one before the date and one after it. The ink
+                 goes back to the pill's default with it — `expired` pins
+                 Text Primary for a grey ground, and spreading that over
+                 amber would be the one tone in the catalog wearing an ink
+                 chosen for a different fill. */
+              {...(extendableExpired ? { fill: PILL_AMBER } : PILL_TONES[pillStatus])}
             />
           </span>
         )}
@@ -435,6 +504,8 @@ export function AtlasCourseCardFigmaV2({
    clock — `atlasCourseCardFor` gives it no badge. */
 function statusFor(data: AtlasCourseCardData, progress: number): AtlasCourseStatus {
   if (data.badge === 'Expired') return 'expired'
+  // Before the access clock: the affidavit is what stands between her and the certificate (2026-12-02).
+  if (data.affidavitPending && !data.completed) return 'awaiting-affidavit'
   if (data.badge === 'Due Soon' && !data.completed) return 'due-soon'
   if (data.actionLabel === 'Retake Course') return 'failed'
   if (data.completed) return 'completed'
@@ -468,8 +539,15 @@ const IMAGE: CSSProperties = { display: 'block', width: '100%', height: 120, obj
    Expired badge should have light gray background, and black text") — the catalog's fill mixed half with Neutral 50 (white
    here; inverts with the ramp), so Due Soon, Completed and Failed are half-strength tints; Expired on Neutral 100 in the
    primary ink, where it was charcoal with light text. The catalog itself is unchanged for every other caller. */
+/* THE AMBER, ONCE (2026-12-08). Three pills wear it now — the countdown, the
+   affidavit, and an expired course an extension can still be bought for — and
+   it was written out twice before the third arrived. Half-strength over
+   Neutral 50, the whole catalog's shape since 2026-11-24 ("50% lighter"). */
+const PILL_AMBER = 'color-mix(in srgb, var(--color-warning-300) 50%, var(--color-neutral-50))'
+
 const PILL_TONES: Partial<Record<AtlasCourseStatus, { fill: string; ink?: string }>> = {
-  'due-soon': { fill: 'color-mix(in srgb, var(--color-warning-300) 50%, var(--color-neutral-50))' },
+  'due-soon': { fill: PILL_AMBER },
+  'awaiting-affidavit': { fill: PILL_AMBER },
   completed: { fill: 'color-mix(in srgb, var(--color-success-200) 50%, var(--color-neutral-50))' },
   failed: { fill: 'color-mix(in srgb, var(--color-error-100) 50%, var(--color-neutral-50))' },
   expired: { fill: 'var(--color-neutral-100)', ink: 'var(--color-text-primary)' },
@@ -650,8 +728,11 @@ function ProgressBlock({
  * THE DEADLINE AND THE EXTENSION IN THEIR OWN BOX (2026-11-24, Jillienne), above the sheet's buttons. Home's tiers, exactly
  * (`courseExpiryTier` — the Home course head's own span): amber inside seven usable days with the triangle, red inside two
  * with the calendar mark, neutral once access has gone. The quiet copy — the deadline alone, no persuasion — until product
- * writes the line. Purchase Extension lives here and nowhere else in the sheet, and GOES TO THE STORE (`STORE_URL`, a new
- * tab) — the one Purchase Extension in the product that goes anywhere; Home's and the card's stay drawn, not wired. Nothing on a course outside its last week, or a finished one.
+ * writes the line. The purchase lives here and nowhere else in the sheet, and GOES TO THE STORE (`STORE_URL`, a new
+ * tab) — the one such button in the product that goes anywhere; Home's and the card's stay drawn, not wired. Nothing on a course outside its last week, or a finished one.
+ *
+ * ⚠ AND IT IS NOT ALWAYS AN EXTENSION. On a lapsed course the store may no longer sell more time, and then the offer is
+ * the course itself — `extensionOnSale`, the same answer the card's pill is toned by.
  */
 function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expired: boolean }) {
   const tier = courseExpiryTier({ status: data.completed ? 'completed' : 'in-progress', expiresAt: data.expiresAt }, FIXTURE_TODAY)
@@ -660,6 +741,12 @@ function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expir
   const lastDay = tier === 'urgent' && days === 0
   const date = formatMilestoneDate(data.expiresAt)
   const tone = expired ? BOX_ENDED : tier === 'urgent' ? BOX_URGENT : BOX_SOON
+  /* ⚠ AN EXTENSION ONLY WHILE THERE IS ONE TO BUY (2026-12-08, Jillienne).
+     Inside the window there always is — extending is the whole offer. Once
+     access has gone it is the record's to say, and the card's grey pill and
+     this button are the same answer, which is why `extensionOnSale` is asked
+     here rather than compared again. */
+  const extend = !expired || extensionOnSale(data)
   const Icon = tier === 'soon' ? TriangleExclamation : CalendarExclamation
   return (
     <div style={{ ...BOX, ...tone.box }} data-testid="sheet-extension-box" data-tier={expired ? 'expired' : tier}>
@@ -667,7 +754,21 @@ function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expir
         <Icon size={15} aria-hidden style={{ flex: 'none' }} />
         {expired ? `Access ended ${date}` : lastDay ? 'Today is the last day' : `Access ends in ${accessCountLabel(days)}`}
       </p>
-      <p style={BOX_LINE}>{expired ? 'Your access to this course has ended.' : `Your access to this course ends ${date}.`}</p>
+      {/* ⚠ THE LAPSED CARD SAYS WHY THE BUTTON CHANGED (2026-12-08, Jillienne, on the grey card's copy: "reword it").
+             "Your access to this course has ended" is true of both expired cards, so with it on both, the only thing
+             telling the learner why one offers an extension and the other the whole course is the verb on the button
+             — which reads as a mistake rather than a rule. The line carries it instead.
+
+           ⚠ AND IT STOPS AT "cannot be extended". What buying the course again GIVES you — a fresh enrolment, or the
+             38% still standing on the card — nobody has decided, and this box is the wrong place to invent it. The
+             quiet copy the 2026-11-24 note above asks for: the fact, no persuasion. */}
+      <p style={BOX_LINE}>
+        {expired
+          ? extend
+            ? 'Your access to this course has ended.'
+            : 'Your access has ended and this course can no longer be extended.'
+          : `Your access to this course ends ${date}.`}
+      </p>
       {/* TO THE STORE (2026-11-24, Jillienne: "Button does nothing, it goes to ecomm site") — the XCEL storefront, in a
           new tab, since an extension is bought there and not in the LMS. The storefront's root for now: which page sells
           an extension is the xcel-purchase-extension handoff's open question. Primary once access has gone — nothing else
@@ -680,11 +781,40 @@ function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expir
         style={expired ? { ...SHEET_BUTTON, ...BUTTON_LINK } : { ...SHEET_BUTTON, ...BUTTON_LINK, background: 'transparent', borderColor: tone.ink, color: tone.ink }}
         data-testid="sheet-extension"
       >
-        Purchase Extension
+        {extend ? 'Purchase Extension' : 'Purchase Course'}
       </a>
     </div>
   )
 }
+/**
+ * Whether the store still sells THIS lapsed course more time.
+ *
+ * ⚠ 2026-12-08, Jillienne: "if the expired is grey, they should not have a
+ * purchase extension option, it would be a Purchase Course". The grid holds
+ * two kinds of expired — one the learner can buy back into where they left
+ * off, one where the offer has lapsed with the access and the only thing
+ * left to buy is the course again, from the beginning. The grey pill is the
+ * second kind, so the button beside it cannot say "extension".
+ *
+ * ⚠ READ OFF `actionLabel`, and read in ONE place. The card's pill, its
+ * button and the Course Details sheet's box all turn on this; three
+ * `=== 'Purchase Extension'` comparisons is how a card ends up wearing the
+ * grey pill over a button offering an extension — a card that renders
+ * perfectly and says two different things.
+ *
+ * Only asked once access HAS ended. A course still inside its window is
+ * always extendable: that is what an extension is.
+ *
+ * ⚠ NOT EXPORTED. `react-refresh/only-export-components` lets a `.tsx`
+ * export a CONSTANT beside its components (which is why `STORE_URL` two
+ * lines down is fine) but not a function. Both callers are in this file, so
+ * it stays here rather than earning a module of its own — if a third surface
+ * ever needs it, it goes to `atlasCourseAccess.ts` with the rest.
+ */
+function extensionOnSale(data: AtlasCourseCardData): boolean {
+  return data.actionLabel === 'Purchase Extension'
+}
+
 /** Where Purchase Extension goes: the XCEL storefront (2026-11-24). The root, not a product page — see the note above. */
 export const STORE_URL = 'https://www.xcelsolutions.com/'
 const BOX: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px 16px', borderRadius: 9, borderStyle: 'solid', borderWidth: 1 }

@@ -141,6 +141,10 @@ export function AppLayout({ bare = false }: { bare?: boolean } = {}) {
                             path === '/' ||
                             path.startsWith('/prototype') ||
                             path === '/account/profile' ||
+                            // The product's own print views — the transcript
+                            // and, since 2026-12-01, the certificate — open in a
+                            // new tab and are not the classic app.
+                            path.startsWith('/print/') ||
                             // The End-to-End Demo's own pages — its Home's
                             // logo goes back to Invited Product Detail
                             // (2026-10-15).

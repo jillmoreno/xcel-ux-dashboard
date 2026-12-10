@@ -5,6 +5,7 @@ import {
   CircleXRegular,
   ClockRegular,
   GaugeRegular,
+  PenToSquare,
   PlayPauseRegular,
 } from '@/icons'
 
@@ -17,7 +18,7 @@ import {
  * the circle-x), Not Started on Neutral 200 (play-pause), In Progress on Info 200 (gauge), Completed on Success 200
  * (circle-check).
  */
-export type AtlasCourseStatus = 'due-soon' | 'expired' | 'failed' | 'not-started' | 'in-progress' | 'completed'
+export type AtlasCourseStatus = 'due-soon' | 'expired' | 'failed' | 'not-started' | 'in-progress' | 'completed' | 'awaiting-affidavit'
 
 type Icon = typeof ClockRegular
 
@@ -28,6 +29,9 @@ const PILLS: Record<AtlasCourseStatus, { label: string; fill: string; Icon: Icon
   'not-started': { label: 'Not Started', fill: 'var(--color-neutral-200)', Icon: PlayPauseRegular },
   'in-progress': { label: 'In Progress', fill: 'var(--color-info-200)', Icon: GaugeRegular },
   completed: { label: 'Completed', fill: 'var(--color-success-200)', Icon: CircleCheckRegular },
+  /* A seventh, ADDITIVE (2026-12-02): the Affidavit journey's 99% — the course waiting on its affidavit. Warning 300 like
+     Due Soon, since it is the same kind of thing (something owed before the course is done), with the pen-to-square. */
+  'awaiting-affidavit': { label: 'Awaiting Affidavit', fill: 'var(--color-warning-300)', Icon: PenToSquare },
 }
 
 /** A status's strong colour — the 400 of its Nectar functional ramp (Neutral 400 for Not Started), for the card's progress
@@ -39,6 +43,7 @@ const STRONG: Record<AtlasCourseStatus, string> = {
   'not-started': 'var(--color-neutral-400)',
   'in-progress': 'var(--color-info-400)',
   completed: 'var(--color-success-400)',
+  'awaiting-affidavit': 'var(--color-warning-400)',
 }
 export const statusStrongFill = (status: AtlasCourseStatus) => STRONG[status]
 

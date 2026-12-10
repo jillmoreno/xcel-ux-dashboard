@@ -146,7 +146,7 @@ describe('My Courses on the Atlas baseline', () => {
 describe('Home’s Quick Links reach the two learning pages', () => {
   /* Home's rail is hidden by default since 2026-11-19 (`atlas-pages-quick-links`), so these pin it shown. */
   const clickRow = (label: string) =>
-    // By role, not text: the Account group's collapsed children repeat "Certificates & Transcripts", hidden (2026-11-19).
+    // By role, not text: the Account group's collapsed children repeat "Certificates & Transcript", hidden (2026-11-19).
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Quick links' })).getByRole('button', { name: label }))
 
   it('My Courses opens My Courses', () => {
@@ -155,10 +155,10 @@ describe('Home’s Quick Links reach the two learning pages', () => {
     expect(screen.getByRole('heading', { name: 'My Courses' })).toBeTruthy()
   })
 
-  it('Certificates & Transcripts opens My Certificates', () => {
+  it('Certificates & Transcript opens My Certificates', () => {
     renderShell(`section=dashboard&version=${BASELINE}&ff=atlas-pages-quick-links:shown`)
-    clickRow('Certificates & Transcripts')
-    expect(screen.getByRole('heading', { name: 'Certificates & Transcripts' })).toBeTruthy()
+    clickRow('Certificates & Transcript')
+    expect(screen.getByRole('heading', { name: 'Certificates & Transcript' })).toBeTruthy()
   })
 
   /* The rows go quiet again with the control off — which is what they did
@@ -187,17 +187,22 @@ describe('My Certificates on the Atlas baseline', () => {
   /* The heading read "Certificates" while the only link that reaches it — the
      Quick Links row — said "My Certificates", and My Courses beside it already
      carries the possessive. */
-  it('is headed "Certificates & Transcripts"', () => {
+  it('is headed "Certificates & Transcript"', () => {
     renderShell(`section=certificates&version=${BASELINE}&ff=atlas-certificates-transcripts-body:off`)
-    expect(screen.getByRole('heading', { name: 'Certificates & Transcripts' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Certificates & Transcript' })).toBeTruthy()
   })
 
   /* `atlas-certificates-transcripts-body` (2026-11-19, Eric): by default the
      page keeps its title and draws the Transcripts course history as its body. */
   it('draws the Transcripts table under its own title by default', () => {
     renderShell(`section=certificates&version=${BASELINE}`)
-    expect(screen.getByRole('heading', { name: 'Certificates & Transcripts' })).toBeTruthy()
-    expect(screen.getByRole('tablist', { name: 'Filter transcripts' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Certificates & Transcript' })).toBeTruthy()
+    // The table, not the certificate cards. The PRD page draws it since 2026-11-25 with no filter strip; the strip is the
+    // 2026-11-19 page's, behind `transcripts-certificate-statuses:off` (TranscriptsV2.test.tsx pins the rest).
+    expect(screen.getByRole('table')).toBeTruthy()
+    // Two headers carry the word since 2026-12-01 (Certificate Status, Certificate); either proves the table.
+    expect(screen.getAllByRole('columnheader', { name: /Certificate/ }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('tablist', { name: 'Filter transcripts' })).toBeNull()
   })
 
   it('draws no Quick Links rail', () => {

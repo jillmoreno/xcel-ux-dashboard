@@ -1,11 +1,11 @@
 /**
- * Links — the browser side of the authoring endpoint.
+ * The link boards — the browser side of the authoring endpoint.
  *
- * Deliberately UNLIKE `qaNoteStore.ts` in one respect: there is no committed
- * seed and therefore no merge. The QA section ships an array in
- * `src/data/qaNotes.ts` that stored records override; the Links section ships
- * nothing, because its whole reason for existing is that a link can be added
- * without touching the repo. So the store is the list, full stop.
+ * There is no committed seed and therefore no merge: a board ships nothing,
+ * because its whole reason for existing is that a link can be added without
+ * touching the repo. So the store is the list, full stop. (The QA Notes
+ * store, which merged a committed array with stored records, was the
+ * contrast until it went with the advanced Hub on 2026-11-21.)
  *
  * The cost of that is real and worth stating plainly: Netlify Blobs is not
  * backed up, so this list lives in exactly one place. `toMarkdown` is the
@@ -20,10 +20,11 @@ import { useCallback, useEffect, useState } from 'react'
 
 /**
  * SHARED with the Demo board since 2026-09-18. Everything below the type
- * declarations is `createLinkBoard(config)`, and this module's named exports
- * are the LINKS instance of it — so every existing import keeps working, and
- * `demoStore.ts` is a second instance with a different endpoint, event and
- * label rather than a second copy of this file.
+ * declarations is `createLinkBoard(config)`; `demoStore.ts`, `researchStore.ts`
+ * and `prdStore.ts` are the instances, each with its own endpoint, event and
+ * label rather than a copy of this file. (This module was the LINKS instance
+ * too — `LINKS_BOARD` and its re-exports — until Resources went with the
+ * advanced Hub on 2026-11-21.)
  */
 export type LinkBoardConfig = {
   /** `/api/links` — the collection; `${base}/:id` is one record. */
@@ -64,16 +65,35 @@ export type LinkBoardConfig = {
  * `''` rather than an optional key so "never had one" and "had one and cleared
  * it" stay one state, the same rule `note` and `addedBy` follow.
  */
+/* THE FOUR ORIGINALS, then the places research actually lives (2026-11-20,
+   Jillienne, for the Research section's projects). Confluence, Figma and
+   Document are named because they are what a research project attaches:
+   a page, a file, a board.
+
+   `other` is the ESCAPE HATCH, and it is a real member rather than a free-text
+   `type` for one reason — the server keeps its own copy of this list
+   (`ALLOWED_TYPES` in `netlify/lib/linkBoard.ts`) because `type` is a trust
+   boundary. Opening that field to arbitrary strings would remove the boundary;
+   `other` keeps it closed and puts the designer's own word in `typeOther`, a
+   bounded free-text field validated the way `feature` is. */
 export const LINK_TYPES = [
   { id: 'brief', label: 'Brief' },
   { id: 'design', label: 'Design' },
   { id: 'prototype', label: 'Prototype' },
   { id: 'reference', label: 'Reference' },
+  { id: 'confluence', label: 'Confluence' },
+  { id: 'figma', label: 'Figma' },
+  { id: 'document', label: 'Document' },
+  { id: 'other', label: 'Other…' },
 ] as const
 
 export type LinkType = (typeof LINK_TYPES)[number]['id'] | ''
 
-export function linkTypeLabel(type: LinkType): string {
+export function linkTypeLabel(type: LinkType, typeOther = ''): string {
+  // `other` wears the designer's own word when there is one — the tag should
+  // say "Transcript", not "Other…". Falls back to the menu label when the
+  // custom word is empty, which is what an older record carries.
+  if (type === 'other') return typeOther.trim() || 'Other'
   return LINK_TYPES.find((t) => t.id === type)?.label ?? ''
 }
 
@@ -136,7 +156,10 @@ export function matchesProduct(row: LinkProduct, filter: LinkProduct | ''): bool
  * rows. `PROTOTYPE_SCOPES` still says "Jillienne" — that is design authority
  * on a surface, a different list for a different job.
  */
-export const DESIGNERS = ['Jill', 'Anjani', 'Eric', 'Afsana', 'Cody'] as const
+/* Cody came off the roster on 2026-11-21 (Jillienne: "Remove Cody from the
+   filters"). Rows he added keep his name — the pills match the typed author,
+   so they simply no longer have a pill of their own. */
+export const DESIGNERS = ['Jill', 'Anjani', 'Eric', 'Afsana'] as const
 
 export type Designer = (typeof DESIGNERS)[number]
 
@@ -171,7 +194,15 @@ export function matchesDesigner(addedBy: string, filter: Designer | ''): boolean
  * ungrouped row, which renders exactly as a row does now. There is no backfill
  * and no migration — the board is mixed on purpose while the habit forms.
  */
+/** The note's cap — kept in step with `MAX_NOTE` in
+ *  `netlify/lib/linkBoard.ts`, which is the one that is enforced. The form
+ *  trims to it as you type so a long paste is cut HERE, with a message, rather
+ *  than refused by the server after you press Save. */
+export const MAX_NOTE = 500
 export const MAX_FEATURE = 80
+/** The custom type's cap — kept in step with `MAX_TYPE_OTHER` in
+ *  `netlify/lib/linkBoard.ts`, which is the one that is enforced. */
+export const MAX_TYPE_OTHER = 40
 
 /** The grouping key. Case- and whitespace-insensitive, so "Streak card" and
  *  "streak  Card" are one feature. Returns '' for an ungrouped row. */
@@ -325,6 +356,22 @@ export type StoredLink = {
   url: string
   /** '' when there is none — an absent note and a cleared one are one state. */
   note: string
+  /** The BUILD this row's notes are about — what "View Design" opens
+   *  (2026-12-01, Jillienne: "a secondary style button to left of the chevron
+   *  that is 'View Design' that opens the branch").
+   *
+   *  '' means NOT SET, which is every record written before this field and
+   *  most of them after: it is not a backfill, it is a fallback. `designHref`
+   *  derives the address from `url` whenever the row sits on a branch-build
+   *  host, so the 13 rows that were already branch links got the button
+   *  without anybody editing them. Set it by hand when the row's own link is
+   *  somewhere else — a Figma file, a Google Doc — and the build still wants
+   *  a button, or when the branch's entry point is not the default.
+   *
+   *  ⚠ A ROW IS NOT REQUIRED TO HAVE ONE. Figma and document rows have no
+   *  build to open; `designHref` returns '' and the button is simply absent,
+   *  which is why it is a fallback chain and not a required column. */
+  designUrl: string
   /** Who put it here. '' when unset, same rule as `note`. A typed LABEL, not an
    *  identity: nothing authenticates this endpoint, so a name the server claimed
    *  to know would be a guess dressed as a fact. */
@@ -332,6 +379,11 @@ export type StoredLink = {
   /** What kind of thing it points at. '' when unset — optional, so the records
    *  written before this field existed stay valid without a backfill. */
   type: LinkType
+  /** The designer's own word for the kind, when `type` is `other` — '' for
+   *  every other type and for records written before this existed. Bounded
+   *  free text, like `feature`: the closed `type` list is the trust boundary
+   *  and this is the room left beside it. */
+  typeOther: string
   /** Which product this row is about. Only the Demo board's endpoint stores it
    *  (Links drops the field); everywhere else it normalises to `both`. */
   product: LinkProduct
@@ -363,6 +415,8 @@ export type StoredLink = {
  *  or claim it was just saved. `isPublic` is
  *  optional on the way IN because only one board has the control for it. */
 export type LinkDraft = Pick<StoredLink, 'title' | 'url' | 'note' | 'addedBy' | 'type'> & {
+  /** The build this row's notes are about; '' or absent leaves it derived. */
+  designUrl?: string
   /** Optional on the way IN because only one board has the control for it. */
   product?: LinkProduct
   /** The archive state, Refinement only. `archived` is the intent; the server
@@ -372,6 +426,8 @@ export type LinkDraft = Pick<StoredLink, 'title' | 'url' | 'note' | 'addedBy' | 
   archived?: boolean
   archivedAt?: string
   archivedBy?: string
+  /** Only meaningful when `type` is `other`; the server clears it otherwise. */
+  typeOther?: string
   /** Refinement only, both of them — the boards without the controls drop the
    *  fields on the way in, so a Resources row cannot quietly acquire a feature
    *  nothing on that board can show or edit. */
@@ -428,6 +484,46 @@ export function hostOf(url: string): string {
     return new URL(url).host.replace(/^www\./, '')
   } catch {
     return url
+  }
+}
+
+/** The branch-build hosts this project deploys to — `<branch>--<site>.netlify.app`.
+ *  A row on one of these is a build of THIS repo, so its design surface is at a
+ *  known path and can be derived. Anything else (figma.com, docs.google.com,
+ *  a customer's site) is somebody else's address and is never guessed at. */
+const BRANCH_BUILD_HOST = /^[a-z0-9-]+--[a-z0-9-]+\.netlify\.app$/i
+
+/** Where the product itself lives on a build of this repo. */
+const DESIGN_PATH = '/dashboard-rebrand?demo=1'
+
+/**
+ * What "View Design" opens for a row — the BUILD, as opposed to `url`, which
+ * on most Design rows is the branch's notes page (2026-12-01).
+ *
+ * The chain, in order:
+ *   1. `designUrl`, when someone set one. Always wins, including over a row
+ *      whose own link is already a build — that is how a row points at a
+ *      specific entry point rather than the default one.
+ *   2. Derived from `url`, when the row sits on a `<branch>--<site>.netlify.app`
+ *      host: that origin + `/dashboard-rebrand?demo=1`. This is what gives the
+ *      existing rows the button with no backfill and no edit.
+ *   3. '' — no button. A Figma file and a Google Doc have no build to open,
+ *      and inventing one would send reviewers to a 404 that looks like a
+ *      broken branch.
+ *
+ * ⚠ RETURNS '' RATHER THAN `url` when there is nothing to derive. A fallback
+ * to the row's own link would be worse than no button: two controls on the
+ * card that look like they go to different places and do not.
+ */
+export function designHref(link: Pick<StoredLink, 'url' | 'designUrl'>): string {
+  const explicit = link.designUrl?.trim()
+  if (explicit) return safeHref(explicit) ?? ''
+  try {
+    const parsed = new URL(link.url)
+    if (!BRANCH_BUILD_HOST.test(parsed.host)) return ''
+    return safeHref(new URL(DESIGN_PATH, parsed.origin).toString()) ?? ''
+  } catch {
+    return ''
   }
 }
 
@@ -496,6 +592,10 @@ function normalise(v: StoredLink): StoredLink {
     title: v.title,
     url: v.url,
     note: typeof v.note === 'string' ? v.note : '',
+    // Absent on every row written before 2026-12-01 — and deliberately left
+    // absent on most rows after it, since `designHref` derives the build from
+    // `url`. '' is the normal value, not a gap to be filled.
+    designUrl: typeof v.designUrl === 'string' ? v.designUrl : '',
     // Absent on every record written before the field existed, which is exactly
     // the case `normalise` is here for — those rows read as "no author", not as
     // a broken page.
@@ -524,6 +624,7 @@ function normalise(v: StoredLink): StoredLink {
     // Absent on every record written before Feature Refinement, and on every
     // board but Refinement. Both read as an ungrouped row, which is what they
     // are — there is no backfill, by design.
+    typeOther: typeof v.typeOther === 'string' ? v.typeOther : '',
     feature: typeof v.feature === 'string' ? v.feature : '',
     supersedes: typeof v.supersedes === 'string' ? v.supersedes : '',
   }
@@ -749,21 +850,9 @@ export function createLinkBoard(cfg: LinkBoardConfig) {
   }
 }
 
-/* ── the Links instance ───────────────────────────────────────────────────── */
-
-export const LINKS_BOARD = createLinkBoard({
-  base: '/api/links',
-  event: 'cgp.links',
-  lastAuthorKey: 'cgp.links.lastAuthor',
-})
-
-export const {
-  listLinks,
-  createLink,
-  saveLink,
-  deleteLink,
-  useLinks,
-  useLinkCount,
-  readLastAuthor,
-  rememberLastAuthor,
-} = LINKS_BOARD
+/* THE LINKS INSTANCE — `LINKS_BOARD` (`/api/links`, `cgp.links`) and its
+   bare re-exports (`listLinks`, `createLink`, `saveLink`, `deleteLink`,
+   `useLinks`, `useLinkCount`, `readLastAuthor`, `rememberLastAuthor`) — stood
+   here until 2026-11-21. `resources-section` in `archivedItems.ts`; on
+   `hub-advanced`. The three boards still share `cgp.links.lastAuthor` as
+   their `lastAuthorKey`, so the name a browser last signed with survives. */

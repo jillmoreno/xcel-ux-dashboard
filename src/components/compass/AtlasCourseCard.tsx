@@ -56,7 +56,7 @@ export type AtlasCourseCardData = {
   /** 0–100; the progress row and its bar. Absent → read off the lifecycle (Completed 100, Begin 0). */
   progress?: number
   /* THE MY COURSES PRD'S FIELDS (section 3, Chi Wang, 2026-11-16) — read by `AtlasCourseCardFigmaV2` only
-     (`atlas-courses-card-prd-fields`, 2026-11-23). The card before it ignores every one of them. */
+     (2026-11-23; its `atlas-courses-card-prd-fields` flag retired 2026-12-02, the PRD card the card). The card before it ignores every one of them. */
   /** The course's own blurb under its title. Absent → the V2 card draws "Description coming soon" — the PRD's
    *  fallback, not an empty row. */
   description?: string
@@ -76,6 +76,10 @@ export type AtlasCourseCardData = {
    *  sign-off). The PRD card's foot says "Certificate Pending" with an hourglass instead of linking, and the sheet offers
    *  no View Certificate (2026-11-24). `certificateStateForCourse` sets it on the library's records. */
   certificatePending?: boolean
+  /** A course at the affidavit stage — the lessons and the exam behind her, the affidavit the one thing left (2026-12-02,
+   *  the Affidavit journey's "Awaiting affidavit 99%"). The PRD card draws an "Awaiting Affidavit" pill and status row,
+   *  and its action reads Sign Affidavit. `affidavitCourseCardFor` sets it from the ladder. */
+  affidavitPending?: boolean
 }
 
 export function AtlasCourseCard({

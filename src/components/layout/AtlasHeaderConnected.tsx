@@ -6,9 +6,10 @@ import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
 import { useProfileAvatar } from '@/context/ProfileAvatarContext'
 import { WHITE_COURSES, WHITE_COURSE_PARAM, WHITE_FIRST_COURSE_ID } from '@/data/atlasWhiteCourses'
 import { AtlasHeader } from './AtlasHeader'
+import { AtlasNotificationsMenu } from '@/components/notifications/AtlasNotificationsMenu'
 import { END_TO_END_VERSION } from '@/pages/endToEndDemo'
 import { ATLAS_HOME_REFRESH } from './atlasHomeRefresh'
-import { BookRegular, CircleInfoRegular, ClipboardListCheckRegular, FileCertificateRegular, HouseBlankRegular, PenFieldRegular } from '@/icons'
+import { Bell, BookRegular, CircleInfoRegular, ClipboardListCheckRegular, FileCertificateRegular, FileText, HouseBlankRegular, LogOut, PenFieldRegular, Receipt, User } from '@/icons'
 import { ATLAS_OPEN_PARAM } from '@/components/compass/AtlasJourneyLinksCard'
 import { useMyCoursesCount } from '@/components/compass/useMyCoursesCount'
 import { GET_LICENSED_STEPS } from '@/data/nyProducerRequirements'
@@ -20,8 +21,12 @@ import { GET_LICENSED_STEPS } from '@/data/nyProducerRequirements'
  *   learner        `useAccount().user` + the profile-avatar override, as
  *                  `AccountMenu` reads them. The email is `AccountMenu`'s
  *                  authored default — the model has no email field.
- *   bell count     `useNotifications().unread`. The bell opens nothing: the
- *                  notifications panel is not designed for this header yet.
+ *   bell           `useNotifications().unread` for the count. Since
+ *                  2026-12-03 the bell OPENS THE FEED, behind
+ *                  `atlas-header-bell-dropdown` — `AtlasNotificationsMenu`,
+ *                  passed in as `notificationsMenu`. Off, it navigates to the
+ *                  Notifications page (Eric, 2026-11-18); before that it did
+ *                  nothing at all, which is what the old note here said.
  *   My Courses     Eric/Atlas White's active courses. A pick makes it the
  *                  course Home shows (`?whiteCourse=`) and goes Home, as the
  *                  Top Nav's own dropdown does; View all courses opens
@@ -50,6 +55,10 @@ export function AtlasHeaderConnected({
      feat/atlas-admin's build — either switch turns it on. */
   const modeSwitch = useFeatureFlag('atlas-header-mode-switch').enabled
   const myCoursesNav = useFeatureFlag('atlas-header-my-courses').enabled
+  // The nav pills without their outline (2026-12-01) — `atlas-header-nav-borderless`.
+  const navBorderless = useFeatureFlag('atlas-header-nav-borderless').enabled
+  // The phone menu as the desktop's items (2026-12-01) — `atlas-phone-menu-desktop-items`.
+  const phoneDesktopItems = useFeatureFlag('atlas-phone-menu-desktop-items').enabled
   const atlasAdmin = useFeatureFlag('atlas-admin').enabled
   /* The profile menu's links in Quick Links' hover, with the account pages'
      Quick Links layout (2026-11-03). */
@@ -98,24 +107,40 @@ export function AtlasHeaderConnected({
      through `?open=`, which is what the card does from any other page. */
   const apply = GET_LICENSED_STEPS[GET_LICENSED_STEPS.length - 1]
   const homeAndOpen = (what: string) => () => navigate(shell((n) => n.set(ATLAS_OPEN_PARAM, what)))
-  const phoneLinks = [
+  const homeLink = {
+    label: 'Home',
     // Home first (2026-11-04, Eric's request) — FA house-blank, Regular like the rest.
-    {
-      label: 'Home',
-      icon: <HouseBlankRegular size={18} />,
-      // As the logo does: Home, and the event that starts it over and closes
-      // an information page open on it.
-      onSelect: () => {
-        navigate(home)
-        window.dispatchEvent(new Event(ATLAS_HOME_REFRESH))
-      },
+    icon: <HouseBlankRegular size={18} />,
+    // As the logo does: Home, and the event that starts it over and closes
+    // an information page open on it.
+    onSelect: () => {
+      navigate(home)
+      window.dispatchEvent(new Event(ATLAS_HOME_REFRESH))
     },
-    { label: 'My Courses', icon: <BookRegular size={18} />, count: coursesCount, onSelect: () => navigate(shell((n) => n.set('section', 'courses'))) },
-    { label: 'My Certificates', icon: <FileCertificateRegular size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'certificates'))) },
-    { label: 'Exam Information', icon: <CircleInfoRegular size={18} />, onSelect: homeAndOpen('exam-details') },
-    { label: 'Applying for a License', icon: <PenFieldRegular size={18} />, onSelect: homeAndOpen(`step:${apply.id}`) },
-    { label: 'State Requirements', icon: <ClipboardListCheckRegular size={18} />, onSelect: homeAndOpen('requirements') },
-  ]
+  }
+  const myCoursesLink = { label: 'My Courses', icon: <BookRegular size={18} />, count: coursesCount, onSelect: () => navigate(shell((n) => n.set('section', 'courses'))) }
+  /* THE DESKTOP'S ITEMS (2026-12-01, Jillienne: "this needs to be updated to match the actual items in the desktop view"):
+     the header's two pages, then the profile menu's four in its order and labels, with its icons, then Logout — which goes
+     nowhere, as the menu's own does. The 2026-11-04 list (My Certificates and the three information pages) is the flag's
+     off position. */
+  const phoneLinks = phoneDesktopItems
+    ? [
+        homeLink,
+        myCoursesLink,
+        { label: 'Profile', icon: <User size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'profile'))) },
+        { label: 'Notifications', icon: <Bell size={18} />, count: unread, onSelect: () => navigate(shell((n) => n.set('section', 'notifications'))) },
+        { label: 'Certificates & Transcript', icon: <FileText size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
+        { label: 'My Purchases', icon: <Receipt size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'purchases'))) },
+        { label: 'Logout', icon: <LogOut size={18} />, onSelect: () => {} },
+      ]
+    : [
+        homeLink,
+        myCoursesLink,
+        { label: 'My Certificates', icon: <FileCertificateRegular size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'certificates'))) },
+        { label: 'Exam Information', icon: <CircleInfoRegular size={18} />, onSelect: homeAndOpen('exam-details') },
+        { label: 'Applying for a License', icon: <PenFieldRegular size={18} />, onSelect: homeAndOpen(`step:${apply.id}`) },
+        { label: 'State Requirements', icon: <ClipboardListCheckRegular size={18} />, onSelect: homeAndOpen('requirements') },
+      ]
   return (
     <AtlasHeader
       current={current}
@@ -127,6 +152,7 @@ export function AtlasHeaderConnected({
           : undefined
       }
       outlinedNav={myCoursesNav}
+      navOutline={!navBorderless}
       phoneLinks={phoneLinks}
       onHelp={onHelp}
       quickLinksMenu={quickLinksMenu}
@@ -147,6 +173,7 @@ export function AtlasHeaderConnected({
         photoUrl: avatarOverride ?? user.avatarUrl,
       }}
       notificationCount={unread}
+      notificationsMenu={<AtlasNotificationsMenu />}
       courses={WHITE_COURSES.map((c) => ({
         id: c.id,
         title: c.title,

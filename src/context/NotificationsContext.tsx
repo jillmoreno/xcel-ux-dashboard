@@ -21,6 +21,10 @@ import {
   type NotificationPrefs,
   type NotificationState,
 } from '@/data/notificationsFixtures'
+import { allRungsDay, courseExpiryNotifications } from '@/data/courseExpiryNotifications'
+import { affidavitNotifications } from '@/data/affidavitNotifications'
+import { purchaseNotifications } from '@/data/purchaseNotifications'
+import { surveyNotifications } from '@/data/surveyNotifications'
 
 /**
  * Read state for the notification centre, lifted so its TWO surfaces cannot
@@ -69,10 +73,67 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { brand } = useAccount()
   const state = (useFeatureFlag('notification-state').variant ??
     'unread') as NotificationState
-  const seed = useMemo(() => notificationsFor(brand, state), [brand, state])
+  /* The course-expiry rows are DERIVED rather than authored — see
+     `courseExpiryNotifications`. They are merged here, at the call site,
+     rather than inside `notificationsFor`, so the authored list stays a plain
+     data file that nothing has to run to read. Merged by age, because a feed
+     sorted by where its rows came from is not a feed. */
+  const expiryFlag = useFeatureFlag('course-expiry-notifications')
+  const withExpiry = expiryFlag.enabled
+  /* The review arm. It advances the clock for THIS LIST ONLY so all three
+     rungs can be seen at once — the Demo day control stops short of `urgent`.
+     The rows then disagree with the course cards, deliberately and only here. */
+  const allRungs = expiryFlag.variant === 'all-rungs'
+
+  /* The withheld certificate. Derived from the affidavit STAGE rather than
+     from a date — the one state in the product where the learner owes
+     something and is told nowhere. */
+  const withAffidavit = useFeatureFlag('affidavit-notifications').enabled
+  const journeyOn = useFeatureFlag('atlas-affidavit-journey').enabled
+  const affidavitStage = useFeatureFlag('atlas-affidavit-stage').variant
+
+  /* Orders and refunds. The only axis here that is about the ACCOUNT rather
+     than the studying, which is why it brought a sixth category with it. */
+  const purchaseFlag = useFeatureFlag('purchase-notifications')
+  const withPurchases = purchaseFlag.enabled
+  const everyOrder = purchaseFlag.variant === 'all-orders'
+
+  /* The optional survey — variation E of the survey's presentation, the one
+     that lives only here. See `surveyNotifications`. */
+  const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
+  const surveyPresentation = useFeatureFlag('atlas-survey-presentation').variant
+
+  /* The certificate statuses, as a feed. Chosen HERE too, so
+     `CERTIFICATE_NOTIFICATIONS` stays a sibling of the eight authored rows
+     rather than an edit to them — see the list's own note in the fixtures.
+     It is the one merged list that is AUTHORED rather than derived, which is
+     why it is passed into `notificationsFor` instead of concatenated below. */
+  const withCertificates = useFeatureFlag('transcript-notifications').enabled
+
+  const seed = useMemo(() => {
+    const authored = notificationsFor(brand, state, withCertificates)
+    if (state === 'empty') return authored
+    const derived = [
+      ...(withExpiry ? courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined) : []),
+      ...(withAffidavit ? affidavitNotifications(affidavitStage, journeyOn) : []),
+      ...(withPurchases ? purchaseNotifications(brand, everyOrder) : []),
+      ...surveyNotifications(affidavitStage, journeyOn, surveyRequired, surveyPresentation),
+    ]
+    if (derived.length === 0) return authored
+    const merged = [...authored, ...derived].sort((a, b) => a.hoursAgo - b.hoursAgo)
+    // `all-read` is applied AFTER the merge: the demo control means "this
+    // feed, with the badge cleared", and a derived row that stayed unread
+    // through it would leave a badge the control cannot clear.
+    return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
+  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
-  useEffect(() => setReadIds(new Set()), [state])
+  // The flag joins the reset key: turning it on or off changes which rows
+  // exist, and read state carried across would mark the new ones read.
+  useEffect(
+    () => setReadIds(new Set()),
+    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation],
+  )
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)
   // Read through a ref in `markAllRead` so that callback keeps a stable

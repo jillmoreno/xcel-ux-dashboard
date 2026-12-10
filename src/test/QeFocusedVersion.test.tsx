@@ -439,7 +439,7 @@ describe('Atlas/Compass Global Navigation — the Testing home under the Figma r
     expect(within(card).getByRole('region', { name: 'Pass State Exam' })).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Do you know your state exam date?' })).toBeTruthy()
     const links = screen.getByRole('navigation', { name: 'Quick links' })
-    for (const name of ['My Courses', 'Certificates & Transcripts', 'Flashcards', 'Exam Simulator', 'State Licensing Requirements']) {
+    for (const name of ['My Courses', 'Certificates & Transcript', 'Flashcards', 'Exam Simulator', 'State Licensing Requirements']) {
       expect(within(links).getByRole('button', { name })).toBeTruthy()
     }
     // V1's pieces are gone.
@@ -518,7 +518,7 @@ describe('Atlas/Compass Global Navigation — the Testing home under the Figma r
       'Home',
       'Study Plan',
       'Course',
-      'Certificates & Transcripts',
+      'Certificates & Transcript',
       'Resources',
     ])
     expect(names(within(nav).getByRole('list', { name: 'Support' }))).toEqual(['Get Help'])
@@ -800,7 +800,7 @@ describe('Atlas/Compass Global Navigation — the Testing home under the Figma r
   it('leaves every other version on the shared rail', () => {
     renderShell('/dashboard-rebrand?version=discoverability-qe-focused')
     const nav = screen.getByRole('navigation', { name: 'Primary' })
-    expect(within(nav).queryByText('Certificates & Transcripts')).toBeNull()
+    expect(within(nav).queryByText('Certificates & Transcript')).toBeNull()
     expect(nav.querySelector('.cre-atlas-nav-row')).toBeNull()
   })
 
