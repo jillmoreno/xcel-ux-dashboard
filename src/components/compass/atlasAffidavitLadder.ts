@@ -1,3 +1,4 @@
+import { ENTRIES, STATES, type AffidavitMoment } from '@/data/affidavitForms'
 import type { ProgressStage } from './AtlasCourseProgressStates'
 
 /**
@@ -120,10 +121,14 @@ export type AtlasAffidavitRung = {
   certificateAvailable: boolean
   /**
    * WHICH AFFIDAVIT THIS STAGE IS WAITING ON, as `affidavit-v2-moment` names
-   * it — `exam` is CO_EXAM at the exam door, `post` is CO_POST after it.
-   * Absent: nothing is owed.
+   * it — `pre` before the course opens, `exam` at the exam door, `post`
+   * after it. Absent: nothing is owed.
+   *
+   * ⚠ THE THREE NAMES ARE `MOMENTS` IN `affidavitForms.ts`, not this file's
+   * own vocabulary, so a rung can be matched against the entries a state
+   * actually has. That is what `atlasAffidavitLadderFor` does.
    */
-  affidavit?: 'exam' | 'post'
+  affidavit?: AffidavitMoment
   /**
    * WHERE THE COURSE EXAM IS. `cover` — she is at the cover page and the
    * attestation stands between her and Start Exam. `open` — the attempt is
@@ -145,6 +150,25 @@ export const AFFIDAVIT_STEP1_ROWS = 4
 export const AFFIDAVIT_STEP2_ROWS = 2
 
 /**
+ * WHETHER STEP 1 CARRIES AN AFFIDAVIT ROW AT ALL — 2026-12-03.
+ *
+ * ⚠ THE ROW NAMES THE POST-EXAM AFFIDAVIT, not affidavits in general. It
+ * sits between Certification Exam and the certificate because that is where
+ * Colorado's falls. Florida, Kentucky, Nevada and Oregon sign nothing there,
+ * so the row would be a stop their learner can never reach and a padlock
+ * that never opens.
+ *
+ * ⚠ KENTUCKY'S DOCUMENT IS NOT MISSING FROM THE PAGE, it is simply not a
+ * step of the course: it is signed BEFORE the coursework, at the
+ * `pre-course` rung, which is a stage rather than a row. A pre-course
+ * document given a row inside Step 1 would be filed under "Complete
+ * Coursework", which is the one thing it is not.
+ */
+export function affidavitHasStep1Row(state: string): boolean {
+  return affidavitMomentsFor(state).includes('post')
+}
+
+/**
  * The six stages, in order. The reviewer steps through them on the design
  * bar's Stage control (`atlas-affidavit-stage`), whose variants are BUILT
  * from this list the way the demo bar's Progress is built from the shared
@@ -152,6 +176,34 @@ export const AFFIDAVIT_STEP2_ROWS = 2
  * to draw it.
  */
 export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
+  /*
+   * ⚠ BEFORE THE COURSE OPENS — added 2026-12-03, when the journey stopped
+   * being Colorado's alone. Eight states ask for something before the
+   * coursework begins (Illinois' and Minnesota's Terms and Conditions,
+   * Kentucky's, Nevada's and Oregon's enrollment agreements, Ohio's
+   * registration form, Florida's study-manual notice, California's terms) —
+   * and for Kentucky, Nevada and Oregon it is the ONLY thing the state asks
+   * for, so without this rung their whole journey is a gate that never
+   * appears.
+   *
+   * ⚠ 0%, LIKE `not-started`, AND THAT IS THE POINT. Two rungs share the
+   * percent because the ring is the coursework's and no coursework has been
+   * done at either: the difference between them is whether the document is
+   * signed, which the ring has no way to say. Reading the ring to tell them
+   * apart is the same mistake as reading it for `complete`.
+   */
+  {
+    key: 'pre-course',
+    label: 'Before the course 0%',
+    percent: 0,
+    readiness: 0,
+    stage: 'zero',
+    step1Done: 0,
+    step2Done: 0,
+    complete: false,
+    certificateAvailable: false,
+    affidavit: 'pre',
+  },
   {
     key: 'not-started',
     label: 'Not started 0%',
@@ -281,16 +333,30 @@ export const ATLAS_AFFIDAVIT_ORDER: readonly string[] = ATLAS_AFFIDAVIT_LADDER.m
  * behind Quick Links' My Certificates yields nothing for this course while
  * the affidavit is owed.
  *
- * ⚠ MY COURSES IS NOT DRAWN, and that is a gap rather than a decision — see
- * the branch's hand-back. It is the third surface in Chi's note.
+ * ⚠ AND MY COURSES IS DRAWN NOW — the third surface in Chi's note, closed on
+ * 2026-12-02 and brought onto this branch on 2026-12-03. The card for the
+ * course Home is on follows these same six stages through
+ * `affidavitCourseCardFor` (`src/data/affidavitCourseCard.ts`), wired in
+ * `MyCoursesSection` behind `atlas-courses-card-affidavit`: the rung's
+ * percent on the bar, its status, the Awaiting Affidavit pill and Sign
+ * Affidavit at 99%, Completed with View Certificate at 100.
+ *
+ * ⚠ WHICH CARD IT IS, is `atlasCourse` — the Home course param that Home's
+ * Active Courses tabs write and a My Courses card writes when it opens Home.
+ * So the stage follows the course the reviewer is actually working in, and
+ * every other card keeps its own record. Absent, it is the first card.
  */
 export const AFFIDAVIT_WITHHELD_CERTIFICATE_ID = 'cert-xcel-lh-prelicense'
 
 /** Whether a stage is holding a certificate back — true only while a
  *  post-exam affidavit is owed. Not `!certificateAvailable`, which is also
- *  true at Not started, where there is nothing to withhold. */
-export function affidavitWithholdsCertificate(key: string | undefined): boolean {
-  return atlasAffidavitRungFor(key).affidavit === 'post'
+ *  true at Not started, where there is nothing to withhold.
+ *
+ *  ⚠ AND IT ANSWERS PER STATE. Florida, Kentucky, Nevada and Oregon sign
+ *  nothing after the exam, so no stage of theirs can withhold a certificate
+ *  — the key that does it in Colorado resolves to their first rung here. */
+export function affidavitWithholdsCertificate(key: string | undefined, state?: string): boolean {
+  return atlasAffidavitRungFor(key, state).affidavit === 'post'
 }
 
 /**
@@ -312,9 +378,111 @@ export function step1DoneFor(rung: AtlasAffidavitRung, rowCount: number): number
   return rung.complete ? rowCount : rung.step1Done
 }
 
-/** The rung a stored variant names, falling back to the first. */
-export function atlasAffidavitRungFor(key: string | undefined): AtlasAffidavitRung {
-  return ATLAS_AFFIDAVIT_LADDER.find((r) => r.key === key) ?? ATLAS_AFFIDAVIT_LADDER[0]
+/**
+ * THE STATE THE JOURNEY OPENS ON, and the one every state-less caller gets.
+ *
+ * ⚠ IT IS A DEFAULT NOW, NOT A CONSTANT. Until 2026-12-03 the journey pinned
+ * `const AFFIDAVIT_STATE = 'CO'` and passed it to the modal as a PROP, which
+ * overrode the State control — so every decision the affidavit review made
+ * in `affidavitForms.ts` (Ohio signing twice, Illinois and Minnesota as
+ * Terms and Conditions, California and Ohio dropping the line-of-authority
+ * split, Mississippi leaving) was in the data and unreachable from the
+ * journey. Jillienne, 2026-12-03: "the affidavits UI was updated in the
+ * affidavitForms.ts form, I do not see those changes in the flow."
+ */
+export const AFFIDAVIT_DEFAULT_STATE = 'CO'
+
+/**
+ * WHICH MOMENTS A STATE ACTUALLY ASKS FOR — read off `ENTRIES`, which is
+ * compliance's own inventory, rather than written out here.
+ *
+ * ⚠ DERIVED, SO THE TWO CANNOT PART. A hand-kept list in this file would be
+ * a second copy of the matrix, and the affidavit review moves that matrix:
+ * Ohio gained a moment on 2026-11-16 and Mississippi lost a state on
+ * 2026-12-02. Either edit silently breaks a copy; neither can break this.
+ *
+ * ⚠ A `missing` ENTRY STILL COUNTS. Colorado, Connecticut, West Virginia and
+ * Wisconsin have `{m:'exam',status:'missing'}` — the state asks for a
+ * pre-exam attestation and XCEL does not hold the document yet. The gate is
+ * real; what opens at it is the modal's "not available yet" arm, which is
+ * the truth worth showing.
+ */
+export function affidavitMomentsFor(state: string): AffidavitMoment[] {
+  return (['pre', 'exam', 'post'] as const).filter((m) => ENTRIES.some((e) => e.m === m && e.st === state))
+}
+
+/**
+ * THIS STATE'S STAGES, derived from the moments it asks for — 2026-12-03,
+ * Jillienne, choosing "derive the stages per state" over six fixed rungs.
+ *
+ * ⚠ THREE RUNGS ARE EVERY STATE'S and three are gates. Not started, In
+ * progress and Complete are the course's own and never leave. Before the
+ * course, At the exam door and Awaiting affidavit each exist only where that
+ * state has a document at that moment, so Kentucky's journey is five rungs
+ * and Ohio's is seven.
+ *
+ * ⚠ `in-exam` STAYS WHATEVER THE STATE ASKS, because every course has an
+ * exam — the gate is the attestation in front of it, not the exam itself.
+ * New York, which signs only after the exam, still has to sit IN one.
+ *
+ * ⚠ THE PERCENTS DO NOT MOVE. A rung keeps its own number in every state;
+ * what changes is which rungs are there. So Florida, with nothing owed after
+ * the exam, runs 0 · 0 · 36 · 80 · 80 · 100 and reaches 100 at Complete the
+ * moment the exam is submitted — there is no 99 because nothing is being
+ * waited on. Renumbering per state would make the ring mean a different
+ * thing in each one, which is the opposite of what it is for.
+ */
+export function atlasAffidavitLadderFor(state: string): readonly AtlasAffidavitRung[] {
+  const moments = affidavitMomentsFor(state)
+  return ATLAS_AFFIDAVIT_LADDER.filter((r) => !r.affidavit || moments.includes(r.affidavit))
+}
+
+/** The stage keys this state offers — what the demo bar's Stage dropdown
+ *  narrows to, in ladder order. */
+export function atlasAffidavitOrderFor(state: string): string[] {
+  return atlasAffidavitLadderFor(state).map((r) => r.key)
+}
+
+/**
+ * WHICH STAGES EACH STATE HIDES — the `variantsHiddenWhen` map the Stage
+ * control is built with, so the dropdown offers a stage only where the Home
+ * can draw it.
+ *
+ * ⚠ DERIVED FROM THE SAME TWO LISTS THE PAGE READS — this ladder and
+ * `ENTRIES`. The Affidavit state control already narrows ITSELF by moment
+ * the same way (`affidavit-v2-state`'s own `variantsHiddenWhen`, written out
+ * by hand); this is the other direction, and it is computed so the matrix
+ * cannot be edited in `affidavitForms.ts` and left stale here.
+ *
+ * ⚠ KEYED ON EVERY STATE `STATES` HOLDS, including `GEN` and `PA`. They are
+ * both on the Affidavit state control, so both have to answer: Non-state
+ * specific signs before the course and at the exam door, Pennsylvania at the
+ * exam door only.
+ */
+export function atlasAffidavitStagesHiddenByState(): Record<string, string[]> {
+  return Object.fromEntries(
+    Object.keys(STATES).map((state) => {
+      const moments = affidavitMomentsFor(state)
+      return [state, ATLAS_AFFIDAVIT_LADDER.filter((r) => r.affidavit && !moments.includes(r.affidavit)).map((r) => r.key)]
+    }),
+  )
+}
+
+/**
+ * The rung a stored variant names, within the state's own ladder.
+ *
+ * ⚠ THE FALLBACK IS WHAT MAKES SWITCHING STATES SAFE. A reviewer on Colorado
+ * at Awaiting affidavit who picks Kentucky is holding a key Kentucky has no
+ * rung for; without this they would land on a stage the page cannot draw —
+ * a 99% ring over a state that never withholds anything. The first rung is
+ * where they land instead, and the dropdown follows.
+ */
+export function atlasAffidavitRungFor(
+  key: string | undefined,
+  state: string = AFFIDAVIT_DEFAULT_STATE,
+): AtlasAffidavitRung {
+  const ladder = atlasAffidavitLadderFor(state)
+  return ladder.find((r) => r.key === key) ?? ladder[0]
 }
 
 /**

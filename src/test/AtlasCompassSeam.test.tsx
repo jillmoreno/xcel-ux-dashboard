@@ -289,7 +289,13 @@ describe('the walk’s Study Journey steps', () => {
        with one filled Add Date beside it and Exam Information as a second
        stop under it. The COUNT is what this case is really for and is
        unchanged: the prompt is moved into Step 2, not copied there. */
-    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
+    /* ⚠ COLORADO IS PINNED (2026-12-03). The affidavit journey defaults on
+       for this version, and since the stages became per-state the Affidavit
+       row belongs to the states that sign AFTER the exam — the State
+       control's default is Florida, which does not. Pinning the state keeps
+       this case about the shared ORDER, which is what it is for;
+       `AtlasAffidavitLadder.test.ts` owns the per-state rule. */
+    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full&ff=affidavit-v2-state:CO`)
     const page = within(screen.getByTestId('page'))
     expect(page.queryByText(/150 scored questions/)).toBeNull()
     expect(page.queryByText(/Apply online, then submit/)).toBeNull()

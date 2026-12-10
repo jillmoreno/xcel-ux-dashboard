@@ -39,6 +39,7 @@ export function CompassExamCover({
   courseTitle,
   stateName,
   mode,
+  postAffidavit = true,
   onStart,
   onSubmit,
   onBack,
@@ -47,6 +48,9 @@ export function CompassExamCover({
   /** The jurisdiction, from the course path — "Colorado". */
   stateName?: string
   mode: 'gate' | 'open'
+  /** Whether this state also asks for a document AFTER the exam — the
+   *  closing sentence is drawn only when it does. */
+  postAffidavit?: boolean
   /** `gate` only: opens the pre-exam attestation. */
   onStart?: () => void
   /** `open` only: submits the attempt. */
@@ -127,14 +131,21 @@ export function CompassExamCover({
           </button>
         )}
         {/* What happens next, so the affidavit after the exam is not a
-            surprise — the same two-affidavit story the Home's Step 1 tells. */}
-        <p style={NEXT}>
-          <span aria-hidden style={{ display: 'inline-flex', color: 'var(--color-neutral-700)' }}>
-            <FileCertificateLight size={13} />
-          </span>
-          After you submit, {stateName ?? 'your state'} asks for one more affidavit before your results and
-          your certificate.
-        </p>
+            surprise — the same two-affidavit story the Home's Step 1 tells.
+
+            ⚠ ONLY WHERE THERE IS ONE (2026-12-03). Florida and Pennsylvania
+            gate the exam door and ask for nothing after it; promising a
+            second document that never arrives is worse than saying nothing,
+            because the learner then waits for it. */}
+        {postAffidavit ? (
+          <p style={NEXT}>
+            <span aria-hidden style={{ display: 'inline-flex', color: 'var(--color-neutral-700)' }}>
+              <FileCertificateLight size={13} />
+            </span>
+            After you submit, {stateName ?? 'your state'} asks for one more affidavit before your results and
+            your certificate.
+          </p>
+        ) : null}
       </div>
     </section>
   )

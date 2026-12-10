@@ -265,7 +265,11 @@ describe('Complete Coursework once access has ended', () => {
        to be shown as Calendar-exclamation icon instead of the open circles
        that they could select." The rings are spans with no glyph, so an icon
        on every row is the assertion — one each, never two. */
-    renderHome('?demo=1&ff=dashboard-course-expiry:-3')
+    /* ⚠ COLORADO IS PINNED so Step 1 is its four rows (2026-12-03). The
+       stages are per state now and the Affidavit row goes in a state that
+       signs nothing after the exam — the count below is a sanity guard on
+       the list this case reads, not the subject of it. */
+    renderHome('?demo=1&ff=dashboard-course-expiry:-3,affidavit-v2-state:CO')
     const rows = [...journeyList().children]
     expect(rows.length).toBeGreaterThan(3)
     for (const li of rows) {

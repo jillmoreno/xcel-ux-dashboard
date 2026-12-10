@@ -18,7 +18,7 @@ import { isTestingGateway } from '@/data/gatewayMode'
    real cycle. */
 import { versionInScope } from '@/data/dashboardVersions'
 import { ATLAS_PROGRESS_LADDER } from '@/components/compass/atlasProgressLadder'
-import { ATLAS_AFFIDAVIT_LADDER } from '@/components/compass/atlasAffidavitLadder'
+import { ATLAS_AFFIDAVIT_LADDER, atlasAffidavitStagesHiddenByState } from '@/components/compass/atlasAffidavitLadder'
 import {
   COURSE_FLAG_KEY,
   EXPIRY_FLAG_KEY,
@@ -346,16 +346,30 @@ export function designControlsFor(
 ): FeatureFlagDefinition[] {
   /* `variantsHiddenWhen` — some arms off the bar while another control is on
      a named arm (2026-11-06). The picked arm stays, whatever the rule says. */
-  return designControlsUnnarrowed(versionId, versionOwner, surface).map((def) => {
-    if (!def.variantsHiddenWhen || !def.variants) return def
-    const { flag, hide } = def.variantsHiddenWhen
-    const other = FEATURE_FLAGS.find((f) => f.key === flag)
-    const arm = liveFlagsForDesignBarRef.current?.[flag]?.variant ?? other?.defaultVariant
-    const gone = (arm != null && hide[arm]) || []
-    if (!gone.length) return def
-    const picked = liveFlagsForDesignBarRef.current?.[def.key]?.variant ?? def.defaultVariant
-    return { ...def, variants: def.variants.filter((v) => v.value === picked || !gone.includes(v.value)) }
-  })
+  return designControlsUnnarrowed(versionId, versionOwner, surface).map(narrowVariants)
+}
+
+/**
+ * ONE CONTROL'S ARMS, NARROWED BY ANOTHER CONTROL'S — `variantsHiddenWhen`
+ * applied. The picked arm always stays, whatever the rule says, so a stored
+ * pin never turns into an empty dropdown.
+ *
+ * ⚠ EXPORTED SINCE 2026-12-03, because the DEMO bar needs it too. It was
+ * inline in `designControlsFor`, which is the design bar's catalog filter —
+ * and the demo bar reads `def.variants` straight off `FEATURE_FLAGS`. The
+ * Affidavit stage control is drawn by the demo bar and narrowed by the
+ * Affidavit state, so without this the dropdown would offer Kentucky an
+ * exam-door stage Kentucky has no document for.
+ */
+export function narrowVariants(def: FeatureFlagDefinition): FeatureFlagDefinition {
+  if (!def.variantsHiddenWhen || !def.variants) return def
+  const { flag, hide } = def.variantsHiddenWhen
+  const other = FEATURE_FLAGS.find((f) => f.key === flag)
+  const arm = liveFlagsForDesignBarRef.current?.[flag]?.variant ?? other?.defaultVariant
+  const gone = (arm != null && hide[arm]) || []
+  if (!gone.length) return def
+  const picked = liveFlagsForDesignBarRef.current?.[def.key]?.variant ?? def.defaultVariant
+  return { ...def, variants: def.variants.filter((v) => v.value === picked || !gone.includes(v.value)) }
 }
 
 function designControlsUnnarrowed(
@@ -3681,10 +3695,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Affidavit stage',
     description:
-      'Which of the six stages the Home shows — Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. It IS the demo bar’s Progress while Affidavit journey is on, in place of the ten-rung ladder. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate. ⚠ The percentages are the demo ladder’s invented figures.',
+      'Which stage of the journey the Home shows — Before the course · Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. ⚠ THE LIST NARROWS TO THE AFFIDAVIT STATE (2026-12-03): the three gates are offered only where that state has a document at that moment, so Colorado shows six stages, Ohio seven, and Kentucky, Nevada and Oregon five. It IS the demo bar’s Progress while Affidavit journey is on, in place of the ten-rung ladder. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate — and in a state that signs nothing after the exam there is no 99 at all, because nothing is being waited on. ⚠ The percentages are the demo ladder’s invented figures.',
     defaultEnabled: true,
     defaultVariant: 'not-started',
     variants: ATLAS_AFFIDAVIT_LADDER.map((r) => ({ value: r.key, label: r.label })),
+    /* ⚠ COMPUTED, NOT TYPED — `ENTRIES` in `affidavitForms.ts` is the matrix
+       and this reads it. A state gaining or losing a moment (Ohio gained one
+       on 2026-11-16, Mississippi left on 2026-12-02) moves this list without
+       anyone remembering to. */
+    variantsHiddenWhen: { flag: 'affidavit-v2-state', hide: atlasAffidavitStagesHiddenByState() },
     page: 'dashboard-rebrand',
   },
   {

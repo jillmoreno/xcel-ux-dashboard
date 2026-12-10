@@ -35,8 +35,23 @@ afterEach(cleanup)
    rather than a dirty sandbox. */
 beforeEach(() => localStorage.clear())
 
+/**
+ * ⚠ COLORADO IS PINNED ON EVERY CASE THAT DOES NOT NAME A STATE — 2026-12-03.
+ *
+ * The journey follows `affidavit-v2-state` now, and that flag's default is
+ * FLORIDA (Afsana's explorer chose it; the demo course is a Florida course).
+ * Florida signs nothing after the exam, so on the default state there is no
+ * Awaiting affidavit stage, no Affidavit row and no withheld certificate —
+ * and every case in this file about those three would fail saying the fork
+ * was broken, when what changed was which state it opened on.
+ *
+ * Pinning it HERE rather than case by case keeps the file's subject what it
+ * has always been (Colorado's two affidavits) and leaves `the journey
+ * follows the state` below free to say the rest.
+ */
 function renderHome(ff = '') {
-  const query = `?demo=1&version=jill-atlas-main${ff ? `&ff=${ff}` : ''}`
+  const pins = ff.includes('affidavit-v2-state:') ? ff : ['affidavit-v2-state:CO', ff].filter(Boolean).join(',')
+  const query = `?demo=1&version=jill-atlas-main${pins ? `&ff=${pins}` : ''}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand${query}`]}>
@@ -482,5 +497,116 @@ describe('the flag', () => {
     ])
     expect(screen.queryByText('Exam Prep')).toBeNull()
     expect(rows('Study journey')).toHaveLength(6)
+  })
+})
+
+/**
+ * THE JOURNEY FOLLOWS THE STATE — 2026-12-03, Jillienne: "the affidavits UI
+ * was updated in the affidavitForms.ts form, I do not see those changes in
+ * the flow. can we update the flow for the larger modals and all the other
+ * changes."
+ *
+ * ⚠ WHAT WAS WRONG WAS ONE LINE: `state={AFFIDAVIT_STATE}` with
+ * `AFFIDAVIT_STATE = 'CO'`. A prop beats the flag inside `AffidavitModalV2`,
+ * so the State control was live on the bar, written to by the page, and
+ * ignored by the document that opened. Every decision the affidavit review
+ * had made in `affidavitForms.ts` was unreachable from this page, and
+ * nothing errored — which is why this file now asserts the OTHER states and
+ * not only Colorado.
+ *
+ * The data side is `AtlasAffidavitLadder.test.ts`; what is pinned here is
+ * that the page actually draws what the state asks for.
+ */
+describe('the journey follows the state', () => {
+  const inState = (st: string, stage?: string) =>
+    renderHome(`affidavit-v2-state:${st}${stage ? `,atlas-affidavit-stage:${stage}` : ''}`)
+
+  it('opens Kentucky’s document before the course, and asks for nothing after the exam', () => {
+    inState('KY', 'pre-course')
+    /* ⚠ "Review & Sign", NOT "Sign Affidavit" — Kentucky's pre-course
+       document is an enrollment agreement, and so are Nevada's and Oregon's.
+       A button calling an enrollment agreement an affidavit is the kind of
+       wrong word compliance notices. */
+    expect(screen.getByRole('button', { name: 'Review & Sign' })).toBeTruthy()
+    /* ⚠ AND STEP 1 HAS NO AFFIDAVIT ROW. The row names the POST-exam
+       affidavit; Kentucky signs nothing there, so the row would be a stop
+       its learner can never reach. */
+    expect(rows('Study journey')).toEqual([
+      'Pre-Licensing Education (0 of 36 completed)',
+      'Certification Exam',
+      'Certificate Issued',
+    ])
+  })
+
+  it('signs that document onto Not started — the gate opens the course', () => {
+    inState('KY', 'pre-course')
+    fireEvent.click(screen.getByRole('button', { name: 'Review & Sign' }))
+    const modal = screen.getByRole('dialog')
+    expect(modal.querySelector('#affidavit-v2-title')?.textContent).toMatch(/Kentucky/)
+    /* Link out's own "I have read …" box and the form's own, then the
+       header's quick-fill for the rest of Kentucky's fields, then the
+       button. */
+    for (const box of within(modal).getAllByRole('checkbox')) fireEvent.click(box)
+    fireEvent.click(modal.querySelector('.aff2-head')!)
+    fireEvent.click(within(modal).getByRole('button', { name: 'Confirm' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Begin Course' })).toBeTruthy()
+  })
+
+  it('and closing it leaves her outside the course — the gate is the wall', () => {
+    inState('KY', 'pre-course')
+    fireEvent.click(screen.getByRole('button', { name: 'Review & Sign' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Review & Sign' })).toBeTruthy()
+    expect(ring()).toBe('Course progress 0% complete')
+  })
+
+  it('shows the state the control names, not Colorado’s', () => {
+    /* ⚠ THE REGRESSION ITSELF. With the state pinned as a prop this case
+       found Colorado's affidavit under every one of these pins. */
+    inState('IL', 'awaiting-affidavit')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Affidavit' }))
+    const modal = screen.getByRole('dialog')
+    expect(modal.querySelector('#affidavit-v2-title')?.textContent).toMatch(/Illinois/)
+    expect(modal.textContent).not.toMatch(/Colorado/)
+  })
+
+  it('falls back to the state’s first stage when the stored one is not its own', () => {
+    /* Picking Kentucky while pinned to a Colorado-only stage. The page draws
+       the fallback AND rewrites the pick, so the demo bar cannot be left
+       reading "Awaiting affidavit 99%" over a Home at 0%. */
+    inState('KY', 'awaiting-affidavit')
+    expect(ring()).toBe('Course progress 0% complete')
+    expect(screen.getByRole('button', { name: 'Review & Sign' })).toBeTruthy()
+    expect(screen.queryByText('Congrats! You have completed this course.')).toBeNull()
+  })
+
+  it('reaches 100 with no 99 in a state that signs nothing after the exam', () => {
+    /* Florida gates the exam door and asks for nothing after it, so there is
+       no stage at 99 — nothing is being waited on, and the certificate is
+       not withheld. */
+    inState('FL', 'complete')
+    expect(ring()).toBe('Course progress 100% complete')
+    expect(screen.getByText('Congrats! You have completed this course.')).toBeTruthy()
+    expect(rows('Study journey')).not.toContain('Affidavit')
+  })
+
+  it('names the state on the exam cover', () => {
+    inState('OH', 'exam-door')
+    fireEvent.click(screen.getByRole('button', { name: 'Certification Exam' }))
+    expect(screen.getByText(/Ohio requires an attestation before this exam/)).toBeTruthy()
+  })
+
+  it('promises a second document only where there is one', () => {
+    inState('CO', 'exam-door')
+    fireEvent.click(screen.getByRole('button', { name: 'Certification Exam' }))
+    expect(screen.getByText(/asks for one more affidavit/)).toBeTruthy()
+    cleanup()
+    /* ⚠ FLORIDA GETS NO SUCH SENTENCE. Promising a second document that
+       never arrives is worse than saying nothing: the learner waits for it. */
+    inState('FL', 'exam-door')
+    fireEvent.click(screen.getByRole('button', { name: 'Certification Exam' }))
+    expect(screen.queryByText(/asks for one more affidavit/)).toBeNull()
   })
 })
