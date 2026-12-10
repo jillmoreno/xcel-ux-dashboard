@@ -1,5 +1,3 @@
-import { atlasAffidavitRungFor } from '@/components/compass/atlasAffidavitLadder'
-import type { Notification } from '@/data/notificationsFixtures'
 
 /**
  * THE OPTIONAL END-OF-COURSE SURVEY, IN THE BELL — 2026-12-08, Afsana
@@ -34,28 +32,27 @@ export const SURVEY_NOTIFICATION_ID = 'course-survey'
  *  so the feed stays a plain derivation of the stage. */
 export const SURVEY_COURSE_TITLE = 'Florida Life and Health Pre-licensing'
 
-export function surveyNotifications(
-  stageKey: string | undefined,
-  journeyOn: boolean,
-  surveyRequired: boolean,
-  presentation: string | undefined,
-): Notification[] {
-  if (!journeyOn || !surveyRequired || presentation !== 'notification') return []
-  if (!atlasAffidavitRungFor(stageKey).complete) return []
-  return [
-    {
-      id: SURVEY_NOTIFICATION_ID,
-      category: 'feedback',
-      tone: 'info',
-      /* The course in the TITLE, which wraps; the panel cuts the body to one
-         line (Jill, 2026-12-07), so a body carrying the course name lost it. */
-      title: `How was ${SURVEY_COURSE_TITLE}?`,
-      body: 'It’s optional and takes about 2 minutes.',
-      // The course has just finished on this screen.
-      hoursAgo: 1,
-      read: false,
-      actionLabel: 'Take the survey',
-      raisesToast: false,
-    },
-  ]
+/** WHICH SURVEY, AND HOW — `atlas-survey-moment` (2026-12-10, Afsana, from the
+ *  Learner Surveys PRD). Post course ("after course") is the one this row has
+ *  asked since 2026-12-08; early course is Consumer Insights' check-in partway
+ *  through, as a notification or as a Feedback tab (`SurveyFeedbackTab`),
+ *  which raises no row here. */
+export type SurveyMoment = 'post-course' | 'early-course' | 'early-course-tab'
+
+export function resolveSurveyMoment(value: string | undefined): SurveyMoment {
+  /* Early course · Notification is the control's default (2026-12-10). */
+  return value === 'post-course' || value === 'early-course-tab' ? value : 'early-course'
 }
+
+/** Is it an early-course survey, however it is offered? */
+export function isEarlySurvey(moment: SurveyMoment): boolean {
+  return moment !== 'post-course'
+}
+
+
+/* ⚠ E RAISES NO ROW OF ITS OWN SINCE 2026-12-10 (Afsana: Jill's midway row
+   for Early course · Notification, and Jill's completion row for After
+   course). `surveyNotifications`, which raised "How was [course]?" at
+   Complete from 2026-12-08, is gone; E's moment now picks which of Jill's
+   rows the bell carries (`feedbackSurveyNotifications`). The id stays, so a
+   link or test naming the old row still opens the survey. */

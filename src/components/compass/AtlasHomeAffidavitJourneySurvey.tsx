@@ -185,6 +185,8 @@ import {
   type SurveyPresentation,
 } from './AtlasSurveyPresentations'
 import { SurveyMockModal } from '@/components/notifications/SurveyMockModal'
+import { SurveyFeedbackTab } from '@/components/notifications/SurveyFeedbackTab'
+import { resolveSurveyMoment } from '@/data/surveyNotifications'
 import type { LearningPathSummary } from '@/data/learningFixtures'
 
 /**
@@ -588,6 +590,9 @@ export function AtlasHomeAffidavitJourneySurvey({
      Home is only chosen while the demo bar's Survey is Required. */
   const surveyRequired = false
   const surveyPresentation = (useFeatureFlag(SURVEY_PRESENTATION_FLAG).variant ?? 'optional-row') as SurveyPresentation
+  /* E's moment (`atlas-survey-moment`, 2026-12-10) — only its Feedback tab arm
+     draws on Home; the notifications are the bell's. */
+  const surveyMoment = resolveSurveyMoment(useFeatureFlag('atlas-survey-moment').variant)
   const [surveyTaken, setSurveyTaken] = useState(false)
   const [surveyCardDismissed, setSurveyCardDismissed] = useState(false)
   const [surveyPromptShown, setSurveyPromptShown] = useState(false)
@@ -2125,6 +2130,12 @@ export function AtlasHomeAffidavitJourneySurvey({
             ) : null}
             {surveyPresentation === 'completion-prompt' && !surveyPromptShown ? <SurveyQuietLink {...surveyProps} /> : null}
             <SurveyMockModal open={surveyMockOpen} onClose={() => setSurveyMockOpen(false)} courseTitle={shownTitle} />
+            {/* E · Early course · Feedback tab — on the right edge while the
+                course is under way, gone once it is complete (2026-12-10,
+                Afsana). */}
+            {surveyPresentation === 'notification' && surveyMoment === 'early-course-tab' && rung.percent > 0 && !rung.complete ? (
+              <SurveyFeedbackTab courseTitle={shownTitle} moment={surveyMoment} />
+            ) : null}
             {surveyPresentation === 'completion-prompt' ? (
               <SurveyCompletionPrompt
                 {...surveyProps}

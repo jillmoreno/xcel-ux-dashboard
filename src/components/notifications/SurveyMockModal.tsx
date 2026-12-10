@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { Modal } from '@/components/ui/Modal'
 import { X } from '@/icons'
+import { isEarlySurvey, type SurveyMoment } from '@/data/surveyNotifications'
 import './surveyMockModal.css'
 
 /**
@@ -17,6 +18,20 @@ import './surveyMockModal.css'
  * ⚠ ONE PAGE ONLY. The answers are kept on screen and go nowhere; the arrow
  * button ends the mock (closes the pop-up), because there is no page two.
  */
+/* The EARLY COURSE survey's first page — 2026-12-10, Afsana, from the Learner
+   Surveys PRD: Consumer Insights' early-course survey asks "how it's going,
+   and how likely she is to finish". ⚠ PLACEHOLDER WORDING: the PRD links the
+   post-course and post-exam questionnaires but not this one, so these two
+   questions say what it asks, not Consumer Insights' own words. */
+const GOING = ['Very well', 'Somewhat well', 'Neither well nor poorly', 'Somewhat poorly', 'Very poorly']
+const FINISH = [
+  'Extremely likely',
+  'Somewhat likely',
+  'Neither likely nor unlikely',
+  'Somewhat unlikely',
+  'Extremely unlikely',
+]
+
 const SATISFACTION = [
   'Extremely satisfied',
   'Somewhat satisfied',
@@ -25,96 +40,158 @@ const SATISFACTION = [
   'Extremely dissatisfied',
 ]
 
-export function SurveyMockModal({ open, onClose, courseTitle }: { open: boolean; onClose: () => void; courseTitle: string }) {
-  const [satisfaction, setSatisfaction] = useState<string | null>(null)
-  const [recommend, setRecommend] = useState<number | null>(null)
-
+export function SurveyMockModal({
+  open,
+  onClose,
+  courseTitle,
+  moment = 'post-course',
+}: {
+  open: boolean
+  onClose: () => void
+  courseTitle: string
+  /** Which survey (`atlas-survey-moment`) — the early one asks two other
+   *  questions, and is shorter. */
+  moment?: SurveyMoment
+}) {
   return (
     <Modal open={open} onClose={onClose} title="Course survey" width={640} hideChrome top={96}>
-      <div data-survey="qualtrics-mock" style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
-        {/* THE HEADER IS THE AFFIDAVIT'S (2026-12-08, Afsana: "reference the
-            design used for the affidavits header") — the house style of
-            `AffidavitModalV2` (`.aff2-modal.is-house .aff2-head`): white, 30px
-            in from the top and sides, a serif title at 400 20/28 in the house
-            ink, and the round borderless close in the hint grey that greys
-            in on hover. */}
-        <header style={HEAD}>
-          <h2 style={HEAD_TITLE}>Course Survey</h2>
-          <button type="button" aria-label="Close survey" onClick={onClose} className="cre-survey-close" style={CLOSE}>
-            <X size={18} aria-hidden />
-          </button>
-        </header>
+      <SurveyMockContent onClose={onClose} courseTitle={courseTitle} moment={moment} />
+    </Modal>
+  )
+}
 
-        <div style={{ padding: '8px 30px 32px', display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <p style={{ ...BODY, margin: 0, fontSize: 14, lineHeight: '20px', color: 'var(--color-aff-hint)' }}>
-              Thanks for finishing <span style={{ fontWeight: 600, color: 'var(--color-aff-house-ink)' }}>{courseTitle}</span>. This takes about 2 minutes.
-            </p>
-            {/* The progress bar, under the header as the affidavit's is — page 1 of 3. */}
-            <div aria-label="Survey progress: page 1 of 3" role="img" style={{ height: 6, borderRadius: 3, background: 'var(--color-aff-chip)', overflow: 'hidden' }}>
-              <div style={{ width: '33%', height: '100%', background: 'var(--color-aff-cta)' }} />
-            </div>
-          </div>
+/** The survey itself — header, questions, the arrow, Powered by Qualtrics —
+ *  for the pop-up above and for the Feedback tab's slide-out panel
+ *  (`SurveyFeedbackTab`, 2026-12-10), so the two show one survey. */
+export function SurveyMockContent({
+  onClose,
+  courseTitle,
+  moment = 'post-course',
+}: {
+  onClose: () => void
+  courseTitle: string
+  moment?: SurveyMoment
+}) {
+  const [satisfaction, setSatisfaction] = useState<string | null>(null)
+  const [recommend, setRecommend] = useState<number | null>(null)
+  const [going, setGoing] = useState<string | null>(null)
+  const [finish, setFinish] = useState<string | null>(null)
+  const early = isEarlySurvey(moment)
 
-          <fieldset style={FIELDSET}>
-            <legend style={QUESTION}>Overall, how satisfied were you with this course?</legend>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {SATISFACTION.map((opt) => {
-                const on = satisfaction === opt
-                return (
-                  <label key={opt} style={{ ...CHOICE, ...(on ? CHOICE_ON : null) }}>
-                    <input
-                      type="radio"
-                      name="survey-satisfaction"
-                      value={opt}
-                      checked={on}
-                      onChange={() => setSatisfaction(opt)}
-                      style={{ accentColor: 'var(--color-primary-500)', margin: 0 }}
-                    />
-                    {opt}
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
+  return (
+    <div data-survey="qualtrics-mock" style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
+      {/* THE HEADER IS THE AFFIDAVIT'S (2026-12-08, Afsana: "reference the
+          design used for the affidavits header") — the house style of
+          `AffidavitModalV2` (`.aff2-modal.is-house .aff2-head`): white, 30px
+          in from the top and sides, a serif title at 400 20/28 in the house
+          ink, and the round borderless close in the hint grey that greys
+          in on hover. */}
+      <header style={HEAD}>
+        <h2 style={HEAD_TITLE}>Course Survey</h2>
+        <button type="button" aria-label="Close survey" onClick={onClose} className="cre-survey-close" style={CLOSE}>
+          <X size={18} aria-hidden />
+        </button>
+      </header>
 
-          <fieldset style={FIELDSET}>
-            <legend style={QUESTION}>How likely are you to recommend XCEL Solutions to a friend or colleague?</legend>
-            <div role="radiogroup" aria-label="0 is not at all likely, 10 is extremely likely" style={{ display: 'grid', gridTemplateColumns: 'repeat(11, minmax(0, 1fr))', gap: 4 }}>
-              {Array.from({ length: 11 }, (_, i) => {
-                const on = recommend === i
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => setRecommend(i)}
-                    style={{ ...SCALE, ...(on ? SCALE_ON : null) }}
-                  >
-                    {i}
-                  </button>
-                )
-              })}
-            </div>
-            <div style={{ ...BODY, display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 6 }}>
-              <span>Not at all likely</span>
-              <span>Extremely likely</span>
-            </div>
-          </fieldset>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            {/* ⚠ ENDS THE MOCK — there is no page two. */}
-            <button type="button" aria-label="Next page" onClick={onClose} className="cre-compass-primary cre-compass-btn-primary" style={NEXT}>
-              →
-            </button>
+      <div style={{ padding: '8px 30px 32px', display: 'flex', flexDirection: 'column', gap: 28 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <p style={{ ...BODY, margin: 0, fontSize: 14, lineHeight: '20px', color: 'var(--color-aff-hint)' }}>
+            {early ? 'You’re partway through ' : 'Thanks for finishing '}
+            <span style={{ fontWeight: 600, color: 'var(--color-aff-house-ink)' }}>{courseTitle}</span>.{' '}
+            {early ? 'This takes about 1 minute.' : 'This takes about 2 minutes.'}
+          </p>
+          {/* The progress bar, under the header as the affidavit's is — page
+              1 of 3, or of 2 for the shorter early survey. */}
+          <div
+            aria-label={`Survey progress: page 1 of ${early ? 2 : 3}`}
+            role="img"
+            style={{ height: 6, borderRadius: 3, background: 'var(--color-aff-chip)', overflow: 'hidden' }}
+          >
+            <div style={{ width: early ? '50%' : '33%', height: '100%', background: 'var(--color-aff-cta)' }} />
           </div>
         </div>
-        <p style={{ ...BODY, margin: 0, padding: '10px 0 14px', textAlign: 'center', fontSize: 11, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-neutral-100)' }}>
-          Powered by Qualtrics
-        </p>
+
+        {early ? (
+          <>
+            <ChoiceQuestion
+              question="How is the course going so far?"
+              name="survey-going"
+              options={GOING}
+              value={going}
+              onChange={setGoing}
+            />
+            <ChoiceQuestion
+              question="How likely are you to finish this course?"
+              name="survey-finish"
+              options={FINISH}
+              value={finish}
+              onChange={setFinish}
+            />
+          </>
+        ) : (
+          <>
+
+            <fieldset style={FIELDSET}>
+              <legend style={QUESTION}>Overall, how satisfied were you with this course?</legend>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {SATISFACTION.map((opt) => {
+                  const on = satisfaction === opt
+                  return (
+                    <label key={opt} style={{ ...CHOICE, ...(on ? CHOICE_ON : null) }}>
+                      <input
+                        type="radio"
+                        name="survey-satisfaction"
+                        value={opt}
+                        checked={on}
+                        onChange={() => setSatisfaction(opt)}
+                        style={{ accentColor: 'var(--color-primary-500)', margin: 0 }}
+                      />
+                      {opt}
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            <fieldset style={FIELDSET}>
+              <legend style={QUESTION}>How likely are you to recommend XCEL Solutions to a friend or colleague?</legend>
+              <div role="radiogroup" aria-label="0 is not at all likely, 10 is extremely likely" style={{ display: 'grid', gridTemplateColumns: 'repeat(11, minmax(0, 1fr))', gap: 4 }}>
+                {Array.from({ length: 11 }, (_, i) => {
+                  const on = recommend === i
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setRecommend(i)}
+                      style={{ ...SCALE, ...(on ? SCALE_ON : null) }}
+                    >
+                      {i}
+                    </button>
+                  )
+                })}
+              </div>
+              <div style={{ ...BODY, display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 6 }}>
+                <span>Not at all likely</span>
+                <span>Extremely likely</span>
+              </div>
+            </fieldset>
+
+          </>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          {/* ⚠ ENDS THE MOCK — there is no page two. */}
+          <button type="button" aria-label="Next page" onClick={onClose} className="cre-compass-primary cre-compass-btn-primary" style={NEXT}>
+            →
+          </button>
+        </div>
       </div>
-    </Modal>
+      <p style={{ ...BODY, margin: 0, padding: '10px 0 14px', textAlign: 'center', fontSize: 11, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-neutral-100)' }}>
+        Powered by Qualtrics
+      </p>
+    </div>
   )
 }
 
@@ -193,4 +270,44 @@ const CLOSE: CSSProperties = {
   background: 'transparent',
   color: 'var(--color-aff-hint)',
   cursor: 'pointer',
+}
+
+/** One question of radio rows — the post-course survey's satisfaction block,
+ *  shared with the early survey's two. */
+function ChoiceQuestion({
+  question,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  question: string
+  name: string
+  options: string[]
+  value: string | null
+  onChange: (value: string) => void
+}) {
+  return (
+    <fieldset style={FIELDSET}>
+      <legend style={QUESTION}>{question}</legend>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {options.map((opt) => {
+          const on = value === opt
+          return (
+            <label key={opt} style={{ ...CHOICE, ...(on ? CHOICE_ON : null) }}>
+              <input
+                type="radio"
+                name={name}
+                value={opt}
+                checked={on}
+                onChange={() => onChange(opt)}
+                style={{ accentColor: 'var(--color-primary-500)', margin: 0 }}
+              />
+              {opt}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
 }

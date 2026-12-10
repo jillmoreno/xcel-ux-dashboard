@@ -10,7 +10,7 @@ import { FEATURE_FLAGS } from '@/context/FeatureFlagContext'
 import { NotificationsProvider } from '@/context/NotificationsContext'
 import { AtlasNotificationsMenu } from '@/components/notifications/AtlasNotificationsMenu'
 import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
-import { surveyNotifications } from '@/data/surveyNotifications'
+import { feedbackSurveyNotifications } from '@/data/feedbackSurveyNotifications'
 import { NOTIFICATION_CATEGORIES } from '@/data/notificationsFixtures'
 
 /**
@@ -211,12 +211,17 @@ describe('the demo bar’s Survey decides whether there is one', () => {
 describe('E · bell notification', () => {
   const bell = () => screen.getByRole('button', { name: /^Notifications/ })
 
-  it('raises one quiet row only at Complete, and only for E', () => {
-    expect(surveyNotifications('complete', true, true, 'notification')).toHaveLength(1)
-    expect(surveyNotifications('awaiting-affidavit', true, true, 'notification')).toEqual([])
-    expect(surveyNotifications('complete', true, false, 'notification')).toEqual([])
-    expect(surveyNotifications('complete', true, true, 'home-card')).toEqual([])
-    const [row] = surveyNotifications('complete', true, true, 'notification')
+  /* E has no row of its own since 2026-12-10: its Survey moment picks Jill's
+     rows (`feedbackSurveyNotifications`). `on` is Feedback surveys in the
+     bell, OFF here, so only the row E's moment names comes back. */
+  const eRows = (stage: string, moment: 'early-course' | 'early-course-tab' | 'post-course') =>
+    feedbackSurveyNotifications(stage, true, false, 'notification', moment)
+
+  it('After course raises one quiet row only at Complete', () => {
+    expect(eRows('complete', 'post-course')).toHaveLength(1)
+    expect(eRows('awaiting-affidavit', 'post-course')).toEqual([])
+    expect(eRows('in-progress', 'post-course')).toEqual([])
+    const [row] = eRows('complete', 'post-course')
     expect(row.tone).toBe('info')
     expect(row.raisesToast).toBe(false)
     /* Never the certificate — it does not depend on the survey. */
@@ -224,7 +229,7 @@ describe('E · bell notification', () => {
   })
 
   it('sits in its own category, which the learner can switch off', () => {
-    const [row] = surveyNotifications('complete', true, true, 'notification')
+    const [row] = eRows('complete', 'post-course')
     const cat = NOTIFICATION_CATEGORIES.find((c) => c.id === row.category)
     expect(cat?.label).toBe('Course feedback')
     expect(cat?.requiredInApp).toBeUndefined()
@@ -243,7 +248,7 @@ describe('E · bell notification', () => {
     window.history.replaceState(
       {},
       '',
-      '/dashboard-rebrand?demo=1&version=jill-atlas-main&ff=atlas-affidavit-stage:complete,atlas-survey-required:required,atlas-survey-presentation:notification',
+      '/dashboard-rebrand?demo=1&version=jill-atlas-main&ff=atlas-affidavit-stage:complete,atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:post-course',
     )
     render(
       <MemoryRouter initialEntries={[window.location.pathname + window.location.search]}>
@@ -281,7 +286,7 @@ describe('E · bell notification', () => {
     window.history.replaceState(
       {},
       '',
-      '/dashboard-rebrand?demo=1&version=jill-atlas-main&section=notifications&ff=atlas-affidavit-stage:complete,atlas-survey-required:required,atlas-survey-presentation:notification',
+      '/dashboard-rebrand?demo=1&version=jill-atlas-main&section=notifications&ff=atlas-affidavit-stage:complete,atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:post-course',
     )
     render(
       <MemoryRouter initialEntries={[window.location.pathname + window.location.search]}>
@@ -297,5 +302,103 @@ describe('E · bell notification', () => {
     fireEvent.click(screen.getByRole('button', { name: /How was Florida Life and Health Pre-licensing\?/ }))
     const survey = screen.getByRole('dialog', { name: 'Course survey' })
     expect(within(survey).getByText('Overall, how satisfied were you with this course?')).toBeTruthy()
+  })
+})
+
+/*
+ * WHICH SURVEY E ASKS — `atlas-survey-moment`, 2026-12-10 (Afsana, from the
+ * Learner Surveys PRD): post course at Complete, as before, or early course
+ * while the course is 15–50% through. Never the post licensing exam, which
+ * stays an email from Qualtrics.
+ */
+describe('E · survey moment', () => {
+  it('Early course · Notification is Jill’s midway row; After course is Jill’s completion row; the tab raises none', () => {
+    const ids = (stage: string, moment: 'early-course' | 'early-course-tab' | 'post-course') =>
+      feedbackSurveyNotifications(stage, true, false, 'notification', moment).map((n) => n.title)
+    expect(ids('in-progress', 'early-course')).toEqual(['How is Florida Life and Health Pre-licensing going?'])
+    expect(ids('complete', 'post-course')).toEqual(['How was Florida Life and Health Pre-licensing?'])
+    /* The midway row leaves with its stage. */
+    for (const stage of ['not-started', 'exam-door', 'awaiting-affidavit', 'complete']) {
+      expect(ids(stage, 'early-course'), stage).toEqual([])
+    }
+    /* The Feedback tab raises no row — the learner opens it herself. */
+    expect(ids('in-progress', 'early-course-tab')).toEqual([])
+    /* Without E, E's moment changes nothing: the flag decides. */
+    expect(feedbackSurveyNotifications('in-progress', true, false, 'home-card', 'early-course')).toEqual([])
+  })
+
+  it('the early row opens the early survey: how it is going, and how likely they are to finish', () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/dashboard-rebrand?demo=1&version=jill-atlas-main&ff=atlas-affidavit-stage:in-progress,atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:early-course',
+    )
+    render(
+      <MemoryRouter initialEntries={[window.location.pathname + window.location.search]}>
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <NotificationsProvider>
+              <AtlasNotificationsMenu />
+            </NotificationsProvider>
+          </FeatureFlagProvider>
+        </AccountProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /^Notifications/ }))
+    fireEvent.click(screen.getByRole('button', { name: /How is Florida Life and Health Pre-licensing going\?/ }))
+    const survey = screen.getByRole('dialog', { name: 'Course survey' })
+    expect(survey.textContent).toContain('You’re partway through Florida Life and Health Pre-licensing. This takes about 1 minute.')
+    expect(within(survey).getByText('How is the course going so far?')).toBeTruthy()
+    expect(within(survey).getByText('How likely are you to finish this course?')).toBeTruthy()
+    expect(within(survey).queryByText('Overall, how satisfied were you with this course?')).toBeNull()
+    expect(within(survey).getAllByRole('radio')).toHaveLength(5 + 5)
+  })
+
+  it('is on the design bar beside Survey style, and only while Survey style is E', () => {
+    const def = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-moment')
+    expect(def?.label).toBe('Survey moment')
+    expect(def?.defaultVariant).toBe('early-course')
+    expect(def?.variants?.map((v) => v.label)).toEqual([
+      'Early course · Notification',
+      'Early course · Feedback tab',
+      'After course',
+    ])
+    expect(def?.surfaces).toEqual(['atlas:home', 'atlas:notifications'])
+    const presentation = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-presentation')
+    const others = (presentation?.variants ?? []).map((v) => v.value).filter((v) => v !== 'notification')
+    expect(def?.hiddenWhen).toEqual({ flag: 'atlas-survey-presentation', variants: others })
+  })
+})
+
+describe('E · early course · Feedback tab', () => {
+  const tabAt = (stage: string) =>
+    renderHome(
+      `atlas-affidavit-stage:${stage},atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:early-course-tab`,
+    )
+
+  it('sits on Home while the course is under way, and slides the early survey out from the right', () => {
+    tabAt('in-progress')
+    fireEvent.click(screen.getByRole('button', { name: 'Feedback' }))
+    const panel = screen.getByRole('dialog', { name: 'Course survey' })
+    expect(within(panel).getByText('How is the course going so far?')).toBeTruthy()
+    expect(within(panel).getByText('How likely are you to finish this course?')).toBeTruthy()
+    /* The tab steps aside while the panel is open, and comes back on close. */
+    expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
+    fireEvent.click(within(panel).getByRole('button', { name: 'Close survey' }))
+    expect(screen.queryByRole('dialog', { name: 'Course survey' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Feedback' })).toBeTruthy()
+  })
+
+  it('is not there before the course starts or once it is complete, nor for the other moments', () => {
+    tabAt('not-started')
+    expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
+    cleanup()
+    tabAt('complete')
+    expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
+    cleanup()
+    renderHome(
+      'atlas-affidavit-stage:in-progress,atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:early-course',
+    )
+    expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
   })
 })

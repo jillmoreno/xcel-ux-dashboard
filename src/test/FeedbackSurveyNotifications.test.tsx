@@ -12,6 +12,7 @@ import {
   MIDWAY_SURVEY_ID,
   feedbackSurveyNotifications,
   opensSurveyMock,
+  surveyMomentFor,
 } from '@/data/feedbackSurveyNotifications'
 import { SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifications'
 import { ATLAS_AFFIDAVIT_LADDER } from '@/components/compass/atlasAffidavitLadder'
@@ -23,10 +24,10 @@ import { ATLAS_AFFIDAVIT_LADDER } from '@/components/compass/atlasAffidavitLadde
  * appear after the course completion."
  *
  * ⚠ WHAT THIS FILE IS REALLY GUARDING is that there is never more than ONE
- * survey row in the feed. Three rows can produce one — Afsana's variation E
- * and these two — and the one place they can meet is Complete. A reviewer
- * who sees the course ask twice reports it as a bug, and the stand-down that
- * prevents it is a single `return []` that nothing else would notice losing.
+ * survey row in the feed. Until 2026-12-10 Afsana's variation E raised a
+ * third row and this one stood down for it at Complete; since then E has no
+ * row of its own and its Survey moment picks between these two instead — so
+ * one row per stage still holds, and is pinned below.
  *
  * ⚠ AND THAT THE MIDWAY ROW LEAVES WITH ITS STAGE. "How is it going?" still
  * in the bell at 99%, exam passed and affidavit owed, is asking about a
@@ -62,13 +63,38 @@ describe('the feedback surveys, as data', () => {
     }
   })
 
-  it('stands down at Complete for Afsana’s variation E, and only there', () => {
-    /* Her `surveyNotifications` puts an end-of-course survey in THIS bell
-       under `atlas-survey-presentation:notification`. Two completion surveys
-       in one feed is the bug this prevents. */
-    expect(midway('complete', 'notification')).toEqual([])
-    /* …and the midway row is nobody else's, so it is unaffected. */
-    expect(midway('in-progress', 'notification').map((n) => n.id)).toEqual([MIDWAY_SURVEY_ID])
+  it('follows variation E’s Survey moment — the moment it names always shows, the other follows the flag', () => {
+    /* 2026-12-10, Afsana: E's own row is gone; Early course · Notification is
+       the midway row here, After course the completion row here. */
+    const ids = (stage: string, on: boolean, moment: 'early-course' | 'early-course-tab' | 'post-course') =>
+      feedbackSurveyNotifications(stage, true, on, 'notification', moment).map((n) => n.id)
+    /* Early course · Notification. */
+    expect(ids('in-progress', false, 'early-course')).toEqual([MIDWAY_SURVEY_ID])
+    expect(ids('complete', true, 'early-course')).toEqual([COMPLETION_SURVEY_ID])
+    expect(ids('complete', false, 'early-course')).toEqual([])
+    /* Early course · Feedback tab — the tab asks, so no midway row. */
+    expect(ids('in-progress', true, 'early-course-tab')).toEqual([])
+    expect(ids('complete', true, 'early-course-tab')).toEqual([COMPLETION_SURVEY_ID])
+    /* After course. */
+    expect(ids('complete', false, 'post-course')).toEqual([COMPLETION_SURVEY_ID])
+    expect(ids('in-progress', true, 'post-course')).toEqual([MIDWAY_SURVEY_ID])
+    expect(ids('in-progress', false, 'post-course')).toEqual([])
+    /* Still one row per stage, whatever the moment. */
+    for (const moment of ['early-course', 'early-course-tab', 'post-course'] as const) {
+      for (const rung of ATLAS_AFFIDAVIT_LADDER) {
+        expect(ids(rung.key, true, moment).length, `${moment} at ${rung.key}`).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+
+  it('says the midway survey takes about 1 minute, as the survey it opens does', () => {
+    const [row] = midway('in-progress')
+    expect(row.body).toBe('You’re partway through. It’s optional and takes about 1 minute.')
+  })
+
+  it('opens the questions of the row that was clicked', () => {
+    expect(surveyMomentFor(MIDWAY_SURVEY_ID)).toBe('early-course')
+    expect(surveyMomentFor(COMPLETION_SURVEY_ID)).toBe('post-course')
   })
 
   it('is silent with the flag off, and with the journey off', () => {
@@ -134,9 +160,12 @@ describe('the feedback surveys, in the bell', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Notifications/ }))
     expect(screen.getByText(/^How is .* going\?$/)).toBeTruthy()
     fireEvent.click(screen.getByText(/Take the survey/))
-    /* The mock is Afsana's, reused rather than re-drawn — `SurveyMockModal`. */
+    /* The mock is Afsana's, reused rather than re-drawn — `SurveyMockModal`
+       — and since 2026-12-10 it asks the midway row the EARLY survey's
+       questions, not the end-of-course ones. */
     const survey = screen.getByRole('dialog', { name: 'Course survey' })
-    expect(within(survey).getByText(/how satisfied/i)).toBeTruthy()
+    expect(within(survey).getByText('How is the course going so far?')).toBeTruthy()
+    expect(within(survey).queryByText(/how satisfied/i)).toBeNull()
   })
 
   it('…and again at Complete, with the course in the past tense', () => {

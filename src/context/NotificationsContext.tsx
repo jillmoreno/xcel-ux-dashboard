@@ -24,7 +24,7 @@ import {
 import { allRungsDay, courseExpiryNotifications } from '@/data/courseExpiryNotifications'
 import { affidavitNotifications } from '@/data/affidavitNotifications'
 import { purchaseNotifications } from '@/data/purchaseNotifications'
-import { surveyNotifications } from '@/data/surveyNotifications'
+import { resolveSurveyMoment } from '@/data/surveyNotifications'
 import { feedbackSurveyNotifications } from '@/data/feedbackSurveyNotifications'
 
 /**
@@ -103,6 +103,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
      that lives only here. See `surveyNotifications`. */
   const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
   const surveyPresentation = useFeatureFlag('atlas-survey-presentation').variant
+  const surveyMoment = resolveSurveyMoment(useFeatureFlag('atlas-survey-moment').variant)
 
   /* The two feedback surveys — partway through, and once the course is done
      (2026-12-10). A different question from the one above: that flag asks
@@ -125,8 +126,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       ...(withExpiry ? courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined) : []),
       ...(withAffidavit ? affidavitNotifications(affidavitStage, journeyOn) : []),
       ...(withPurchases ? purchaseNotifications(brand, everyOrder) : []),
-      ...surveyNotifications(affidavitStage, journeyOn, surveyRequired, surveyPresentation),
-      ...feedbackSurveyNotifications(affidavitStage, journeyOn, withFeedbackSurveys, surveyPresentation),
+      ...feedbackSurveyNotifications(affidavitStage, journeyOn, withFeedbackSurveys, surveyRequired ? surveyPresentation : undefined, surveyMoment),
     ]
     if (derived.length === 0) return authored
     const merged = [...authored, ...derived].sort((a, b) => a.hoursAgo - b.hoursAgo)
@@ -134,14 +134,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     // feed, with the badge cleared", and a derived row that stayed unread
     // through it would leave a badge the control cannot clear.
     return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
-  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys])
+  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, surveyMoment, withFeedbackSurveys])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
   // The flag joins the reset key: turning it on or off changes which rows
   // exist, and read state carried across would mark the new ones read.
   useEffect(
     () => setReadIds(new Set()),
-    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys],
+    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, surveyMoment, withFeedbackSurveys],
   )
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)
