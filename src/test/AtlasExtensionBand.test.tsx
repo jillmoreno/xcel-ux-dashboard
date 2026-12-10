@@ -415,10 +415,16 @@ describe('the band’s own arms', () => {
     expect(band()!.style.borderWidth || band()!.style.border).toMatch(/1px/)
   })
 
-  it('offers three grounds, quiet by default', () => {
+  it('offers four grounds, beige by default', () => {
+    /* ⚠ BEIGE SINCE 2026-12-09, decided at the ship. Quiet was the default
+       while the band was still being argued; at the normal tier it sits so
+       close to the page's own grey that the band stopped reading as its own
+       object. The catalog's reasoning is beside the key; this is the half of
+       it that cannot drift, because a default nothing asserts is a default
+       that moves by accident. */
     renderHome(v2)
-    expect(band()!.getAttribute('data-style')).toBe('quiet')
-    for (const ground of ['solid', 'beige', 'beige-deep'] as const) {
+    expect(band()!.getAttribute('data-style')).toBe('beige')
+    for (const ground of ['quiet', 'solid', 'beige', 'beige-deep'] as const) {
       cleanup()
       renderHome(`${v2},atlas-extension-band-style:${ground}`)
       expect(band()!.getAttribute('data-style')).toBe(ground)

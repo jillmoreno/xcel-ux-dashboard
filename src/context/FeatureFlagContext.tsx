@@ -3962,7 +3962,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'beige', label: 'Beige', description: 'The Course progress panel\u2019s own fill' },
       { value: 'beige-deep', label: 'Beige (deep)', description: 'The progress dial\u2019s own track' },
     ],
-    defaultVariant: 'quiet',
+    /* ⚠ BEIGE SINCE THE SHIP OF 2026-12-09, and it is a decision rather than
+       a tidy-up. Quiet was the default while the band was being argued, on
+       the reasoning that a band nobody had agreed to should recede; the
+       band is agreed now, and at the normal tier quiet is close enough to
+       the page's own grey that the row reads as part of the card above it.
+       Tan 100 is a half step warmer — far enough to be its own object, not
+       so far that it reads as an advert. The three escalating tiers are
+       untouched either way: they tint and mark themselves. */
+    defaultVariant: 'beige',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
