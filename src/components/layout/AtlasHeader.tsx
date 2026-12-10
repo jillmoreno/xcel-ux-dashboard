@@ -183,13 +183,17 @@ export function AtlasHeader({
         {/* `links.logo` when given, else Home — the End-to-End Demo's goes back to
             Invited Product Detail (2026-10-15). */}
         <a {...go(links.logo ? 'logo' : 'home')} className="cre-atlas-hdr-logo" aria-label="XCEL Insurance Training by Colibri — home" style={{ display: 'flex', flex: 'none' }}>
-          {/* The lockup the header has drawn since 2026-09-09. For five days (2026-11-19, Eric) a Design-bar control,
-              `atlas-header-logo`, offered Figma 757:2138's new logo beside it; retired 2026-11-24 (Jillienne: "remove this
-              flag") with Old the winner — `public/brand/xcel-logo-new.svg` stays, with an Archive row. */}
-          <img src="/brand/xcel-logo.webp" alt="" width={110} height={40} style={{ display: 'block' }} />
+          {/* THE NEW LOCKUP, EVERYWHERE (2026-12-10, Eric: "make the new logo the default logo for the whole experience") —
+              Figma 757:2138, which the `atlas-header-logo` control offered beside the 2026-09-09 lockup from 2026-11-19
+              until it was retired on 2026-11-24 with Old the winner. On erics-atlas-primary New wins instead, with no
+              control. 110 wide as the old one was: 144 × 65 scaled, so 49.65 tall inside the row's 72, and 1 lower than
+              centred (2026-11-19). `public/brand/xcel-logo.webp` stays for the way back. */}
+          <img src="/brand/xcel-logo-new.svg" alt="" width={110} height={49.65} style={{ display: 'block', position: 'relative', top: 1 }} />
         </a>
 
-        <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 32 }}>
+        {/* 2 lower than centred, the nav and the utilities alike (2026-12-10, Eric: "move these down 2px") — `top`, not
+            margin, so the row's 72 and the logo do not move. */}
+        <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 32, position: 'relative', top: 2 }}>
           <a {...go('home')} className={navPill} aria-current={current === 'home' ? 'page' : undefined}>
             {navLabel('Home')}
           </a>
@@ -224,7 +228,7 @@ export function AtlasHeader({
           ) : null}
         </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', position: 'relative', top: 2 }}>
           {/* THE BELL IS A DROPDOWN WHEN ONE IS SUPPLIED (2026-12-03) — see
               `notificationsMenu`. It draws its own trigger, so the button
               below is the alternative, not a wrapper around it. */}

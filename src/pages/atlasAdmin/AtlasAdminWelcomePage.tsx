@@ -180,7 +180,7 @@ function Email({ kicker, title, signature, role, footer, brand, children }: { ki
       {brand ? (
         <div style={{ padding: '14px 24px', background: 'var(--admin-public-bg)' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <img alt="XCEL" src="/brand/xcel-logo.webp" style={{ height: 18 }} />
+            <img alt="XCEL" src="/brand/xcel-logo-new.svg" style={{ height: 18 }} />
             <span style={{ padding: '1px 6px', borderRadius: 9999, background: 'var(--admin-logo-pill)', color: 'var(--admin-surface)', fontSize: 8, fontWeight: 700 }}>ADMIN</span>
           </span>
         </div>

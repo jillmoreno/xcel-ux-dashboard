@@ -516,7 +516,7 @@ export function InvitedProductDetailPageV3() {
       <footer style={FOOTER}>
         <div style={FOOTER_MAIN}>
           <div style={FOOTER_BRAND}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={FOOTER_LOGO} />
+            <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={FOOTER_LOGO} />
             <ul style={SOCIAL}>
               <li>
                 <img src="/brand/e2e-linkedin.svg" alt="XCEL on LinkedIn" width={24} height={24} style={{ display: 'block' }} />

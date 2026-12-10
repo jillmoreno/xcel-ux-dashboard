@@ -51,7 +51,9 @@ beforeEach(() => localStorage.clear())
  */
 function renderHome(ff = '') {
   const pins = ff.includes('affidavit-v2-state:') ? ff : ['affidavit-v2-state:CO', ff].filter(Boolean).join(',')
-  const query = `?demo=1&version=jill-atlas-main${pins ? `&ff=${pins}` : ''}`
+  // Eric's working copy of the extension band (erics-atlas-primary, 2026-12-10) off: these tests count words it repeats.
+  const pinsAlt = [pins, 'atlas-extension-band-alt:off'].filter(Boolean).join(',')
+  const query = `?demo=1&version=jill-atlas-main&ff=${pinsAlt}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand${query}`]}>

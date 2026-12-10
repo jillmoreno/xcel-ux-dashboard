@@ -126,7 +126,7 @@ export function XcelSiteHeader({
       </div>
 
       <header style={NAV}>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={NAV_LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={NAV_LOGO} />
         <div ref={navRef} style={NAV_LINKS}>
           <div style={{ position: 'relative' }}>
             <button

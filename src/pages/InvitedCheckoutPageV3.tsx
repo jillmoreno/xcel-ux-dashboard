@@ -457,7 +457,7 @@ export function InvitedCheckoutPageV3() {
           Secure Checkout
           <LockSolid size={13} aria-hidden />
         </p>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={HEADER_LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={HEADER_LOGO} />
       </header>
 
       <main style={MAIN}>
@@ -2043,7 +2043,7 @@ function PlacingOrderDialog() {
       <div role="dialog" aria-modal="true" aria-label="Placing your order" style={{ ...PLACING_CARD, ...layer.card }}>
         {/* The XCEL logo centred at the top and the smaller spinner, as on
             Signing you in / out (2026-11-03, Afsana). */}
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={PLACING_LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={PLACING_LOGO} />
         <XcelLoadingStatus message="Placing your order" size={48} />
       </div>
     </div>

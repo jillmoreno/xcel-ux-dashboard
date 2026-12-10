@@ -236,6 +236,7 @@ const REBRAND_FLAGS = [
      here is where they are findable from anywhere in the version. */
   'atlas-extension-offer',
   'atlas-extension-band-style',
+  'atlas-extension-band-alt',
   'atlas-admin',
   'atlas-admin-left-nav',
   'atlas-admin-student-analysis',

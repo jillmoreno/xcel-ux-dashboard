@@ -139,7 +139,7 @@ export function VerifyEmailModalV3({
             }}
             noValidate
           >
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+            <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
             <div style={HEAD}>
               <h2 id="verify-email-title" style={TITLE}>
                 Enter your email to continue
@@ -219,7 +219,7 @@ export function VerifyEmailModalV3({
           />
         ) : (
           <div style={SIGNING_IN}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+            <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
             <XcelLoadingStatus message="Signing you in" size={SIGNING_SPINNER} />
           </div>
         )}
@@ -319,7 +319,7 @@ function CodeStep({
     >
       {/* The XCEL mark over the heading, to make it read as official
           (2026-11-03, Afsana). */}
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
       <div style={HEAD}>
         <h2 id="verify-email-title" style={TITLE}>
           Verify your email
@@ -434,7 +434,7 @@ const VERIFIED_HOLD_MS = 2000
 function EmailVerified() {
   return (
     <div style={VERIFIED} role="status">
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
       <span aria-hidden style={VERIFIED_RING}>
         {/* The light icon, stroked heavier to match the reference. */}
         <Check size={24} style={{ stroke: 'currentColor', strokeWidth: 28 }} />
@@ -485,7 +485,7 @@ function NameStep({
       }}
       noValidate
     >
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
       <div style={HEAD}>
         <h2 id="verify-email-title" style={TITLE}>
           Enter your name to continue
@@ -622,7 +622,7 @@ function LoginStep({
           if (!(e.target as HTMLElement).closest('button')) setResetting(true)
         }}
       >
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
         <div style={HEAD}>
           <h2 id="verify-email-title" style={TITLE}>
             Check your email
@@ -681,7 +681,7 @@ function LoginStep({
       }}
       noValidate
     >
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
       <div style={HEAD}>
         <h2 id="verify-email-title" style={TITLE}>
           Log in to continue
@@ -823,7 +823,7 @@ function ResetPasswordStep({ email, onReset }: { email: string; onReset: () => v
       }}
       noValidate
     >
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
       <div style={HEAD}>
         <h2 id="verify-email-title" style={TITLE}>
           Reset your password

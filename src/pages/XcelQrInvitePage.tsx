@@ -46,7 +46,7 @@ export function XcelQrInvitePage() {
       <div style={PHONE}>
         <div style={SCREEN}>
           <div style={LOGO_PILL}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+            <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={LOGO} />
           </div>
 
           <div style={HEADINGS}>

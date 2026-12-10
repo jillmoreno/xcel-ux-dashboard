@@ -16,10 +16,10 @@ describe('the XCEL logo', () => {
     render(<Logo height={52} />)
     const img = screen.getByRole('img', { name: /XCEL Insurance Training/i })
     expect(img.tagName).toBe('IMG')
-    expect(img).toHaveAttribute('src', '/brand/xcel-logo.webp')
+    expect(img).toHaveAttribute('src', '/brand/xcel-logo-new.svg')
   })
 
-  it('sizes by HEIGHT, so the header lockup is 142×52 and not 304×112', () => {
+  it('sizes by HEIGHT, so the header lockup is 115×52 (142×52 with the 2026-09-09 webp) and not 304×112', () => {
     // `sizeBy` defaults to 'creWidth', which width-matches a reference lockup
     // and would render this one at three-and-a-half times the header's own
     // height. The default being the wrong choice here is exactly why this is
@@ -27,14 +27,15 @@ describe('the XCEL logo', () => {
     render(<Logo height={52} />)
     const img = screen.getByRole('img', { name: /XCEL Insurance Training/i })
     expect(img).toHaveAttribute('height', '52')
-    expect(img).toHaveAttribute('width', '142')
+    expect(img).toHaveAttribute('width', '115') // 144 × 65 at 52 tall, the new lockup since 2026-12-10
   })
 
   it('clears the brand guide’s 95px minimum WIDTH at every height used', () => {
-    // 35 is the mobile header (MOBILE_LOGO_HEIGHT), 40 the classic header and
-    // ProfessionTile, 52 the platform header. 34 — the mobile height before
-    // this lockup landed — gives 93px and is the reason that constant exists.
-    for (const height of [35, 40, 52]) {
+    // 43 is the mobile header (MOBILE_LOGO_HEIGHT), the slim Atlas header
+    // (ATLAS_LOGO_HEIGHT), the classic header and ProfessionTile; 52 the
+    // platform header. All raised to 43 on 2026-12-10 for the new 144:65
+    // lockup, which is 89 wide at 40 and 78 at the old mobile 35.
+    for (const height of [43, 52]) {
       const { unmount } = render(<Logo height={height} />)
       const img = screen.getByRole('img', { name: /XCEL Insurance Training/i })
       expect(

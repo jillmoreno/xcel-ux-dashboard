@@ -52,6 +52,8 @@ describe('every page carries its own controls', () => {
     expect(home).toEqual([
       'atlas-extension-offer',
       'atlas-extension-band-style',
+      // Eric's working copy of the band, drawn under it (erics-atlas-primary, 2026-12-10).
+      'atlas-extension-band-alt',
     ])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')

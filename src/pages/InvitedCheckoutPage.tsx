@@ -110,7 +110,7 @@ export function InvitedCheckoutPage() {
           Secure Checkout
           <LockSolid size={13} aria-hidden />
         </p>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={HEADER_LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={HEADER_LOGO} />
       </header>
 
       <main style={MAIN}>

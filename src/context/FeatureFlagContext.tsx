@@ -3975,6 +3975,22 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-extension-band-alt',
+    /* ERIC'S ALTERNATE EXTENSION BAND (2026-12-10, Eric: "duplicate this right below it so I can work on an alternate
+       version"). `AtlasExtensionBandAlt`, a copy of the band, drawn directly under it on the affidavit-journey Home so
+       the two could be compared — and IN PLACE OF it since later that day ("remove the top version of the band"). Off
+       draws Jillienne's band; the original file is untouched. ON by default on erics-atlas-primary, which is the point of a
+       working copy. The band tests pin it off, because they count the band's words and a second band doubles them. */
+    surface: 'design',
+    versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:home'],
+    group: 'Widgets',
+    label: 'Alternate band',
+    description: 'On: Eric\u2019s working copy of the extension band, in the band\u2019s place. Off: the original band.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-exam-date-step',
     /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request; Figma 466:856).
        On, the End-to-End Demo's Home drops the "Do you know your state exam

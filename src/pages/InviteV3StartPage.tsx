@@ -61,7 +61,7 @@ export function InviteV3StartPage() {
   return (
     <div style={PAGE}>
       <main style={tab === 'screens' ? { ...COLUMN, maxWidth: 1120 } : COLUMN}>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={LOGO} />
         <header style={{ display: 'grid', gap: 8 }}>
           <h1 style={TITLE}>Invite &amp; purchase flow</h1>
           <p style={LEAD}>

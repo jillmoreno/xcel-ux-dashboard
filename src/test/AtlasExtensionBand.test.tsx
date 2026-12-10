@@ -33,7 +33,10 @@ import { accessDateLabel } from '@/components/compass/atlasCourseAccess'
  */
 afterEach(cleanup)
 
-function renderHome(search: string) {
+function renderHome(rawSearch: string) {
+  /* Eric's working copy of the band (`atlas-extension-band-alt`, erics-atlas-primary, 2026-12-10) is pinned off here:
+     these tests count the band's words, and a second band draws every one of them twice. */
+  const search = `${rawSearch}${rawSearch.includes('ff=') ? ',' : rawSearch.includes('?') ? '&ff=' : '?ff='}atlas-extension-band-alt:off`
   /* The demo controls read the real address, not the router entry — see the
      same note in `AtlasCourseExpiry.test.tsx`. */
   window.history.replaceState({}, '', `/dashboard-rebrand${search}`)

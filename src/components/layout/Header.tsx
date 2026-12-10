@@ -60,13 +60,19 @@ import { useAtlasSkin } from './atlasBrandSkin'
  * Re-derive this if the lockup is ever replaced with a different aspect — it
  * is a consequence of the artwork, not a layout preference.
  */
-const MOBILE_LOGO_HEIGHT = 35
+// 43 SINCE 2026-12-10 (Eric: "raise heights to 43"), re-derived as the note above asks: the new lockup (Figma 757:2138,
+// `/brand/xcel-logo-new.svg`) is 144:65, about 2.215:1, so 35 drew it 78px wide. 43 is the smallest height that clears 95.
+const MOBILE_LOGO_HEIGHT = 43
 /** Atlas/Compass header depth and logo height — see `atlasSlimHeader`. */
 const ATLAS_HEADER_HEIGHT = 60
 // 52 → 44 → 40 → 36 (2026-09-24, three reductions: 15%, then 10%, then 10%).
 // 36px tall is ~98px wide — JUST clear of the brand guide's 95px minimum
 // width. The next step down (a further 10% → 32px, ~87 wide) would cross it.
-const ATLAS_LOGO_HEIGHT = 36
+// 43 since 2026-12-10: the new 144:65 lockup at 36 is 80px wide, under the 95 minimum; 43 → 95, still inside the 60 header.
+const ATLAS_LOGO_HEIGHT = 43
+
+/** The classic (non-platform) header's logo. 40 until 2026-12-10, when the new 144:65 lockup drew 89 wide there. */
+const CLASSIC_LOGO_HEIGHT = 43
 
 export function Header() {
   const {
@@ -575,7 +581,7 @@ export function Header() {
             aria-label={logoLabel}
             style={{ minWidth: 0, ...(raiseSkinLogo ? { position: 'relative', top: -6 } : null) }}
           >
-            <Logo height={platformNav ? (mobile ? MOBILE_LOGO_HEIGHT : desktopLogoHeight) : 40} />
+            <Logo height={platformNav ? (mobile ? MOBILE_LOGO_HEIGHT : desktopLogoHeight) : CLASSIC_LOGO_HEIGHT} />
           </span>
           {/* TOP NAV — 40px right of the logo, whatever the logo's width
               (2026-09-30, the designer's request; it first sat on the rail's

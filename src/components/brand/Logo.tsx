@@ -10,7 +10,7 @@ import { useAtlasSkin, type AtlasBrandSkin } from '@/components/layout/atlasBran
  *  - 'default' variant — horizontal mark + wordmark.
  *  - 'mark' variant — square mark only, used inside the cert viewer.
  *
- * **XCEL ships the real lockup as of 2026-09-09** (`/brand/xcel-logo.webp`).
+ * **XCEL ships the real lockup as of 2026-09-09** (`/brand/xcel-logo-new.svg`).
  * It rendered the text wordmark until then; the wordmark is still the fallback
  * for any variant with no artwork — see `IMAGE_SOURCES` and `WORDMARK_LABEL`.
  *
@@ -85,10 +85,12 @@ const IMAGE_SOURCES: Partial<
     // without one. A `variant="mark"` render falls through to the text
     // wordmark; nothing in this repo asks for it today.
     default: {
-      src: '/brand/xcel-logo.webp',
+      // The new lockup since 2026-12-10 on erics-atlas-primary (Figma 757:2138, an SVG at 144 × 65); the 248 × 91
+      // webp described above stays in public/brand/ for the way back.
+      src: '/brand/xcel-logo-new.svg',
       alt: 'XCEL Insurance Training by Colibri',
-      nativeWidth: 248,
-      nativeHeight: 91,
+      nativeWidth: 144,
+      nativeHeight: 65,
       // `height`, NOT `creWidth` — this is exactly the case the `sizeBy` doc
       // warns about. At the header's 52px, width-matching CRE would render
       // this 304×112, three-and-a-half times the 72px header's own height.

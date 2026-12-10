@@ -43,7 +43,8 @@ export function ProfessionTile({ profession, activeBrand, onSelect }: Props) {
     >
       {/* Logo carries the brand name (SVG wordmark for CRE/McKissock/Elite,
           text wordmark for STC). No separate label needed. */}
-      <Logo brand={profession.brand} height={40} />
+      {/* 43, not 40, since 2026-12-10: the new 144:65 lockup is 89 wide at 40, under the brand guide's 95. */}
+      <Logo brand={profession.brand} height={43} />
       <span
         aria-hidden
         style={{

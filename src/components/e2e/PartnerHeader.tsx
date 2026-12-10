@@ -41,7 +41,7 @@ export function PartnerHeader({
           <p style={TEXT}>Official Partner of</p>
         </>
       ) : null}
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+      <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={LOGO} />
     </header>
   )
 }

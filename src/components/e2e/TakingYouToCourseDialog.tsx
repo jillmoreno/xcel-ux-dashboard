@@ -30,7 +30,7 @@ export function TakingYouToCourseDialog({
       }}
     >
       <div role="dialog" aria-modal="true" aria-label={message} style={{ ...CARD, ...layer.card }}>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={LOGO} />
         {/* 48, as Signing you in / out. */}
         <XcelLoadingStatus message={message} size={48} />
       </div>

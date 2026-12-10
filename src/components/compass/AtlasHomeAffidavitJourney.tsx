@@ -153,6 +153,7 @@ import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
 import { AtlasCourseHeadRow, WhiteCourseMeta } from './AtlasHomeEricE2E'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
+import { AtlasExtensionBandAlt } from './AtlasExtensionBandAlt'
 import { AtlasExamCalendar } from './AtlasExamCalendar'
 import { EXAM_DETAILS_STEP_ID } from '@/data/examDetails'
 import './atlasJourneyLink.css'
@@ -515,6 +516,8 @@ export function AtlasHomeAffidavitJourney({
      (2026-11-02). `LINKS_OFF` below silences every navigating row; these two
      are real pages now, so they are let back through. */
   const learningPagesLive = useFeatureFlag('atlas-home-opens-learning-pages').enabled
+  // Eric's working copy of the extension band, drawn under it (2026-12-10) — see `extensionBandWithAlt`.
+  const extensionBandAlt = useFeatureFlag('atlas-extension-band-alt').enabled
   const paceCard = useFeatureFlag('atlas-pace-card').variant ?? 'ring'
   /* Eric's Figma pass on the ring card (592:457), from his breakpoints
      branch (2026-11-03) — a sibling, switched here by `atlas-pace-card-figma`;
@@ -963,6 +966,14 @@ export function AtlasHomeAffidavitJourney({
         complete={noStudyLeft}
       />
     ) : null
+  /* ERIC'S ALTERNATE IN THE BAND'S PLACE (2026-12-10). `AtlasExtensionBandAlt` was drawn under the band to compare
+     ("duplicate this right below it so I can work on an alternate version"); the same day, Eric: "remove the top
+     version of the band", so with `atlas-extension-band-alt` on the copy stands alone, in whichever slot the band would
+     have taken. Off, Jillienne's band, untouched. Same props, so it shows exactly when the band would. */
+  const extensionBandWithAlt =
+    extensionBandEl && expiresOn && extensionBandAlt ? (
+      <AtlasExtensionBandAlt endsOn={expiresOn} days={accessDays ?? 0} tier={expiryTier} complete={noStudyLeft} />
+    ) : extensionBandEl
   const bandAboveHead = expiryTier === 'expired'
   /* ⚠ ONE IMPLEMENTATION, SHARED WITH THE DEV HANDOFF (2026-10-21). The White
      arm used to be inline here while the handoff's preview of this card drew
@@ -1420,7 +1431,7 @@ export function AtlasHomeAffidavitJourney({
      every card not completed, expired or failed. White's three before. */
   const tabs = courses ?? ACTIVE_MY_COURSES.map((c) => ({ id: c.id, title: c.title, coverUrl: c.imageUrl }))
   // 32 off the head's top when the tabs show it (2026-11-10, Eric: "remove 32 pixels of padding above the courses tabs").
-  const headTop: CSSProperties | null = showInCardTabs && SHOW_COURSE_TABS && tabs.length > 1 ? { paddingTop: WHITE_HEAD_PAD - 24 } : null // 32 off, then 8 back (same day, Eric) — 16
+  const headTop: CSSProperties | null = showInCardTabs && SHOW_COURSE_TABS && tabs.length > 1 ? { paddingTop: 16 } : null // 32 off, then 8 back (same day, Eric) — 16; a literal since the pad went to 32 (2026-12-10)
   // Which course-header layout is up — flipped by clicking the cover.
   const [whiteHead, setWhiteHead] = useState(false)
   // The picked course is the My Courses card's — `?atlasCourse=`, the same param a card click sets.
@@ -1766,7 +1777,7 @@ export function AtlasHomeAffidavitJourney({
           <CourseBoxes courses={tabs} pickedId={pickedTabId} onPick={selectCourse} />
         ) : null}
         {/* THE EXPIRED BAND LEADS THE PAGE — see `bandAboveHead`. */}
-        {bandAboveHead ? extensionBandEl : null}
+        {bandAboveHead ? extensionBandWithAlt : null}
         {/* ⚠ NAMED SO THE BAND CAN BE READ AGAINST IT (2026-12-08). The
             expired band moves above this wrapper and stays below it in every
             other state, and "above the head" is the whole of that change —
@@ -1897,7 +1908,7 @@ export function AtlasHomeAffidavitJourney({
             (2026-12-07, Jillienne). Under the head, above the two columns, so
             it reads as the course's own business rather than the page's —
             in every state but expired, which leads the page instead. */}
-        {bandAboveHead ? null : extensionBandEl}
+        {bandAboveHead ? null : extensionBandWithAlt}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}
@@ -3480,7 +3491,9 @@ const WHITE_PROGRESS_RULE: CSSProperties = { display: 'block', height: 1, backgr
    gap. */
 /* White's course-head padding. The cover is the left rail's width less this,
    so its right edge stays on the rail's below. */
-const WHITE_HEAD_PAD = 40
+// 32 on every side since 2026-12-10 (Eric: "change all of the outer padding in the course title card to 32 pixels");
+// it was 40, with the band's 28 top and bottom, and 28 left, on top of it.
+const WHITE_HEAD_PAD = 32
 /* ⚠ TIGHTER TOP AND BOTTOM UNDER V2 — 2026-12-08, Jillienne, on the card
    with the row gone: "top and bottom padding can be reduced". The 40 was set
    around a head that carried the access row; without it the card is a title
@@ -3502,7 +3515,9 @@ const WHITE_HEAD_PAD = 40
    ⚠ AND IT FOLLOWS THE BAND TO THE TOP. Expired, the band leads the page and the head's margin faces the progress
    row again — untouched — so the 8 comes off the head's TOP instead, and the pair sits 16 apart either way round. */
 const HEAD_PAD_WHEN_BAND = (band: boolean, bandAbove: boolean): CSSProperties | null =>
-  band ? { paddingTop: 28, paddingBottom: 28, ...(bandAbove ? { marginTop: -8 } : { marginBottom: -8 }) } : null
+  /* No padding of its own since 2026-12-10: the head is 32 on every side with or without the band (Eric: "change all
+     of the outer padding in the course title card to 32 pixels"). It was 28 top and bottom here, then 28 left too. */
+  band ? { ...(bandAbove ? { marginTop: -8 } : { marginBottom: -8 }) } : null
 
 const WHITE_COURSE_HEAD: CSSProperties = {
   display: 'flex',

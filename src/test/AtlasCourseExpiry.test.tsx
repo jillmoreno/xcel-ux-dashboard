@@ -348,8 +348,9 @@ describe('the expired card loses the brand blue', () => {
   const courseCard = () => {
     let n: HTMLElement | null = screen.getByText(/Course Access End/) as HTMLElement
     // The radius is `var(--atlas-card-radius, 20px)` since 2026-11-03; the
-    // 40 padding is what tells the card apart.
-    while (n && !(n.style.borderRadius.includes('20px') && n.style.padding === '40px')) n = n.parentElement
+    // 40 padding is what tells the card apart — 32 on erics-atlas-primary since 2026-12-10 (Eric: "change all of the
+    // outer padding in the course title card to 32 pixels").
+    while (n && !(n.style.borderRadius.includes('20px') && ['40px', '32px'].includes(n.style.padding))) n = n.parentElement
     return n!
   }
 

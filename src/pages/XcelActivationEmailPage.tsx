@@ -89,7 +89,7 @@ export function XcelActivationEmailPage() {
 
         <article style={EMAIL}>
           <header style={EMAIL_HEAD}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={EMAIL_LOGO} />
+            <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={EMAIL_LOGO} />
           </header>
           <div style={EMAIL_BODY}>
             <p style={EMAIL_EYEBROW}>Account activation</p>

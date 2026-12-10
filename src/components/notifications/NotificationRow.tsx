@@ -112,7 +112,14 @@ export function NotificationRow({
         ...style,
         width: '100%',
         textAlign: 'left',
-        border: 'none',
+        /* ⚠ THREE SIDES, NOT `border: 'none'` (2026-12-10, Eric, on the row under one of these: "make sure this has the
+           same one pixel rule above it as it does below it"). The shorthand cleared the button's chrome and took the row's
+           own bottom rule with it, so a row with no link drew no line under itself while every link row did. Restating
+           `borderBottom` after it does not work: the key is already in `style` from `rowStyle`, so it keeps that earlier
+           place in the object and the shorthand still lands last. */
+        borderTop: 'none',
+        borderLeft: 'none',
+        borderRight: 'none',
         font: 'inherit',
         cursor: 'pointer',
       }}
@@ -129,7 +136,11 @@ const rowStyle: CSSProperties = {
   display: 'flex',
   gap: 10,
   alignItems: 'flex-start',
-  padding: '12px 16px 12px 19px',
+  /* The Notifications page's padding in the bell's panel too (2026-12-10, Eric: "make the left right top and bottom
+     padding in these rows match the pattern of the rows on the Notification page"). Was 12 16 12 19; the left is the
+     3px rail plus 20, as on the page. Then 8 more on the right (Eric, the same day: "add eight more pixels of padding
+     to the right side of the rows"), so 28 — the bell's panel only; the page's rows keep `fullRowStyle`'s 20. */
+  padding: '16px 28px 16px 23px',
   borderBottom: '1px solid var(--color-border-subtle)',
   textDecoration: 'none',
   color: 'inherit',

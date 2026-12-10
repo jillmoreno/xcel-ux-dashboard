@@ -170,7 +170,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--admin-public-bg)', fontFamily: 'var(--font-body)' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px max(24px, calc((100% - 360px) / 2))', background: 'var(--admin-surface)', borderBottom: '1px solid var(--admin-public-rule)' }}>
-        <img alt="XCEL" src="/brand/xcel-logo.webp" style={{ height: 18 }} />
+        <img alt="XCEL" src="/brand/xcel-logo-new.svg" style={{ height: 18 }} />
         <Link to={`${ADMIN_BASE}/students${window.location.search}`} style={{ fontSize: 10, color: 'var(--admin-public-text)', textDecoration: 'none' }}>
           Admin portal
         </Link>

@@ -19,7 +19,7 @@ export function SigningOutDialog() {
       <div role="dialog" aria-modal="true" aria-label="Signing you out" style={{ ...CARD, ...layer.card }}>
         {/* The XCEL logo, centred at the top, as on V3's email check
             (2026-11-03, Afsana). */}
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+        <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={LOGO} />
         <p role="note" style={NOTICE}>
           To support an ongoing platform update, we need to sign you out.
         </p>

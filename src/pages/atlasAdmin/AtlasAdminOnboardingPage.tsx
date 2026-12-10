@@ -145,7 +145,7 @@ export function AtlasAdminOnboardingPage() {
       <section style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--admin-surface)' }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 28px' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <img alt="XCEL" src="/brand/xcel-logo.webp" style={{ height: 18 }} />
+            <img alt="XCEL" src="/brand/xcel-logo-new.svg" style={{ height: 18 }} />
             <span style={{ padding: '1px 6px', borderRadius: 9999, background: 'var(--admin-logo-pill)', color: 'var(--admin-surface)', fontSize: 8, fontWeight: 700 }}>ADMIN</span>
           </span>
           <span style={{ display: 'flex', gap: 14 }}>

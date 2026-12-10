@@ -75,7 +75,7 @@ export function AtlasAdminSettingsPage() {
 function CompanyTab() {
   const { showToast } = useAdminStore()
   const [name, setName] = useState('Summitinsurancegroup')
-  const [logo, setLogo] = useState('/brand/xcel-logo.webp')
+  const [logo, setLogo] = useState('/brand/xcel-logo-new.svg')
   const [adminName, setAdminName] = useState('Eric')
   const [email, setEmail] = useState(ADMIN_EMAIL)
   const [home, setHome] = useState(ADMIN_USER.department)

@@ -140,7 +140,7 @@ export function InviteEmailPage() {
               <p style={EMAIL_PARTNER}>{E2E_PARTNER_NAME}</p>
               <span aria-hidden style={EMAIL_HEAD_RULE} />
               <p style={EMAIL_OFFICIAL}>Official partner of</p>
-              <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={EMAIL_LOGO} />
+              <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" style={EMAIL_LOGO} />
             </header>
             <div style={EMAIL_BODY}>
               <p style={EMAIL_EYEBROW}>Invitation</p>
