@@ -170,7 +170,12 @@ const SECTIONS: SectionDef[] = [
        outsider is looking for, not because it is where a designer starts. */
     id: 'prototypes',
     label: 'Prototypes',
-    blurb: 'The product on main — the one link to hand out.',
+    /* NO BLURB — 2026-12-10, Jillienne, on the sentence under the heading:
+       "remove this". The card is a picture of the build with its name under it;
+       a line of prose above it was describing what is already on screen. The
+       header's `<p>` is guarded on a truthy blurb, so an empty string draws
+       nothing — this is the one section without one. */
+    blurb: '',
     count: 1,
   },
   /* The derived DESIGN list and RELEASE stood here too, under Prototypes,
@@ -1434,10 +1439,12 @@ export function UxDashboardPage() {
               sitting above a sub-line indented past it. */}
           <span style={brandTextStyle}>
             UX Design Hub
-            {/* "Atlas LMS", not "XCEL LMS" — 2026-10-15, Jillienne: the product
-                is XCEL, the dashboard being built is Atlas, and the lockup
-                names the two surfaces the Hub holds — Atlas and Compass. */}
-            <span style={{ ...brandSubStyle, color: nav.muted }}>Atlas LMS &amp; Compass Learning</span>
+            {/* "Atlas / XCEL Experience" — 2026-12-10, Jillienne. It replaced
+                "Atlas LMS & Compass Learning", which named the two SURFACES the
+                Hub held; this names the thing being designed. The 2026-10-15
+                distinction still holds and is why both words are here: the
+                product is XCEL, the dashboard being built is Atlas. */}
+            <span style={{ ...brandSubStyle, color: nav.muted }}>Atlas / XCEL Experience</span>
             {/* The lockup's third line — "Design Link" / "Demo Link", which
                 build you were on — was REMOVED 2026-10-15 (Jillienne), the
                 first step of retiring the demo site: with one site there is

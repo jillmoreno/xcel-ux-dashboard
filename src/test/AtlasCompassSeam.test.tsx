@@ -50,6 +50,18 @@ const withV1 = (search: string) =>
       ? search.replace('ff=', `ff=${OFFER_V1},`)
       : `${search}${search.includes('?') ? '&' : '?'}ff=${OFFER_V1}`
 
+/* ⚠ THE SEAM IS OFF ON MAIN SINCE 2026-12-10, so every case that is ABOUT
+   the seam has to ask for it. Jillienne, on the Prototypes card's link:
+   "literally rip out the compass course experience side. This link needs to
+   be ALL Atlas only." The behaviour did not go anywhere — the three flags
+   did, to off — so these cases turn them back on rather than being deleted.
+   That is the point of keeping them: the seam still has to WORK, it just no
+   longer happens by default on the one link that gets handed out. */
+const SEAM_ON =
+  'e2e-course-overview-opens-compass:on,e2e-begin-opens-compass-session:on,e2e-pace-here-opens-compass:on'
+const withSeam = (search: string) =>
+  search.includes('ff=') ? search.replace('ff=', `ff=${SEAM_ON},`) : `${search}&ff=${SEAM_ON}`
+
 function renderDashboard(rawSearch: string) {
   const search = withV1(rawSearch)
   window.history.replaceState({}, '', `${DASH}${search}`)
@@ -115,14 +127,24 @@ const sectionNow = () => new URLSearchParams(screen.getByTestId('search').textCo
 afterEach(cleanup)
 
 describe('Course Overview on the End-to-End row’s walk', () => {
-  it('the flag is on in the committed baseline', () => {
+  it('the flag is OFF in the committed baseline — main\u2019s link is Atlas only', () => {
+    /* 2026-12-10. It was ON from 2026-10-16 until Jillienne asked for the
+       handed-out link to be "ALL Atlas only". If this ever reads `true`
+       again, the Prototypes card's one link walks into Compass. */
     const flag = FEATURE_FLAGS.find((f) => f.key === 'e2e-course-overview-opens-compass')
     expect(flag).toBeDefined()
-    expect(flag?.defaultEnabled).toBe(true)
+    expect(flag?.defaultEnabled).toBe(false)
+  })
+
+  it('and the button is drawn, not removed — it simply does nothing', async () => {
+    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
+    const before = sectionNow()
+    await clickCourseOverview()
+    expect(sectionNow(), 'the default walk stays on Atlas').toBe(before)
   })
 
   it('opens Compass Learning, and keeps the walk’s marker on the address', async () => {
-    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
+    renderDashboard(withSeam(`?demo=1&version=${END_TO_END_VERSION}&journey=full`))
     await clickCourseOverview()
     expect(sectionNow(), 'Anjani’s Compass, not Eric’s Atlas overview').toBe('compass')
     const params = new URLSearchParams(screen.getByTestId('search').textContent ?? '')
@@ -174,7 +196,7 @@ describe('Course Overview on the End-to-End row’s walk', () => {
   it('the round trip is closed: Course Overview out, Home back, Course Overview out again', async () => {
     // Walking it twice is the point — a one-way marker would pass the two
     // cases above and still strand a reviewer on the second lap.
-    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
+    renderDashboard(withSeam(`?demo=1&version=${END_TO_END_VERSION}&journey=full`))
     await clickCourseOverview()
     expect(sectionNow()).toBe('compass')
 
@@ -202,16 +224,16 @@ describe('Course Overview on the End-to-End row’s walk', () => {
  * side by side, two destinations, two promotion decisions.
  */
 describe('Begin Course on the End-to-End row’s walk', () => {
-  it('the flag is on in the committed baseline, and is its own key', () => {
+  it('the flag is OFF in the committed baseline, and is its own key', () => {
     const flag = FEATURE_FLAGS.find((f) => f.key === 'e2e-begin-opens-compass-session')
     expect(flag).toBeDefined()
-    expect(flag?.defaultEnabled).toBe(true)
+    expect(flag?.defaultEnabled).toBe(false)
     // Not folded into the Course Overview flag — see the describe note.
     expect(FEATURE_FLAGS.find((f) => f.key === 'e2e-course-overview-opens-compass')).toBeDefined()
   })
 
   it('opens the Compass SESSION, not Anjani’s dashboard and not Eric’s course page', async () => {
-    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
+    renderDashboard(withSeam(`?demo=1&version=${END_TO_END_VERSION}&journey=full`))
     await clickBeginCourse()
     const params = new URLSearchParams(screen.getByTestId('search').textContent ?? '')
     expect(params.get('section')).toBe('compass')
@@ -226,7 +248,7 @@ describe('Begin Course on the End-to-End row’s walk', () => {
   it('the two buttons land in DIFFERENT places', async () => {
     // If these ever agree, one of the two flags has quietly absorbed the other
     // and a reviewer has lost a destination with no error to say so.
-    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
+    renderDashboard(withSeam(`?demo=1&version=${END_TO_END_VERSION}&journey=full`))
     await clickCourseOverview()
     const overview = new URLSearchParams(screen.getByTestId('search').textContent ?? '')
     expect(overview.get('section')).toBe('compass')
@@ -497,5 +519,48 @@ describe('the course meta states one access window', () => {
        the card, which is this case's subject. */
     expect(readMeta().count).toBe(0)
     expect(readMeta().line).toMatch(/Today is the last day/)
+  })
+})
+
+/**
+ * THE SEAM'S THIRD DOOR — the Study pace card's "here" (2026-12-10).
+ *
+ * It opened Compass's study planner from the day the seam was built, and it
+ * was the only one of the three with no flag — so when Jillienne asked for
+ * the handed-out link to be "ALL Atlas only", turning the other two off left
+ * a way through. The key exists so that cannot happen again.
+ *
+ * ⚠ THE SHAPE OF "OFF" IS THE THING THESE CASES PIN. The pace card draws
+ * PLAIN TEXT when it is handed no `onCustomize`, so off had to be a no-op
+ * rather than an absent prop — otherwise the sentence silently loses a word
+ * that looks like a link. A test that only checked "it does not navigate"
+ * would pass either way, which is why the first case reads the ROLE.
+ */
+describe('the Study pace “here” link on the End-to-End row’s walk', () => {
+  it('the flag is OFF in the committed baseline', () => {
+    const flag = FEATURE_FLAGS.find((f) => f.key === 'e2e-pace-here-opens-compass')
+    expect(flag).toBeDefined()
+    expect(flag?.defaultEnabled).toBe(false)
+  })
+
+  it('is still a link, and still does nothing', async () => {
+    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
+    const here = within(screen.getByTestId('page')).getByRole('button', { name: 'here' })
+    const before = sectionNow()
+    await act(async () => {
+      fireEvent.click(here)
+    })
+    expect(sectionNow(), 'the default walk stays on Atlas').toBe(before)
+  })
+
+  it('opens Compass’s study planner with the flag on', async () => {
+    renderDashboard(withSeam(`?demo=1&version=${END_TO_END_VERSION}&journey=full`))
+    const here = within(screen.getByTestId('page')).getByRole('button', { name: 'here' })
+    await act(async () => {
+      fireEvent.click(here)
+    })
+    const params = new URLSearchParams(screen.getByTestId('search').textContent ?? '')
+    expect(params.get('section')).toBe('compass')
+    expect(params.get('compassPage'), 'the planner, not Compass’s dashboard').toBe('study-planner')
   })
 })

@@ -25,6 +25,7 @@ import { allRungsDay, courseExpiryNotifications } from '@/data/courseExpiryNotif
 import { affidavitNotifications } from '@/data/affidavitNotifications'
 import { purchaseNotifications } from '@/data/purchaseNotifications'
 import { surveyNotifications } from '@/data/surveyNotifications'
+import { feedbackSurveyNotifications } from '@/data/feedbackSurveyNotifications'
 
 /**
  * Read state for the notification centre, lifted so its TWO surfaces cannot
@@ -103,6 +104,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
   const surveyPresentation = useFeatureFlag('atlas-survey-presentation').variant
 
+  /* The two feedback surveys — partway through, and once the course is done
+     (2026-12-10). A different question from the one above: that flag asks
+     WHERE the end-of-course survey goes, this asks whether the course asks at
+     all, and twice. Where they meet at Complete the row below yields to
+     variation E, which is why the presentation is passed into it. */
+  const withFeedbackSurveys = useFeatureFlag('feedback-survey-notifications').enabled
+
   /* The certificate statuses, as a feed. Chosen HERE too, so
      `CERTIFICATE_NOTIFICATIONS` stays a sibling of the eight authored rows
      rather than an edit to them — see the list's own note in the fixtures.
@@ -118,6 +126,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       ...(withAffidavit ? affidavitNotifications(affidavitStage, journeyOn) : []),
       ...(withPurchases ? purchaseNotifications(brand, everyOrder) : []),
       ...surveyNotifications(affidavitStage, journeyOn, surveyRequired, surveyPresentation),
+      ...feedbackSurveyNotifications(affidavitStage, journeyOn, withFeedbackSurveys, surveyPresentation),
     ]
     if (derived.length === 0) return authored
     const merged = [...authored, ...derived].sort((a, b) => a.hoursAgo - b.hoursAgo)
@@ -125,14 +134,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     // feed, with the badge cleared", and a derived row that stayed unread
     // through it would leave a badge the control cannot clear.
     return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
-  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation])
+  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
   // The flag joins the reset key: turning it on or off changes which rows
   // exist, and read state carried across would mark the new ones read.
   useEffect(
     () => setReadIds(new Set()),
-    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation],
+    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys],
   )
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)

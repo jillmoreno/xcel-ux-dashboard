@@ -122,6 +122,25 @@ export function useBeginOpensCompassSession(): boolean {
 }
 
 /**
+ * THE STUDY PACE "HERE" LINK OPENS COMPASS'S STUDY PLANNER — the walk only
+ * (2026-10-16, Jillienne: "have the 'here' be a link to the study planner of
+ * the compass application").
+ *
+ * The seam's THIRD door, and the last to get a key — 2026-12-10, when
+ * Jillienne asked for the handed-out link to be "ALL Atlas only" and the
+ * other two flags turned out not to cover this one. It was wired straight
+ * through, so there was no way to turn it off without editing the Home.
+ *
+ * Scoped like its two siblings: `?journey=full` AND the flag, so nothing
+ * outside the End-to-End row's walk is touched either way.
+ */
+export function usePaceHereOpensCompass(): boolean {
+  const [params] = useSearchParams()
+  const on = useFeatureFlag('e2e-pace-here-opens-compass').enabled
+  return on && isFullJourney(params)
+}
+
+/**
  * THE COMPASS SESSION KEEPS THE ATLAS HEADER ON THE WALK (2026-10-16,
  * Jillienne: "this course needs to have a header that matches Atlas header so
  * user can get back to HOME").

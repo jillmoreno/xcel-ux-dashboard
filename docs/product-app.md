@@ -2917,6 +2917,62 @@ than structure, and the promo's "Copy Promo Code" button — promo lives in the
 bell as a row today, and a copy-to-clipboard affordance wants a real cart to
 land in.
 
+#### The two feedback surveys in the bell (2026-12-10)
+
+Jillienne: *"when the user is around 25% a notification will appear in the
+bell to take an optional feedback survey on their experience. A similar
+notification will appear after the course completion."*
+
+Two rows, `feedbackSurveyNotifications.ts`, behind
+`feedback-survey-notifications` (default ON on the branch). They are the sixth
+derived family in the feed, beside expiry, affidavit, purchases, certificates
+and Afsana's variation E.
+
+| Row id | Rung | Title | What it asks |
+|---|---|---|---|
+| `course-feedback-midway` | `in-progress` | *How is <course> going?* | how the course IS going, while it can still be changed |
+| `course-feedback-complete` | `complete` | *How was <course>?* | how the course WAS, now that it is over |
+
+Both are `feedback` / `info`, carry `Take the survey`, raise no toast, and
+open Afsana's `SurveyMockModal` — the same Qualtrics mock her end-of-course
+row opens. **Drawn, not wired**: there is no survey to submit, and the mock
+ends after its first page.
+
+**"Around 25%" is the `in-progress` rung, which is 36%.** The demo has no
+free-running percent — `ATLAS_AFFIDAVIT_LADDER` is seven fixed rungs, and
+`in-progress` is the only one between Not started and the exam door. So the
+row appears at the stage that MEANS partway through the coursework, and
+`MIDWAY_PERCENT` keeps the number that was asked for; the day a finer ladder
+exists, the rung check becomes `percent >= MIDWAY_PERCENT`. ⚠ **The copy
+therefore names no figure** — a row reading "you're about a quarter in"
+beside a ring reading 36% is a row the reviewer stops believing.
+
+**One rung each, not "from this rung on."** A *how is it going so far?* still
+sitting in the bell at 99%, exam passed and an affidavit owed, is asking about
+a course the learner has finished. The midway row belongs to the stage it is
+about and leaves with it — which is also why the two can never both be in the
+feed.
+
+⚠ **The completion row stands down for variation E.**
+`atlas-survey-presentation:notification` is Afsana's end-of-course survey in
+this same bell, and two completion surveys in one feed is a bug a reviewer
+would report. Hers wins where they meet — it is the one under active
+comparison — and only the completion row yields; the midway row is nobody
+else's and stays. It is **not** folded into her flag: that one asks WHERE the
+end-of-course survey goes, this one asks whether the course asks for feedback
+twice, and one switch over both would make her comparison un-runnable without
+also deciding Jillienne's.
+
+**`feedback` is the right category** for the same reason it was for her row:
+not `licence`, the one category a learner cannot mute, because an optional
+survey must never be impossible to turn off; and not `offers`, because a
+survey is not marketing.
+
+**Three rows now open the mock**, so the id check lives in one place —
+`opensSurveyMock` — rather than in two growing `||` chains across the bell
+dropdown and the Notifications page. A fourth survey row added to one call
+site and not the other would open nothing on one surface.
+
 ### QE Focused — the new default dashboard version (2026-09-16)
 
 > **SUPERSEDED AS THE DEFAULT, 2026-09-22.** `defaultDiscoverabilityVersionFor('xcel')`

@@ -6,7 +6,8 @@ import { ATLAS_HDR_BADGE } from '@/components/layout/atlasHeaderBadge'
 import { NotificationRow } from './NotificationRow'
 import { useNotifications } from '@/context/NotificationsContext'
 import { unreadBadgeLabel } from '@/data/notificationsFixtures'
-import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifications'
+import { SURVEY_COURSE_TITLE } from '@/data/surveyNotifications'
+import { opensSurveyMock } from '@/data/feedbackSurveyNotifications'
 import { SurveyMockModal } from './SurveyMockModal'
 
 /**
@@ -327,8 +328,12 @@ export function AtlasNotificationsMenu() {
                         markRead(n.id)
                         // Only a row that GOES somewhere closes the panel.
                         if (row.href) close()
-                        // …and the survey row, which goes to its pop-up.
-                        if (n.id === SURVEY_NOTIFICATION_ID) {
+                        // …and the survey rows, which go to their pop-up.
+                        /* ⚠ THREE ROWS OPEN THIS, NOT ONE (2026-12-10).
+                           `opensSurveyMock` answers for all of them in one
+                           place, so a new survey row cannot open the mock on
+                           one surface and nothing on the other. */
+                        if (opensSurveyMock(n.id)) {
                           close()
                           setSurveyOpen(true)
                         }

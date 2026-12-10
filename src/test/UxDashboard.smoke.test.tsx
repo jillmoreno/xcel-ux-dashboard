@@ -76,7 +76,7 @@ describe('XCEL dashboard — mount and nav', () => {
     expect(screen.getByText('UX Design Hub')).toBeInTheDocument()
     // Both products, because the hub is now explicitly about both — XCEL LMS
     // alone read as the name of the only thing in here.
-    expect(screen.getByText('Atlas LMS & Compass Learning')).toBeInTheDocument()
+    expect(screen.getByText('Atlas / XCEL Experience')).toBeInTheDocument()
     // No third line since 2026-10-15: "Design Link" said which build you were
     // on, and the demo site is being retired — one site, nothing to tell apart.
     expect(screen.queryByText('Design Link')).toBeNull()

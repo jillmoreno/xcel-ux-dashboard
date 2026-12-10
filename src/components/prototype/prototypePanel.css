@@ -17,17 +17,27 @@
  */
 
 .cre-prototype-card {
+  /* Here rather than inline so the hover below can re-colour it — see the note
+     on `cardStyle` in `PrototypePanel.tsx`. */
+  border: 1px solid var(--ux-border);
   transition:
     transform 140ms ease,
     border-color 140ms ease,
     box-shadow 140ms ease;
 }
 
+/* ⚠ THE STROKE IS A `box-shadow` RING, NOT A WIDER BORDER. A border that grows
+   on hover re-lays the card out and shifts the shot by a pixel; a ring is
+   painted outside the box and moves nothing. The 1px ring sits directly on the
+   1px border, so the two read as ONE 2px stroke in the accent rather than two
+   lines — which is why the border has to turn accent in the same rule. */
 .cre-prototype-card:hover,
 .cre-prototype-card:focus-within {
   transform: translateY(-2px);
   border-color: var(--ux-accent);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+  box-shadow:
+    0 0 0 1px var(--ux-accent),
+    0 6px 20px rgb(0 0 0 / 0.08);
 }
 
 /* The title keeps its weight and its ink — see the note above. The underline

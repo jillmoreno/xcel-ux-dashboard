@@ -270,6 +270,8 @@ const REBRAND_FLAGS = [
   'e2e-loading-opens-home',
   'e2e-course-overview-opens-compass',
   'e2e-begin-opens-compass-session',
+  'e2e-pace-here-opens-compass',
+  'feedback-survey-notifications',
   'e2e-session-keeps-atlas-header',
   /* The Atlas learning pages (2026-11-02) — My Courses' data source and its
      buttons, and whether a certificate card opens. Listed here for the reason

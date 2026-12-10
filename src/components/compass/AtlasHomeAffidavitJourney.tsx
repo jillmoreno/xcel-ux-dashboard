@@ -97,6 +97,7 @@ import { isEricAtlasWhiteLike, resolveDashboardVersion } from '@/data/dashboardV
 import {
   useBeginOpensCompassSession,
   useCourseOverviewOpensCompass,
+  usePaceHereOpensCompass,
   useDashboardCourseTitle,
 } from '@/pages/endToEndDemo'
 import { AffidavitModalV2 } from '@/components/e2e/AffidavitModalV2'
@@ -482,6 +483,10 @@ export function AtlasHomeAffidavitJourney({
   const overviewOpensCompass = useCourseOverviewOpensCompass()
   /* …and Begin Course, which opens the Compass SESSION on the same walk. */
   const beginOpensCompass = useBeginOpensCompassSession()
+  /* …and the Study pace card's "here", which opens Compass's study planner.
+     The seam's third door — see the flag, added 2026-12-10 when the other two
+     turned out not to cover it. */
+  const paceHereOpensCompass = usePaceHereOpensCompass()
   /* The walk's tidied Study Journey steps — see `useWalkStudyJourneySteps`. */
   /*
    * ⚠ THE WALK'S JOURNEY IS THIS VERSION'S DEFAULT — 2026-10-20, after
@@ -1604,18 +1609,33 @@ export function AtlasHomeAffidavitJourney({
          of the compass application"). It was `onOpenStop(
          'study-plan')` — the Atlas journey's own stop, a different
          page with a similar name. `compassPage` seeds Compass's
-         page on arrival, the same param the lesson's exit uses. */
-      onCustomize={() =>
-        setParams(
-          (prev) => {
-            const next = new URLSearchParams(prev)
-            next.set('section', 'compass')
-            next.set('compassPage', 'study-planner')
-            next.delete('coursePage')
-            return next
-          },
-          { replace: true },
-        )
+         page on arrival, the same param the lesson's exit uses.
+
+         ⚠ AND IT IS THE SEAM'S THIRD DOOR, flagged since 2026-12-10
+         (`e2e-pace-here-opens-compass`, default OFF) — Jillienne:
+         the handed-out link "needs to be ALL Atlas only". Course
+         Overview and Begin Course were already gated; this was not,
+         so turning the seam off left one way through.
+
+         ⚠ `NO_LINK`, NOT `undefined`. The pace card draws plain
+         text when it gets no handler, which would silently edit the
+         sentence; a no-op keeps "here" looking like the link it is
+         and makes it do nothing — the same shape `LINKS_OFF` gives
+         the other two buttons. */
+      onCustomize={
+        paceHereOpensCompass
+          ? () =>
+              setParams(
+                (prev) => {
+                  const next = new URLSearchParams(prev)
+                  next.set('section', 'compass')
+                  next.set('compassPage', 'study-planner')
+                  next.delete('coursePage')
+                  return next
+                },
+                { replace: true },
+              )
+          : NO_LINK
       }
     />
   )

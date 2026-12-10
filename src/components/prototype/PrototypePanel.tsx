@@ -92,11 +92,16 @@ const gridStyle: React.CSSProperties = {
   gap: 22,
 }
 
+/** ⚠ THE BORDER IS IN `prototypePanel.css`, NOT HERE, AND THAT IS DELIBERATE.
+ *  An inline `border` shorthand beats a stylesheet's `border-color`, so a hover
+ *  rule that re-colours the edge silently does nothing — which is exactly what
+ *  happened between 2026-12-10's two passes: the rule was there, the edge never
+ *  changed, and the hover was a lift and a shadow only. Anything the hover or
+ *  focus state needs to change lives in the stylesheet with it. */
 const cardStyle: React.CSSProperties = {
   display: 'grid',
   gridTemplateRows: 'auto auto',
   borderRadius: 14,
-  border: '1px solid var(--ux-border)',
   background: 'var(--ux-card)',
   overflow: 'hidden',
 }

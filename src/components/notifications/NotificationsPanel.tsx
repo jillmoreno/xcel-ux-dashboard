@@ -5,7 +5,8 @@ import { Bell, Check, Sliders } from '@/icons'
 import { NotificationRow } from './NotificationRow'
 import { NotificationPreferencesSheet } from './NotificationPreferencesSheet'
 import { useNotifications } from '@/context/NotificationsContext'
-import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifications'
+import { SURVEY_COURSE_TITLE } from '@/data/surveyNotifications'
+import { opensSurveyMock } from '@/data/feedbackSurveyNotifications'
 import { SurveyMockModal } from './SurveyMockModal'
 
 /**
@@ -126,7 +127,9 @@ export function NotificationsPanel() {
                   size="full"
                   onOpen={() => {
                     markRead(n.id)
-                    if (n.id === SURVEY_NOTIFICATION_ID) setSurveyOpen(true)
+                    /* All three survey rows, answered in one place — see
+                       `opensSurveyMock`. */
+                    if (opensSurveyMock(n.id)) setSurveyOpen(true)
                   }}
                 />
               </li>

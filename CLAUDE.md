@@ -233,6 +233,45 @@ beside it IS live (`__SHIPPED_AT__`, a Vite `define` reading `HEAD`'s commit
 date), so the two can disagree — and when they do, the picture is what is
 wrong. Re-capture it when Home changes shape.
 
+**The card has no blurb and the page has no lede.** Jillienne took both off
+the same day ("remove this"): the card is a picture of the build with its name
+under it, and a line of prose above it described what was already on screen.
+`prototypes` is the one section whose `blurb` is `''` — the header's `<p>` is
+guarded on a truthy blurb, so it draws nothing.
+
+**The rail reads "Atlas / XCEL Experience"** since 2026-12-10, replacing
+"Atlas LMS & Compass Learning". The old line named the two SURFACES the Hub
+held; this names the thing being designed. The 2026-10-15 distinction still
+holds and is why both words are there: the product is XCEL, the dashboard
+being built is Atlas.
+
+## 2026-12-10 — the one link is Atlas only
+
+Jillienne, on the card's link: *"literally rip out the compass course
+experience side. This link needs to be ALL Atlas only. So when a user clicks
+on Course Overview, or Begin Course, nothing happens. When user clicks on the
+'here' link in the study pace section, nothing happens."*
+
+**Nothing was deleted.** The Atlas↔Compass seam is three flags, and all three
+are now OFF on `main`:
+
+| Flag | The door it opens |
+|---|---|
+| `e2e-course-overview-opens-compass` | Course Overview → Anjani's Compass dashboard |
+| `e2e-begin-opens-compass-session` | Begin Course → the Compass LESSON |
+| `e2e-pace-here-opens-compass` | Study pace's "here" → Compass's study planner |
+
+The third one is **new**: it had been wired straight through since 2026-10-16,
+so turning the other two off left a way into Compass. It exists so that cannot
+happen again — a fourth door gets a flag in the same breath.
+
+⚠ **Off means INERT, not absent.** All three controls are still drawn and still
+look like controls; they do nothing. The pace card draws PLAIN TEXT when it is
+handed no `onCustomize`, so that one is a no-op handler rather than an absent
+prop — otherwise the sentence quietly loses a word that looks like a link.
+`AtlasCompassSeam.test.tsx` reads the role, not just the address, for exactly
+that reason, and walks the whole seam with `?ff=…:on` so it still has to work.
+
 **The landing page did not move.** A bare `/` still opens Design
 (`DEFAULT_SECTION`): the Hub is where the team works, and the shipped build is
 what you fetch from it. The quiet **Demo build** link at the foot of the rail

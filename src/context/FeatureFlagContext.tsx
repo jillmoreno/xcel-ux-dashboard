@@ -3759,6 +3759,36 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'feedback-survey-notifications',
+    /* THE TWO FEEDBACK SURVEYS IN THE BELL (2026-12-10, Jillienne: "when the
+       user is around 25% a notification will appear in the bell to take an
+       optional feedback survey on their experience. A similar notification
+       will appear after the course completion").
+
+       The sixth derived family in the feed. `feedbackSurveyNotifications`
+       holds the rules; this is only whether they are in the feed at all.
+
+       ⚠ DEFAULT ON ON THIS BRANCH, by the "default ON on your branch" rule,
+       so the build shows the work. Ship decides main's.
+
+       ⚠ NOT FOLDED INTO `atlas-survey-presentation`. That flag is Afsana's
+       comparison of WHERE the end-of-course survey goes, one arm of which is
+       this same bell; this is a different question — whether the course asks
+       for feedback twice, and whether it asks partway through at all. One
+       switch over both would make her comparison un-runnable without also
+       deciding Jillienne's. Where the two meet at Complete, the completion
+       row stands down for hers; see the module.
+
+       ⚠ ONLY WHILE THE AFFIDAVIT JOURNEY IS ON, because the stage ladder is
+       what says where the learner is. */
+    group: 'Widgets',
+    label: 'Feedback surveys in the bell',
+    description:
+      'Two optional feedback surveys in the notification bell: one partway through the coursework, one once the course is complete. Both open the survey mock and neither raises a toast. Off, neither row is in the feed. Where Afsana\u2019s variation E is showing an end-of-course survey in this same bell, the completion row stands down so the feed never carries two.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-survey-presentation',
     /* HOW THE OPTIONAL END-OF-COURSE SURVEY IS SHOWN — 2026-12-08, Afsana,
        `feat/atlas-survey-notification` (first built on `feat/atlas-survey-variations`). Four explorations beside Jill's row.
@@ -4820,7 +4850,13 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Course Overview opens Compass',
     description:
       'On the End-to-End row\u2019s walk (?journey=full), the Atlas course card\u2019s Course Overview opens Anjani\u2019s Compass Learning. Off, it does nothing, as before. Eric\u2019s Atlas Learning tile is unaffected either way, and none of his course pages are removed.',
-    defaultEnabled: true,
+    /* ⚠ DEFAULT OFF SINCE 2026-12-10 — Jillienne, on the Prototypes card's
+       link: "literally rip out the compass course experience side. This link
+       needs to be ALL Atlas only." The seam is NOT deleted; all three of its
+       flags are simply off on `main`, so the one link handed out shows Atlas
+       and only Atlas. `?ff=e2e-course-overview-opens-compass:on` (and its two
+       siblings) still walks the whole seam for anyone comparing them. */
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {
@@ -4981,7 +5017,46 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Begin Course opens the Compass session',
     description:
       'On the End-to-End row\u2019s walk (?journey=full), Begin Course on the Atlas course card opens Anjani\u2019s Compass session \u2014 the lesson view, not the dashboard. Off, it does nothing, as before. Eric\u2019s Atlas Learning tile is unaffected either way.',
-    defaultEnabled: true,
+    /* ⚠ DEFAULT OFF SINCE 2026-12-10 — Jillienne, on the Prototypes card's
+       link: "literally rip out the compass course experience side. This link
+       needs to be ALL Atlas only." The seam is NOT deleted; all three of its
+       flags are simply off on `main`, so the one link handed out shows Atlas
+       and only Atlas. `?ff=e2e-course-overview-opens-compass:on` (and its two
+       siblings) still walks the whole seam for anyone comparing them. */
+    defaultEnabled: false,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'e2e-pace-here-opens-compass',
+    /* THE THIRD DOOR INTO COMPASS, and the one that had no flag until
+       2026-12-10. The Study pace card's sentence ends "...customize your pace
+       here.", and `here` is a button — it opened Compass's study planner
+       (2026-10-16, Jillienne: "have the 'here' be a link to the study planner
+       of the compass application").
+
+       ⚠ IT NEEDED A KEY OF ITS OWN BEFORE IT COULD BE TURNED OFF. Course
+       Overview and Begin Course were each already gated; this one was wired
+       straight through, so "the link is Atlas only" was two flags and a hole.
+       A fourth door would be the same bug, so when one is added it gets a
+       flag in the same breath.
+
+       ⚠ OFF MEANS INERT, NOT ABSENT. The pace card draws PLAIN TEXT when it
+       is given no handler, which would quietly change the sentence; off hands
+       it a no-op instead, so `here` still looks like the link it is and does
+       nothing — the same shape `LINKS_OFF` gives the other two.
+
+       ⚠ THE WALK ONLY, like its siblings: ANDed with `?journey=full`. */
+    group: 'Navigation',
+    label: 'Study pace "here" opens Compass',
+    description:
+      'On the End-to-End row\u2019s walk (?journey=full), the Study pace card\u2019s "customize your pace here" link opens Anjani\u2019s Compass study planner. Off \u2014 the default since 2026-12-10 \u2014 the link is drawn and does nothing.',
+    /* ⚠ DEFAULT OFF SINCE 2026-12-10 — Jillienne, on the Prototypes card's
+       link: "literally rip out the compass course experience side. This link
+       needs to be ALL Atlas only." The seam is NOT deleted; all three of its
+       flags are simply off on `main`, so the one link handed out shows Atlas
+       and only Atlas. `?ff=e2e-course-overview-opens-compass:on` (and its two
+       siblings) still walks the whole seam for anyone comparing them. */
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   /* ======================================================================
