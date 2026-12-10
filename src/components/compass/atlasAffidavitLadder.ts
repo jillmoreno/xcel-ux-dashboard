@@ -202,6 +202,11 @@ export const ATLAS_AFFIDAVIT_LADDER: readonly AtlasAffidavitRung[] = [
     step2Done: 0,
     complete: false,
     certificateAvailable: false,
+    /* Nothing studied, so nothing finished. The rung was added on
+       `feat/atlas-affidavit-stages` while this branch was splitting
+       `complete` into three booleans, and the two passes met in the merge
+       of 2026-12-09 — textually clean, and one field short. */
+    courseworkDone: false,
     affidavit: 'pre',
   },
   {
