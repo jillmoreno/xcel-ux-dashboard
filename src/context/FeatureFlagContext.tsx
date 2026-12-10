@@ -3911,6 +3911,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'v1', label: 'V1 — course head', description: 'The head’s button, at the end' },
       { value: 'v2', label: 'V2 — standing band', description: 'The band, all along' },
       { value: 'v3', label: 'V3 — band, link offer', description: 'The same band, offer in the sentence' },
+      // Upsell (2026-12-10, Eric): the Additional resources band, replacing the access band when picked.
+      { value: 'upsell', label: 'Upsell', description: 'The Additional resources band in its place' },
     ],
     defaultVariant: 'v3',
     defaultEnabled: true,

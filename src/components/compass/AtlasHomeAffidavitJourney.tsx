@@ -154,6 +154,7 @@ import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExp
 import { AtlasCourseHeadRow, WhiteCourseMeta } from './AtlasHomeEricE2E'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
 import { AtlasExtensionBandAlt } from './AtlasExtensionBandAlt'
+import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
 import { AtlasExamCalendar } from './AtlasExamCalendar'
 import { EXAM_DETAILS_STEP_ID } from '@/data/examDetails'
 import './atlasJourneyLink.css'
@@ -915,7 +916,8 @@ export function AtlasHomeAffidavitJourney({
      the treatment. Tested against 'v2' here, V3 would draw no band AND
      leave the head's button suppressed — the offer gone from the page
      with nothing erroring. */
-  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
+  const extensionOffer = useFeatureFlag('atlas-extension-offer').variant ?? 'v1'
+  const extensionBand = extensionOffer !== 'v1'
   /* Access GONE. V2 leaves this state alone in every Home: the band is not
      drawn once the date has passed, so taking the head's primary Purchase
      Extension too would leave the one state where the offer is the only
@@ -970,8 +972,11 @@ export function AtlasHomeAffidavitJourney({
      ("duplicate this right below it so I can work on an alternate version"); the same day, Eric: "remove the top
      version of the band", so with `atlas-extension-band-alt` on the copy stands alone, in whichever slot the band would
      have taken. Off, Jillienne's band, untouched. Same props, so it shows exactly when the band would. */
+  /* UPSELL (2026-12-10, Eric): the Extension offer's fourth arm draws the Additional resources band in the access band's place. */
   const extensionBandWithAlt =
-    extensionBandEl && expiresOn && extensionBandAlt ? (
+    extensionBandEl && extensionOffer === 'upsell' ? (
+      <AtlasAdditionalResourcesBand />
+    ) : extensionBandEl && expiresOn && extensionBandAlt ? (
       <AtlasExtensionBandAlt endsOn={expiresOn} days={accessDays ?? 0} tier={expiryTier} complete={noStudyLeft} />
     ) : extensionBandEl
   const bandAboveHead = expiryTier === 'expired'
@@ -1908,6 +1913,8 @@ export function AtlasHomeAffidavitJourney({
             (2026-12-07, Jillienne). Under the head, above the two columns, so
             it reads as the course's own business rather than the page's —
             in every state but expired, which leads the page instead. */}
+        {/* The Additional resources band stood 8 under this one for an afternoon (2026-12-10); it is the Extension
+            offer's Upsell arm now, in this band's place — see `extensionBandWithAlt`. */}
         {bandAboveHead ? null : extensionBandWithAlt}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);

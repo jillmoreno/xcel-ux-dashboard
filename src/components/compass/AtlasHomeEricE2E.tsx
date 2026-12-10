@@ -21,6 +21,7 @@ import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { courseExpiryTier, usableDaysLeft } from '@/data/courseExpiry'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
+import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
 /* The access row and its styles live in their own module since 2026-12-08 —
    the extension band draws the row too, and the band is imported here. */
 import { META_DIVIDER, META_LABEL, META_PAIR, META_ROW, META_VALUE } from './courseMetaStyles'
@@ -444,7 +445,8 @@ export function AtlasHomeEricE2E({
      the treatment. Tested against 'v2' here, V3 would draw no band AND
      leave the head's button suppressed — the offer gone from the page
      with nothing erroring. */
-  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
+  const extensionOffer = useFeatureFlag('atlas-extension-offer').variant ?? 'v1'
+  const extensionBand = extensionOffer !== 'v1'
   /* ⚠ THE BAND NOW STANDS WHEN ACCESS HAS GONE TOO (2026-12-08, Jillienne:
      "work on the different variants possible for expired, expiring soon
      etc."). THIS REVERSES 2026-12-07, which read: the band offers MORE time,
@@ -471,8 +473,11 @@ export function AtlasHomeEricE2E({
 
      ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
      configured differently in the two places. */
+  /* UPSELL (2026-12-10, Eric): the Extension offer's fourth arm draws the Additional resources band in the access band's place. */
   const extensionBandEl =
-    showExtensionBand && expiresOn ? (
+    showExtensionBand && expiresOn && extensionOffer === 'upsell' ? (
+      <AtlasAdditionalResourcesBand />
+    ) : showExtensionBand && expiresOn ? (
       <AtlasExtensionBand
         endsOn={expiresOn}
         days={accessDays ?? 0}

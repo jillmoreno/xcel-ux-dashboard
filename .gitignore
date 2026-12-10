@@ -45,3 +45,5 @@ pd-review-*.html
 .env
 .env.*
 !.env.example
+
+/.figma/entity_refs.json

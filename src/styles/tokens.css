@@ -5767,6 +5767,9 @@ a.cre-library-card-title::after {
   --color-atlas-tan-700: var(--color-tertiary-700);
   --color-atlas-tan-800: var(--color-tertiary-800);
   --color-atlas-tan-900: var(--color-tertiary-900);
+  /* The Upsell band's ground: the course head's own fill (2026-12-10, Eric: "make the band color match the title card
+     background color"), after trying #f2f3f1, #dee2db and #f8f0ed. A reference, so the two move together. */
+  --color-atlas-upsell-ground: var(--color-primary-100);
   --color-atlas-slate-50: var(--color-secondary-50);
   --color-atlas-slate-100: var(--color-secondary-100);
   --color-atlas-slate-200: var(--color-secondary-200);

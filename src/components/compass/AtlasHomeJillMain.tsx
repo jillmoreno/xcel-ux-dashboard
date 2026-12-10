@@ -93,6 +93,7 @@ import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
 import { AtlasCourseHeadRow, WhiteCourseMeta } from './AtlasHomeEricE2E'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
+import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
 import { AtlasExamCalendar } from './AtlasExamCalendar'
 import { EXAM_DETAILS_STEP_ID } from '@/data/examDetails'
 import './atlasJourneyLink.css'
@@ -714,7 +715,8 @@ export function AtlasHomeJillMain({
      the treatment. Tested against 'v2' here, V3 would draw no band AND
      leave the head's button suppressed — the offer gone from the page
      with nothing erroring. */
-  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
+  const extensionOffer = useFeatureFlag('atlas-extension-offer').variant ?? 'v1'
+  const extensionBand = extensionOffer !== 'v1'
   /* Access GONE. V2 leaves this state alone in every Home: the band is not
      drawn once the date has passed, so taking the head's primary Purchase
      Extension too would leave the one state where the offer is the only
@@ -745,8 +747,11 @@ export function AtlasHomeJillMain({
 
      ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
      configured differently in the two places. */
+  /* UPSELL (2026-12-10, Eric): the Extension offer's fourth arm draws the Additional resources band in the access band's place. */
   const extensionBandEl =
-    showExtensionBand && expiresOn ? (
+    showExtensionBand && expiresOn && extensionOffer === 'upsell' ? (
+      <AtlasAdditionalResourcesBand />
+    ) : showExtensionBand && expiresOn ? (
       <AtlasExtensionBand
         endsOn={expiresOn}
         days={accessDays ?? 0}

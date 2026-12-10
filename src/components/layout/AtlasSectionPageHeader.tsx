@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { AngleLeftRegular } from '@/icons'
 import { pageHeaderWrapStyle } from './pageHeaderStyles'
 import { usePhoneLayout } from './usePhoneLayout'
@@ -23,6 +23,7 @@ export function AtlasSectionPageHeader({
   crumbs,
   path = false,
   noCrumb = false,
+  aside,
 }: {
   title: string
   onBack: () => void
@@ -44,11 +45,16 @@ export function AtlasSectionPageHeader({
   /** No crumb row at all — neither the path nor Back to Home (2026-11-19, Eric: "remove the breadcrumb from the profile
    *  pages", where the Profile nav does that job). The title takes the row's place. */
   noCrumb?: boolean
+  /** Drawn on the right, opposite the crumb and title and centred on them (2026-12-10, Eric — My Courses' band). */
+  aside?: ReactNode
 }) {
   /* ON A PHONE THE CRUMB IS A PATH (2026-11-04, Eric's request): "Home /
      Profile / Transcripts" — Home and the pages between are links, the page
      you are on is plain text, and "Back to Home" reads "Home". */
-  const phonePath = usePhoneLayout() || path
+  const phone = usePhoneLayout()
+  const phonePath = phone || path
+  /* On a phone the aside goes under the title, full width: one 265 column leaves no room beside it. */
+  const asideBeside = Boolean(aside) && !phone
   return (
     // No bottom padding (2026-10-06, Eric's request) — main's header style is 16;
     // the page's own 24 above its first row is the only gap left.
@@ -61,8 +67,21 @@ export function AtlasSectionPageHeader({
           : null),
         ...(indent != null ? { paddingLeft: 40 + indent } : null),
         ...(extraTop != null ? { paddingTop: 24 + extraTop } : null),
+        ...(asideBeside ? ASIDE_ROW : null),
       }}
     >
+      {asideBeside ? <div style={{ gridArea: '1 / 1 / 2 / -1', minWidth: 0 }}>{crumbAndTitle()}</div> : crumbAndTitle()}
+      {asideBeside ? (
+        <div style={{ gridArea: '1 / 1 / 2 / -1', justifySelf: 'end', alignSelf: 'center', minWidth: 0 }}>{aside}</div>
+      ) : aside ? (
+        <div style={{ marginTop: 16 }}>{aside}</div>
+      ) : null}
+    </header>
+  )
+
+  function crumbAndTitle() {
+    return (
+      <>
       {noCrumb ? null : phonePath ? (
         <nav aria-label="Breadcrumb" style={CRUMB_ROW}>
           <button type="button" onClick={onBack} data-cta-id="nav.back-home" className="cre-crumb-link cre-cta-ink" style={CRUMB_BUTTON}>
@@ -98,8 +117,21 @@ export function AtlasSectionPageHeader({
       <h1 className="cre-compass-course-title" style={TITLE}>
         {title}
       </h1>
-    </header>
-  )
+      </>
+    )
+  }
+}
+
+/* With an `aside`: the crumb and title on the left, the aside on the right, centred on each other (2026-12-10).
+   ⚠ ON MY COURSES' CARD GRID, NOT THE HEADER'S EDGE. The cards below are `repeat(auto-fill, 265px)` with 16 between,
+   so they end short of the column — 58 short on a wide window — and the band has to end where the last card does
+   (Eric: "aligned right to the right side of the course cards"). The same template here puts the grid's last line on
+   the last card's right edge at every width; both blocks span the row and the aside sits at its end. auto-FILL, not
+   auto-fit: fit would collapse the empty tracks and move the line. */
+const ASIDE_ROW: CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, 265px)',
+  columnGap: 16,
 }
 
 /* The original's crumb row and button, unchanged. */

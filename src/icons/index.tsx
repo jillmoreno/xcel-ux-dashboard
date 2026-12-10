@@ -182,6 +182,7 @@ import Grid2Svg from './grid-2.svg?react'
 import HeartSvg from './heart.svg?react'
 import HeartPulseSvg from './heart-pulse.svg?react'
 import LightbulbSvg from './lightbulb.svg?react'
+import LightbulbOnThinSvg from './lightbulb-on-thin.svg?react'
 import MountainSvg from './mountain.svg?react'
 import HouseSvg from './house.svg?react'
 import HouseSolidSvg from './house-solid.svg?react'
@@ -454,6 +455,7 @@ export const Grid = makeIcon(Grid2Svg) // FA: grid-2
 export const Heart = makeIcon(HeartSvg)
 export const HeartPulse = makeIcon(HeartPulseSvg)
 export const Lightbulb = makeIcon(LightbulbSvg)
+export const LightbulbOnThin = makeIcon(LightbulbOnThinSvg) // FA: lightbulb-on (thin) — Additional resources band, 2026-12-10
 export const Mountain = makeIcon(MountainSvg)
 export const House = makeIcon(HouseSvg)
 export const HouseSolid = makeIcon(HouseSolidSvg) // FA solid house — active nav state

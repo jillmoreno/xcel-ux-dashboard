@@ -138,6 +138,7 @@ import { CompassLessonVersion } from '@/components/learning/CompassLessonVersion
 import { HomePageHeader } from './HomePageHeader'
 import { AtlasInfoSheets } from '@/components/compass/AtlasInfoSheets'
 import { AtlasSectionPageHeader } from './AtlasSectionPageHeader'
+import { AtlasMyCoursesExtensionBand } from '@/components/courses/AtlasMyCoursesExtensionBand'
 import { SectionBackCrumb, SectionPageHeader } from './SectionPageHeader'
 import { ATLAS_HEADER_V2_HEIGHT, useAtlasHeaderV2 } from './atlasHeaderV2'
 import { useAtlasBackgroundSwitch } from './atlasBackground'
@@ -1599,6 +1600,8 @@ function PlatformShellBody() {
               indent={e2eSectionIndent}
               // …and 16 lower, so the crumb's top is Quick Links' top (2026-11-03).
               extraTop={e2eSectionIndent != null ? E2E_PAGE_DROP : undefined}
+              // The Course Access band's style on My Courses, opposite the crumb and title (2026-12-10, Eric).
+              aside={active === 'courses' ? <AtlasMyCoursesExtensionBand /> : undefined}
             />
           ) : (
           <SectionPageHeader
