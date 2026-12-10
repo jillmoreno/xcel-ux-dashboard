@@ -212,7 +212,9 @@ export function WhiteCourseMeta({
         /* One line — "…05/29/2026, 18 days to complete" — no divider
            (2026-10-14, Eric's request). The COUNT is the part that carries the
            tone: it is the figure the learner is being asked to act on. */
-        <span style={{ ...META_PAIR, marginLeft: -4 }}>
+        /* `cre-atlas-meta-count` is the phone's hook: in the extension band the mobile breakpoint puts this
+           pair on a line of its own (2026-12-10, Eric — see `home-breakpoints/mobile.css`). */
+        <span className="cre-atlas-meta-count" style={{ ...META_PAIR, marginLeft: -4 }}>
           <span style={{ ...META_VALUE, ...(tone ? { color: 'inherit', fontWeight: 700 } : null) }}>
             {lastDay ? 'Today is the last day!' : accessCountLabel(days)}
           </span>

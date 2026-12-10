@@ -974,12 +974,13 @@ describe('the expired band leads the page', () => {
      * ⚠ THE SIDE IS THE WHOLE POINT. The band changes places when access runs out, and a margin pinned to the
        bottom would then be closing a gap the band has left — pulling the PROGRESS row up by 8 while the band sat
        32 clear at the top. Both placements, in one case, or this pins half a rule. */
+    // 8 apart since 2026-12-10 (Eric: "decrease the padding above the band to eight pixels") — the pull went -8 → -16.
     renderHome(at('30'))
-    expect(head().style.marginBottom).toBe('-8px')
+    expect(head().style.marginBottom).toBe('-16px')
     expect(head().style.marginTop).toBe('')
     cleanup()
     renderHome(at('-3'))
-    expect(head().style.marginTop).toBe('-8px')
+    expect(head().style.marginTop).toBe('-16px')
     // …and the 8 the progress row was given is still there, untouched.
     expect(head().style.marginBottom).toBe('8px')
   })

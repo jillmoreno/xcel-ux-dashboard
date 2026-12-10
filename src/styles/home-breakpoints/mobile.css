@@ -403,6 +403,27 @@
   line-height: 14px;
 }
 
+/* "29 days to complete" on a line of its own in the extension band, under
+   "Ends on: 06/10/2026," (2026-12-10, Eric: "on the mobile breakpoint …
+   move the '29 days to complete' text onto its own new line"). The row wraps
+   and the count takes the full width; its -4 pull towards the comma goes,
+   since there is no comma beside it any more. The head's own deadline row
+   is not the band's, and keeps its one line. */
+/* The alternate band wraps on a phone, as the original does. Its one-row
+   `nowrap` is for the desktop's 800 (2026-12-10); at 370 it squeezed the
+   question to nothing and off the band's right-hand edge. */
+[data-home-bp='mobile'] [data-testid='atlas-extension-band-alt'] {
+  flex-wrap: wrap !important;
+}
+[data-home-bp='mobile'] [data-testid^='atlas-extension-band'] div:has(> .cre-atlas-meta-count) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+[data-home-bp='mobile'] [data-testid^='atlas-extension-band'] .cre-atlas-meta-count {
+  flex-basis: 100%;
+  margin-left: 0 !important;
+}
+
 /* The dial's figure and "Complete" 8 above the ring's centre (same day). */
 [data-home-bp='mobile'] section[aria-label='Course progress'] > div[aria-label^='Course progress'] > div {
   transform: translateY(-8px);

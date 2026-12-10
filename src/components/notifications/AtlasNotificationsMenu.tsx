@@ -375,12 +375,15 @@ const PANEL_GUTTER = 16
 
 /* 380 is the classic panel's width, kept deliberately: it is what the row
    copy was written against, and a narrower Atlas panel would re-wrap every
-   body line. The Atlas rule and corner, though — this is that header. */
+   body line. The Atlas rule and corner, though — this is that header.
+   THE PROFILE MENU'S FRAME (2026-12-10, Eric: "change the border and corner radius here to match the profile
+   drop-down") — its rule and its 12 corner, were the menu rule and 6. The shadow was already the same one:
+   `AtlasHeaderMenu` gives every panel `--atlas-hdr-shadow`. */
 const PANEL: CSSProperties = {
   width: 380,
   maxWidth: `calc(100vw - ${PANEL_GUTTER * 2}px)`,
-  border: '1px solid var(--atlas-hdr-menu-rule)',
-  borderRadius: 6,
+  border: '1px solid var(--atlas-hdr-rule)',
+  borderRadius: 12,
   overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
@@ -428,7 +431,8 @@ const FOOTER: CSSProperties = {
   display: 'flex',
   justifyContent: 'center',
   padding: 10,
-  borderTop: '1px solid var(--atlas-hdr-menu-rule)',
+  /* No rule of its own (2026-12-10, Eric): the last row's bottom rule is the only line above View all — the two
+     stacked read as a 2px double. */
 }
 
 const FOOTER_LINK: CSSProperties = {

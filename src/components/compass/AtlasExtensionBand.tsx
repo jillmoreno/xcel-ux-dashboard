@@ -318,7 +318,9 @@ const BAND: CSSProperties = {
   border: '1px solid transparent',
   // The course head card's 20, so the band reads as the same object's second
   // storey rather than a card that happens to sit under it.
-  borderRadius: 20,
+  /* 16 (2026-12-10, Eric: "all instances of this banner should have corners that are 16 pixel radius"). Jill's
+     stretch layout is kept here on purpose; the left-justified version is the alternate band's. */
+  borderRadius: 16,
 }
 
 /* 34 and the THIN cut — the Study Pace card's gauge exactly (2026-12-08,

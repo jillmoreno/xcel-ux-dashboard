@@ -339,7 +339,8 @@ const BAND: CSSProperties = {
   /* The course head card's OWN radius, the variable it reads (2026-12-10, Eric: "this should also have the same corner
      radius as the title card"). The original hard-codes 20, and the head reads `--atlas-card-radius`, which is 16
      here — so the two had drifted apart. */
-  borderRadius: 'var(--atlas-card-radius, 20px)',
+  /* LEFT-JUSTIFIED, 16 CORNERS, 32 IN (2026-12-10, Eric: "all instances of this banner should have corners that are 16 pixel radius. They should all be left justified with 32 pixels of padding on the left side"). */
+  borderRadius: 16,
 }
 
 /* 34 and the THIN cut — the Study Pace card's gauge exactly (2026-12-08,
@@ -380,7 +381,8 @@ const DEADLINE: CSSProperties = {
    over — 0%, not `auto`, for the reason written on `TITLE`: on `auto` this
    segment claims its own max-content width while the line is being filled,
    which is how the CTA ended up on a second row the last time. */
-const DEADLINE_WIDE: CSSProperties = { flex: '1 1 0%', minWidth: 0 }
+/* LEFT-JUSTIFIED, 16 CORNERS, 32 IN (2026-12-10, Eric: "all instances of this banner should have corners that are 16 pixel radius. They should all be left justified with 32 pixels of padding on the left side"). */
+const DEADLINE_WIDE: CSSProperties = { minWidth: 0 }
 /* ⚠ MORE AIR AFTER EACH DIVIDER THAN BEFORE IT (2026-12-08, Jillienne,
    selecting the first rule: "add a bit more padding to the right of the
    dividers in this section"). The band's `gap` is 12 and sets both sides, so
@@ -397,14 +399,16 @@ const DEADLINE_WIDE: CSSProperties = { flex: '1 1 0%', minWidth: 0 }
 const RULE_GAP: CSSProperties = { marginLeft: 20, marginRight: 20 }
 
 /* The icon and the Course Access text as one area (2026-12-10): the band's own 12 between them, centred together. */
-const ICON_GROUP: CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, flex: 'none', alignSelf: 'last baseline' }
+const ICON_GROUP: CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, flex: 'none', alignSelf: 'center' }
 
 /* THE QUESTION ON "ENDS ON:"'S BASELINE (2026-12-10, Eric: "make sure this text is on the same baseline as the ends on:
    text to its left"). `last baseline` on both this and `ICON_GROUP` puts the two in one baseline group, so the
    question's last line sits on the same baseline as the group's last line, "Ends on: …". The icon, the divider and the
-   CTA keep the band's own centring. */
+   CTA keep the band's own centring.
+   CENTRED INSTEAD, the same day (Eric, on the question: "center text vertically") — on "Ends on:"'s baseline the
+   one-line question sat at the band's bottom; now it and the icon group both centre in the band, like the divider. */
 const ON_ENDS_ON_BASELINE: CSSProperties = {
-  alignSelf: 'last baseline',
+  alignSelf: 'center',
   /* 32 to the CTA, as on every other side (2026-12-10, Eric: "make the left and right pattern 32 pixels"): the band
      is 32 in from its edges and 32 either side of the divider, and this was the band's 12 gap. 20 more makes 32. */
   marginRight: 20,

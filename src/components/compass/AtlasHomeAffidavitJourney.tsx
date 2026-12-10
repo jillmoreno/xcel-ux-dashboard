@@ -3517,7 +3517,9 @@ const WHITE_HEAD_PAD = 32
 const HEAD_PAD_WHEN_BAND = (band: boolean, bandAbove: boolean): CSSProperties | null =>
   /* No padding of its own since 2026-12-10: the head is 32 on every side with or without the band (Eric: "change all
      of the outer padding in the course title card to 32 pixels"). It was 28 top and bottom here, then 28 left too. */
-  band ? { ...(bandAbove ? { marginTop: -8 } : { marginBottom: -8 }) } : null
+  /* 8 between head and band, was 16 (2026-12-10, Eric: "decrease the padding above the band to eight pixels"): the
+     -8 above became -16, and the expired order follows so the pair sits 8 apart either way round. */
+  band ? { ...(bandAbove ? { marginTop: -16 } : { marginBottom: -16 }) } : null
 
 const WHITE_COURSE_HEAD: CSSProperties = {
   display: 'flex',

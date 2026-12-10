@@ -2514,7 +2514,8 @@ const WHITE_HEAD_PAD = 40
    ⚠ AND IT FOLLOWS THE BAND TO THE TOP. Expired, the band leads the page and the head's margin faces the progress
    row again — untouched — so the 8 comes off the head's TOP instead, and the pair sits 16 apart either way round. */
 const HEAD_PAD_WHEN_BAND = (band: boolean, bandAbove: boolean): CSSProperties | null =>
-  band ? { paddingTop: 28, paddingBottom: 28, ...(bandAbove ? { marginTop: -8 } : { marginBottom: -8 }) } : null
+  /* 8 between head and band, was 16 (2026-12-10, Eric: "decrease the padding above the band to eight pixels"). */
+  band ? { paddingTop: 28, paddingBottom: 28, ...(bandAbove ? { marginTop: -16 } : { marginBottom: -16 }) } : null
 
 const WHITE_COURSE_HEAD: CSSProperties = {
   display: 'flex',
