@@ -80,6 +80,8 @@ function renderAt(Page: React.ComponentType, path: string) {
  *  value of the env var produces anything less. Six since the simple Hub
  *  (2026-11-21, `SIMPLE_SECTIONS`); the rest live on `hub-advanced`. */
 const ALL_SECTIONS = [
+  // Back 2026-12-10, first in the rail, as one link.
+  'Prototypes',
   'Design',
   'Research',
   'PRDs',

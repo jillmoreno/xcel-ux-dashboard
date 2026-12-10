@@ -53,6 +53,8 @@ function renderDashboard(initialPath = '/') {
  *  same id, store and endpoint. The thirteen of 2026-11-16 are on
  *  `hub-advanced`. */
 const EXPECTED_SECTIONS = [
+  // Back 2026-12-10, first in the rail, as one link.
+  'Prototypes',
   'Design',
   'Research',
   'PRDs',
@@ -226,11 +228,17 @@ describe('the Designers group is gone (2026-10-15)', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Design')
   })
 
-  it('draws no Designers eyebrow; Design is the first nav row, and Research sits directly under it', () => {
+  it('draws no Designers eyebrow; Design heads the boards, and Research sits directly under it', () => {
     // The 2026-10-15 Design — feature rows by status, behind the Designers
     // group — stays gone, and so is the derived branch list of 2026-11-16
-    // (`hub-advanced`). The Design that heads the rail since 2026-11-21 is
+    // (`hub-advanced`). The Design that heads the boards since 2026-11-21 is
     // the board that was Refinement.
+    //
+    // ⚠ "FIRST NAV ROW" UNTIL 2026-12-10, when Prototypes came back above it
+    // (`PrototypePanel.tsx`). Design is still where a bare `/` lands — see
+    // `DEFAULT_SECTION` — and still the first of the three boards, which is
+    // what this case is about; it is no longer index 0, and pinning it there
+    // would fail the next time anything is added above it.
     renderDashboard()
     expect(screen.queryByText(/^Designers$/i)).toBeNull()
     const nav = screen.getByRole('navigation')
@@ -242,8 +250,10 @@ describe('the Designers group is gone (2026-10-15)', () => {
     const name = (l: string) => l.replace(/\d+$/, '').trim()
     const design = labels.findIndex((l) => name(l) === 'Design')
     const research = labels.findIndex((l) => name(l) === 'Research')
-    expect(design).toBe(0)
+    expect(design).toBeGreaterThanOrEqual(0)
     expect(research).toBe(design + 1)
+    // Nothing but Prototypes stands above Design.
+    expect(labels.slice(0, design).map(name)).toEqual(['Prototypes'])
   })
 
   it('a ?section=design deep link lands on the Design board, not the derived list', () => {

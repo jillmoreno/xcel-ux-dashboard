@@ -1,6 +1,6 @@
 # XCEL UX Dashboard
 
-**One app with two front doors.** `/` is the **Hub** — six pages where the
+**One app with two front doors.** `/` is the **Hub** — seven pages where the
 team's work is seen. `/dashboard-rebrand` is the XCEL LMS product itself, which
 is what most design work actually changes. They share one Vite build, one
 token file, one icon registry and one `AccountContext`, which is why they are
@@ -17,6 +17,7 @@ it back. `docs/simple-hub.md` is the step-by-step record of the strip.
 
 | Page | What it is | Who adds to it |
 |---|---|---|
+| **Prototypes** | one link: the product on `main`, at `?demo=1&journey=full` — the address to hand out | nobody, on the page — it is `PrototypePanel.tsx`, so it moves when Jillienne ships |
 | **Design** | links to the work — branch builds, Figma files, documents, decks | anyone, on the page: Add link, paste, title, note, your name |
 | **Research** | the studies and findings behind the designs, grouped by project | anyone, the same way |
 | **PRDs** | the requirements documents the designs answer | anyone, the same way |
@@ -142,7 +143,7 @@ npm run build           # what Netlify runs — Ship's gate
 | File | What is in it |
 |---|---|
 | [`docs/product-app.md`](docs/product-app.md) | **Most design work needs this one.** The dashboard versions, Readiness, the Study Journey, notifications, the flag catalog — the product's own history, unchanged by the Hub strip |
-| [`docs/gateway.md`](docs/gateway.md) | The Hub: the six pages, the boards, the one site, branch deploys |
+| [`docs/gateway.md`](docs/gateway.md) | The Hub: the pages, the boards, the one site, branch deploys |
 | [`docs/simple-hub.md`](docs/simple-hub.md) | The 2026-11-21 strip, step by step, with what changed in each |
 | [`docs/prototypes.md`](docs/prototypes.md) | The standalone HTML explorations and what each argues |
 | [`docs/admin-tool.md`](docs/admin-tool.md) | The PartnerHub fork answering the admin flows |
@@ -168,7 +169,8 @@ great at using Claude" should be able to say one sentence.
 What went, each with an Archive row and whole on `hub-advanced`:
 
 - **Prototypes** and its Main · Stage switch, scopes, owners, the retired-link
-  screen; **Design (derived)** — the branch list read from Netlify and git;
+  screen — *the page itself came back on 2026-12-10, see below; the five rows
+  and the stage machinery did not*; **Design (derived)** — the branch list read from Netlify and git;
   **Release** — the stage inbox and `.hub/decided/`; **Resources**;
   **Explorations** (the documents stay); **QA Notes** with its product-side
   capture and `public/qa/`; **To Do Board**; **Hub Resources**.
@@ -188,3 +190,28 @@ Replaces control could not clear (fixed, step 2). Everything before this
 date — the one-row rule, the vocabulary, stage, the derived Design, the
 2026-10-15 one-site decision, the 2026-09-08 migration — is in
 `hub-advanced`'s CLAUDE.md, where the reasons are kept with their dates.
+
+## 2026-12-10 — Prototypes, back as one link
+
+Jillienne: "add back the prototype page on the hub with this one single link
+that only Jill can push to." First in the rail, above Design, and
+`?section=prototypes` resolves again. It is **one authored link** —
+`src/components/prototype/PrototypePanel.tsx`, the product on `main` at
+`?demo=1&journey=full` — and no board.
+
+**Why code and not a fourth board.** The three boards take a row from anyone
+who opens them; the "who" is a name picked from a dropdown, with no login
+behind it, so a board cannot hold *only Jillienne writes here*. The lock that
+already exists is git — `main` refuses a direct push from anyone else — so
+the link is a file, and moving it is a push. Nothing new guards it.
+
+**What did not come back:** the five scope rows, `PROTOTYPE_SCOPES`, the
+owners, the Staged tags, the Main · Stage switch, the retired-link screen and
+the `/api/branches` server half. The `prototypes-section` Archive row carries
+all of it and now says at the top which parts are already wired.
+
+**The landing page did not move.** A bare `/` still opens Design
+(`DEFAULT_SECTION`): the Hub is where the team works, and the shipped build is
+what you fetch from it. The quiet **Demo build** link at the foot of the rail
+stays, pointing at the same address — `PrototypePage.test.tsx` pins the two
+together so they cannot drift to different builds.

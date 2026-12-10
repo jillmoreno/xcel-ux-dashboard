@@ -23,6 +23,7 @@ import { hubListStyle, hubMetaChipStyle } from '@/components/prototype/hubRowSty
 import { primaryPreviewSrc } from '@/components/prototype/featurePreviewSrc'
 import { ArchiveTable } from '@/components/prototype/ArchiveTable'
 import { DemoPanel, PrdsPanel, ResearchPanel } from '@/components/prototype/LinksPanel'
+import { PrototypePanel } from '@/components/prototype/PrototypePanel'
 import { isLive } from '@/data/linkStore'
 import { formatUpdated } from '@/components/prototype/formatUpdated'
 import { DEMO_BOARD, useDemoCount } from '@/data/demoStore'
@@ -122,6 +123,11 @@ import { Toast } from '@/components/ui/Toast'
    are unwired, one `archivedItems.ts` row each, and whole on the
    `hub-advanced` branch. */
 type UxSection =
+  /* BACK 2026-12-10, as ONE LINK rather than the five-row section that was
+     archived on 2026-11-21. Jillienne: "add back the prototype page on the hub
+     with this one single link that only Jill can push to." The `prototypes-section`
+     row in `archivedItems.ts` records what did NOT come back with it. */
+  | 'prototypes'
   | 'demo'
   | 'prds'
   | 'research'
@@ -152,9 +158,23 @@ type SectionDef = {
 /** The order here IS the nav order. Every section is open — see the note on
  *  the retired gate above. */
 const SECTIONS: SectionDef[] = [
-  /* PROTOTYPES, the derived DESIGN list and RELEASE stood here, in that
-     order, until 2026-11-21 — the first three rows of the rail. See the
-     `prototypes-section`, `derived-design-section` and `release-section`
+  {
+    /* PROTOTYPES — archived 2026-11-21, back 2026-12-10 carrying its first
+       row and nothing else. `count: 1` because there is exactly one link and
+       it is in `PrototypePanel.tsx`, not in `PROTOTYPE_FEATURES`: `bySection
+       .prototypes` is empty by design, like the three boards'.
+
+       ⚠ FIRST IN THE RAIL, BUT NOT THE LANDING PAGE. `DEFAULT_SECTION` stays
+       `demo` — a bare `/` still opens the Design board, which is where the
+       team works. This row is first because the shipped product is what an
+       outsider is looking for, not because it is where a designer starts. */
+    id: 'prototypes',
+    label: 'Prototypes',
+    blurb: 'The product on main — the one link to hand out.',
+    count: 1,
+  },
+  /* The derived DESIGN list and RELEASE stood here too, under Prototypes,
+     until 2026-11-21. See the `derived-design-section` and `release-section`
      rows in `src/data/archivedItems.ts`. */
   {
     // The REVIEW INBOX, authored on the page (2026-09-18) — labelled
@@ -263,9 +283,12 @@ const SECTIONS: SectionDef[] = [
  * branch (tag `hub-advanced-2026-11-21`).
  */
 
-/** The section a bare `/` opens — the first in the nav. Design since
- *  2026-11-21 (Prototypes until then). `?section=` is dropped from the URL
- *  when this is selected, so the landing address stays clean. */
+/** The section a bare `/` opens. Design since 2026-11-21 (Prototypes until
+ *  then), and it STAYED Design when Prototypes came back above it on
+ *  2026-12-10 — this is no longer "the first in the nav", and the difference
+ *  is deliberate: the Hub is where the team works, and the shipped build is
+ *  the thing you fetch from it. `?section=` is dropped from the URL when this
+ *  is selected, so the landing address stays clean. */
 const DEFAULT_SECTION: UxSection = 'demo'
 
 /**
@@ -300,10 +323,10 @@ const NAV_EYEBROWS: Partial<Record<UxSection, string>> = {
  *  than silently dropping the reviewer on Demo. */
 const LEGACY_SECTIONS: Record<string, UxSection> = {
   demo: 'demo',
-  // The old tile landing's name for the product-build section. That became
-  // Prototypes, and Prototypes went with the simple Hub (2026-11-21); the
-  // product is one click away on the Design board, so land there.
-  dashboard: 'demo',
+  // The old tile landing's name for the product-build section. It became
+  // Prototypes, which went with the simple Hub (2026-11-21) and came back as
+  // one link on 2026-12-10 — so this points at the product again.
+  dashboard: 'prototypes',
   dev: 'development',
   // Resources (2026-10-07 → 2026-11-21): links that live somewhere else,
   // which is what the Design board holds now. Explicit rather than left to
@@ -1275,6 +1298,9 @@ export function UxDashboardPage() {
 
   const bySection = useMemo(() => {
     const out: Record<UxSection, PrototypeFeature[]> = {
+      // One authored link in `PrototypePanel.tsx`, not a feature row — empty
+      // by design, and the nav count is the literal 1 on its `SectionDef`.
+      prototypes: [],
       // Not a list of features — the Design panel owns its own data, so this
       // stays empty by design and the nav count comes from `useDemoCount`.
       demo: [],
@@ -1602,7 +1628,11 @@ export function UxDashboardPage() {
           )}
         </header>
 
-        {section === 'research' ? (
+        {section === 'prototypes' ? (
+          // The one link, authored in the panel. No toolbar, no pills, no
+          // search: there is nothing here to filter.
+          <PrototypePanel />
+        ) : section === 'research' ? (
           // The link-board panel over the research board — see `ResearchPanel`
           // in `LinksPanel.tsx`. No `ARCHIVE_BRIDGE` wrapper: the panel is
           // styled on this page's own `--ux-*` palette rather than the brand
