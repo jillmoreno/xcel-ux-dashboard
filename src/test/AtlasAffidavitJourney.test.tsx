@@ -270,7 +270,16 @@ describe('where the study advice stops', () => {
   const studyPace = () => screen.queryByRole('region', { name: 'Study pace' })
   /** The count's trailing label — the only part of the row that goes. */
   const daysToComplete = () => screen.queryByText(/^(left )?to complete$/)
-  const accessEnds = () => screen.queryByText(/^Course Access End(s|ed):$/)
+  /* ⚠ TWO LABELS, ONE FACT (2026-12-09). The head says "Course Access Ends:"
+     because nothing above it says what the date is for. The extension band,
+     which replaces the head's row wherever it draws, puts a COURSE ACCESS
+     eyebrow directly over the date and so says "Ends on:" — same date, same
+     row component, fewer words because the eyebrow carries the rest. These
+     cases are about whether the DATE survives when the countdown beside it
+     goes, so they accept either wording; a case about which words appear
+     belongs in `AtlasExtensionBand.test.tsx`, where the band is the
+     subject. */
+  const accessEnds = () => screen.queryByText(/^(Course Access End(s|ed):|Ends on:)$/)
 
   it('is there while there are lessons left', () => {
     atStage('in-progress')

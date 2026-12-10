@@ -949,7 +949,18 @@ export function AtlasHomeAffidavitJourney({
         endsOn={expiresOn}
         days={accessDays ?? 0}
         tier={expiryTier}
-        complete={completedView}
+        /* ⚠ `noStudyLeft`, NOT `completedView` — the same column the head
+           four lines up reads, and for the same reason. The band draws its
+           own copy of the access row, so passing the other boolean put "29
+           days to complete" inside the band at the exam door while the head
+           directly above it had already dropped the count. That is the exact
+           disagreement the ladder's third column was declared to end
+           (2026-12-03); it came back here because the band is a surface that
+           did not exist yet when it was declared, and the merge of
+           2026-12-09 is where the two met. The band itself still SHOWS — an
+           extension is worth offering to someone waiting on an affidavit —
+           only the countdown goes. */
+        complete={noStudyLeft}
       />
     ) : null
   const bandAboveHead = expiryTier === 'expired'
