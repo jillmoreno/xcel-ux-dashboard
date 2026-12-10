@@ -55,6 +55,50 @@ export type ArchivedItem = {
 }
 
 export const ARCHIVED_ITEMS: ArchivedItem[] = [
+  /* ── 2026-12-09, four notification flags retired at the ship ── */
+  {
+    id: 'notification-row-the-larger-type',
+    name: 'The notification row at its old type size, and with a whole body',
+    what:
+      'Two flags on one component, `NotificationRow.tsx`, both decided at the ship on 2026-12-09 and both retired together. `notification-row-type` chose between the row’s original body and action type and the smaller pair you asked for on 2026-12-04 (“reduce the font size for the subtext under each notification”, then “bring it to 12”). `notification-row-clamp` chose between a whole body and a body cut to one line in the bell’s panel only.',
+    location:
+      '`src/components/notifications/NotificationRow.tsx`. Nothing was deleted: the losing paths are the BASE styles the winning ones are built from — `rowBodyStyle` and `rowActionStyle` are still there, and `rowBodySmallStyle` and `rowActionSmallStyle` still spread from them, so the old numbers are one line away. `rowBodyClampStyle` is the clamp itself.',
+    flag: '`notification-row-type` and `notification-row-clamp` — both gone from `FEATURE_FLAGS` and from `REBRAND_FLAGS`.',
+    dateRemoved: '2026-12-09',
+    reason:
+      'The flag review at the ship. Both shipped on, neither had variants left to compare, and keeping a switch whose other arm nobody wants is how a component ends up carrying three flags that all mean “yes”.',
+    restoreNote:
+      'In `NotificationRow.tsx`: `const actionStyle = rowActionSmallStyle` goes back to `smallType ? rowActionSmallStyle : rowActionStyle`, and `...rowBodySmallStyle` in `bodyStyle` back to `smallType ? rowBodySmallStyle : rowBodyStyle`, with `const smallType = useFeatureFlag(\'notification-row-type\').enabled` above them and the import restored. For the clamp, `const clamped = size === \'compact\'` goes back to `useFeatureFlag(\'notification-row-clamp\').enabled && size === \'compact\'`. Then put both keys back in `FEATURE_FLAGS` (group Widgets, `defaultEnabled: true`) and in `REBRAND_FLAGS`. `NotificationsMenu.test.tsx` has three cases that seeded `notification-row-type` and one that seeded the clamp; they assert the computed styles directly now, and the seeds in them are what the flag would need back.',
+  },
+  {
+    id: 'atlas-bell-as-a-navigation',
+    name: 'The Atlas bell as a navigation, and the uncapped panel',
+    what:
+      'The other two flags on one surface, retired at the same ship. `atlas-header-bell-dropdown` chose between the Atlas bell NAVIGATING to the Notifications page — which is what it had done on every Atlas build since 2026-10-13 — and opening `AtlasNotificationsMenu` as a dialog in place. `notification-bell-cap` chose between the panel drawing five rows with “View all (n)” and drawing the whole feed however long it ran.',
+    location:
+      '`src/components/layout/AtlasHeaderConnected.tsx` passes `notificationsMenu={<AtlasNotificationsMenu />}` unconditionally now; the navigation it replaced is the `shell` href the profile menu’s own Notifications item still uses, two lines above. The cap is `BELL_ROW_CAP` in `src/components/notifications/AtlasNotificationsMenu.tsx`, still a named constant. ⚠ THE CLASSIC HEADER IS UNTOUCHED: `NotificationsMenu` still ships there under `atlas-header-v2: off`, and none of this reached it.',
+    flag: '`atlas-header-bell-dropdown` and `notification-bell-cap` — both gone from `FEATURE_FLAGS` and from `REBRAND_FLAGS`.',
+    dateRemoved: '2026-12-09',
+    reason:
+      'Decided at the ship: the dropdown and its five-row cap both go on main, and neither off path is wanted back. The dropdown had been unreachable on Atlas for two months before this branch built it, which is the thing the flag was protecting against and no longer is.',
+    restoreNote:
+      'In `AtlasHeaderConnected.tsx`, `notificationsMenu={<AtlasNotificationsMenu />}` goes back to `bellDropdown ? <AtlasNotificationsMenu /> : undefined` with `const bellDropdown = useFeatureFlag(\'atlas-header-bell-dropdown\').enabled` above it — the hook is already imported there for six other flags. In `AtlasNotificationsMenu.tsx`, `const shown = items.slice(0, BELL_ROW_CAP)` goes back to `capped ? items.slice(0, BELL_ROW_CAP) : items`, with the flag read above it and the import restored. Then both keys back into `FEATURE_FLAGS` (bell-dropdown in group Navigation, the cap in Widgets, both `defaultEnabled: true`) and into `REBRAND_FLAGS`. `AtlasNotificationsMenu.test.tsx` seeded the cap off in four places to see the whole feed; those seeds are gone and the cases assert the cap instead.',
+  },
+  /* ── 2026-12-09, the notification feed scoped to an MVP on feat/atlas-survey-notification ── */
+  {
+    id: 'notifications-outside-the-mvp',
+    name: 'The notification rows outside the MVP feed',
+    what:
+      'Seven authored rows and one derived pair, all of which shipped in the feed until today: 3 study tasks are overdue (`tasks-overdue`), Re: Annuity suitability question (`instructor-reply`), Your exam readiness moved to 64% (`readiness-moved`), Exam Simulator 2 scored 78% (`simulator-scored`), We couldn’t save your last practice attempt (`attempt-not-saved`), Your Florida licence renews in 45 days (`licence-expiring`), 20% off your CE renewal package (`ce-promo`) — and the orders and refunds that `purchaseNotifications` derives.',
+    location:
+      'The seven are kept VERBATIM as `FOLLOW_UP_NOTIFICATIONS` in `src/data/notificationsFixtures.ts`, directly below the list they came out of; nothing renders it, and `MvpNotificationFeed.test.ts` is the only reader. Orders and refunds are untouched in `src/data/purchaseNotifications.ts` behind `purchase-notifications`, whose default moved to off in `src/context/FeatureFlagContext.tsx`; the control is still on the design bar and the rows still have `PurchaseNotifications.test.ts`. The survey row in the bell was never a default — `surveyNotifications` only emits under `atlas-survey-presentation: notification`, and the default variant is `optional-row`.',
+    flag: '`purchase-notifications` — kept, default off. The seven authored rows never had one.',
+    dateRemoved: '2026-12-09',
+    reason:
+      'Jillienne, naming the four events the prototype shows — the certificate’s Action Required, the certificate expiring or expired, the affidavit awaiting a signature, and course access soon, urgent or out: everything else "should be marked as possible follow-up notifications, but not MVP". Certificate ready was kept by name, and a row for the extension landing was added beside it. Not an argument against any of these rows — a scope.',
+    restoreNote:
+      'One row: move its object from `FOLLOW_UP_NOTIFICATIONS` back up into `XCEL_NOTIFICATIONS` in `src/data/notificationsFixtures.ts` — they are the same shape and the array is sorted by `hoursAgo`, so it goes back where its age puts it. Its category is still defined in `NOTIFICATION_CATEGORIES` and its preference switch still exists, so nothing else has to change. Then update the counts in `MvpNotificationFeed.test.ts`, which asserts that none of this list reaches the feed, and in `NotificationsMenu.test.tsx` and `AtlasNotificationsMenu.test.tsx`, which count the rows the bell draws. Orders and refunds: set `defaultEnabled` back to true on `purchase-notifications`; no code moved, so that one line is the whole of it.',
+  },
   /* ── 2026-11-24, two design-bar controls retired from the PRD card work on feat/atlas-updates-11-23 ─────────── */
   {
     id: 'atlas-my-courses-ce-package-card',
@@ -191,6 +235,46 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
       'Jillienne, with the PRD’s updated status table (Ready, Expired, Not required): "Remove Voided". The PRD never defined what voids a certificate, and the treatment had been a draft since 2026-11-25.',
     restoreNote:
       'Put `voided?: boolean` and `voidedOn?: string` back on `TranscriptRecord` in `src/data/transcriptFixtures.ts`, add `voided` to `CertificateStatus` and `if (row.voided) return \'voided\'` as the first line of `certificateStatus`, and restore the `voided` cases in `certificateStatusLabel` there and in `StatusCell`, `CertificateCell` and `statusLabel` in `src/components/account/TranscriptsPanelV2.tsx` (with `CircleXRegular` re-imported from `@/icons`); the Florida P&C row (`t-xcel-pl-fl-pc`) takes `voided: true, voidedOn: \'2026-03-15\'` again. Tests: the `voided` cases in `src/test/TranscriptsV2.test.tsx` and `src/test/StateCertificateRules.test.ts`.',
+  },
+  /* ── 2026-12-03, Chi's certificates-transcript-changes table on feat/certificates-transcript-changes ─────────── */
+  {
+    id: 'transcripts-not-required-status',
+    name: 'Certificates & Transcript — the Not required status ("Valid, state has no rule")',
+    what: 'The fifth certificate status on the PRD page: an unregulated state — one with no row in `STATE_CERTIFICATE_RULES` — read the green check and "Ready · No Expiration" in the Status column (it said "Valid" until 2026-12-02 and "Not required" until 2026-12-01), carried a "View Certificate" link to a certificate of completion, and the sheet said "Your certificate of completion is ready and doesn\u2019t expire. [State] doesn\u2019t ask for one to license you, so keep it for your records." The Texas P&C demo row carried it.',
+    location:
+      'Whole in git: `git show 0b76c37c:src/data/transcriptFixtures.ts` (the `not-required` member of `CertificateStatus`, its arm in `certificateStatus` and `certificateStatusLabel`) and `git show 0b76c37c:src/components/account/TranscriptsPanelV2.tsx` (the `not-required` cases of `StatusCell`, `CertificateLinkCell` and `statusLabel`, and the sheet\u2019s certificate-of-completion sentence). The print pages\u2019 arms are at the same commit in `src/pages/CertificatePrintPage.tsx` and `src/pages/PrelicensingTranscriptPrintPage.tsx`.',
+    flag: 'None — a status value, not a flag.',
+    dateRemoved: '2026-12-03',
+    reason:
+      'Chi\u2019s changes table (certificates-transcript-changes.md, 2026-12-02): "Keep Valid, Expired, Action Required, None Issued \u00b7 Remove Voided and \u201cValid, state has no rule\u201d everywhere", with the status key putting an unregulated state on None Issued. A state that does not regulate the licence issues no certificate, so handing the learner one and calling it valid said something the product could not back.',
+    restoreNote:
+      'Add `not-required` back to `CertificateStatus` in `src/data/transcriptFixtures.ts` and return it from `certificateStatus` where `stateCertificateRule(row.state)` is absent (it falls through to `none-issued` today, two lines below `certificateIssued === false`); restore its arm in `certificateStatusLabel`. In `src/components/account/TranscriptsPanelV2.tsx` restore the `not-required` cases of `statusLabel` and `StatusCell` and add it back to `CertificateLinkCell`\u2019s link test and the sheet\u2019s `primary` and `explanation`. The two print pages test the same status list: `printable` in `src/pages/CertificatePrintPage.tsx` and `certificateWord` in `src/pages/PrelicensingTranscriptPrintPage.tsx`. Tests to change back: "reads an unregulated state as None Issued" in `src/test/StateCertificateRules.test.ts`, and in `src/test/TranscriptsV2.test.tsx` the Texas assertions under "splits Status and Certificate into two columns" and "offers each status its one action, or none", plus the status list in "covers every status at least once in the demo rows".',
+  },
+  {
+    id: 'transcripts-program-row-link',
+    name: 'Certificates & Transcript — the program as a link on the row',
+    what: 'PRD \u00a73a field 1 as the row drew it from 2026-11-25: the course name in the Program cell was a blue link to Home with that course active (`?atlasCourse=\u2026`), stopping its own click so the row\u2019s sheet stayed shut, on the desktop row and the phone card alike. A row whose completion had no course in the library was plain text.',
+    location:
+      'Whole in git: `git show 0b76c37c:src/components/account/TranscriptsPanelV2.tsx` — the `row.courseId ? <Link to={homeTo(\u2026)}>` block in the `<th scope="row">`, the same block in `PhoneCards` (with its `courseTo` and `onCourse` props and the `<PhoneCards>` call site that passed `homeTo` and `presetHomeFor`), and the `PROGRAM_LINK` style.',
+    flag: 'None — the row\u2019s own markup.',
+    dateRemoved: '2026-12-03',
+    reason:
+      'Chi\u2019s changes table (certificates-transcript-changes.md, 2026-12-02): "Course name \u00b7 Table, phone cards \u00b7 Remove \u00b7 Not a link on the row". The whole row has been the target since 2026-11-30, and a link inside it that swallowed its own click competed with that. The behaviour itself was not lost: "Open the course" in the sheet, added the same day, is where PRD field 1 lives now.',
+    restoreNote:
+      'In `src/components/account/TranscriptsPanelV2.tsx` restore the `PROGRAM_LINK` style and the two `row.courseId ?` blocks (the `<th scope="row">` and the `PhoneCards` card top), give `PhoneCards` its `courseTo: (courseId: string) => string` and `onCourse: (courseId: string) => void` props again and pass `homeTo` and `presetHomeFor` at the call site; both links need `data-testid="transcript-program-link"`, `className="cre-transcript-link"` and an `onClick` that calls `e.stopPropagation()`. Tests: "draws the program as text on every row and card" in `src/test/TranscriptsV2.test.tsx` becomes the old "links every row to Home with its course active", and the program-link assertions in "is the default: the row is the target", "opens the certificate\u2019s print view from the link" and the phone-card test come back.',
+  },
+  {
+    id: 'transcripts-ohio-split-rows',
+    name: 'Certificates & Transcript — Ohio as two rows, one per licence line',
+    what: 'The PRD \u00a73a field 3 reading that a course covering two licence lines is two transcript rows: Ohio\u2019s Life & Health Pre-License Course sat on the page twice, `t-xcel-pl-oh-life` (licence line "Life", 20 hrs, completed 12/4/2025, 88%, Ready with the 22-day countdown) and `t-xcel-pl-oh-health` (licence line "Health", 20 hrs, completed 10/20/2025, 84%, Expired 4/18/2026). The Health row was the page\u2019s only Expired demo state.',
+    location:
+      'Whole in git: `git show 0b76c37c:src/data/transcriptFixtures.ts` — the two objects in `_XCEL_TRANSCRIPT_PRELICENSING`, and the `licenseLine` field\u2019s own comment on `TranscriptRecord` stating the two-row rule.',
+    flag: 'None — demo data.',
+    dateRemoved: '2026-12-03',
+    reason:
+      'Chi\u2019s changes table (certificates-transcript-changes.md, 2026-12-02): "Ohio Life & Health \u00b7 Fix \u00b7 ONE row: one program, one combined certificate \u00b7 License line: Life & Health \u00b7 Don\u2019t split into Life and Health rows". One sitting of one course earns one certificate, and splitting it made the learner look as though she had taken the course twice.',
+    restoreNote:
+      'In `src/data/transcriptFixtures.ts` replace `t-xcel-pl-oh-lh` with the two objects at the commit above and put the two-row sentence back on `licenseLine`\u2019s comment in `TranscriptRecord`. ⚠ INDIANA MOVES BACK TOO: it took `certificateIssued: false` off to become the page\u2019s Expired row when the Ohio Health row went, so restoring that row means putting `certificateIssued: false` back on `t-xcel-pl-in-lh` (otherwise there are two Expired rows and no None Issued one from a withheld certificate). Tests: "is one Ohio row" in `src/test/TranscriptsV2.test.tsx` becomes the old "is the Ohio pair", the Showing-7/Programs-7 counts go back to 8, and the Ohio and Indiana assertions in "splits Status and Certificate into two columns", "offers each status its one action, or none" and the phone-card test follow.',
   },
   {
     id: 'transcripts-row-inline-actions',

@@ -18,6 +18,8 @@ import {
   certificateStatus,
   certificateValidUntilFor,
   formatTranscriptDate,
+  magentoRetakeUrl,
+  missingCertificateStep,
   prelicensingTranscriptsFor,
   showingLabel,
   type TranscriptRecord,
@@ -189,13 +191,7 @@ export function TranscriptsPanelV2() {
           {/* …and where the page is narrower than the columns' floors (a 1190 window beside the account nav), the card scrolls
               sideways rather than running past its edge (2026-11-30). */}
           {phone ? (
-            <PhoneCards
-              rows={rows}
-              courseTo={homeTo}
-              onCourse={presetHomeFor}
-              onOpen={setOpenId}
-              onView={() => setOpened('certificate')}
-            />
+            <PhoneCards rows={rows} onOpen={setOpenId} onView={() => setOpened('certificate')} />
           ) : (
           <div style={{ ...(atlasFrame ? ATLAS_TABLE_CARD : tableWrapStyle), width: 'fit-content', maxWidth: '100%', overflowX: 'auto' }}>
             <table className={atlasFrame ? 'cre-atlas-table' : undefined} style={{ width: 'auto', borderCollapse: 'collapse', fontFamily: 'var(--font-body)' }}>
@@ -270,27 +266,13 @@ export function TranscriptsPanelV2() {
                       }
                     }}
                   >
-                    {/* THE PROGRAM OPENS THE COURSE (PRD §3a field 1). `/courses/:id` is the nearest route to "Learner Home"
-                        this prototype has — see the handoff. A row with no course in the library is text, not a dead link.
-                        On the Sheet row too, since 2026-11-30 (Jillienne: "The program should be a link like the view
-                        certificate"), in the link's blue; it stops its click so the sheet does not open with it. */}
+                    {/* ⚠ THE PROGRAM IS NOT A LINK (2026-12-03, Chi's changes table: "Course name … Not a link on the row").
+                        It opened the course from 2026-11-25 (PRD §3a field 1) and stayed a link on the sheet row from
+                        2026-11-30, stopping its own click so the sheet did not open with it. The row is the target now and
+                        the only one: the course is reached from "Open the course" inside the sheet, which has been there
+                        since 2026-11-30 and is where the PRD's field-1 behaviour now lives. */}
                     <th scope="row" style={atlasFrame ? { ...ATLAS_TD, ...ATLAS_FIRST_CELL, ...ATLAS_NAME_CELL, ...fit(0) } : { ...BODY_CELL, ...TITLE_CELL, ...fit(0) }}>
-                      {row.courseId ? (
-                        <Link
-                          to={homeTo(row.courseId)}
-                          className="cre-transcript-link"
-                          style={PROGRAM_LINK}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            presetHomeFor(row.courseId!)
-                          }}
-                          data-testid="transcript-program-link"
-                        >
-                          {row.title}
-                        </Link>
-                      ) : (
-                        row.title
-                      )}
+                      {row.title}
                     </th>
                     <td style={{ ...cell, ...fit(1) }}>{lineOf(row)}</td>
                     <td style={{ ...cell, ...fit(2) }}>{row.state}</td>
@@ -350,23 +332,19 @@ export function TranscriptsPanelV2() {
 /**
  * THE PHONE'S CARD LIST (2026-12-01) — one card per completion, in the table's own order (Jillienne, the same afternoon:
  * "Program at the top, License Line, State, Hours, Next line should be Completed mm.dd.yyyy and score, next line is
- * status, and link should be bottom right of card"): the program as the link with the chevron beside it, then "Life ·
- * Ohio · 20 hrs", then "Completed 12/4/2025 · 88%", then the status with its date on one line, then
- * View Certificate (or None Issued) on the next, at the card's bottom right. For a morning the status led the card. The card is the
+ * status, and link should be bottom right of card"): the program with the chevron beside it, then "Life & Health ·
+ * Ohio · 40 hrs", then "Completed 12/4/2025 · 88%", then the status on one line, then
+ * View Certificate on the next, at the card's bottom right. For a morning the status led the card. The card is the
  * target, as the row is on the desktop: tap, Enter or Space open the same sheet, which takes the phone's width as every
- * sheet does. The program link and View Certificate stop their taps, as on the row. The sub-heading, the count and
- * Download Transcript stay above the list; the empty state is the same card.
+ * sheet does. ⚠ THE PROGRAM IS NO LONGER A LINK (2026-12-03) — it was, and stopped its own tap; View Certificate still
+ * stops its. The sub-heading, the count and Download Transcript stay above the list; the empty state is the same card.
  */
 function PhoneCards({
   rows,
-  courseTo,
-  onCourse,
   onOpen,
   onView,
 }: {
   rows: readonly TranscriptRecord[]
-  courseTo: (courseId: string) => string
-  onCourse: (courseId: string) => void
   onOpen: (id: string) => void
   onView: () => void
 }) {
@@ -389,22 +367,8 @@ function PhoneCards({
           }}
         >
           <div style={PHONE_CARD_TOP}>
-            {row.courseId ? (
-              <Link
-                to={courseTo(row.courseId)}
-                className="cre-transcript-link"
-                style={{ ...PROGRAM_LINK, ...PHONE_PROGRAM }}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onCourse(row.courseId!)
-                }}
-                data-testid="transcript-program-link"
-              >
-                {row.title}
-              </Link>
-            ) : (
-              <span style={PHONE_PROGRAM}>{row.title}</span>
-            )}
+            {/* Not a link here either (2026-12-03) — the card is the target, as the row is. */}
+            <span style={PHONE_PROGRAM}>{row.title}</span>
             <ChevronRight size={14} aria-hidden style={{ color: 'var(--color-neutral-600)', flexShrink: 0, marginTop: 3 }} />
           </div>
           <span style={PHONE_META}>
@@ -468,7 +432,7 @@ function CertificateSheetBody({
   const rule = stateCertificateRule(row.state)
   const term = rule?.term ? termWords(rule.term) : null
   const primary =
-    status === 'ready' || status === 'expired' || status === 'not-required' ? (
+    status === 'valid' || status === 'expired' ? (
       <Button
         variant="primary"
         size="md"
@@ -491,21 +455,20 @@ function CertificateSheetBody({
     /* The facts split as the table does (2026-12-01): a Certificate Status row, and a Certificate row only where there is
        no document. */
     ['Certificate Status', withCue(statusLabel(status, until), row)],
-    ...(status === 'none-issued' ? ([['Certificate', 'None Issued']] as [string, string][]) : []),
   ]
   const explanation =
-    status === 'ready'
+    status === 'valid'
       ? until
         ? `Your certificate is ready. ${row.state} certificates are valid ${term} from completion, so this one is good until ${formatTranscriptDate(until)}.`
         : `Your certificate is ready. ${row.state} certificates don’t expire.`
       : status === 'expired'
         ? `This certificate expired on ${until ? formatTranscriptDate(until) : 'its valid-until date'} — ${row.state} certificates are valid ${term} from completion. Retake the course to sit the exam. You can still download it for your records.`
-        : status === 'not-required'
-          ? `Your certificate of completion is ready and doesn’t expire. ${row.state} doesn’t ask for one to license you, so keep it for your records.`
-          : status === 'address-required'
-            ? `${row.state} releases the certificate against a home address, and there isn’t one on file yet. Add your address to release it.`
-            : /* None Issued: the state does not require a certificate for this license (the PRD, 2026-12-01). */
-              'No certificate was issued for this completion.'
+        : /* NONE ISSUED, TWO WAYS (2026-12-03). An unregulated state has no certificate to issue — it read `not-required`
+             and was handed a certificate of completion until the changes table removed that status. Any other row here
+             had one withheld, and what leads there is still undefined (an open question on the handoff). */
+          !rule
+          ? `${row.state} doesn’t issue a certificate for this program, so there is nothing to download. Your completion is the record, and it is on this page for good.`
+          : 'No certificate was issued for this completion.'
   return (
     <div className="cre-account-actions" style={{ display: 'contents' }}>
       <header style={SHEET_HEADER}>
@@ -528,8 +491,8 @@ function CertificateSheetBody({
             </div>
           ))}
         </dl>
-        {status === 'address-required' || status === 'expired' ? (
-          <CertificateActionBox row={row} status={status} until={until} term={term} courseTo={courseTo} onCourse={onCourse} />
+        {status === 'action-required' || status === 'expired' ? (
+          <CertificateActionBox row={row} status={status} until={until} term={term} />
         ) : (
           <p style={EXPLANATION} data-testid="certificate-sheet-status">
             {explanation}
@@ -565,44 +528,55 @@ function CertificateActionBox({
   status,
   until,
   term,
-  courseTo,
-  onCourse,
 }: {
   row: TranscriptRecord
-  status: 'address-required' | 'expired'
+  status: 'action-required' | 'expired'
   until: string | null
   term: string | null
-  courseTo: string | null
-  onCourse?: () => void
 }) {
   const expired = status === 'expired'
   const tone = expired ? BOX_ENDED : BOX_SOON
   const Icon = expired ? CalendarExclamation : TriangleExclamation
+  const retakeTo = magentoRetakeUrl(row)
   return (
     <div style={{ ...BOX, ...tone.box }} data-testid="certificate-action-box" data-tier={expired ? 'expired' : 'soon'}>
       <p style={{ ...BOX_HEAD, color: tone.ink }}>
         <Icon size={15} aria-hidden style={{ flex: 'none' }} />
-        {expired ? `Certificate expired ${until ? formatTranscriptDate(until) : ''}`.trim() : 'Home address required'}
+        {/* "Action Required" — the box's title is now the status's own word (2026-12-03, the changes table), where it
+            read "Home address required" and named the one step it knew about. */}
+        {expired ? `Certificate expired ${until ? formatTranscriptDate(until) : ''}`.trim() : 'Action Required'}
       </p>
       <p style={BOX_LINE}>
         {expired
           ? `${row.state} certificates are valid ${term} from completion. Retake the course to sit the exam; you can still download this one for your records.`
-          : `${row.state} releases your certificate once a home address is on file.`}
+          : /* The changes table's sentence, verbatim. It names no step on purpose: the button opens whichever modals she
+               needs, and the box would otherwise have to list them. */
+            `${row.state} needs one more step from you before we can release your certificate.`}
       </p>
       {expired ? (
-        courseTo ? (
-          <Link to={courseTo} onClick={onCourse} style={{ ...BOX_BUTTON, borderColor: tone.ink, color: tone.ink }} data-testid="certificate-action">
+        /* RETAKE GOES TO THE STOREFRONT (2026-12-03), not `/courses/:id` — she is buying the course again, not opening
+           the one she has. An external anchor, so it leaves the app; `noreferrer` with it. */
+        retakeTo ? (
+          <a
+            href={retakeTo}
+            target="_blank"
+            rel="noreferrer"
+            style={{ ...BOX_BUTTON, borderColor: tone.ink, color: tone.ink }}
+            data-testid="certificate-action"
+          >
             Retake the Course
-          </Link>
+          </a>
         ) : null
       ) : (
+        /* COMPLETE MISSING STEP — drawn, not wired, as Add Home Address was before it: "opens whichever modals she
+           needs", and this prototype has no route for either step. The step it would open is logged. */
         <button
           type="button"
-          onClick={() => console.info('transcripts:add-home-address', row.id)}
+          onClick={() => console.info('transcripts:complete-missing-step', row.id, missingCertificateStep(row))}
           style={{ ...BOX_BUTTON, borderColor: tone.ink, color: tone.ink }}
           data-testid="certificate-action"
         >
-          Add Home Address
+          Complete Missing Step
         </button>
       )}
     </div>
@@ -651,14 +625,13 @@ function withCue(label: string, row: TranscriptRecord): string {
 /** The status as the row and the sheet's fact list say it. */
 function statusLabel(status: ReturnType<typeof certificateStatus>, until: string | null): string {
   switch (status) {
-    case 'ready':
-      return until ? `Ready · Valid until ${formatTranscriptDate(until)}` : 'Ready · No Expiration' // "Ready" is the PRD's word (2026-12-02)
+    case 'valid':
+      // "Valid" is the changes table's word (2026-12-03); "Ready" held it for a day, "Valid" before that.
+      return until ? `Valid · Until ${formatTranscriptDate(until)}` : 'Valid · No Expiration'
     case 'expired':
       return `Expired ${until ? formatTranscriptDate(until) : ''}`.trim()
-    case 'not-required':
-      return 'Ready · No Expiration' // the certificate of completion, which the state does not ask for and which never lapses (2026-11-30)
-    case 'address-required':
-      return 'Action Required' // the cell's word (2026-11-30, Jillienne); the box in the sheet says which action
+    case 'action-required':
+      return 'Action Required' // the cell's word; the box in the sheet says what is owed
     case 'none-issued':
       return 'None Issued'
   }
@@ -669,9 +642,9 @@ function statusLabel(status: ReturnType<typeof certificateStatus>, until: string
  * file outline with its folded corner and an x across the page. ⚠ HAND-DRAWN, not a Font Awesome glyph: the registry has
  * no file-xmark; when one is vendored (FA 7 Pro Light, `file-xmark`), swap this for it.
  */
-function FileXmarkGlyph() {
+function FileXmarkGlyph({ size = 14 }: { size?: number; 'aria-hidden'?: boolean | 'true' | 'false' }) {
   return (
-    <svg viewBox="0 0 16 16" width={14} height={14} aria-hidden focusable="false" style={{ display: 'inline-block', flex: 'none', overflow: 'visible' }}>
+    <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden focusable="false" style={{ display: 'inline-block', flex: 'none', overflow: 'visible' }}>
       <path d="M4 1.5h5l3.5 3.5v9a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1v-11.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
       <path d="M9 1.5v3.5h3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
       <path d="M6.2 8.2l3.6 3.6M9.8 8.2l-3.6 3.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -731,26 +704,26 @@ function StatusCell({ row, inline }: { row: TranscriptRecord; inline?: boolean }
       </span>
     )
   switch (status) {
-    case 'ready':
+    case 'valid':
       /* GREEN (2026-12-01, Jillienne: "make valid a green success color"): Success 600, which passes contrast on white
-         where the ramp's 500 sits at the line. The word and the glyph; the date stays in the row's ink. */
-      /* "Ready", the PRD's word (2026-12-02, Jillienne: "Change Valid to Ready"); "Valid" from 2026-12-01 until then. */
-      return stack(lead(CircleCheckRegular, 'Ready', VALID_INK), until ? withCue(`Until ${formatTranscriptDate(until)}`, row) : 'No Expiration')
+         where the ramp's 500 sits at the line. The word and the glyph; the date stays in the row's ink.
+         "Valid" is the changes table's word again (2026-12-03); "Ready" held it on 2026-12-02 alone. */
+      return stack(lead(CircleCheckRegular, 'Valid', VALID_INK), until ? withCue(`Until ${formatTranscriptDate(until)}`, row) : 'No Expiration')
     case 'expired':
       return stack(lead(CalendarExclamation, 'Expired'), until ? formatTranscriptDate(until) : null)
-    case 'not-required':
-      /* THE UNREGULATED STATE READS VALID (2026-12-01, Jillienne, with Texas selected: "Not required should not be a
-         status - change to Valid"): the same green word and check as a no-expiry state, over "No Expiration" — the
-         certificate of completion is hers and never lapses, whether or not the state licenses against it. The status
-         stays its own value underneath, since the sheet's sentence still says the state does not ask for one. */
-      return stack(lead(CircleCheckRegular, 'Ready', VALID_INK), 'No Expiration')
-    case 'address-required':
+    case 'action-required':
       /* AMBER (2026-12-01, Jillienne: "make this an amber Color - accessible. there should be one already used for the
          Warning messages"): the sheet's amber box's own ink, Warning 700 — the warning tone's 500 is the toast's icon on a
-         tinted bar and too light for a word on white. The word and the glyph; the small text stays in the row's ink. */
-      return stack(lead(TriangleExclamation, 'Action Required', ACTION_INK), 'Add home address')
+         tinted bar and too light for a word on white.
+         ⚠ NO SUB LINE (2026-12-03, the changes table: "Table and phone cards: 'Action Required', no sub line"). It read
+         "Add home address" underneath, which named one step when the status now covers several — and the step is the
+         sheet's to explain, not the row's. */
+      return stack(lead(TriangleExclamation, 'Action Required', ACTION_INK), null)
     case 'none-issued':
-      return <span aria-label="No status" style={{ color: 'var(--color-text-secondary)' }}>—</span>
+      /* NONE ISSUED IS A STATUS WORD, NOT A DASH (2026-12-03). It sat in the Certificate column as text while Status
+         showed "—"; the changes table lists it among the four statuses, and its certificate link is "None", so the word
+         moved here and that column is now empty on these rows. Unregulated states land here too. */
+      return stack(lead(FileXmarkGlyph, 'None Issued'), null)
   }
 }
 
@@ -762,15 +735,9 @@ function StatusCell({ row, inline }: { row: TranscriptRecord; inline?: boolean }
  */
 function CertificateLinkCell({ row, onView }: { row: TranscriptRecord; onView?: () => void }) {
   const status = certificateStatus(row)
-  if (status === 'ready' || status === 'expired' || status === 'not-required') return <ViewCertificateLink row={row} style={VIEW_LINK} onView={onView} />
-  if (status === 'none-issued') {
-    return (
-      <span style={STATUS_LINE}>
-        <FileXmarkGlyph />
-        None Issued
-      </span>
-    )
-  }
+  /* The link where a document exists — Valid and Expired (hers to keep). Action Required and None Issued have none, and
+     None Issued says so in the Status column since 2026-12-03 rather than here. */
+  if (status === 'valid' || status === 'expired') return <ViewCertificateLink row={row} style={VIEW_LINK} onView={onView} />
   return null
 }
 
@@ -879,7 +846,6 @@ const countStyle: CSSProperties = {
 }
 /* The program as a link: the name's own SemiBold, in the page-button blue so it reads as something to press, no underline
    — the row keeps the 2026-11-19 row's shape. */
-const PROGRAM_LINK: CSSProperties = { color: 'var(--color-primary-500)', textDecoration: 'none', fontWeight: 600 }
 /* The Sheet row's certificate cell: the link over its date, 2 apart. The link in Home's text links' type — Exam
    Information, Applying for a License: 13/18 SemiBold in the page-button blue — with the certificate glyph before it; the
    date at 11/16 in the secondary ink. */

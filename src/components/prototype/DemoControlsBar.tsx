@@ -62,6 +62,7 @@ import {
   useFeatureFlag,
   useFeatureFlags,
   FEATURE_FLAGS,
+  narrowVariants,
   type FeatureFlagDefinition,
   type FeatureFlagState,
 } from '@/context/FeatureFlagContext'
@@ -656,13 +657,29 @@ export function DemoControlsBar({
      disappear the moment a reviewer turned it off. */
   const affidavitJourneyVersion = versionInScope(affidavitJourneyFlag?.versions, activeVersionId)
   const affidavitJourneyOn = affidavitJourneyVersion && affidavitJourneyState.enabled
+  /* ⚠ NARROWED, NOT RAW — 2026-12-03. The stage list is the AFFIDAVIT
+     STATE's: the three gates (Before the course, At the exam door, Awaiting
+     affidavit) exist only where that state has a document at that moment, so
+     Kentucky offers five stages and Ohio seven. The rule is on the flag
+     (`variantsHiddenWhen`, computed from `ENTRIES`); `narrowVariants` is what
+     applies it, and it was the design bar's alone until this control moved
+     here. */
   const affidavitStageFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-affidavit-stage')
+  const affidavitStageDef = affidavitStageFlag ? narrowVariants(affidavitStageFlag) : undefined
   const affidavitStageState = useFeatureFlag('atlas-affidavit-stage')
+  /* WHOSE COMPLIANCE THE JOURNEY DRAWS — the same flag the modal and the
+     forked Home read, so the bar, the stage list and the document cannot
+     name three different states (2026-12-03, Jillienne: "I do not see those
+     changes in the flow"). It was a design-bar control for Afsana's explorer
+     and a constant pinned to Colorado inside the Home; it is one control in
+     one place now. */
+  const affidavitStateFlag = FEATURE_FLAGS.find((f) => f.key === 'affidavit-v2-state')
+  const affidavitStateState = useFeatureFlag('affidavit-v2-state')
   const surveyFlag = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-required')
   const surveyState = useFeatureFlag('atlas-survey-required')
   /* Which flag Progress writes, and which list it draws. */
   const progressFlagKey = affidavitJourneyOn ? 'atlas-affidavit-stage' : 'atlas-v3-progress'
-  const progressDef = affidavitJourneyOn ? affidavitStageFlag : atlasProgressFlag
+  const progressDef = affidavitJourneyOn ? affidavitStageDef : atlasProgressFlag
   const progressPickState = affidavitJourneyOn ? affidavitStageState : atlasProgressState
   /* ⚠ `versionInScope`, NOT `.includes` — 2026-10-20. This decides whether the
      bar draws the ATLAS seven-state Progress ladder or falls back to the
@@ -1423,6 +1440,54 @@ export function DemoControlsBar({
                   className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
                   onClick={() => {
                     setEnabled('atlas-affidavit-journey', opt.value)
+                    close()
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{opt.label}</span>
+                  {active && <Check size={15} aria-hidden />}
+                </button>
+              )
+            })}
+          </DemoDropdown>
+        )}
+        {/* WHOSE COMPLIANCE — the affidavit state, ahead of Progress because
+            it decides which stages Progress offers (2026-12-03). A statement
+            about the learner's jurisdiction, which is the product's business
+            and not a design question, so it is on this bar rather than the
+            other one; and it is the SAME flag the modal reads, so the
+            document that opens is always the state named here.
+
+            ⚠ ONLY WITH THE JOURNEY ON, like Survey. Off the journey, the
+            Home is main's and nothing on it asks for an affidavit, so the
+            control would name a jurisdiction nothing on screen answers to. */}
+        {affidavitJourneyOn && (
+          <DemoDropdown
+            id="atlas-affidavit-state"
+            square
+            hidden={!show('progress')}
+            label={
+              (affidavitStateFlag?.variants ?? []).find((o) => o.value === affidavitStateState.variant)?.label ??
+              'Colorado'
+            }
+            eyebrow="State"
+            openId={openId}
+            onToggle={toggle}
+            panelRole="radiogroup"
+            panelLabel="Which state’s affidavits the journey asks for"
+            panelMinWidth={220}
+          >
+            {(affidavitStateFlag?.variants ?? []).map((opt) => {
+              const active = opt.value === affidavitStateState.variant
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setVariant('affidavit-v2-state', opt.value)
                     close()
                   }}
                 >

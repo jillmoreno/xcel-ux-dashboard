@@ -77,8 +77,10 @@ export type TranscriptRecord = {
      `TranscriptsPanelV2` reads these; the 2026-11-19 page and the print route
      never see them. All optional, so the CE history above is untouched. */
   /** PRD §3a field 3 — the licence line the hours count toward ("Life",
-   *  "Health", "Property & Casualty"). A course covering two lines is two
-   *  rows, one per line, each with its own completion date. */
+   *  "Health", "Property & Casualty"). ⚠ A COURSE COVERING TWO LINES IS ONE
+   *  ROW (2026-12-03, Chi's changes table — "ONE row: one program, one
+   *  combined certificate"); it was two, one per line, until then. Ohio's
+   *  Life and Health rows were the pair, and are now `t-xcel-pl-oh-lh`. */
   licenseLine?: string
   /** PRD §3a — the state-approved hours for the line, when they differ from
    *  the course's own `hours`. */
@@ -91,6 +93,11 @@ export type TranscriptRecord = {
    *  is "Address required". Absent counts as on file. A learner-level fact
    *  carried per row for the demo's sake — see the handoff. */
   homeAddressOnFile?: boolean
+  /** `false`: an affidavit the state asks for has not been signed yet — the
+   *  second of the two missing steps the 2026-12-03 changes table names for
+   *  Action Required ("signing a missing affidavit or adding her home
+   *  address"). Absent counts as signed. See `missingCertificateStep`. */
+  affidavitSigned?: boolean
   /** `false`: no certificate was issued for this completion — "None Issued"
    *  (2026-12-01). ⚠ WHAT LEADS HERE IS NOT DEFINED; a demo switch for the
    *  cell treatment, an open question on the handoff. Absent counts as issued. */
@@ -302,7 +309,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     enrolledDate: '2026-01-12',
     completedDate: '2026-03-02',
     score: 86,
-    homeAddressOnFile: false, // → Address required (Georgia is one of the five)
+    homeAddressOnFile: false, // → Action Required (Georgia is one of the five home-address states)
   },
   {
     id: 't-xcel-pl-fl-pc',
@@ -315,7 +322,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     enrolledDate: '2025-11-03',
     completedDate: '2026-02-10',
     score: 81,
-    homeAddressOnFile: true, // → Ready until 2/10/2030 (Florida: 4 years). Voided until 2026-12-02; see the Archive.
+    homeAddressOnFile: true, // → Valid until 2/10/2030 (Florida: 4 years). Voided until 2026-12-02; see the Archive.
   },
   {
     id: 't-xcel-pl-tx-pc',
@@ -327,21 +334,26 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     hours: 20,
     enrolledDate: '2025-12-02',
     completedDate: '2026-01-24',
-    score: 90, // → Not required (Texas is unregulated)
+    score: 90, // → None Issued (Texas is unregulated; `not-required` until 2026-12-03)
   },
   {
-    id: 't-xcel-pl-oh-life',
+    /* OHIO IS ONE ROW (2026-12-03, Chi's changes table: "ONE row: one program, one combined certificate … Don't split
+       into Life and Health rows"). `t-xcel-pl-oh-life` (Life) and `t-xcel-pl-oh-health` (Health) were two rows off one
+       course until then; the Health row carried the page's Expired state, which INDIANA now carries instead — see its
+       row below. The surviving facts are the Life row's, so the countdown case is untouched; the hours are the two
+       lines' 20 + 20, which is what one combined certificate is worth. */
+    id: 't-xcel-pl-oh-lh',
     courseId: 'mc-xcel-lh-prelicense',
     title: 'Life & Health Pre-License Course',
     profession: PRELICENSE,
-    licenseLine: 'Life',
+    licenseLine: PL_FL_LH,
     state: 'Ohio',
-    hours: 20,
-    enrolledDate: '2025-10-20',
+    hours: 40,
+    enrolledDate: '2025-09-02', // the earlier of the two enrolments; the pair ran 9/2/2025 – 12/4/2025
     // Moved from 1/15/2026 on 2026-12-01 so the 180 days end inside the countdown's window on the fixture day: valid till
     // 6/2/2026, "22 days left" on 5/11/2026 (the audit's eighth finding — short windows need a countdown).
     completedDate: '2025-12-04',
-    score: 88, // → Ready, valid till 6/2/2026 (180 days), 22 days left
+    score: 88, // → Valid, valid till 6/2/2026 (180 days), 22 days left
   },
   {
     id: 't-xcel-pl-ny-lah',
@@ -353,19 +365,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     hours: 40,
     enrolledDate: '2025-09-29',
     completedDate: '2025-11-12',
-    score: 95, // → Ready, no expiry
-  },
-  {
-    id: 't-xcel-pl-oh-health',
-    courseId: 'mc-xcel-lh-prelicense',
-    title: 'Life & Health Pre-License Course',
-    profession: PRELICENSE,
-    licenseLine: 'Health',
-    state: 'Ohio',
-    hours: 20,
-    enrolledDate: '2025-09-02',
-    completedDate: '2025-10-20',
-    score: 84, // → Expired 4/18/2026 (180 days)
+    score: 95, // → Valid, no expiry
   },
   {
     id: 't-xcel-pl-in-lh',
@@ -377,8 +377,11 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     hours: 40,
     enrolledDate: '2025-05-05',
     completedDate: '2025-06-20',
+    /* INDIANA IS THE EXPIRED ROW (2026-12-03, the changes table's demo data: "Indiana: Expired"). It carried
+       `certificateIssued: false` for None Issued from 2026-12-01; with the Ohio Health row merged away, Expired had no
+       row left, and TEXAS now carries None Issued as an unregulated state. Indiana is six months from completion, so
+       6/20/2025 ran out on 12/20/2025 — expired on the fixture day without a switch. */
     score: 79,
-    certificateIssued: false, // → None Issued (2026-12-01; the trigger is undefined — see the handoff)
   },
   {
     id: 't-xcel-pl-fl-lh',
@@ -391,7 +394,7 @@ const _XCEL_TRANSCRIPT_PRELICENSING: readonly TranscriptRecord[] = [
     enrolledDate: '2024-08-19',
     completedDate: '2024-10-04',
     score: 92,
-    homeAddressOnFile: true, // → Ready, valid till 10/4/2028 (four years)
+    homeAddressOnFile: true, // → Valid, valid till 10/4/2028 (four years)
   },
 ]
 
@@ -405,28 +408,57 @@ export function prelicensingTranscriptsFor(brand: Brand): TranscriptRecord[] {
 }
 
 /**
- * THE FIVE CERTIFICATE STATUSES (PRD §3b, plus two) — derived, never stored.
+ * THE FOUR CERTIFICATE STATUSES (2026-12-03, Chi's changes table) — derived, never stored.
  *
- *   ready             a regulated state, on or before the valid-until day (or no expiry)
- *   expired           the day after valid-until
- *   not-required      an unregulated state: no certificate; the row is the record
- *   address-required  one of the five home-address states, and no address on file
- *   none-issued       ⚠ nor this — no certificate was issued; a demo switch on the row (2026-12-01)
+ *   valid            a regulated state, on or before the valid-until day (or no expiry)
+ *   expired          the day after valid-until
+ *   action-required  a step stands between her and the certificate — `missingCertificateStep`
+ *   none-issued      no certificate: an unregulated state, or none issued for this completion
+ *
+ * ⚠ TWO OF THE FIVE WENT ON 2026-12-03, and one was renamed.
+ *   · `not-required` — the unregulated state, which read "Valid · No Expiration"
+ *     and offered a certificate of completion — folded into `none-issued`:
+ *     "Remove Voided and 'Valid, state has no rule' everywhere". Texas is the
+ *     demo row that moves. Archive row `transcripts-not-required-status`.
+ *   · `address-required` widened into `action-required`: ANY step she still owes,
+ *     not the home address alone.
+ *   · `ready` is `valid` again — the changes table's own word, reversing the
+ *     2026-12-02 rename. See `certificateStatusLabel`.
  *
  * `today` defaults to `FIXTURE_TODAY` — never `new Date()`, or the Demo bar's
  * day control would move the course cards and leave this page behind. The PRD's
  * "Pacific Time" is the day boundary; a calendar-date comparison cannot land
  * on the wrong side of it.
  */
-export type CertificateStatus = 'ready' | 'expired' | 'not-required' | 'address-required' | 'none-issued'
+export type CertificateStatus = 'valid' | 'expired' | 'action-required' | 'none-issued'
+
+/**
+ * WHAT STANDS BETWEEN HER AND THE CERTIFICATE (2026-12-03) — the step the sheet's
+ * "Complete Missing Step" opens, or `null` where nothing is owed. The changes table
+ * names two, and the order here is the order she would meet them: the affidavit is
+ * signed inside the course, the address is a profile fact collected after it.
+ *
+ * ⚠ THE AFFIDAVIT ARM HAS NO DEMO ROW. `affidavitSigned` is false nowhere in the
+ * fixtures — Georgia carries the address arm and is the only Action Required row
+ * the changes table asks for. The arm is built so the status is honest about what
+ * it covers, not so a reviewer can click it; a row setting `affidavitSigned: false`
+ * is all it would take. Listed on the handoff.
+ */
+export function missingCertificateStep(row: TranscriptRecord): 'affidavit' | 'home-address' | null {
+  if (row.affidavitSigned === false) return 'affidavit'
+  if (HOME_ADDRESS_STATES.has(row.state) && row.homeAddressOnFile === false) return 'home-address'
+  return null
+}
 
 export function certificateStatus(row: TranscriptRecord, today: Date = FIXTURE_TODAY): CertificateStatus {
   if (row.certificateIssued === false) return 'none-issued'
-  if (!stateCertificateRule(row.state)) return 'not-required'
-  if (HOME_ADDRESS_STATES.has(row.state) && row.homeAddressOnFile === false) return 'address-required'
+  /* AN UNREGULATED STATE IS NONE ISSUED (2026-12-03) — it read `not-required` and
+     showed a certificate of completion until the changes table removed that status. */
+  if (!stateCertificateRule(row.state)) return 'none-issued'
+  if (missingCertificateStep(row)) return 'action-required'
   const until = certificateValidUntil(row.state, row.completedDate)
   if (until && isoDateOf(today) > until) return 'expired'
-  return 'ready'
+  return 'valid'
 }
 
 /** The row's valid-until day, ISO — `null` for no expiry or an unregulated state. */
@@ -437,9 +469,9 @@ export function certificateStatus(row: TranscriptRecord, today: Date = FIXTURE_T
  */
 export const EXPIRY_CUE_DAYS = 30
 
-/** Whole days from `today` to the valid-until day, for a Ready certificate with one; `null` otherwise. */
+/** Whole days from `today` to the valid-until day, for a Valid certificate with one; `null` otherwise. */
 export function certificateDaysLeft(row: TranscriptRecord, today: Date = FIXTURE_TODAY): number | null {
-  if (certificateStatus(row, today) !== 'ready') return null
+  if (certificateStatus(row, today) !== 'valid') return null
   const until = certificateValidUntilFor(row)
   if (!until) return null
   const [y, m, d] = until.split('-').map(Number)
@@ -469,21 +501,37 @@ export function certificateStatusLabel(row: TranscriptRecord, today: Date = FIXT
   const status = certificateStatus(row, today)
   const until = certificateValidUntilFor(row)
   switch (status) {
-    case 'ready': {
-      /* "Ready" is the PRD's word (2026-12-02, Jillienne: "Change Valid to Ready"); the date it is valid until follows. */
-      if (!until) return 'Ready · No Expiration'
+    case 'valid': {
+      /* "Valid" is the changes table's word (2026-12-03), reversing the 2026-12-02 rename to "Ready"; the day it runs
+         to follows as "Until 6/2/2026", matching `StatusCell`'s small text rather than repeating the word. */
+      if (!until) return 'Valid · No Expiration'
       const cue = certificateExpiryCue(row, today)
-      return `Ready · Valid until ${formatTranscriptDate(until)}${cue ? ` · ${cue}` : ''}`
+      return `Valid · Until ${formatTranscriptDate(until)}${cue ? ` · ${cue}` : ''}`
     }
-    case 'not-required':
-      return 'Ready · No Expiration' // reads as a no-expiry state (2026-12-01, Jillienne: "Not required should not be a status - change to Valid")
     case 'expired':
       return until ? `Expired ${formatTranscriptDate(until)}` : 'Expired'
-    case 'address-required':
+    case 'action-required':
       return 'Action Required'
     case 'none-issued':
       return 'None Issued'
   }
+}
+
+/**
+ * RETAKE THE COURSE GOES TO MAGENTO (2026-12-03, Chi's changes table: "'Retake the Course' goes to Magento, deep linked
+ * to the same course to purchase again") — the storefront, not a route in this app: an expired certificate is bought
+ * again, and this prototype has no checkout to send her to.
+ *
+ * ⚠ THE BASE IS A PLACEHOLDER AND MUST BE REPLACED BEFORE ANY BUILD A CUSTOMER SEES. There is no Magento base URL
+ * anywhere in this repo and none was given with the change, so the host below is invented; the PATH SHAPE is a guess at
+ * Magento's default catalog route too. What IS real is the deep link's key — the row's own `courseId`, the same id My
+ * Courses and the course pages use — so only the two constants need filling in. Listed on the handoff as an open
+ * question for Product.
+ */
+export const MAGENTO_STORE_URL = 'https://REPLACE-ME.magento.example.com'
+export function magentoRetakeUrl(row: TranscriptRecord): string | null {
+  if (!row.courseId) return null
+  return `${MAGENTO_STORE_URL}/catalog/product/view/course/${encodeURIComponent(row.courseId)}`
 }
 
 export function certificateValidUntilFor(row: TranscriptRecord): string | null {

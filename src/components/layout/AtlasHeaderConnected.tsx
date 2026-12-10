@@ -6,6 +6,7 @@ import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
 import { useProfileAvatar } from '@/context/ProfileAvatarContext'
 import { WHITE_COURSES, WHITE_COURSE_PARAM, WHITE_FIRST_COURSE_ID } from '@/data/atlasWhiteCourses'
 import { AtlasHeader } from './AtlasHeader'
+import { AtlasNotificationsMenu } from '@/components/notifications/AtlasNotificationsMenu'
 import { END_TO_END_VERSION } from '@/pages/endToEndDemo'
 import { ATLAS_HOME_REFRESH } from './atlasHomeRefresh'
 import { Bell, BookRegular, CircleInfoRegular, ClipboardListCheckRegular, FileCertificateRegular, FileText, HouseBlankRegular, LogOut, PenFieldRegular, Receipt, User } from '@/icons'
@@ -20,8 +21,12 @@ import { GET_LICENSED_STEPS } from '@/data/nyProducerRequirements'
  *   learner        `useAccount().user` + the profile-avatar override, as
  *                  `AccountMenu` reads them. The email is `AccountMenu`'s
  *                  authored default — the model has no email field.
- *   bell count     `useNotifications().unread`. The bell opens nothing: the
- *                  notifications panel is not designed for this header yet.
+ *   bell           `useNotifications().unread` for the count. Since
+ *                  2026-12-03 the bell OPENS THE FEED, behind
+ *                  `atlas-header-bell-dropdown` — `AtlasNotificationsMenu`,
+ *                  passed in as `notificationsMenu`. Off, it navigates to the
+ *                  Notifications page (Eric, 2026-11-18); before that it did
+ *                  nothing at all, which is what the old note here said.
  *   My Courses     Eric/Atlas White's active courses. A pick makes it the
  *                  course Home shows (`?whiteCourse=`) and goes Home, as the
  *                  Top Nav's own dropdown does; View all courses opens
@@ -168,6 +173,7 @@ export function AtlasHeaderConnected({
         photoUrl: avatarOverride ?? user.avatarUrl,
       }}
       notificationCount={unread}
+      notificationsMenu={<AtlasNotificationsMenu />}
       courses={WHITE_COURSES.map((c) => ({
         id: c.id,
         title: c.title,

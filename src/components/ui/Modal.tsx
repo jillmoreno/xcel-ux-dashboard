@@ -29,6 +29,8 @@ type Props = {
    *  line, where a rule would separate a title from the sentence explaining it.
    *  Off by default — every other modal keeps both. */
   hideHeaderDivider?: boolean
+  /** How far down the dialog sits — the backdrop's top padding. Default 64. */
+  top?: number | string
 }
 
 /** Off-screen but readable by assistive tech — keeps `aria-labelledby` valid
@@ -56,6 +58,7 @@ export function Modal({
   disableBackdropClose,
   backdropColor,
   hideHeaderDivider,
+  top = 64,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
@@ -103,6 +106,7 @@ export function Modal({
         alignItems: 'flex-start',
         justifyContent: 'center',
         padding: '64px 24px',
+        paddingTop: top,
         background: transparentBackdrop
           ? 'transparent'
           : backdropColor ?? 'rgb(0 0 0 / 0.45)',

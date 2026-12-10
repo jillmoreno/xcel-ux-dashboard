@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, FileText, HouseRegular, LogOut, Receipt, User } from '@/icons'
 import { AtlasHeaderMenu, AtlasHeaderMenuDivider, AtlasHeaderMenuItem } from './AtlasHeaderMenu'
+import { ATLAS_HDR_BADGE } from './atlasHeaderBadge'
 import './atlasHeader.css'
 
 /**
@@ -73,11 +74,27 @@ export function AtlasHeader({
   modeMenu,
   quickLinksMenu = false,
   phoneLinks,
+  notificationsMenu,
 }: {
   /** Which nav pill is filled. */
   current?: 'home' | 'courses' | null
   user: AtlasHeaderUser
   notificationCount?: number
+  /**
+   * THE BELL AS A DROPDOWN (2026-12-03) — supplied, this renders IN PLACE OF
+   * the plain bell button below, badge and all.
+   *
+   * A slot rather than a branch inside this file, because the feed needs
+   * `NotificationsContext` and this component is presentational: everything
+   * it draws arrives as a prop, which is what lets `/atlas-header-preview`
+   * render it with no providers at all. `AtlasHeaderConnected` is the one
+   * that reads the flag and passes `<AtlasNotificationsMenu />`.
+   *
+   * ⚠ ABSENT IS THE OLD BEHAVIOUR, UNCHANGED — the button that navigates to
+   * the Notifications page (Eric, 2026-11-18). Nothing about this prop moves
+   * the bell, its glyph or its badge.
+   */
+  notificationsMenu?: ReactNode
   courses: readonly AtlasHeaderCourse[]
   links?: AtlasHeaderLinks
   onLogout?: () => void
@@ -208,6 +225,11 @@ export function AtlasHeader({
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
+          {/* THE BELL IS A DROPDOWN WHEN ONE IS SUPPLIED (2026-12-03) — see
+              `notificationsMenu`. It draws its own trigger, so the button
+              below is the alternative, not a wrapper around it. */}
+          {notificationsMenu ?? (
+          <>
           {/* Opens the Notifications page (2026-11-18, Eric: "add link to the Notifications page") — `links.notifications`,
               the profile menu's own Notifications address; a button with no click before. Without one, it still does nothing. */}
           <button
@@ -223,11 +245,13 @@ export function AtlasHeader({
             {/* Glyph width (the bell's viewBox is 448×512), not a 22px square — as the icon font draws it. */}
             <Bell size={22} aria-hidden style={{ width: (22 * 448) / 512 }} />
             {notificationCount ? (
-              <span aria-hidden style={BADGE}>
+              <span aria-hidden style={ATLAS_HDR_BADGE}>
                 {notificationCount}
               </span>
             ) : null}
           </button>
+          </>
+          )}
 
           <AtlasHeaderMenu
             align="right"
@@ -446,25 +470,6 @@ const MAIN = {
 
 /* 20px across: a 16px disc inside a 2px white ring, over the bell's top
    right — its top 4px above the bell's, as in the reference. */
-const BADGE = {
-  position: 'absolute',
-  top: -1,
-  left: 16,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minWidth: 16,
-  height: 16,
-  padding: '0 1px',
-  fontFamily: 'var(--font-body)',
-  fontSize: 10,
-  lineHeight: '16px',
-  fontWeight: 700,
-  color: 'var(--atlas-hdr-surface)',
-  background: 'var(--atlas-hdr-badge)',
-  border: '2px solid var(--atlas-hdr-surface)',
-  borderRadius: 9999,
-} as const
 
 const COURSES_PANEL = {
   minWidth: 256,

@@ -100,7 +100,7 @@ import {
   useDashboardCourseTitle,
 } from '@/pages/endToEndDemo'
 import { AffidavitModalV2 } from '@/components/e2e/AffidavitModalV2'
-import { STATES } from '@/data/affidavitForms'
+import { STATES, type AffidavitMoment } from '@/data/affidavitForms'
 import { useAccount } from '@/context/AccountContext'
 import { AngleDownRegular,
   AngleRightRegular,
@@ -116,12 +116,15 @@ import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
 import { CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
 import { AtlasCourseProgressStates, type ProgressStage } from './AtlasCourseProgressStates'
 import type { NoPaceReason } from './noPaceMessage'
-/* ⚠ THE FORKED LADDER, not `atlasProgressLadder` — see the header. Six
-   stages, a row count per step, and an explicit `complete` /
-   `certificateAvailable` on every rung. */
+/* ⚠ THE FORKED LADDER, not `atlasProgressLadder` — see the header. Seven
+   stages of which three are gates the state has to ask for, a row count per
+   step, and an explicit `complete` / `certificateAvailable` on every rung. */
 import {
-  ATLAS_AFFIDAVIT_ORDER,
+  AFFIDAVIT_DEFAULT_STATE,
+  affidavitHasStep1Row,
   affidavitJourneyTitle,
+  affidavitMomentsFor,
+  atlasAffidavitOrderFor,
   atlasAffidavitRungFor,
   isAffidavitLessonRow,
   step1DoneFor,
@@ -229,22 +232,28 @@ const V2_LONG_TITLE = 'New York Property and Casualty Conversion Course Pre-lice
 const V3_LEFT_W = 296
 
 /**
- * WHOSE AFFIDAVITS THESE ARE — Colorado, and the one piece of this Home that
- * is hard-coded to a jurisdiction.
+ * WHOSE AFFIDAVITS THESE ARE — the State control's, since 2026-12-03.
  *
- * ⚠ IT IS NOT `path.state`. The demo course resolves to Florida
- * (`MembershipOverview`, 2026-10-15) and Florida's affidavits are a
- * different pair at different moments — a pre-course study-manual notice and
- * no post-exam form at all. This exploration is about COLORADO's two, so the
- * state is named here and written to the Design bar's State control when an
- * affidavit opens. The course title, the journey and every other figure on
- * the page still come from the path; only the affidavits are Colorado's,
- * which is a seam worth seeing rather than hiding.
+ * ⚠ IT WAS `const AFFIDAVIT_STATE = 'CO'`, PASSED AS A PROP. The prop beats
+ * the flag inside `AffidavitModalV2`, so the journey rendered Colorado and
+ * only Colorado however the State control was set — and every decision the
+ * affidavit review wrote into `affidavitForms.ts` was unreachable from this
+ * page. Jillienne, 2026-12-03: "the affidavits UI was updated in the
+ * affidavitForms.ts form, I do not see those changes in the flow."
+ *
+ * ⚠ STILL NOT `path.state`, AND STILL A SEAM. The demo course resolves to
+ * Florida (`MembershipOverview`, 2026-10-15); the state picked here is the
+ * jurisdiction whose COMPLIANCE the journey is drawing, and the course
+ * title, the journey and every other figure on the page still come from the
+ * path. Picking Colorado over a Florida course is the seam it always was —
+ * worth seeing rather than hiding — and it is now a seam a reviewer can
+ * close by picking Florida.
+ *
+ * ⚠ THE DEFAULT IS STILL COLORADO (`AFFIDAVIT_DEFAULT_STATE`), because
+ * Colorado is the only state that gates at BOTH the exam door and after it,
+ * so it is the state in which every rung of the ladder exists.
  */
-const AFFIDAVIT_STATE = 'CO'
-/** …and its name, for the one sentence on the exam cover that says who is
- *  asking. `STATES` in `affidavitForms.ts` is the list both read. */
-const AFFIDAVIT_STATE_NAME = STATES[AFFIDAVIT_STATE]
+const stateNameFor = (state: string) => STATES[state] ?? state
 
 /**
  * WHICH OF THE XCEL FLOW'S ROWS ARE EXAM PREP — Step 2's two.
@@ -550,6 +559,14 @@ export function AtlasHomeAffidavitJourney({
      how the product behaves for different learners — the line the two bars
      are split on. */
   const stagePickRaw = useFeatureFlag('atlas-affidavit-stage').variant ?? 'not-started'
+  /* WHOSE COMPLIANCE THIS JOURNEY IS DRAWING — the same flag the modal
+     reads, so the bar and the document can never name two different states
+     (2026-12-03). See the note on `stateNameFor`. */
+  const affidavitState = useFeatureFlag('affidavit-v2-state').variant ?? AFFIDAVIT_DEFAULT_STATE
+  const affidavitStateName = stateNameFor(affidavitState)
+  /* WHICH MOMENTS THIS STATE ASKS FOR — the three gates, each present only
+     where the state has a document at it. */
+  const hasPostAffidavit = affidavitMomentsFor(affidavitState).includes('post')
   /* Whether this course asks for a completion survey — off by default, on
      the direct ask. See `atlas-survey-required`. */
   const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
@@ -643,7 +660,7 @@ export function AtlasHomeAffidavitJourney({
      CERTIFICATE is hers, which affidavit is owed and where the exam is.
      Read here rather than beside the journey, because the course head row
      above needs it too. */
-  const rung = atlasAffidavitRungFor(stagePick)
+  const rung = atlasAffidavitRungFor(stagePick, affidavitState)
   /* HOW HARD THIS LEARNER STUDIES — the Demo Controls' Pacing axis
      (2026-10-20). `STYLE_FACTORS` has been a `studyPace` input since the
      module was ported and had never been wired to a control on any surface;
@@ -789,6 +806,13 @@ export function AtlasHomeAffidavitJourney({
      certificate is not released), which is why Stage 5 draws no View
      Certificate button under a ring reading 100%. */
   const certificateAvailable = rung.certificateAvailable
+  /* ⚠ IS THERE ANY STUDYING LEFT? — 2026-12-03, the ladder's third column.
+     It was inferred in two places and the two disagreed: `progressOnly` read
+     `exam === 'open'`, so the pace advice vanished DURING the exam and came
+     back at `awaiting-affidavit`; the access count read `complete`, so "29
+     days to complete" sat over a course with nothing left to complete. One
+     declared column, read by both. */
+  const noStudyLeft = rung.courseworkDone
   const ringAtZero = paceCard === 'ring' && atZeroProgress
   /* ⚠ THE LAST USABLE DAY, NOT THE DAYS UNTIL THE DATE — 2026-10-20. This read
      `Math.max(0, daysUntil(accessIso, today))`, one more than the number the
@@ -944,7 +968,7 @@ export function AtlasHomeAffidavitJourney({
           endsOn={expiresOn}
           days={accessDays}
           tier={expiryTier}
-          complete={completedView}
+          complete={noStudyLeft}
         />
       ) : (
         <div style={{ ...META_ROW, ...(expiryTone ? { color: expiryTone } : null) }}>
@@ -966,7 +990,9 @@ export function AtlasHomeAffidavitJourney({
               <span aria-hidden style={META_DIVIDER} />
               <span style={META_VALUE}>Congrats! You have completed this course.</span>
             </span>
-          ) : expiryTier === 'expired' ? null : (
+          ) : /* ⚠ `noStudyLeft`, NOT `completedView`. The congratulation above
+                 is still Complete's alone — only the COUNT goes early. */
+          expiryTier === 'expired' || noStudyLeft ? null : (
             <>
               <span aria-hidden style={META_DIVIDER} />
               <span style={META_PAIR}>
@@ -1081,7 +1107,30 @@ export function AtlasHomeAffidavitJourney({
      put rows under the wrong heading with nothing erroring.
      `AtlasAffidavitJourney.test.tsx` pins both lists by name. */
   const examPrepStops = titledStops.filter((s) => isExamPrepRow(s.title))
-  const journeyStops = titledStops.filter((s) => !isExamPrepRow(s.title))
+  /*
+   * ⚠ AND THE AFFIDAVIT ROW IS THE STATE'S, NOT THE COURSE'S — 2026-12-03.
+   *
+   * The row names the POST-EXAM affidavit: it sits between Certification
+   * Exam and the certificate because that is where Colorado's falls. Florida,
+   * Kentucky, Nevada and Oregon sign nothing there, so on those states the
+   * row is a stop their learner can never reach and a padlock that never
+   * opens — and the row above it, Certification Exam, would hand straight to
+   * a dead end instead of to the certificate.
+   *
+   * ⚠ DROPPED HERE, AT THE ONE PLACE BOTH ARMS MEET. The White rebuild and
+   * the path's own `stops` produce this row by two different routes; filtering
+   * the drawn list catches both, and `step1DoneFor` takes its row count from
+   * the list that is actually drawn, so every tick stays right at four rows
+   * or at three.
+   *
+   * ⚠ KENTUCKY'S DOCUMENT HAS NOT VANISHED. It is signed before the
+   * coursework, at the `pre-course` stage, which is a gate rather than a row
+   * — see `affidavitHasStep1Row`. Filing a pre-course document under
+   * "Complete Coursework" is the one thing it is not.
+   */
+  const journeyStops = titledStops.filter(
+    (s) => !isExamPrepRow(s.title) && (affidavitHasStep1Row(affidavitState) || s.title !== AFFIDAVIT_ROW),
+  )
   /* ⚠ WHICH ROWS CARRY THE GREEN CHECK (2026-10-16, Jillienne: "add to the
      progress dropdown for Prep Review Completed, Exam Simulators completed
      etc to show the circles turning into checkmarks throughout the flow").
@@ -1170,15 +1219,18 @@ export function AtlasHomeAffidavitJourney({
    * and the reason the cover exists at all.
    */
   const [examCoverOpen, setExamCoverOpen] = useState(false)
-  const [affidavitOpen, setAffidavitOpen] = useState<'exam' | 'post' | null>(null)
-  /* ⚠ THE DESIGN BAR'S MOMENT AND STATE FOLLOW THE STAGE, they do not drive
-     it (the brief: "set state to CO and let the moment follow the stage").
-     The modal is ALSO handed `moment` and `state` as props below, so what it
-     renders cannot disagree with the stage even for the render before the
-     flags land; writing the flags as well is what keeps the bar from reading
-     "Off" over an open modal. */
-  const openAffidavit = (moment: 'exam' | 'post') => {
-    setVariant('affidavit-v2-state', AFFIDAVIT_STATE)
+  const [affidavitOpen, setAffidavitOpen] = useState<AffidavitMoment | null>(null)
+  /* ⚠ THE MOMENT FOLLOWS THE STAGE, it does not drive it (the brief: "let
+     the moment follow the stage"). The modal is ALSO handed `moment` as a
+     prop below, so what it renders cannot disagree with the stage even for
+     the render before the flag lands; writing the flag as well is what keeps
+     the bar from reading "Off" over an open modal.
+
+     ⚠ THE STATE IS NO LONGER WRITTEN HERE (2026-12-03). It used to be set to
+     `CO` on every open — the journey telling the bar what it had decided.
+     Now the bar tells the journey, so writing it back would be the page
+     overruling the control a reviewer just used. */
+  const openAffidavit = (moment: AffidavitMoment) => {
     setVariant('affidavit-v2-moment', moment)
     setAffidavitOpen(moment)
   }
@@ -1207,6 +1259,18 @@ export function AtlasHomeAffidavitJourney({
   const onAffidavitSigned = () => {
     closeAffidavit()
     setStage('complete')
+  }
+  /* SIGNING THE PRE-COURSE DOCUMENT OPENS THE COURSE — 2026-12-03, the gate
+     eight states have and Colorado does not. It moves her to Not started,
+     which is the stage this one was standing in front of: the coursework is
+     now hers to begin and nothing of it is done.
+
+     ⚠ AND CLOSING IT DOES NOT. The ✕ leaves her at `pre-course` with Review
+     & Sign still the primary button — the same wall the post-exam affidavit
+     makes, one end of the journey earlier. */
+  const onPreCourseSigned = () => {
+    closeAffidavit()
+    setStage('not-started')
   }
   // The Top Nav's Home button starts the demo cards over (2026-10-12): Progress
   // back to Not Started (Readiness follows), and every card remounts.
@@ -1260,41 +1324,79 @@ export function AtlasHomeAffidavitJourney({
    * labels (Begin / Resume / Review); six stages need five, and two of them
    * go somewhere this page owns rather than into the course.
    *
+   *   Before the course  Review & Sign     the state's pre-course document
    *   Not started        Begin Course      the course
    *   In progress        Resume Course     the course
    *   At the exam door   Resume Course     the course
    *   In the exam        Return to Exam    the exam cover, attempt open
-   *   Awaiting affidavit Sign Affidavit    CO_POST — the only way forward
+   *   Awaiting affidavit Sign Affidavit    the post-exam form — the only way on
    *   Complete           Review Course     the course
    *
    * ⚠ THE LABELS ARE PROPOSALS, not copy decisions — recorded as unconfirmed
-   * in the dev handoff. "Return to Exam" and "Sign Affidavit" in particular
-   * name actions the product has never had a word for.
+   * in the dev handoff. "Return to Exam", "Sign Affidavit" and "Review &
+   * Sign" in particular name actions the product has never had a word for.
+   *
+   * ⚠ "Review & Sign", NOT "Sign Affidavit", AT THE PRE-COURSE GATE. Half of
+   * those documents are not affidavits — Illinois' and Minnesota's are Terms
+   * and Conditions, Kentucky's, Nevada's and Oregon's are enrollment
+   * agreements, Ohio's is a registration form and Florida's is a
+   * study-manual notice — and a button that calls a registration form an
+   * affidavit is the kind of wrong word compliance notices.
    */
   const beginLabel = completedView
     ? 'Review Course'
-    : rung.affidavit === 'post'
-      ? 'Sign Affidavit'
-      : rung.exam === 'open'
-        ? 'Return to Exam'
-        : rung.percent === 0
-          ? 'Begin Course'
-          : 'Resume Course'
+    : rung.affidavit === 'pre'
+      ? 'Review & Sign'
+      : rung.affidavit === 'post'
+        ? 'Sign Affidavit'
+        : rung.exam === 'open'
+          ? 'Return to Exam'
+          : rung.percent === 0
+            ? 'Begin Course'
+            : 'Resume Course'
   /* ⚠ THE TWO STAGE ACTIONS ARE EXEMPT FROM `LINKS_OFF`, by the same rule
      the three information sheets are: they open OVER Home — the cover
      replaces the card and comes back, the modal sits on top of it — so
      neither leaves the demo, which is the one thing `LINKS_OFF` exists to
      prevent. Every other state keeps the baseline's inert button. */
   const onBeginCta =
-    rung.affidavit === 'post'
-      ? () => openAffidavit('post')
-      : rung.exam
-        ? () => setExamCoverOpen(true)
-        : LINKS_OFF && !beginOpensCompass
-          ? NO_LINK
-          : onBegin
+    rung.affidavit === 'pre'
+      ? () => openAffidavit('pre')
+      : rung.affidavit === 'post'
+        ? () => openAffidavit('post')
+        : rung.exam
+          ? () => setExamCoverOpen(true)
+          : LINKS_OFF && !beginOpensCompass
+            ? NO_LINK
+            : onBegin
+  /* ⚠ THE STATE'S OWN ORDER, not the full ladder's (2026-12-03). Stepping
+     through Kentucky has to skip the two gates Kentucky does not have —
+     walking into a stage the page cannot draw is exactly what the per-state
+     ladder exists to prevent. `indexOf` returning -1 for a key this state
+     has no rung for lands on the first, which is the same fallback
+     `atlasAffidavitRungFor` makes. */
+  const stateOrder = atlasAffidavitOrderFor(affidavitState)
+  /*
+   * ⚠ AND THE STORED STAGE FOLLOWS THE STATE DOWN — 2026-12-03.
+   *
+   * A reviewer on Colorado at Awaiting affidavit who picks Kentucky is
+   * holding a key Kentucky has no rung for. The page already copes:
+   * `atlasAffidavitRungFor` falls back to the first rung. The BAR does not —
+   * `narrowVariants` keeps a picked arm on the list however hidden it is, by
+   * design, so a stored pin never leaves a reviewer with an empty dropdown.
+   * Together those two correct behaviours produce one wrong screen: a demo
+   * bar reading "Awaiting affidavit 99%" over a Home drawn at Not started.
+   *
+   * So the pick is rewritten rather than only tolerated. Writing the flag is
+   * what keeps the bar, the Home and any `?ff=` link a reviewer copies next
+   * all saying the same thing.
+   */
+  useEffect(() => {
+    if (!stateOrder.includes(stagePickRaw)) setVariant('atlas-affidavit-stage', stateOrder[0])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [affidavitState, stagePickRaw])
   const advanceProgress = () =>
-    setStage(ATLAS_AFFIDAVIT_ORDER[(ATLAS_AFFIDAVIT_ORDER.indexOf(stagePick) + 1) % ATLAS_AFFIDAVIT_ORDER.length])
+    setStage(stateOrder[(stateOrder.indexOf(stagePick) + 1) % stateOrder.length])
   /* THE COURSE TABS ARE WHITE'S THREE COURSES (2026-10-13, Eric's request:
      "Update the course tabs to the 3 used elsewhere") — the list the Top
      Nav's My Courses dropdown and White's own Home use. The pick rides the
@@ -1370,7 +1472,7 @@ export function AtlasHomeAffidavitJourney({
          the booked-exam row with it — that row lives inside the Study pace
          section — which only shows when a reviewer has entered a STATE exam
          date. */
-      progressOnly={completedView || rung.exam === 'open'}
+      progressOnly={completedView || noStudyLeft}
       /* The ladder carries the figure for every state now,
          including 0 — see the note there. The `percent` prop is the
          persona's and only stands in for a state with no figure. */
@@ -1517,20 +1619,23 @@ export function AtlasHomeAffidavitJourney({
    * post-exam affidavit up would leave an undismissable modal over a Home at
    * 0% — and the whole point of that modal is that it cannot be dismissed.
    */
-  const stagedAffidavit: 'exam' | 'post' | null =
-    affidavitOpen === 'exam' && rung.exam === 'cover'
-      ? 'exam'
-      : affidavitOpen === 'post' && rung.affidavit === 'post'
-        ? 'post'
-        : null
+  const stagedAffidavit: AffidavitMoment | null =
+    affidavitOpen === 'pre' && rung.affidavit === 'pre'
+      ? 'pre'
+      : affidavitOpen === 'exam' && rung.exam === 'cover'
+        ? 'exam'
+        : affidavitOpen === 'post' && rung.affidavit === 'post'
+          ? 'post'
+          : null
   const affidavitDialog = stagedAffidavit ? (
     <AffidavitModalV2
-      /* ⚠ PROPS, NOT ONLY THE FLAGS. `openAffidavit` writes the Design bar's
-         Moment and State as well, so the bar reads true — but the props are
-         what the modal renders from, so the stage and the document cannot
-         disagree even for one render. */
+      /* ⚠ PROPS, NOT ONLY THE FLAGS. `openAffidavit` writes the Moment, so
+         the bar reads true — but the props are what the modal renders from,
+         so the stage and the document cannot disagree even for one render.
+         The STATE is passed through from the control rather than pinned, so
+         the modal shows whichever state the reviewer picked. */
       moment={stagedAffidavit}
-      state={AFFIDAVIT_STATE}
+      state={affidavitState}
       /*
        * ⚠ BOTH AFFIDAVITS CLOSE, AND NEITHER LETS HER PAST — 2026-12-02,
        * Jillienne: "there should be an X in all of the forms to be able to
@@ -1552,7 +1657,9 @@ export function AtlasHomeAffidavitJourney({
        * optional on `AffidavitModalV2` and falls back to `onClose`, so no
        * other call site moves.
        */
-      onAgree={stagedAffidavit === 'exam' ? onAttested : onAffidavitSigned}
+      onAgree={
+        stagedAffidavit === 'pre' ? onPreCourseSigned : stagedAffidavit === 'exam' ? onAttested : onAffidavitSigned
+      }
       onClose={closeAffidavit}
     />
   ) : null
@@ -1571,10 +1678,12 @@ export function AtlasHomeAffidavitJourney({
         <CompassExamCover
           courseTitle={shownTitle}
           /* ⚠ THE AFFIDAVIT'S JURISDICTION, not the course path's. The cover
-             names who is asking for the attestation, and that is Colorado —
-             see `AFFIDAVIT_STATE`. The rest of the page is still the path's. */
-          stateName={AFFIDAVIT_STATE_NAME}
+             names who is asking for the attestation, and that is whichever
+             state the control is on — see `stateNameFor`. The rest of the
+             page is still the path's. */
+          stateName={affidavitStateName}
           mode={rung.exam === 'open' ? 'open' : 'gate'}
+          postAffidavit={hasPostAffidavit}
           onStart={() => openAffidavit('exam')}
           onSubmit={onSubmitExam}
           onBack={() => setExamCoverOpen(false)}

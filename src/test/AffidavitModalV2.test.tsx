@@ -7,7 +7,7 @@ import { AffidavitModalV2, LinkedDocument } from '@/components/e2e/AffidavitModa
 import { resolveAffidavit, withoutMiddle } from '@/components/e2e/affidavitModalV2Util'
 import { MemoryRouter } from 'react-router-dom'
 import { FEATURE_FLAGS, FeatureFlagProvider, designControlsFor, useFeatureFlags } from '@/context/FeatureFlagContext'
-import { ENTRIES, FORMS, NAMED_FORMS, SIGNED_FORMS, COMPLETION_DATE_NOTE, PROCTOR_FORMS, SSN_REASON, STATE_SPECIFIC_FORMS, STATES, type AffField, type AffidavitMoment } from '@/data/affidavitForms'
+import { ENTRIES, FIELD_ROWS, FORMS, NAMED_FORMS, SIGNED_FORMS, COMPLETION_DATE_NOTE, PROCTOR_FORMS, SSN_REASON, STATE_SPECIFIC_FORMS, STATES, bareId, type AffField, type AffidavitMoment } from '@/data/affidavitForms'
 
 /**
  * AFFIDAVIT V2 — 2026-11-03, Afsana. The first change V2 makes: the modal
@@ -145,11 +145,12 @@ describe('AffidavitModalV2', () => {
 /* The Affidavit Explorer's forms and patterns (2026-11-03). jsdom has no
    layout, so every page reads as scrolled to its end on arrival — the scroll
    gate itself is a browser check; what is pinned here is the rest. */
-/* The banner is an eyebrow over the document's own sentence (Jill,
-   2026-11-10), so `.textContent` runs the two together. These read the halves
-   apart, which is what every assertion below actually means. */
-const bannerBody = (el: HTMLElement) => el.querySelector('.aff2-banner__body')?.textContent
-const bannerEyebrow = (el: HTMLElement) => el.querySelector('.aff2-banner__eyebrow')?.textContent
+/* 2026-12-03, the width study: the filled banner is gone. What survives is
+   ONE LINE on the five two-page forms, merged with the page indicator — it
+   names the page and then whose page it is. Single-actor forms draw nothing,
+   because telling a learner they are the learner was the half that said
+   nothing. `actor()` reads that line; there is at most one. */
+const actor = () => document.querySelector('.aff2-actor')?.textContent
 
 describe('AffidavitModalV2 — the explorer’s forms', () => {
   /* Link out is the only pattern (2026-11-10): the document's text is behind
@@ -248,26 +249,60 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     fireEvent.click(screen.getByLabelText(/I confirm that the above information is accurate/))
     await ready()
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByText('Must be completed and signed by exam monitor')).toBeTruthy()
+    expect(actor()).toBe('Page 2 of 2 · Proctor — to be completed by exam monitor')
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(screen.getByText('Must be completed and signed by the student')).toBeTruthy()
+    expect(actor()).toBe('Page 1 of 2 · You — to be completed and signed by you')
   })
 
-  /* 2026-11-11, Afsana: the sentence says to click the link, and names the
-     document an attestation or an affidavit by its title. */
-  it('links out: tells the student to click the link to review the document, by what it is', () => {
-    const FORM = ' and complete the form below:'
-    // Colorado's attestation and Florida's notice have nothing to fill in, so the sentence ends there.
-    // The documents that are neither affidavit nor attestation are called what they are.
-    for (const [moment, state, end] of [
-      ['pre', 'IL', 'affidavit' + FORM], ['exam', 'CO', 'attestation.'], ['exam', 'GEN', 'attestation' + FORM],
-      ['pre', 'FL', 'notice.'], ['pre', 'KY', 'enrollment agreement' + FORM], ['pre', 'CA', 'terms and conditions' + FORM],
-      ['pre', 'GEN', 'terms and conditions' + FORM], ['pre', 'OH', 'registration form' + FORM], ['post', 'NY', 'affidavit' + FORM],
+  /* 2026-12-02, the width study: Wisconsin collapsed 407px between page 1
+     and page 2, moving the buttons out from under the cursor at the moment
+     the learner had just pressed one. Colorado and Connecticut moved 177px.
+     The scrolling region holds at the tallest page seen, so it never shrinks
+     going forward and never jumps coming Back. jsdom reports every height as
+     0, so what is pinned here is the mechanism: a floor that only grows. */
+  it('holds a two-page form at the height of its taller page', async () => {
+    render(<AffidavitModalV2 onClose={() => {}} moment="post" state="WI" />)
+    const region = () => document.querySelector('.aff2-terms') as HTMLElement
+    const floor = () => Number((region().style.minHeight || '0').replace('px', ''))
+    // The measurement is real: jsdom gives 0, so no floor is written at all.
+    expect(region().style.minHeight).toBe('')
+    fireEvent.click(document.querySelector('.aff2-head') as HTMLElement) // the quick-fill
+    await ready()
+    Object.defineProperty(region(), 'scrollHeight', { value: 900, configurable: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(floor()).toBe(900)
+    // Page 2 is shorter — the floor does not follow it down.
+    Object.defineProperty(region(), 'scrollHeight', { value: 493, configurable: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(floor()).toBe(900)
+  })
+
+  /* 2026-11-11, Afsana: the sentence said to click the link and named the
+     document an attestation or an affidavit by its title.
+     ⚠ 2026-12-02, the width study: it named the document three times in
+     about forty pixels — in the sentence, on the link and on the checkbox
+     under it — and never said why the learner had been stopped. It now
+     states the obligation and the moment it bites: three strings, one per
+     moment, in place of the previous eight.
+     ⚠ THE STATE'S NAME, OUR WORDS. "[State] requires you to…" is question 5
+     to Chi; until it is answered the generic set says "You need to…", which
+     is also what anything with no state name falls back to. */
+  it('says why the learner was stopped, and when it bites — not what to click', () => {
+    for (const [moment, state, line] of [
+      ['pre', 'IL', 'Illinois requires you to read and sign this before you start the course.'],
+      ['pre', 'KY', 'Kentucky requires you to read and sign this before you start the course.'],
+      ['pre', 'OH', 'Ohio requires you to read and sign this before you start the course.'],
+      ['exam', 'CO', 'Colorado requires you to read and sign this before you take the exam.'],
+      ['exam', 'PA', 'Pennsylvania requires you to read and sign this before you take the exam.'],
+      ['post', 'NY', 'New York requires you to read and sign this before your certificate is issued.'],
+      // XCEL's own forms claim nothing on a state's behalf.
+      ['pre', 'GEN', 'You need to read and sign this before you start the course.'],
+      ['exam', 'GEN', 'You need to read and sign this before you take the exam.'],
     ] as const) {
       const { unmount } = render(<AffidavitModalV2 onClose={() => {}} moment={moment} state={state} />)
-      expect(screen.getByText(/^Before you begin/).textContent, `${moment} ${state}`).toBe(
-        `Before you begin, you must click the link below to review the ${end}`,
-      )
+      expect(screen.getByText(/read and sign this before/).textContent, `${moment} ${state}`).toBe(line)
+      // The document is named once now, on the link — not three times.
+      expect(screen.queryByText(/^Before you begin/), `${moment} ${state}`).toBeNull()
       unmount()
     }
   })
@@ -281,13 +316,20 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
        for the three Spanish forms, which name their own button. */
     const agree = screen.getByRole('button', { name: form.agreeLabel ?? 'Confirm' }) as HTMLButtonElement
     fireEvent.click(screen.getByLabelText(/I have read .* and swear/))
-    expect(agree.disabled).toBe(true) // not opened yet
+    /* ⚠ THE GATE IS NOW A REFUSAL, NOT A DISABLED BUTTON (2026-12-03). The
+       press is taken and answered — "Open … first" — which is the whole
+       point: a disabled button is skipped by a screen reader, so the reason
+       was unreachable by anyone who needed it. */
+    fireEvent.click(agree)
+    expect(agree.disabled).toBe(false)
+    expect(screen.getByRole('alert').textContent).toMatch(/Open .* first/)
     fireEvent.click(screen.getByRole('button', { name: new RegExp(form.title) }))
     expect(screen.getByRole('status').textContent).toMatch(/Document opened/)
     // 2026-11-10, Afsana: the link shows no document — only the banner.
     expect(screen.queryByRole('document')).toBeNull()
     expect(screen.queryByText(/TERMS AND CONDITIONS|Acknowledgement/)).toBeNull()
-    expect(agree.disabled).toBe(false)
+    fireEvent.click(agree)
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   /* 2026-11-10, Afsana: after the exam, only the forms with an exam monitor's
@@ -307,11 +349,20 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     }
   })
 
-  it('pre-fills the learner and locks today’s date', () => {
+  /* 2026-12-03, the width study: Today's Date is no longer a greyed input
+     with a required asterisk on something nobody can edit. It reads as a
+     footer eyebrow beside the button, and the value rides in a hidden input
+     so nothing downstream changes. The month is spelled out, because
+     11/12/2026 reads as two different days either side of the Atlantic. */
+  it('pre-fills the learner, and dates the form in the footer rather than asking for it', () => {
     render(<AffidavitModalV2 onClose={() => {}} moment="pre" state="KY" />)
-    const dates = screen.getAllByLabelText(/Today.s Date/) as HTMLInputElement[]
-    expect(dates[0]!.readOnly).toBe(true)
-    expect(dates[0]!.value).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(screen.queryByLabelText(/Today.s Date/)).toBeNull()
+    const eyebrow = document.querySelector('.aff2-dated')!
+    expect(eyebrow.textContent).toMatch(/^Dated \d{1,2} [A-Z][a-z]+ \d{4}$/)
+    expect(eyebrow.closest('.aff2-foot')).not.toBeNull()
+    const hidden = [...document.querySelectorAll('input[type="hidden"]')] as HTMLInputElement[]
+    expect(hidden.map((x) => x.name)).toContain('date')
+    expect(hidden.find((x) => x.name === 'date')!.value).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect((screen.getByLabelText(/^City/) as HTMLInputElement).value).toBe('Frankfort')
   })
 
@@ -353,7 +404,7 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     expect(screen.queryByText('Course Completion Roster upload form')).toBeNull()
     expect(screen.queryByText(/Education providers are required to collect/)).toBeNull()
     expect(screen.getByText(SSN_REASON)).toBeTruthy()
-    expect(screen.getByLabelText(/Last four of SSN/)).toBeTruthy()
+    expect(screen.getByLabelText(/Last 4 of SSN/)).toBeTruthy() // one spelling since 2026-12-02
     // Since 2026-11-09: no red box round the name, and no "Student Legal Name" heading.
     expect(screen.queryByText('Student Legal Name (first and last name)')).toBeNull()
     expect(screen.getByLabelText(/^First Name/).closest('.aff2-flag')).toBeNull()
@@ -407,7 +458,10 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     fireEvent.click(screen.getByLabelText(/I confirm that the above information is accurate/))
     await ready()
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByText('Must be completed and signed by the proctor')).toBeTruthy()
+    /* ⚠ ONE LINE, MERGED WITH THE PAGE INDICATOR (2026-12-03). The filled
+       box said the same thing twice in about 60px; what it is really for is
+       the handover, and that is what it says now. */
+    expect(screen.getByRole('note').textContent).toBe('Page 2 of 2 · Proctor — to be completed by the proctor')
     expect((screen.getByLabelText(/^First Name/) as HTMLInputElement).value).toBe('')
     expect((screen.getByLabelText(/^Signature/) as HTMLInputElement).value).toBe('')
   })
@@ -419,8 +473,13 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     await ready()
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     const monitorNote = screen.getByRole('note')
-    expect(bannerBody(monitorNote)).toBe('Must be completed and signed by exam monitor')
-    expect(bannerEyebrow(monitorNote)).toBe('Proctor action required')
+    /* ⚠ "signed" IS GONE FROM THE LINE, and deliberately. The old text
+       varied by whether the proctor signed on that page; the new line is
+       about WHOSE page it is, and the signature field below says the rest.
+       The document's own word for them — "exam monitor" on WI, CO and CT,
+       "the proctor" on WV and MN — is what survives. */
+    expect(monitorNote.textContent).toBe('Page 2 of 2 · Proctor — to be completed by exam monitor')
+    expect(monitorNote.className).toContain('is-proctor')
     expect(screen.getByLabelText(/^Phone Number/)).toBeTruthy()
   })
 
@@ -479,19 +538,24 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
      Signature), in the place of the document's own name and signature.
      The product's "I confirm that the above information is accurate" is kept
      on purpose and left out of these lists. */
-  const SIGNER = ['First Name', 'Middle Name', 'Last Name', 'Signature']
+  const SIGNER = ['First Name', 'Middle Name (Optional)', 'Last Name', 'Signature']
   /* And the proctor's name, signature and address the same way (2026-11-09). */
-  const ADDRESS = ['Address Line 1', 'Address Line 2 (Optional)', 'City', 'State', 'Zip']
-  const MAILING = ADDRESS // MN's, all optional — the labels are the same
+  const ADDRESS = ['Address Line 1', 'Address Line 2 (Optional)', 'City', 'State', 'ZIP']
+  /* ⚠ MINNESOTA'S MAILING BLOCK IS THE EXCEPTION TO "OPTIONAL FIELDS SAY SO"
+     (2026-12-02, the width study). Its heading already reads "Mailing
+     Address (if different than above)", so marking each field would say it
+     five more times — and Address Line 2 drops the "(Optional)" it carried,
+     which implied its four siblings were required when none of them is. */
+  const MAILING = ADDRESS.map((l) => (l === 'Address Line 2 (Optional)' ? 'Address Line 2' : l))
   const STATE_DOCUMENT_FIELDS: Record<string, string[]> = {
     NY_POST: [...SIGNER, 'Today’s Date'],
     CO_POST: ['Course Name', 'Date of Pre-licensing Final Exam', ...SIGNER, 'Date', 'Relationship to Examinee', ...ADDRESS, ...SIGNER],
     CT_POST: ['Course Name', 'Date of Prelicensing Final Exam', ...SIGNER, 'Date', 'Relationship to Examinee', ...ADDRESS, ...SIGNER],
     MN_POST: [
-      'Name of Exam', 'Exam Completion Date', 'Time of Exam Completion', 'Company where exam was completed', ...ADDRESS,
-      'First Name', 'Middle Name', 'Last Name', 'License #', 'Date of Birth',
+      'Name of Exam', 'Exam Completion Date', 'Time of Exam Completion', 'Company where exam was completed (Optional)', ...ADDRESS,
+      'First Name', 'Middle Name (Optional)', 'Last Name', 'License # (Optional)', 'Date of Birth',
       ...ADDRESS, ...MAILING, 'Phone Number', 'Email Address', 'Signature', 'Today’s Date',
-      'First Name', 'Middle Name', 'Last Name', 'Relationship to Examinee', 'Signature', 'Today’s Date',
+      'First Name', 'Middle Name (Optional)', 'Last Name', 'Relationship to Examinee', 'Signature', 'Today’s Date',
       'Employer', 'Job Title', ...ADDRESS, 'Phone Number', 'Email Address',
     ],
     WI_POST: [...SIGNER, 'Today’s Date', ...ADDRESS, 'Phone Number', ...SIGNER, 'Relationship to Examinee', 'Today’s Date'],
@@ -547,7 +611,8 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     expect((screen.getByLabelText(/^Last Name/) as HTMLInputElement).value).toBe('Navarro')
     expect((screen.getByLabelText(/^Signature/) as HTMLInputElement).value).toBe('')
     expect(screen.queryByText('Student E-Signature:')).toBeNull() // dropped everywhere, 2026-11-09
-    expect((screen.getByLabelText(/Today.s Date/) as HTMLInputElement).readOnly).toBe(true)
+    expect(screen.queryByLabelText(/Today.s Date/)).toBeNull() // the footer eyebrow since 2026-12-03
+    expect(document.querySelector('.aff2-dated')!.textContent).toMatch(/^Dated /)
   })
 
   it('signs Illinois’s terms — a signature line and nothing else — with the names above it', () => {
@@ -609,8 +674,9 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Pre-License Course Exam Proctor Affidavit')
     // 2026-11-11, Afsana: each address under a heading, like the exam's — the student's after License # and Date of Birth, the proctor's before its Address Line 1.
     const blocks = FORMS.MN_POST!.pages.map((p) => (p.fields ?? []).map((x) => x.block?.h4 ?? x.row?.map((r) => r.id).join('+') ?? x.id))
-    expect(blocks[0].slice(blocks[0].indexOf('license+dob'), blocks[0].indexOf('license+dob') + 3)).toEqual(['license+dob', 'Business Address', 'addr1'])
-    expect(blocks[1].slice(blocks[1].indexOf('p_employer+p_jobtitle'), blocks[1].indexOf('p_employer+p_jobtitle') + 3)).toEqual(['p_employer+p_jobtitle', 'Business Address', 'p_addr1'])
+    // The address lines pair onto one row since 2026-12-02 — nothing reordered.
+    expect(blocks[0].slice(blocks[0].indexOf('license+dob'), blocks[0].indexOf('license+dob') + 4)).toEqual(['license+dob', 'Business Address', 'addr1+addr2', 'city+state+zip'])
+    expect(blocks[1].slice(blocks[1].indexOf('p_employer+p_jobtitle'), blocks[1].indexOf('p_employer+p_jobtitle') + 4)).toEqual(['p_employer+p_jobtitle', 'Business Address', 'p_addr1+p_addr2', 'p_city+p_state+p_zip'])
   })
 
   it('Minnesota: exam date and time pre-filled and locked; the student’s address pre-filled', () => {
@@ -639,11 +705,13 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
     const agree = screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement
     fireEvent.click(screen.getByLabelText(/I confirm that the above information is accurate/))
     readAndSwear()
-    expect(agree.disabled).toBe(true) // the document not opened yet
+    // The document not opened yet — the press is taken and answered (2026-12-03).
+    fireEvent.click(agree)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert').textContent).toMatch(/Open .* first/)
     const doc = openDoc('pre', 'GEN')
     expect(doc.getByText('Acknowledgement of Terms and Conditions of Pre-licensing Course Completion')).toBeTruthy()
     expect(doc.queryByText(/Reconocimiento de los Términos y Condiciones/)).toBeNull()
-    expect(agree.disabled).toBe(false)
     fireEvent.click(agree)
     expect(onClose).toHaveBeenCalled()
   })
@@ -730,38 +798,42 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
       // Headings live in page blocks and in field blocks, at any depth.
       expect(JSON.stringify([f!.pages, f!.fields, f!.after]), key).not.toMatch(/"h4?":"Student E-Signature/)
     }
-    // Signed forms only since 2026-11-11 — an unsigned one has no banner.
-    for (const [moment, state] of [['pre', 'OH'], ['post', 'IL']] as const) {
+    /* 2026-12-03, the width study: a ONE-PAGE form says nothing about who
+       signs it. There is only one person in the modal, and `who: 'student'`
+       on the form is what the markup reads to decide a page's owner — it is
+       no longer a sentence drawn over the fields. */
+    for (const [moment, state] of [['pre', 'OH'], ['post', 'IL'], ['pre', 'IL']] as const) {
       const { unmount } = render(<AffidavitModalV2 onClose={() => {}} moment={moment} state={state} />)
-      const banner = screen.getAllByRole('note')[0]!
-      expect(bannerBody(banner)).toBe('Must be completed and signed by the student')
-      expect(bannerEyebrow(banner)).toBe('Student action required')
-      expect(banner.parentElement!.firstElementChild).toBe(banner)
+      expect(screen.queryByRole('note'), `${moment} ${state}`).toBeNull()
+      expect(document.querySelector('.aff2-actor'), `${moment} ${state}`).toBeNull()
       unmount()
     }
-    render(<AffidavitModalV2 onClose={() => {}} moment="pre" state="IL" />)
-    expect(screen.getAllByRole('note')).toHaveLength(1)
   })
 
-  /* 2026-11-10, Afsana: a form the student signs says "completed and signed".
-     2026-11-11: in cyan, and a form they don't sign has no banner at all. */
-  it('says "completed and signed by the student", in cyan, on every form the student signs — and nothing on one they don’t', () => {
-    for (const [moment, state] of [['pre', 'IL'], ['post', 'CA'], ['exam', 'GEN'], ['post', 'CO']] as const) {
+  /* 2026-11-10, Afsana: a form the student signs says "completed and signed",
+     in cyan; a form they don't sign says nothing.
+     ⚠ 2026-12-03, the width study: the filled box went. Of 20 banners, 10
+     sat on single-actor forms, telling a learner they are the learner, and
+     the eyebrow repeated the sentence below it — about 60px saying one thing
+     twice. What is left is the handover, on the five two-page forms only:
+     one line, merged with the page indicator, named for whose page it is. */
+  it('names whose page it is on the five forms that change hands — and says nothing on the ones that don’t', () => {
+    for (const [moment, state] of [['pre', 'IL'], ['post', 'CA'], ['exam', 'GEN'], ['pre', 'KY'], ['pre', 'FL']] as const) {
       const { unmount } = render(<AffidavitModalV2 onClose={() => {}} moment={moment} state={state} />)
-      const note = screen.getAllByRole('note')[0]!
-      expect(bannerBody(note), `${moment} ${state}`).toBe('Must be completed and signed by the student')
-      expect(bannerEyebrow(note), `${moment} ${state}`).toBe('Student action required')
-      expect(note.classList.contains('is-student'), `${moment} ${state}`).toBe(true)
+      expect(screen.queryByRole('note'), `${moment} ${state}`).toBeNull()
+      expect(screen.queryByText(/Must be completed/i), `${moment} ${state}`).toBeNull()
+      expect(screen.queryByText(/Student action required/i), `${moment} ${state}`).toBeNull()
       unmount()
     }
-    for (const state of ['KY', 'FL']) {
-      const { unmount } = render(<AffidavitModalV2 onClose={() => {}} moment="pre" state={state} />)
-      expect(screen.queryByRole('note'), state).toBeNull() // no signature, no banner
-      expect(screen.queryByText(/Must be completed by the student/i), state).toBeNull()
-      unmount()
-    }
+    // The handover, page 1: the student's, in cyan, and only one line of it.
+    render(<AffidavitModalV2 onClose={() => {}} moment="post" state="CO" />)
+    const note = screen.getByRole('note')
+    expect(note.textContent).toBe('Page 1 of 2 · You — to be completed and signed by you')
+    expect(note.classList.contains('is-proctor')).toBe(false)
     const css = readFileSync(resolve(__dirname, '../components/e2e/affidavitModalV2.css'), 'utf8')
-    expect(css).toMatch(/\.aff2-banner\.is-student \{[^}]*--color-aff-banner-student\)/)
+    // It keeps the banner's own tokens — the student cyan, and a modifier for the proctor.
+    expect(css).toMatch(/\.aff2-actor \{[^}]*--color-aff-banner-student-rule\)/)
+    expect(css).toMatch(/\.aff2-actor\.is-proctor \{ border-left-color: var\(--color-aff-banner-rule\)/)
   })
 
   /* 2026-11-11, Afsana: the Student Certification Statement is no longer a
@@ -779,7 +851,7 @@ describe('AffidavitModalV2 — the explorer’s forms', () => {
 
     render(<AffidavitModalV2 onClose={() => {}} moment="post" state={state} />)
     expect(document.querySelectorAll('.aff2-prog i')).toHaveLength(2)
-    expect(bannerBody(screen.getByRole('note'))).toBe('Must be completed and signed by the student')
+    expect(actor()).toBe('Page 1 of 2 · You — to be completed and signed by you')
     expect(screen.getByText('Student Certification Statement:')).toBeTruthy()
   })
 
@@ -858,16 +930,41 @@ describe('the quick-fill on the top of the modal', () => {
     )
   }).filter((c, i, all) => c.form && all.findIndex((d) => d.form === c.form) === i)
 
-  it.each(cases.map((c) => [`${c.st} ${c.m} ${c.language} ${c.loa}`, c] as const))('%s: one click on the top turns the primary CTA on', (_, c) => {
-    render(<AffidavitModalV2 onClose={() => {}} moment={c.m} state={c.st} language={c.language} lineOfAuthority={c.loa} />)
-    expect(primary().disabled).toBe(true)
+  /*
+   * ⚠ THE BUTTON IS NO LONGER DISABLED — 2026-12-03, the width study's
+   * second audit: "a disabled button is not focusable and screen readers
+   * skip it, so a learner who could not finish had no way to find out why."
+   * So the assertion moved from "is it enabled" to what that gate was
+   * always FOR: pressing it unfilled refuses with a reason, and pressing it
+   * filled goes through. That is a stronger case than the one it replaces —
+   * an always-enabled button that silently did nothing would have passed
+   * the old one by being enabled.
+   */
+  it.each(cases.map((c) => [`${c.st} ${c.m} ${c.language} ${c.loa}`, c] as const))('%s: refuses unfilled, goes through after one click on the top', (_, c) => {
+    const onAgree = vi.fn()
+    render(
+      <AffidavitModalV2
+        onClose={() => {}}
+        onAgree={onAgree}
+        moment={c.m}
+        state={c.st}
+        language={c.language}
+        lineOfAuthority={c.loa}
+      />,
+    )
+    /* Unfilled: the press is refused and the footer says why. */
+    fireEvent.click(primary())
+    expect(onAgree).not.toHaveBeenCalled()
+    expect(document.querySelector('.aff2-summary')).toBeTruthy()
     fireEvent.click(head())
-    // Pagination: Next is on for every page, through to the last.
-    for (let i = 0; i < 6 && primary().textContent === 'Next'; i++) {
-      expect(primary().disabled, `Next on page ${i + 1}`).toBe(false)
+    // Pagination: Continue carries each page, through to the last.
+    for (let i = 0; i < 6 && primary().textContent === 'Continue'; i++) {
       fireEvent.click(primary())
     }
-    expect(primary().disabled).toBe(false)
+    fireEvent.click(primary())
+    expect(onAgree).toHaveBeenCalledTimes(1)
+    /* …and the summary is gone, because nothing is outstanding. */
+    expect(document.querySelector('.aff2-summary')).toBeNull()
   })
 
   it('leaves what is already there — the profile’s pre-fill and what the reviewer typed', () => {
@@ -886,7 +983,9 @@ describe('the quick-fill on the top of the modal', () => {
     render(<AffidavitModalV2 onClose={onClose} moment="pre" state="OH" />)
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledTimes(1)
-    expect(primary().disabled).toBe(true)
+    /* Nothing was filled, so a press would still be refused. */
+    fireEvent.click(primary())
+    expect(document.querySelector('.aff2-summary')).toBeTruthy()
   })
 })
 
@@ -933,16 +1032,23 @@ describe('the Design bar’s Affidavit modal skin', () => {
     expect(cls()).toContain('is-house')
   })
 
-  it('keeps one markup: the eyebrow and the icon are in the DOM on Current too', () => {
+  /* ⚠ ONE MARKUP IS THE WHOLE POINT OF THE SWITCH — the two skins differ by
+     a block of scoped CSS and nothing else, so neither arm can grow a node
+     the other lacks. The filled banner is what proved it on 2026-12-03: it
+     could not be dropped under the house style and kept under Afsana's, so
+     it went from both, component and rules together. This reads that back —
+     the same nodes on both arms, and no banner on either. */
+  it('keeps one markup: the two skins render the same nodes, banner included — it is on neither', () => {
+    const nodes = () =>
+      [...screen.getByRole('dialog').querySelectorAll('*')].map((el) => el.className.toString()).join('|')
     renderSkin()
-    const banner = () => screen.getAllByRole('note')[0]!
-    expect(banner().querySelector('.aff2-banner__eyebrow')?.textContent).toBe('Student action required')
+    const house = nodes()
+    expect(house).not.toContain('aff2-banner')
+    expect(screen.queryByRole('note')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Current' }))
-    // Hidden by CSS, not unrendered — jsdom has no stylesheet, so the node
-    // being present IS the assertion. If this ever starts failing, someone has
-    // made the banner conditional and the two arms can drift again.
-    expect(banner().querySelector('.aff2-banner__eyebrow')?.textContent).toBe('Student action required')
-    expect(banner().querySelector('.aff2-banner__body')?.textContent).toBe('Must be completed and signed by the student')
+    expect(nodes()).toBe(house)
+    const css = readFileSync(resolve(__dirname, '../components/e2e/affidavitModalV2.css'), 'utf8')
+    expect(css).not.toContain('.aff2-banner')
   })
 
   it('scopes every rule that differs, so Afsana’s skin is the file’s default', () => {
@@ -952,7 +1058,7 @@ describe('the Design bar’s Affidavit modal skin', () => {
     expect(css).toMatch(/\.aff2-foot \{[^}]*border-top: 1px solid var\(--color-aff-line\)/)
     expect(css).toMatch(/\.aff2-btn \{[^}]*background: var\(--color-aff-navy\)/)
     // The house style, every rule behind the class.
-    for (const sel of ['.aff2-head', '.aff2-close', '.aff2-banner', '.aff2-foot', '.aff2-btn']) {
+    for (const sel of ['.aff2-head', '.aff2-close', '.aff2-terms', '.aff2-foot', '.aff2-btn']) {
       expect(css, sel).toContain(`.aff2-modal.is-house ${sel}`)
     }
     // The CTA colour appears only inside the house-style block.
@@ -1059,5 +1165,117 @@ describe('the Design bar’s affidavit controls', () => {
     expect(states()).toContain('FL') // no form after the exam, but it is the one picked
     expect(states()).not.toContain('KY')
     expect(states()).toContain('NY')
+  })
+})
+
+/* ── THE FORM-DEFINITION PASS (2026-12-02, the Affidavit Width Study) ──────
+   Everything the study decided that lives in the data rather than the
+   markup. `AffidavitWidthStudy` on the Hub's Design board is the page; each
+   case names the decision it reads back. */
+describe('the width study’s form-definition pass', () => {
+  const every = (l: AffField[] = []): AffField[] =>
+    l.flatMap((x) => (x.flagGroup ? every(x.flagGroup) : x.depGroup ? every(x.items) : x.row ? every(x.row) : [x]))
+  const allFields = Object.values(FORMS).flatMap((f) => every(f.fields.concat(...f.pages.map((p) => p.fields ?? []))))
+  const allRows = Object.values(FORMS).flatMap((f) =>
+    f.fields.concat(...f.pages.map((p) => p.fields ?? [])).filter((x) => x.row),
+  )
+
+  /* ⚠ NOTHING IS REORDERED — ONLY PAIRED. A run folds only where the fields
+     are already adjacent and already in this order, so a form that puts them
+     somewhere else keeps what its document does. */
+  it('pairs the three rows, wherever the fields sit and whoever they belong to', () => {
+    for (const want of FIELD_ROWS) {
+      const found = allRows.filter((r) => r.row!.map((x) => bareId(x.id)).join(',') === want.join(','))
+      expect(found.length, want.join('+')).toBeGreaterThan(0)
+    }
+    // No form left a run of them stacked — the pass reaches every definition,
+    // including the ones built by `pick()` and `stdAddr()`.
+    for (const [key, f] of Object.entries(FORMS)) {
+      const lists = [f.fields, ...f.pages.map((p) => p.fields ?? [])]
+      for (const list of lists) {
+        const ids = list.map((x) => (x.row ? null : bareId(x.id)))
+        for (const want of FIELD_ROWS) {
+          const at = ids.findIndex((_, i) => want.every((id, k) => ids[i + k] === id))
+          expect(at, `${key}: ${want.join('+')} still stacked`).toBe(-1)
+        }
+      }
+    }
+    // The proctor's and the mailing block's lay out the same way as the learner's.
+    expect(allRows.some((r) => r.row!.map((x) => x.id).join(',') === 'p_addr1,p_addr2')).toBe(true)
+    expect(allRows.some((r) => r.row!.map((x) => x.id).join(',') === 'mail_city,mail_state,mail_zip')).toBe(true)
+  })
+
+  /* One spelling: five labels read "ZIP" against fifteen "Zip", and one
+     "Last four of SSN" against two "Last 4 of SSN". */
+  it('spells ZIP and Last 4 of SSN one way', () => {
+    const labels = allFields.map((x) => x.label ?? '')
+    expect(labels.filter((l) => /zip/i.test(l)).every((l) => l === 'ZIP')).toBe(true)
+    // Oregon asks for the whole number, which is a different question — the
+    // one spelling is for the three that ask for the last four of it.
+    expect([...new Set(labels.filter((l) => /SSN/.test(l)))].sort()).toEqual(['Full SSN', 'Last 4 of SSN'])
+    expect(labels.filter((l) => l === 'ZIP').length).toBeGreaterThan(10)
+  })
+
+  /* Required is the majority, so the exceptions carry the marker. */
+  it('marks the optional fields optional — except where the heading already says it', () => {
+    for (const x of allFields) {
+      if (x.type === 'checkbox' || x.type === 'radio' || x.id === 'suffix') continue
+      const optional = !x.required
+      const says = /\(Optional\)$/.test(x.label ?? '')
+      if (says) expect(optional, x.label).toBe(true)
+    }
+    const named = (id: string) => allFields.find((x) => x.id === id)?.label
+    expect(named('middle')).toBe('Middle Name (Optional)')
+    expect(named('loc_company')).toBe('Company where exam was completed (Optional)')
+    expect(named('license')).toBe('License # (Optional)')
+    // Minnesota's mailing block: the heading says it, so the fields don't.
+    expect(FORMS.MN_POST!.pages[0]!.fields!.some((x) => x.block?.h4 === 'Mailing Address (if different than above)')).toBe(true)
+    for (const id of ['mail_addr1', 'mail_addr2', 'mail_city', 'mail_state', 'mail_zip']) {
+      expect(named(id), id).not.toMatch(/\(Optional\)/)
+    }
+  })
+
+  /* ⚠ THE CHECKBOX WAS NOT A SQUARE (Jillienne, 2026-12-03, pointing at the
+     Ohio form). `.aff2-fld input` draws the text box — 44px tall,
+     `padding: 0 12px` — and the checkbox rules had only ever overridden
+     width and height. Under `box-sizing: border-box` a box cannot be
+     narrower than its own padding plus its border, so every checkbox in the
+     modal rendered 26 wide against the height it was given: 26 × 18 before
+     this pass, and it would have been 26 × 24 after it.
+
+     ⚠ AND THE HOUSE SKIN WAS STILL PINNING 18px, which outranked the 24
+     the study asked for. A 24px minimum is a target-size decision, not a
+     house-style one, so the skin keeps the colour and gives up the size. */
+  it('draws the checkbox and the radio square-on at 24px, in both skins', () => {
+    const css = readFileSync(resolve(__dirname, '../components/e2e/affidavitModalV2.css'), 'utf8')
+    const box = css.match(/\.aff2-fld \.aff2-chk input\[type='checkbox'\] \{([^}]*)\}/)?.[1] ?? ''
+    expect(box).toMatch(/width: 24px/)
+    expect(box).toMatch(/height: 24px/)
+    // The field's padding cleared — this is what made it a rectangle.
+    expect(box).toMatch(/padding: 0;/)
+    expect(css).toMatch(/\.aff2-fld \.aff2-radio input \{[^}]*padding: 0;/)
+    // Neither skin may set the size: the house block keeps colour only.
+    const house = css.match(/\.aff2-modal\.is-house \.aff2-fld \.aff2-chk input \{([^}]*)\}/)?.[1] ?? ''
+    expect(house).not.toMatch(/width|height/)
+    expect(house).toMatch(/accent-color/)
+  })
+
+  /* About a hundred of them said what the label above already said. The ones
+     that show a format or give examples stay — and a <select>'s "placeholder"
+     is its empty option, which is the unselected state, not a repeat. */
+  it('keeps only the placeholders that show a format or give an example', () => {
+    const KEEP = new Set([
+      '(555) 000-0000', '000-00-0000', '0000', 'Apt, suite, unit, etc.', 'Street address',
+      'Street, city, state, ZIP', 'Street address, city, state, zip code',
+      'Type your full name', 'Proctor types full name', 'Full legal name', 'name@example.com',
+    ])
+    for (const x of allFields) {
+      if (!x.placeholder || x.type === 'select') continue
+      expect(KEEP.has(x.placeholder), `${x.label}: ${x.placeholder}`).toBe(true)
+      // And none of them simply echoes its label.
+      expect(x.placeholder.toLowerCase(), x.label).not.toBe((x.label ?? '').toLowerCase())
+    }
+    // "Enter email address" spent three words restating the label.
+    expect(allFields.filter((x) => x.type === 'email').every((x) => x.placeholder === 'name@example.com')).toBe(true)
   })
 })

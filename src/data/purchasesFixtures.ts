@@ -66,8 +66,41 @@ export const SOLD_BY_INVENTED = {
  * FOUR ORDERS ACROSS THREE MONTHS, and the spread is the point rather than the
  * volume: the section groups by month and collapses every group but the newest,
  * so one order per month would never exercise the "(2)" count and a single
- * month would never exercise the collapse at all. Her account opens in February
- * 2026 (`memberSinceMonthYear` on the XCEL `DemoUser`), so nothing predates it.
+ * month would never exercise the collapse at all.
+ *
+ * ⚠ THE SPREAD RUNS BACKWARDS FROM TODAY, NOT FORWARDS — 2026-12-04, and it
+ * did not until then. The P&C order was dated 14 September 2026, four months
+ * AFTER the day every other surface in the product believes it is
+ * (`FIXTURE_TODAY` and `NOTIFICATIONS_NOW`, both 11 May 2026). Two things were
+ * visibly wrong with that and neither was caught by a test:
+ *
+ *   - My Purchases printed it at the top of the ledger dated 09-14-26 while
+ *     the Home counted down from May on the same build — and on the CARDS
+ *     arm (`?ff=purchases-layout:cards`, the only one that still calls
+ *     `groupPurchasesByMonth`) it headed the newest, open group
+ *     "September, 2026"; and
+ *   - the receipt named the Property & Casualty Pre-License Course, which is
+ *     enrolled 2025-10-20 and whose access ENDED 2026-04-20 — so the order
+ *     that bought it was dated eleven months after she started it and five
+ *     months after it died.
+ *
+ * It now sits two days before that enrolment. The cards arm still gets what
+ * the spread was built for — three groups, one open, the "(2)" on February,
+ * now April 2026 / February 2026 (2) / October 2025. ⚠ AND THE NUMBER MOVED
+ * WITH THE DATE: see the order itself.
+ *
+ * ⚠ THE DEFAULT ARM IS A TABLE and does not group at all
+ * (`PurchasesLedgerPanel`; `purchases-layout` defaults to it). The grouping
+ * rationale above therefore describes the CARDS arm only, which is where this
+ * spread still earns its keep — worth knowing before anyone re-cuts these
+ * dates for a reason the default view cannot show.
+ *
+ * ⚠ AND IT PREDATES `memberSinceMonthYear` ("February 2026" on the XCEL
+ * `DemoUser`), which an earlier version of this note offered as the floor.
+ * That floor was never real: four courses in `myCoursesFixtures.ts` are
+ * enrolled before it, the earliest in October 2025, and XCEL suppresses every
+ * surface that would print "Member since" (`supportsMembership()`). The
+ * COURSE is the floor — an order cannot be dated after the thing it bought.
  *
  * Each order also carries a different receipt SHAPE, so the layout gets tested
  * rather than repeated:
@@ -78,9 +111,19 @@ export const SOLD_BY_INVENTED = {
  */
 const XCEL_PURCHASES: PurchaseRecord[] = [
   {
-    id: 'xcel-ord-1042',
-    orderDate: '2026-09-14',
-    orderNumber: 'XCL-2026-1042',
+    /* ⚠ THE NUMBER MOVED WITH THE DATE. It was `XCL-2026-1042`, and the
+       other three read 0671 (Feb), 0688 (Feb), 0913 (Apr) — a running
+       counter, so the year and the sequence both have to sit BELOW February
+       2026 now. The old number on an October 2025 receipt would be the same
+       class of error this order was moved to fix, printed on the card. */
+    id: 'xcel-ord-0418',
+    /* ⚠ TIED TO THE COURSE IT BUYS, two days before
+       `mc-xcel-pc-prelicense`'s `enrolledAt` of 2025-10-20. Move that
+       enrolment and this has to move with it; `PurchaseNotifications.test.ts`
+       pins that no order is ever dated ahead of the feed's anchor, which is
+       the half of this that can be checked automatically. */
+    orderDate: '2025-10-18',
+    orderNumber: 'XCL-2025-0418',
     kind: 'purchase',
     // Expanding into a second line of authority — Standard, not Premier, so
     // the two packages on this account differ and the receipt is not a copy.

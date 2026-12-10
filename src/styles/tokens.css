@@ -7900,6 +7900,25 @@ a.cre-library-card-title::after {
   --color-aff-placeholder: #6b7680;
   --color-aff-line: #e2e5e8;
   --color-aff-input-rule: #c9ced3;
+  /* ⚠ THE FIELD BOUNDARY FAILED WCAG 1.4.11, and these two are the fix
+     (2026-12-03, the Affidavit Width Study's second audit). `input-rule`
+     above is 1.58:1 against white, under the 3:1 a control's boundary is
+     asked for — so every input on all 34 forms failed it. Optional sits at
+     3.00:1 and required one step firmer at 4.07:1, so the fields you must
+     fill also read as more defined; the asterisk still carries the meaning.
+     `input-rule` itself is KEPT, for read-only fields: 1.4.11 is about
+     controls you can act on, and a locked field is not one. */
+  --color-aff-input-rule-opt: #8d969e;
+  --color-aff-input-rule-req: #767f88;
+  /* The error layer (2026-12-03) — one loud element, the footer summary,
+     and a 1px border on the fields it names. ⚠ NOT `--color-aff-flag-rule`
+     (#c8102e), which is XCEL red and is already spoken for by the
+     pre-populated-field flag; these are the darker red the summary's ink
+     and ground are built around. */
+  --color-aff-error: #9b2226;
+  --color-aff-error-rule: #d9a3a5;
+  --color-aff-error-ground: #fbeeee;
+  --color-aff-error-ink: #6d1619;
   --color-aff-disabled: #b9c3cc;
   --color-aff-chip: #f1f3f5;
   --color-aff-progress: #dde2e7;

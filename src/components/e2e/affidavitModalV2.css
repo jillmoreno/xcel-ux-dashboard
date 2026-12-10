@@ -180,33 +180,13 @@
 .aff2-dep { display: flex; flex-direction: column; gap: 16px; }
 .aff2-dep[hidden] { display: none; }
 
-/* ⚠ THE EYEBROW AND THE ICON ARE ALWAYS IN THE DOM, and hidden here rather
-   than conditionally rendered (2026-11-10). One markup for both skins means
-   the Design bar's "Affidavit modal" switch is pure CSS and cannot drift —
-   and a test reading the banner reads the same nodes either way. */
-.aff2-banner {
-  margin: 4px 0 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-aff-banner-rule);
-  border-radius: 6px;
-  background: var(--color-aff-banner);
-  color: var(--color-aff-banner-ink);
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.aff2-banner > svg,
-.aff2-banner__eyebrow { display: none; }
-.aff2-banner__text { display: contents; }
-/* The student's banner is cyan; the proctor's stays amber (2026-11-11, Afsana). */
-.aff2-banner.is-student {
-  border-color: var(--color-aff-banner-student-rule);
-  background: var(--color-aff-banner-student);
-  color: var(--color-aff-banner-student-ink);
-}
+/* ⚠ THE FILLED BANNER WENT ON 2026-12-03 (the width study). It spent about
+   60px saying one thing twice — the eyebrow "STUDENT ACTION REQUIRED" over
+   the sentence "Must be completed and signed by the student" — and 10 of
+   its 20 appearances sat on single-actor forms, telling a learner in a
+   modal only the learner can open that they are the learner.
+   Its rules are gone with it; `.aff2-actor` below is what survives. The
+   tokens stay, because that one line borrows them. */
 
 /* Link out */
 .aff2-link {
@@ -339,13 +319,22 @@
 /* No coloured header: the serif title on white, sharing one row with the
    close, as every other XCEL surface does. 28px on the right matches the
    footer so the close's glyph and the primary button line up. */
-/* THE FRAME. ⚠ 560 AND CONTENT-SIZED OVERRIDES THE ONE-SIZE RULE above
-   (Jill, 2026-11-10, asked for knowingly): Afsana pinned 720 x 688 so CA did
-   not stand shorter than CT. Under this skin heights differ by form again and
-   the long state documents are narrower. `max-height: 100%` keeps the cap, so
-   a long form still scrolls inside rather than running off the screen. */
+/* THE FRAME. ⚠ CONTENT-SIZED OVERRIDES THE ONE-SIZE RULE above (Jill,
+   2026-11-10, asked for knowingly): Afsana pinned 720 x 688 so CA did not
+   stand shorter than CT. Under this skin heights differ by form again.
+   `max-height: 100%` keeps the cap, so a long form still scrolls inside
+   rather than running off the screen.
+
+   ⚠ 560 → 720 ON 2026-12-03 (Jillienne, asking for "the larger modals"). The
+   WIDTH goes back to Afsana's; only the height stays the form's. 560 was set
+   when the forms were short — since then CO, CT, WV and WI after the exam
+   became two pages, the learner's address block arrived with City · State ·
+   ZIP on one row, and the bilingual documents doubled their own length. At
+   560 those rows wrapped and the long documents scrolled almost
+   continuously. The house style's 30px padding is unchanged, so the
+   document's measure grows with the frame. */
 .aff2-modal.is-house {
-  width: 560px;
+  width: 720px;
   height: auto;
   max-height: 100%;
   border: 1px solid var(--color-aff-line);
@@ -393,32 +382,10 @@
 .aff2-modal.is-house .aff2-close svg { width: 18px; height: 18px; }
 .aff2-modal.is-house .aff2-close:hover { background: var(--color-aff-chip); color: var(--color-aff-ink); }
 
-/* An eyebrow naming who must ACT over the document's own sentence, with a
-   person for the student and the triangle for the proctor — so the two actors
-   never read alike at a glance. */
-.aff2-modal.is-house .aff2-banner {
-  display: flex;
-  border-radius: var(--radius-md);
-  gap: 10px;
-  align-items: flex-start;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: normal;
-  text-transform: none;
-}
-.aff2-modal.is-house .aff2-banner > svg { display: block; flex: 0 0 16px; margin-top: 2px; }
-.aff2-modal.is-house .aff2-banner__text { display: grid; gap: 2px; }
-/* The one place uppercase is allowed, because it names who must act. */
-.aff2-modal.is-house .aff2-banner__eyebrow {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.aff2-modal.is-house .aff2-banner__body { font-size: 13px; font-weight: 600; line-height: 1.4; }
+/* The house style's own banner rules went with the banner (2026-12-03).
+   ⚠ AND THAT IS WHY IT HAD TO GO FROM BOTH SKINS. The Design bar's
+   "Affidavit modal" switch is ONE markup plus this scoped block — there was
+   no way to drop the box under the house style and keep it under Afsana's. */
 
 /* No rule above the button — it holds that edge on its own. */
 .aff2-modal.is-house .aff2-foot { margin-top: 8px; padding: 16px 30px 32px; border-top: 0; }
@@ -481,9 +448,247 @@
 
 /* An 18px square in San Juan, as the exploration draws it. */
 .aff2-modal.is-house .aff2-chk { gap: 10px; font-size: 14px; }
-.aff2-modal.is-house .aff2-fld .aff2-chk input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-aff-house-link);
-}
+/* ⚠ THE SIZE IS NOT THE SKIN'S TO SET (2026-12-03). This block pinned 18px,
+   which outranked the 24px the width study asked for — a 24px minimum is a
+   target-size decision, not a house-style one, so it belongs to both arms.
+   What stays here is the colour, which is what the skin is for. */
+.aff2-modal.is-house .aff2-fld .aff2-chk input { accent-color: var(--color-aff-house-link); }
 .aff2-modal.is-house .aff2-fld .aff2-radio input { accent-color: var(--color-aff-house-link); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE FIELD PASS — 2026-12-03, from the Affidavit Width Study's second
+   audit (claude.ai/artifact/7xuzB8jk9QF1NPfxY75tDL). Jillienne: "these
+   modal fields are not updated based on [the study]."
+
+   The width landed on its own; this is the rest of what that page decided
+   on 2026-12-02, read off the markup of all 34 renders rather than off one
+   recording. Everything here is scoped to the modal and most of it is the
+   HOUSE skin's, which is the one that ships.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ⚠ THE FORM IS THE COLUMN NOW. The body is wrapped in `<form novalidate>`
+   so Enter submits and the form landmark exists; `.aff2-modal` is the flex
+   column, so without this the wrapper would be a block between the two and
+   the scrolling region would lose its height. The form takes the column's
+   job and `.aff2-terms` keeps flexing inside it. */
+.aff2-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* THE BOX IS AS TALL AS ITS FORM, WITHIN REASON. Forms run 230px to 2310px;
+   a fixed 688px left the six short attestations two-thirds empty and 15 of
+   34 scrolled anyway. `min-height` stops a 230px attestation reading as a
+   toast; the cap is the study's own `min(88vh, 900px)` rather than `100%`,
+   so a long form stops short of the window edge instead of touching it. */
+.aff2-modal.is-house {
+  min-height: 360px;
+  max-height: min(88vh, 900px);
+}
+
+/* ── ROW RATIOS ──────────────────────────────────────────────────────────
+   The three pairings the form definitions name. `.aff2-row` is the existing
+   two-across grid; these only set the column ratio, so a row that names no
+   modifier is unchanged. */
+/* Address Line 1 · Line 2 — the street takes the wider half. */
+.aff2-row--addr { grid-template-columns: 1.4fr 1fr; }
+/* Phone · Email — email is wider, because addresses run longer than numbers. */
+.aff2-row--pe { grid-template-columns: 1fr 1.3fr; }
+/* City · State · ZIP — three across, the state select narrowest. */
+.aff2-row--csz { grid-template-columns: 1.6fr 0.9fr 1fr; }
+
+/* ⚠ BELOW 640 THE THREE-ACROSS ROWS STACK. At that width City · State · ZIP
+   is three 116px columns, which is unusable — and the modal is `max-width:
+   100%`, so it does reach these sizes on a narrow window. */
+@media (max-width: 640px) {
+  .aff2-row,
+  .aff2-row--addr,
+  .aff2-row--pe,
+  .aff2-row--csz { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── A FIELD IS AS WIDE AS WHAT GOES IN IT ───────────────────────────────
+   ZIP, Apt, Date and Signature each stretched to the full 660px. A
+   five-digit box as wide as the modal reads as a mistake.
+
+   ⚠ `> div >` IS LOAD-BEARING. It reaches fields on their own line only;
+   anything inside `.aff2-row` is one level deeper, so the grid keeps
+   control of City / State / ZIP and First / Middle / Last. */
+.aff2-fld > div > input[inputmode='numeric'][maxlength='10'] { max-width: 140px; }
+.aff2-fld > div > input[placeholder='0000'] { max-width: 120px; }
+.aff2-fld > div > input[placeholder='000-00-0000'] { max-width: 200px; }
+.aff2-fld > div > input[type='date'] { max-width: 200px; }
+.aff2-fld > div > input[type='time'] { max-width: 160px; }
+.aff2-fld > div > input[type='tel'] { max-width: 220px; }
+.aff2-fld > div > input[type='email'] { max-width: 420px; }
+.aff2-fld > div > input[placeholder='Apt, suite, unit, etc.'] { max-width: 320px; }
+.aff2-fld > div > input[placeholder='Street address'] { max-width: 460px; }
+.aff2-fld > div > input[placeholder='Type your full name'] { max-width: 420px; }
+.aff2-fld > div > input[id*='license'] { max-width: 240px; }
+
+/* ── THE FIELD BOUNDARY ──────────────────────────────────────────────────
+   ⚠ THE SHIPPED BORDER FAILED WCAG 1.4.11. `--color-aff-input-rule` is
+   #c9ced3 — 1.58:1 against white, under the 3:1 a control's boundary is
+   asked for, so every input on all 34 forms failed it. Optional now sits at
+   3.00:1 and required at 4.07:1, so the ones you must fill also read as
+   more defined. The asterisk still carries the meaning; colour reinforces
+   it and never replaces it.
+
+   ⚠ READ-ONLY KEEPS THE OLD RECESSIVE GREY on purpose. 1.4.11 is about
+   controls you can act on, and a locked field is not one — making it as
+   firm as a required field would be saying the opposite of what it means. */
+.aff2-fld input:not([type='checkbox']):not([type='radio']),
+.aff2-fld select { border-color: var(--color-aff-input-rule-opt); }
+.aff2-fld input:required,
+.aff2-fld select:required { border-color: var(--color-aff-input-rule-req); }
+.aff2-fld input.is-ro,
+.aff2-fld input[readonly] { border-color: var(--color-aff-input-rule); }
+
+/* ── THE CHECKBOX IS DRAWN ───────────────────────────────────────────────
+   24px against an 18px that was under the minimum, and soft corners so it
+   sits with the text fields. A native checkbox ignores `border-radius`, so
+   `appearance: none` and the box, tick and focus ring are ours.
+
+   ⚠ 6px ON A 24px BOX reads as the same softness as the fields' 8px on
+   44px — radius is relative to the side it sits on, so copying the number
+   would look harder, not matching.
+
+   ⚠ RADIOS STAY CIRCLES. Round means pick one, square means tick any, and
+   that distinction is load-bearing on the five forms with a proctor's
+   relationship question. They grow to 24px; only the shape is kept. */
+.aff2-fld .aff2-chk input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  /* ⚠ AND THE FIELD'S PADDING HAS TO GO. `.aff2-fld input` sets the text
+     box — 44px tall, `padding: 0 12px` — and the checkbox rules only ever
+     overrode width and height. Under `box-sizing: border-box` a 24px box
+     cannot be narrower than its own 24px of padding plus 2px of border, so
+     every checkbox in the modal rendered 26 wide against 24 tall. It was
+     26 × 18 before this pass and nobody had looked at it straight on. */
+  padding: 0;
+  border: 1px solid var(--color-aff-input-rule-req);
+  border-radius: 6px;
+  background: var(--color-fixed-light);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.aff2-fld .aff2-chk input[type='checkbox']:hover { border-color: var(--color-aff-house-link); }
+.aff2-fld .aff2-chk input[type='checkbox']:checked {
+  background-color: var(--color-aff-house-link);
+  border-color: var(--color-aff-house-link);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.4l3.1 3.1 6.1-6.9' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 15px 15px;
+}
+.aff2-fld .aff2-chk input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--color-aff-navy);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aff2-fld .aff2-chk input[type='checkbox'] { transition: none; }
+}
+/* The radio's control grows with it, and its row to the 44px the
+   checkbox's already had — a proctor filling it may be standing. */
+.aff2-fld .aff2-radio input { width: 24px; height: 24px; padding: 0; }
+.aff2-fld .aff2-radio label { min-height: 44px; }
+
+/* ── THE SIGNING DATE IS A STATEMENT, NOT A QUESTION ─────────────────────
+   Fourteen greyed inputs carrying a required asterisk on something nobody
+   can type in. It reads DATED 3 DECEMBER 2026 in the footer instead: that
+   space was already empty, it never scrolls away, and it sits beside the
+   button that applies it. The field stack is questions only now.
+
+   ⚠ "Dated", NOT "Signed" — before the button is pressed nothing has been
+   signed. And the month is spelled out, because 11/12/2026 reads as two
+   different days either side of the Atlantic. */
+.aff2-dated {
+  margin-right: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-aff-hint);
+  white-space: nowrap;
+}
+
+/* ── WHO MUST ACT, IN ONE LINE ───────────────────────────────────────────
+   The filled box spent about 60px saying one thing twice — the eyebrow and
+   the body carried identical information. Of 20 banners, 10 sat on
+   single-actor forms telling a learner they are the learner; those are gone
+   entirely (the component stops rendering them). What is left is the five
+   two-page forms, where two people really do touch one document, and there
+   it is one line merged with the page indicator.
+
+   ⚠ AND THE PROCTOR FINALLY HAS A MODIFIER. `is-student` had one; the
+   proctor case was the unmodified default, which is why an amber filled box
+   read as a warning rather than as a handover. */
+.aff2-actor {
+  margin: 0 0 14px;
+  padding: 7px 0 7px 13px;
+  border-left: 3px solid var(--color-aff-banner-student-rule);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-aff-muted-ink);
+}
+.aff2-actor b { font-weight: 700; color: var(--color-aff-banner-student-ink); }
+.aff2-actor.is-proctor { border-left-color: var(--color-aff-banner-rule); }
+.aff2-actor.is-proctor b { color: var(--color-aff-banner-ink); }
+
+/* ── THE ERROR LAYER ─────────────────────────────────────────────────────
+   ⚠ ONE LOUD ELEMENT, AND IT IS IN THE FOOTER. Errors rendered inside
+   `.aff2-terms` can be clipped — that region scrolls, and in production one
+   sits above the visible area with its label out of view. The footer never
+   scrolls, so the summary is always where the button is.
+
+   The fields themselves stay quiet: a 1px red border, and the label's own
+   "Required" flag. The summary carries the message, which is what a screen
+   reader and a colour-blind learner both get. */
+.aff2-summary {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 13px 15px 13px 14px;
+  border: 1px solid var(--color-aff-error-rule);
+  border-left: 4px solid var(--color-aff-error);
+  border-radius: 6px;
+  background: var(--color-aff-error-ground);
+  text-align: left;
+}
+.aff2-summary b { display: block; margin-bottom: 2px; font-size: 14px; color: var(--color-aff-error-ink); }
+.aff2-summary span { font-size: 13px; line-height: 1.45; color: var(--color-aff-error-ink); }
+.aff2-summary:focus-visible { outline: 2px solid var(--color-aff-error); outline-offset: 2px; }
+/* The footer wraps, so the summary takes its own line above the buttons. */
+.aff2-foot { flex-wrap: wrap; }
+
+/* ⚠ `[aria-invalid]` IS WHAT WINS THIS. Without it the rule ties with the
+   resting border rules above — `:required` and `:not([type=…])` both carry
+   class-level weight — and those sit later in the file, so grey would win
+   on source order alone. The same code sets both the class and the
+   attribute, so they cannot part. */
+.aff2-fld input[aria-invalid='true'],
+.aff2-fld select[aria-invalid='true'] { border-color: var(--color-aff-error); }
+.aff2-fld .aff2-chk input[type='checkbox'][aria-invalid='true'] { border-color: var(--color-aff-error); }
+
+/* ⚠ THE PLACEHOLDER STAYS MUTED IN AN ERROR. Production turns it red inside
+   a red box, so an empty field looks like a rejected answer. Restated here
+   so a later `.aff2-err input { color }` cannot reach it. */
+.aff2-fld input[aria-invalid='true']::placeholder { color: var(--color-aff-placeholder); }
+
+/* The flag sits beside the asterisk, inside the label — no message line
+   under the field, so nothing reflows when a submit fails. */
+.aff2-req {
+  margin-left: 7px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--color-aff-error);
+}
+.aff2-fld label.aff2-chk .aff2-req { margin-left: 6px; }

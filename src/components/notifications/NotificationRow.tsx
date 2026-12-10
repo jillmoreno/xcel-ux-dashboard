@@ -23,6 +23,29 @@ export function NotificationRow({
   onOpen: () => void
   size?: 'compact' | 'full'
 }) {
+  /* THE ROW'S SECONDARY TYPE (2026-12-04) — the body AND its action link.
+     See `rowBodySmallStyle` below for the numbers and the reasoning. Read
+     here rather than at the three call sites because it is one type scale,
+     not a per-surface decision: the whole point of this component is that the
+     bell and the full page cannot drift.
+
+     ⚠ THE KEY WAS `notification-body-type` FOR ONE DAY, while the change was
+     the body alone. It covers the action link too now, and a key that names
+     half of what it does is how a flag review ends up surprised. */
+  const actionStyle = rowActionSmallStyle
+
+  /* THE PANEL'S BODY IS ONE LINE (2026-12-04) — see `rowBodyClampStyle`.
+     ⚠ COMPACT ONLY, AND THIS IS THE ONE PLACE `size` CHANGES WHAT IS SAID
+     rather than how much room it is said in. Everywhere else the prop is
+     padding; here it decides whether the body is whole, because the bell
+     previews a feed and the page IS the feed. The flag is still read inside
+     this component, so the two surfaces cannot be made to differ by a call
+     site — only by which surface a row is drawn on. */
+  const clamped = size === 'compact'
+  const bodyStyle = {
+    ...rowBodySmallStyle,
+    ...(clamped ? rowBodyClampStyle : null),
+  }
   const tone = ALERT_TONES[n.tone]
   const ToneIcon = tone.Icon
   // The tone word and the unread word are BOTH in the label. Neither is
@@ -50,9 +73,9 @@ export function NotificationRow({
           <span style={rowAgeStyle}>{formatAge(n.hoursAgo)}</span>
         </span>
         {n.from && <span style={rowFromStyle}>{n.from}</span>}
-        <span style={rowBodyStyle}>{n.body}</span>
+        <span style={bodyStyle}>{n.body}</span>
         {n.actionLabel && (
-          <span className="cre-alert-action" style={rowActionStyle}>
+          <span className="cre-alert-action" style={actionStyle}>
             {n.actionLabel} →
           </span>
         )}
@@ -165,6 +188,7 @@ const rowFromStyle: CSSProperties = {
   color: 'var(--color-text-secondary)',
 }
 
+/** Main's body type, and the flag's off arm. */
 const rowBodyStyle: CSSProperties = {
   display: 'block',
   marginTop: 2,
@@ -174,6 +198,66 @@ const rowBodyStyle: CSSProperties = {
   color: 'var(--color-text-secondary)',
 }
 
+/**
+ * THE SMALLER BODY — 2026-12-04, Jillienne, reading the bell: "reduce the
+ * font size for the subtext under each notification".
+ *
+ * ⚠ 12, NOT 12.5 OR 11, BECAUSE 12 IS ALREADY IN THIS ROW. The age stamp and
+ * the `from` line both sit at 12, so this adds no step to the scale — it
+ * moves the body onto one the row already uses, and takes the title-to-body
+ * gap from 1px to 2px, which is a hierarchy rather than a wobble.
+ *
+ * The line height follows at 17 (a hair under 1.45, the ratio 13/19 was). A
+ * body that shrinks while its leading stays put reads looser, not smaller,
+ * which is the usual way this change goes wrong.
+ *
+ * ⚠ THE ACTION LINK CAME WITH IT, a few hours later and on the same ask. It
+ * sat at 13 for one build, which left the row's one affordance LARGER than
+ * the body above it — defensible on the reading that a CTA may outrank its
+ * own explanation, and wrong in the event: it read bottom-heavy. At 12 the
+ * link is told apart by WEIGHT and COLOUR (600, the action token) rather than
+ * by size, which is the distinction that survives being scanned eight rows
+ * deep. See `rowActionSmallStyle`.
+ */
+const rowBodySmallStyle: CSSProperties = {
+  ...rowBodyStyle,
+  fontSize: 12,
+  lineHeight: '17px',
+}
+
+/**
+ * ONE LINE IN THE PANEL — 2026-12-04, Jillienne: “clamp it”.
+ *
+ * The cap took the bell to five rows and five of these rows is 536px, because
+ * a row is ~107: a title that can wrap, two or three lines of body, and an
+ * action link. On a build where the Atlas header sits part-way down the page
+ * that still does not fit, so the cap bought a shorter list and not a list you
+ * can see. One line takes the row to about 85 and five to ~430, which fits in
+ * a window the panel can actually open in.
+ *
+ * ⚠ WHAT IS LOST, SAID PLAINLY. “Chapters 6 and 7 were due Friday. Your plan
+ * still gets you to exam day if you clear them this week” becomes the first
+ * sentence and an ellipsis. That is a real cost and it is paid knowingly: the
+ * TITLE carries the event, the body carries the detail, and a preview that
+ * shows every row's detail shows four rows. The full page keeps the whole
+ * body, which is what `size: 'full'` has been for since the row was extracted
+ * and the first thing it has done with it.
+ *
+ * ⚠ `-webkit-line-clamp`, NOT `nowrap` + `text-overflow`. Both give one line;
+ * the second cuts mid-word, which at this width lands inside a word most of
+ * the time. The clamp breaks at the last word that fits. It is prefixed and
+ * universally supported — the prefix is the spelling, not an experiment.
+ */
+const COMPACT_BODY_LINES = 1
+
+const rowBodyClampStyle: CSSProperties = {
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: COMPACT_BODY_LINES,
+  overflow: 'hidden',
+}
+
+/** Main's action type, and the flag's off arm. */
 const rowActionStyle: CSSProperties = {
   display: 'inline-block',
   marginTop: 6,
@@ -181,4 +265,27 @@ const rowActionStyle: CSSProperties = {
   fontSize: 13,
   fontWeight: 600,
   // Colour comes from `.cre-alert-action` — it has to change with the theme.
+}
+
+/**
+ * The action link at the body's size — 2026-12-04, the follow-on ask.
+ *
+ * ⚠ NO LINE HEIGHT, as on the off arm. The link is one line and it inherits
+ * a 1.5 ratio, so pinning one here would only create a number to keep in step
+ * with `fontSize`. The body pins its own BECAUSE it wraps.
+ *
+ * The weight stays 600 and the colour stays the action token, so the link is
+ * still the loudest thing under the title — by contrast rather than by scale,
+ * which is what a row read eight deep in a 380px panel can actually carry.
+ *
+ * ⚠ THE PANEL'S OWN CONTROLS KEEP 13 and are not this style's business:
+ * "Mark all read" and "View all" share the `.cre-alert-action` class but live
+ * OUTSIDE any row, in `AtlasNotificationsMenu`. They outrank the rows by one
+ * step now, which is the right way round — they act on the whole list. A
+ * later change that unifies the class across both would flatten that, so the
+ * test scopes its query to `.cre-notification-row .cre-alert-action`.
+ */
+const rowActionSmallStyle: CSSProperties = {
+  ...rowActionStyle,
+  fontSize: 12,
 }

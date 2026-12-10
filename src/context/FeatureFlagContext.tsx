@@ -18,7 +18,7 @@ import { isTestingGateway } from '@/data/gatewayMode'
    real cycle. */
 import { versionInScope } from '@/data/dashboardVersions'
 import { ATLAS_PROGRESS_LADDER } from '@/components/compass/atlasProgressLadder'
-import { ATLAS_AFFIDAVIT_LADDER } from '@/components/compass/atlasAffidavitLadder'
+import { ATLAS_AFFIDAVIT_LADDER, atlasAffidavitStagesHiddenByState } from '@/components/compass/atlasAffidavitLadder'
 import {
   COURSE_FLAG_KEY,
   EXPIRY_FLAG_KEY,
@@ -346,16 +346,30 @@ export function designControlsFor(
 ): FeatureFlagDefinition[] {
   /* `variantsHiddenWhen` — some arms off the bar while another control is on
      a named arm (2026-11-06). The picked arm stays, whatever the rule says. */
-  return designControlsUnnarrowed(versionId, versionOwner, surface).map((def) => {
-    if (!def.variantsHiddenWhen || !def.variants) return def
-    const { flag, hide } = def.variantsHiddenWhen
-    const other = FEATURE_FLAGS.find((f) => f.key === flag)
-    const arm = liveFlagsForDesignBarRef.current?.[flag]?.variant ?? other?.defaultVariant
-    const gone = (arm != null && hide[arm]) || []
-    if (!gone.length) return def
-    const picked = liveFlagsForDesignBarRef.current?.[def.key]?.variant ?? def.defaultVariant
-    return { ...def, variants: def.variants.filter((v) => v.value === picked || !gone.includes(v.value)) }
-  })
+  return designControlsUnnarrowed(versionId, versionOwner, surface).map(narrowVariants)
+}
+
+/**
+ * ONE CONTROL'S ARMS, NARROWED BY ANOTHER CONTROL'S — `variantsHiddenWhen`
+ * applied. The picked arm always stays, whatever the rule says, so a stored
+ * pin never turns into an empty dropdown.
+ *
+ * ⚠ EXPORTED SINCE 2026-12-03, because the DEMO bar needs it too. It was
+ * inline in `designControlsFor`, which is the design bar's catalog filter —
+ * and the demo bar reads `def.variants` straight off `FEATURE_FLAGS`. The
+ * Affidavit stage control is drawn by the demo bar and narrowed by the
+ * Affidavit state, so without this the dropdown would offer Kentucky an
+ * exam-door stage Kentucky has no document for.
+ */
+export function narrowVariants(def: FeatureFlagDefinition): FeatureFlagDefinition {
+  if (!def.variantsHiddenWhen || !def.variants) return def
+  const { flag, hide } = def.variantsHiddenWhen
+  const other = FEATURE_FLAGS.find((f) => f.key === flag)
+  const arm = liveFlagsForDesignBarRef.current?.[flag]?.variant ?? other?.defaultVariant
+  const gone = (arm != null && hide[arm]) || []
+  if (!gone.length) return def
+  const picked = liveFlagsForDesignBarRef.current?.[def.key]?.variant ?? def.defaultVariant
+  return { ...def, variants: def.variants.filter((v) => v.value === picked || !gone.includes(v.value)) }
 }
 
 function designControlsUnnarrowed(
@@ -3681,10 +3695,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Affidavit stage',
     description:
-      'Which of the six stages the Home shows — Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. It IS the demo bar’s Progress while Affidavit journey is on, in place of the ten-rung ladder. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate. ⚠ The percentages are the demo ladder’s invented figures.',
+      'Which stage of the journey the Home shows — Before the course · Not started · In progress · At the exam door · In the exam · Awaiting affidavit · Complete. ⚠ THE LIST NARROWS TO THE AFFIDAVIT STATE (2026-12-03): the three gates are offered only where that state has a document at that moment, so Colorado shows six stages, Ohio seven, and Kentucky, Nevada and Oregon five. It IS the demo bar’s Progress while Affidavit journey is on, in place of the ten-rung ladder. ⚠ Awaiting affidavit is NOT complete: the grade is saved and the certificate is withheld until the post-exam affidavit is signed, so the ring stops at 99%, with no congratulation and no View Certificate. 100% arrives with the certificate — and in a state that signs nothing after the exam there is no 99 at all, because nothing is being waited on. ⚠ The percentages are the demo ladder’s invented figures.',
     defaultEnabled: true,
     defaultVariant: 'not-started',
     variants: ATLAS_AFFIDAVIT_LADDER.map((r) => ({ value: r.key, label: r.label })),
+    /* ⚠ COMPUTED, NOT TYPED — `ENTRIES` in `affidavitForms.ts` is the matrix
+       and this reads it. A state gaining or losing a moment (Ohio gained one
+       on 2026-11-16, Mississippi left on 2026-12-02) moves this list without
+       anyone remembering to. */
+    variantsHiddenWhen: { flag: 'affidavit-v2-state', hide: atlasAffidavitStagesHiddenByState() },
     page: 'dashboard-rebrand',
   },
   {
@@ -3736,6 +3755,52 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     /* ⚠ ENABLED, AND THE VARIANT CARRIES THE ANSWER. The off arm is a
        variant now, not the flag being disabled — a disabled flag with a
        `defaultVariant` reads as neither to a `?ff=` pin. */
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-survey-presentation',
+    /* HOW THE OPTIONAL END-OF-COURSE SURVEY IS SHOWN — 2026-12-08, Afsana,
+       `feat/atlas-survey-notification` (first built on `feat/atlas-survey-variations`). Four explorations beside Jill's row.
+       The survey opens once the Certification Exam is passed and every
+       required affidavit is signed; it is optional, and the certificate
+       never waits on it.
+
+       ⚠ `jill` IS THE BASELINE: Jill's `AtlasHomeAffidavitJourney`, untouched,
+       with its survey row governed by `atlas-survey-required` as before. Any
+       other value swaps in the sibling `AtlasHomeAffidavitJourneySurvey`,
+       which ignores `atlas-survey-required` (see its header).
+
+       ⚠ DEFAULT `optional-row` ON THIS BRANCH (the "default ON on your
+       branch" rule) so the build shows the work; Ship decides main's. Only
+       meaningful while Affidavit journey is on.
+
+       ⚠ ONLY WHILE THE COURSE HAS A SURVEY (2026-12-08, Afsana: "keep jills
+       control, and when it is set to required then there should be another
+       control that shows up showing variations"). Jill's demo-bar Survey
+       (`atlas-survey-required`) says WHETHER there is a survey; this says
+       how it is shown, so it leaves the design bar on Not required — and
+       the Home is Jill's, with no survey, whatever this is set to. */
+    hiddenWhen: { flag: 'atlas-survey-required', variants: ['none'] },
+    surface: 'design',
+    /* Home, and the Notifications page where E's row also lives (2026-12-08,
+       Afsana: "show it on the notifications page too"). An undeclared surface
+       carries no learner controls (`InviteFlows.test.tsx` pins that empty). */
+    surfaces: ['atlas:home', 'atlas:notifications'],
+    versions: ['jill-atlas-main'],
+    variants: [
+      { value: 'jill', label: 'Jill’s row (baseline)' },
+      { value: 'optional-row', label: 'A · Optional row' },
+      { value: 'home-card', label: 'B · Home card' },
+      { value: 'completion-prompt', label: 'C · Completion prompt' },
+      { value: 'journey-step', label: 'D · Journey step' },
+      { value: 'notification', label: 'E · Bell notification' },
+    ],
+    defaultVariant: 'optional-row',
+    group: 'Widgets',
+    label: 'Survey style',
+    description:
+      'Appears on the design bar only while the demo bar’s Survey is Required. How the optional end-of-course survey is shown on the affidavit journey’s Home. It opens once the Certification Exam is passed and every required affidavit is signed (the Complete stage), and the certificate never depends on it. Jill’s row: the baseline, a Survey row above Certificate Issued when Survey required is on. A · Optional row: below Step 1 past a dashed rule, tagged Optional, off the spine — visible from the start with what it is waiting on. B · Home card: nothing until the course is complete, then a card under Step 1 with Take survey and Not now. C · Completion prompt: a modal when the course turns complete; Not now leaves a quiet link under Step 1. D · Journey step: a row on Step 1’s spine between Affidavit and Certificate Issued, locked until the course is complete — and Certificate Issued ticks whether or not it is taken. E · Bell notification: nothing on Home; at the Complete stage the bell raises one unread notification, How was [course]?, in a new Course feedback category the learner can switch off, with no toast. In the demo Take survey marks it taken.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -6608,6 +6673,138 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       { value: 'unread', label: 'Unread · 3', description: 'Three unread over five read. The default view.' },
       { value: 'all-read', label: 'All caught up', description: 'Same eight items, badge cleared.' },
       { value: 'empty', label: 'Nothing yet', description: 'No notifications at all — the new-learner empty state.' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* COURSE ACCESS RUNNING OUT, IN THE BELL (2026-12-03) — the first of the
+       four gaps the branch notes name, and the one that gives the feed its
+       second live destination.
+
+       ⚠ DERIVED FROM THE COURSES, NOT AUTHORED. `courseExpiryTier` has graded
+       every course since 2026-10-20 and the learner has only ever been told on
+       the card itself. These rows read that same function, so they cannot
+       disagree with the countdown beside them — and they MOVE WITH THE DEMO
+       DAY, which no authored row does.
+
+       ⚠ ONLY THE EXPIRED RUNG FIRES ON THE DEFAULT DEMO DAY, and the Demo
+       day control CANNOT REACH THE OTHER TWO: `MAX_OFFSET` in `demoDay.ts` is
+       6, which buys the `soon` rung (Annuity Suitability, +6) and no more.
+       `urgent` needs +11. That clamp is deliberate and shared — walking past
+       a course's expiry changes which state every other fixture is in — so
+       it is not moved for this.
+
+       Hence the `all-rungs` arm: it advances the clock FOR THIS LIST ONLY, so
+       all three can be reviewed at once. It is the one place in this feature
+       where a row does not agree with the course card beside it, and it says
+       so on the control. The default arm is the honest one. */
+    key: 'course-expiry-notifications',
+    group: 'Widgets',
+    label: 'Course expiry in the bell',
+    description:
+      'Add the course access deadline to the notification feed — one row per rung, derived live from `courseExpiryTier`, the same grading the course card’s countdown draws. Three rungs: `soon` (seven usable days, amber), `urgent` (two, red — the last moment an extension saves the course rather than restores it) and `expired` (information, not alarm: the thing already happened). Each names the course closest to the edge and counts the rest. ⚠ These carry `Purchase Extension`, one of only two live destinations in the bell.',
+    defaultEnabled: true,
+    defaultVariant: 'derived',
+    variants: [
+      {
+        value: 'derived',
+        label: 'Derived · today',
+        description:
+          'The truthful arm. Whatever the demo day actually grades — the expired Property & Casualty course on the default day, and Annuity Suitability as `soon` once Demo day reaches +6. The rows agree with the course cards because they read the same function.',
+      },
+      {
+        value: 'all-rungs',
+        label: 'All three rungs (review)',
+        description:
+          '⚠ A REVIEW ARM, NOT A STATE OF THE PRODUCT. It advances the clock for this list alone so `soon`, `urgent` and `expired` can be seen together — the Demo day control stops at +6 and `urgent` needs +11, so there is no honest day on which all three appear. The rows will disagree with the course cards on the page behind them. That is the cost, and it is why this is not the default.',
+      },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* THE WITHHELD CERTIFICATE, IN THE BELL (2026-12-03) — the second of the
+       four gaps the branch notes name, and the sharpest.
+
+       At `awaiting-affidavit` the exam is submitted, the pass is saved and the
+       ring reads 99%, while the certificate is held for the post-exam
+       affidavit. The Home draws that by withholding the View Certificate
+       button — and a missing button explains nothing. This is the row that
+       says what the ninety-ninth percent is waiting for.
+
+       ⚠ ONE RUNG. `exam-door` owes the pre-exam attestation while she is
+       standing at the exam door, which is the flow rather than a
+       notification; `complete` already shouts. Only the silent state speaks.
+
+       ⚠ IT DOES NOT TRAVEL. The affidavit opens as a modal on the Home, so
+       a link would land her there with nothing open. It keeps its action
+       label and goes nowhere, like almost every other row in the feed. */
+    key: 'affidavit-notifications',
+    group: 'Widgets',
+    label: 'The affidavit in the bell',
+    description:
+      'Raise a notification while a certificate is withheld for an outstanding post-exam affidavit — the `Awaiting affidavit 99%` stage. Derived from the stage through `affidavitWithholdsCertificate`, the same predicate the certificates page uses to yield nothing for this course, so the two surfaces cannot disagree about whether something is being held. ⚠ Needs Affidavit journey ON and the stage set to Awaiting affidavit; at every other stage it raises nothing. ⚠ Drawn, not wired — the affidavit is a modal on the Home, so the row carries `Sign the affidavit` as a label and no destination.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* THE BELL LEARNS THE CERTIFICATE STATUSES (2026-12-03) — the feed had
+       nothing from the Certificates & Transcript page, whose four statuses
+       shipped the same day. Three notifications, one per status that can
+       change WITHOUT the learner looking; None Issued gets none, because an
+       unregulated state never had a certificate to lose.
+
+       ⚠ THAT LAST SENTENCE WAS REVERSED ON 2026-12-04 and the two rows it
+       ruled out are now in the list — the completion is the event, and where
+       no certificate is coming the transcript row is the only proof there is.
+       The reasoning is kept in full beside the list in `notificationsFixtures`
+       rather than summarised here.
+
+       ⚠ ADDITIVE, AND A SIBLING LIST: `CERTIFICATE_NOTIFICATIONS` in
+       `notificationsFixtures.ts` is separate from the eight main ships, which
+       are untouched. Off is exactly main's feed — this is the house rule for
+       changing something that already exists, applied to a fixture. */
+    key: 'transcript-notifications',
+    group: 'Widgets',
+    label: 'Certificate notifications in the bell',
+    description:
+      'Five notifications drawn from the Certificates \u0026 Transcript page\u2019s own statuses \u2014 Georgia\u2019s Action Required, Ohio\u2019s 22-day expiry cue, Indiana\u2019s expired certificate, the newest certificate ISSUED (Life \u0026 Health Pre-Licensing, which opens the certificate document itself), and the Texas course that gets NO certificate, which points at the transcript row that is its only record. Merged into the feed by age. Each names a row a reviewer can go and look at, and the dates in the copy are the ones the records render. \u26a0 THE BADGE READS 5, NOT 3: Georgia and Ohio are unread and the other three are read, so the `Notification state` control\u2019s \u201cUnread \u00b7 3\u201d describes the list with THIS flag off. Off removes all five and the badge is 3 again.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    /* ORDERS AND REFUNDS IN THE BELL (2026-12-03) — the fourth and last of the
+       four gaps the branch notes name, and the one that turned out to be three
+       things with data for only one of them. See `purchaseNotifications.ts`:
+       gifts are dark for every brand since the 2026-09-08 strip, and there is
+       no extension flow to report on at all. */
+    key: 'purchase-notifications',
+    group: 'Widgets',
+    label: 'Orders and refunds in the bell',
+    description:
+      'Put what happened to the ACCOUNT in the notification feed — the newest order and the newest refund, derived live from the same `PurchaseRecord` the receipt card renders, through the same `formatMoney`. They carry a sixth notification category, **Purchases & receipts**, which appears in the preferences sheet: a receipt is not a promotion, and nobody who mutes discount emails wants to lose the refund confirmation. ⚠ BOTH ROWS READ ON THE DEFAULT DAY — the newest order a learner has actually placed is thirty-nine days old, and a receipt is a record rather than a demand. ⚠ BUILDING THIS FOUND AN ORDER DATED FOUR MONTHS INTO THE FUTURE — fixed at the source on 2026-12-04 (it now sits two days before the enrolment it pays for), and the guard that refuses a future-dated order stayed, because a derived list reading authored dates needs one.',
+    /* ⚠ OFF SINCE 2026-12-09, AND THAT IS THE SCOPE DECISION, NOT A BUG.
+       Jillienne named the four events the prototype shows — the certificate's
+       Action Required, the certificate expiring or expired, the affidavit
+       awaiting a signature, course access soon, urgent or out — and said
+       everything else is "possible follow-up … but not MVP". Orders and
+       refunds are built, tested and reachable from this control; they are
+       simply not in the MVP feed, so main's default does not raise them.
+       The sixth category stays defined for the same reason. */
+    defaultEnabled: false,
+    defaultVariant: 'newest',
+    variants: [
+      {
+        value: 'newest',
+        label: 'Newest order and refund',
+        description:
+          'Two rows. The newest order, because that is the receipt anybody is looking for, and the newest refund, because money coming back is the one a learner chases. The founding purchase stays silent — three months old, and the order she certainly remembers.',
+      },
+      {
+        value: 'all-orders',
+        label: 'Every order (review)',
+        description:
+          '⚠ A REVIEW ARM. One row per order — all four since the clock was settled on 2026-12-04. It is how the shape is seen; four receipts in an eight-row feed make the bell a billing page, which is why it is not the default.',
+      },
     ],
     page: 'dashboard-rebrand',
   },
