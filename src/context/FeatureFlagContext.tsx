@@ -3835,6 +3835,54 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-survey-moment',
+    /* WHICH SURVEY E'S BELL ROW ASKS — 2026-12-10, Afsana, from the Learner
+       Surveys PRD (Chi Wang, 2026-12-09): Consumer Insights' three surveys
+       are early course (15–50% through), post course and post licensing
+       exam. Post course is the PRD's "undecided" one and what E has asked
+       since 2026-12-08; early course is its "optional bonus", the one that
+       reaches the most learners, and was not designed anywhere.
+
+       ⚠ NOT THE POST LICENSING EXAM. The PRD keeps it an email from
+       Qualtrics two weeks after completion, as OCD does; Atlas cannot know
+       when the exam is sat, and a bell row would ask a second time beside
+       the email.
+
+       ⚠ E ONLY. The other styles are Home designs for the end of the
+       course; this changes nothing unless Survey style is E.
+
+       ⚠ EARLY COURSE TWO WAYS, the same day (Afsana): a notification when
+       the learner reaches 25% ("we'd love some feedback!"), or a Feedback
+       tab on the right edge near the bottom whose Qualtrics survey slides
+       out from the right. Both arms, so the two can be compared. Each
+       notification — early and after course — is sent with an EMAIL at the
+       same moment; the email is not drawn. "After course" is her word for
+       the PRD's post course. */
+    hiddenWhen: {
+      flag: 'atlas-survey-presentation',
+      variants: ['jill', 'optional-row', 'home-card', 'completion-prompt', 'journey-step'],
+    },
+    surface: 'design',
+    surfaces: ['atlas:home', 'atlas:notifications'],
+    versions: ['jill-atlas-main'],
+    /* In the learner's order (2026-12-10, Afsana): early course first, its
+       two arms, then after course — and Early course · Notification the
+       default, the same day. Three buttons, not a dropdown: the bar draws a
+       dropdown from four options up, and that rule is Jill's. */
+    variants: [
+      { value: 'early-course', label: 'Early course · Notification' },
+      { value: 'early-course-tab', label: 'Early course · Feedback tab' },
+      { value: 'post-course', label: 'After course' },
+    ],
+    defaultVariant: 'early-course',
+    group: 'Widgets',
+    label: 'Survey moment',
+    description:
+      'Survey style E only. Which survey is asked, and how — using the bell rows of Feedback surveys in the bell. Early course · Notification (default): at the In progress stage the bell raises “How is [course] going?”, asking how it is going and how likely the learner is to finish. Early course · Feedback tab: no notification; a Feedback tab on the right edge near the bottom while the course is under way, which slides the same survey out from the right. After course (the PRD’s post course): at the Complete stage the bell raises “How was [course]?”, about the course experience. The moment picked always shows; the other bell row follows Feedback surveys in the bell. Each notification is sent with an email at the same time (not drawn). The post licensing exam survey stays an email from Qualtrics, so it is not here.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-home-long-title',
     /* A REFERENCE TOGGLE beside Headings on the Design bar (2026-10-07, Eric's
        request: "add another toggle … to show this long title for reference").

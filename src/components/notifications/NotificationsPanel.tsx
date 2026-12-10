@@ -6,7 +6,7 @@ import { NotificationRow } from './NotificationRow'
 import { NotificationPreferencesSheet } from './NotificationPreferencesSheet'
 import { useNotifications } from '@/context/NotificationsContext'
 import { SURVEY_COURSE_TITLE } from '@/data/surveyNotifications'
-import { opensSurveyMock } from '@/data/feedbackSurveyNotifications'
+import { opensSurveyMock, surveyMomentFor } from '@/data/feedbackSurveyNotifications'
 import { SurveyMockModal } from './SurveyMockModal'
 
 /**
@@ -47,7 +47,10 @@ export function NotificationsPanel() {
   const { items, unread, markRead, markAllRead, mutedCount } = useNotifications()
   /* E's survey row opens the mock survey here too, as it does in the bell
      (2026-12-08, Afsana) — View all must not be the place it stops working. */
-  const [surveyOpen, setSurveyOpen] = useState(false)
+  /* The survey row that was opened, so the pop-up asks ITS questions — the
+     early survey's for the midway row, the after-course survey's for the
+     completion rows (2026-12-10). */
+  const [surveyRow, setSurveyRow] = useState<string | null>(null)
   const [prefsOpen, setPrefsOpen] = useState(false)
   /* Atlas Admin's table card — its rule, corner and soft header fill — under the account pages' Quick Links layout (2026-11-03,
      Eric's request). The rows inside are the feed's own. */
@@ -129,7 +132,7 @@ export function NotificationsPanel() {
                     markRead(n.id)
                     /* All three survey rows, answered in one place — see
                        `opensSurveyMock`. */
-                    if (opensSurveyMock(n.id)) setSurveyOpen(true)
+                    if (opensSurveyMock(n.id)) setSurveyRow(n.id)
                   }}
                 />
               </li>
@@ -139,7 +142,12 @@ export function NotificationsPanel() {
       </section>
 
       <NotificationPreferencesSheet open={prefsOpen} onClose={() => setPrefsOpen(false)} />
-      <SurveyMockModal open={surveyOpen} onClose={() => setSurveyOpen(false)} courseTitle={SURVEY_COURSE_TITLE} />
+      <SurveyMockModal
+      open={surveyRow !== null}
+      onClose={() => setSurveyRow(null)}
+      courseTitle={SURVEY_COURSE_TITLE}
+      moment={surveyMomentFor(surveyRow)}
+    />
     </div>
   )
 }

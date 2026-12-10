@@ -7,7 +7,7 @@ import { NotificationRow } from './NotificationRow'
 import { useNotifications } from '@/context/NotificationsContext'
 import { unreadBadgeLabel } from '@/data/notificationsFixtures'
 import { SURVEY_COURSE_TITLE } from '@/data/surveyNotifications'
-import { opensSurveyMock } from '@/data/feedbackSurveyNotifications'
+import { opensSurveyMock, surveyMomentFor } from '@/data/feedbackSurveyNotifications'
 import { SurveyMockModal } from './SurveyMockModal'
 
 /**
@@ -225,7 +225,10 @@ export function AtlasNotificationsMenu() {
   const { ref: listRef, room } = useRoomBelow()
   /* E's survey row opens the mock survey (2026-12-08, Afsana) — the one row
      with somewhere to go that is not a route. */
-  const [surveyOpen, setSurveyOpen] = useState(false)
+  /* The survey row that was opened, so the pop-up asks ITS questions — the
+     early survey's for the midway row, the after-course survey's for the
+     completion rows (2026-12-10). */
+  const [surveyRow, setSurveyRow] = useState<string | null>(null)
   /* ⚠ VIEW ALL KEEPS THE ADDRESS (2026-12-08, Afsana: the survey row was in
      the bell and gone after View all). It linked to a bare
      `?section=notifications`, which drops `demo=1`, `version` and `?ff=` —
@@ -335,7 +338,7 @@ export function AtlasNotificationsMenu() {
                            one surface and nothing on the other. */
                         if (opensSurveyMock(n.id)) {
                           close()
-                          setSurveyOpen(true)
+                          setSurveyRow(n.id)
                         }
                       }}
                     />
@@ -368,7 +371,12 @@ export function AtlasNotificationsMenu() {
         </>
       )}
     </AtlasHeaderMenu>
-    <SurveyMockModal open={surveyOpen} onClose={() => setSurveyOpen(false)} courseTitle={SURVEY_COURSE_TITLE} />
+    <SurveyMockModal
+      open={surveyRow !== null}
+      onClose={() => setSurveyRow(null)}
+      courseTitle={SURVEY_COURSE_TITLE}
+      moment={surveyMomentFor(surveyRow)}
+    />
     </>
   )
 }

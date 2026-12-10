@@ -33,9 +33,15 @@ export function useOverlayFrameBounds(open: boolean): CSSProperties {
     const measure = () => setBounds(computeBounds())
     const raf = requestAnimationFrame(measure)
     window.addEventListener('resize', measure)
+    /* And on scroll (2026-12-10): an overlay that stays up while the page
+       moves — the survey's Feedback tab — follows the frame's visible edge.
+       Captured, so a scrolling container inside the frame counts too. The
+       locked-scroll overlays never fire it. */
+    window.addEventListener('scroll', measure, true)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure, true)
     }
   }, [open])
 

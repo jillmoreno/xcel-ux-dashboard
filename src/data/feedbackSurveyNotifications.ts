@@ -1,6 +1,6 @@
 import { atlasAffidavitRungFor } from '@/components/compass/atlasAffidavitLadder'
 import type { Notification } from '@/data/notificationsFixtures'
-import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifications'
+import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID, type SurveyMoment } from '@/data/surveyNotifications'
 
 /**
  * THE TWO FEEDBACK SURVEYS, IN THE BELL — 2026-12-10, Jillienne: "when the
@@ -33,11 +33,11 @@ import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifi
  * asking about a course the learner has finished. The midway row belongs to
  * the stage it is about and leaves with it.
  *
- * ⚠ IT STANDS DOWN FOR VARIATION E. `atlas-survey-presentation:notification`
- * is Afsana's end-of-course survey in this same bell (`surveyNotifications`),
- * and two completion surveys in one feed is a bug a reviewer would report.
- * Hers wins where they meet — it is the one under active comparison — and
- * only the completion row yields; the midway row is nobody else's and stays.
+ * ⚠ VARIATION E USES THESE ROWS (2026-12-10, Afsana). Until that day E
+ * raised its own "How was [course]?" and the completion row here stood down
+ * for it. Now E has no row of its own: its Survey moment
+ * (`atlas-survey-moment`) picks which of these two it asks for — see the
+ * table on `feedbackSurveyNotifications`.
  *
  * ⚠ DRAWN, NOT WIRED, like every other survey row here: there is no survey
  * to submit. The rows open the mock's first page and go no further.
@@ -60,18 +60,44 @@ export function opensSurveyMock(id: string): boolean {
   return id === SURVEY_NOTIFICATION_ID || id === MIDWAY_SURVEY_ID || id === COMPLETION_SURVEY_ID
 }
 
+/** Which survey the pop-up asks for a row — the early survey's two questions
+ *  for the midway row, the after-course survey's for the completion rows
+ *  (2026-12-10, Afsana). By ROW, not by the Survey moment control, so a row
+ *  never opens the other moment's questions. */
+export function surveyMomentFor(id: string | null): SurveyMoment {
+  return id === MIDWAY_SURVEY_ID ? 'early-course' : 'post-course'
+}
+
+/**
+ * ⚠ WITH VARIATION E's SURVEY MOMENT — 2026-12-10, Afsana
+ * (`atlas-survey-moment`). E's moment decides who asks at each stage, so the
+ * bell never carries two surveys for one moment:
+ *
+ * | E's moment | In progress | Complete |
+ * |---|---|---|
+ * | Early course · Notification | THIS midway row — even with `on` off, since E asks for it | this completion row (`on`) |
+ * | Early course · Feedback tab | none — the tab asks (`SurveyFeedbackTab`) | this completion row (`on`) |
+ * | After course | this midway row (`on`) | THIS completion row — even with `on` off |
+ *
+ * E has no row of its own any more (2026-12-10: Afsana asked for these two
+ * in its place), so its moment FORCES the row it names and the other follows
+ * `on`. Without E (any other Survey style, or no survey), `on` alone decides,
+ * as before. `presentation` arrives undefined when the course has no survey.
+ */
 export function feedbackSurveyNotifications(
   stageKey: string | undefined,
   journeyOn: boolean,
   on: boolean,
   presentation: string | undefined,
+  moment: SurveyMoment = 'early-course',
 ): Notification[] {
-  if (!on || !journeyOn) return []
+  if (!journeyOn) return []
+  const e = presentation === 'notification'
   const rung = atlasAffidavitRungFor(stageKey)
 
   if (rung.complete) {
-    // Variation E is already asking this, in this feed. See the header.
-    if (presentation === 'notification') return []
+    // E · After course asks for this row whatever `on` says. See the table.
+    if (!on && !(e && moment === 'post-course')) return []
     return [
       {
         id: COMPLETION_SURVEY_ID,
@@ -91,6 +117,8 @@ export function feedbackSurveyNotifications(
      on `MIDWAY_PERCENT`. `exam-door` and everything above it is past the
      coursework, so the question would be about something already finished. */
   if (rung.key === 'in-progress' && rung.percent >= MIDWAY_PERCENT) {
+    const midway = e ? (moment === 'early-course' ? true : moment === 'early-course-tab' ? false : on) : on
+    if (!midway) return []
     return [
       {
         id: MIDWAY_SURVEY_ID,
@@ -99,7 +127,9 @@ export function feedbackSurveyNotifications(
         /* The course in the TITLE, which wraps — the panel cuts the body to
            one line (Jill, 2026-12-07), so a body carrying the name loses it. */
         title: `How is ${SURVEY_COURSE_TITLE} going?`,
-        body: 'You’re partway through. It’s optional and takes about 2 minutes.',
+        /* About 1 minute, as the early survey it opens says (2026-12-10,
+           Afsana) — it read 2 until the row started opening that survey. */
+        body: 'You’re partway through. It’s optional and takes about 1 minute.',
         hoursAgo: 2,
         read: false,
         actionLabel: 'Take the survey',
