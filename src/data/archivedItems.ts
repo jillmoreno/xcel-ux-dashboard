@@ -192,6 +192,46 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
     restoreNote:
       'Put `voided?: boolean` and `voidedOn?: string` back on `TranscriptRecord` in `src/data/transcriptFixtures.ts`, add `voided` to `CertificateStatus` and `if (row.voided) return \'voided\'` as the first line of `certificateStatus`, and restore the `voided` cases in `certificateStatusLabel` there and in `StatusCell`, `CertificateCell` and `statusLabel` in `src/components/account/TranscriptsPanelV2.tsx` (with `CircleXRegular` re-imported from `@/icons`); the Florida P&C row (`t-xcel-pl-fl-pc`) takes `voided: true, voidedOn: \'2026-03-15\'` again. Tests: the `voided` cases in `src/test/TranscriptsV2.test.tsx` and `src/test/StateCertificateRules.test.ts`.',
   },
+  /* ── 2026-12-03, Chi's certificates-transcript-changes table on feat/certificates-transcript-changes ─────────── */
+  {
+    id: 'transcripts-not-required-status',
+    name: 'Certificates & Transcript — the Not required status ("Valid, state has no rule")',
+    what: 'The fifth certificate status on the PRD page: an unregulated state — one with no row in `STATE_CERTIFICATE_RULES` — read the green check and "Ready · No Expiration" in the Status column (it said "Valid" until 2026-12-02 and "Not required" until 2026-12-01), carried a "View Certificate" link to a certificate of completion, and the sheet said "Your certificate of completion is ready and doesn\u2019t expire. [State] doesn\u2019t ask for one to license you, so keep it for your records." The Texas P&C demo row carried it.',
+    location:
+      'Whole in git: `git show 0b76c37c:src/data/transcriptFixtures.ts` (the `not-required` member of `CertificateStatus`, its arm in `certificateStatus` and `certificateStatusLabel`) and `git show 0b76c37c:src/components/account/TranscriptsPanelV2.tsx` (the `not-required` cases of `StatusCell`, `CertificateLinkCell` and `statusLabel`, and the sheet\u2019s certificate-of-completion sentence). The print pages\u2019 arms are at the same commit in `src/pages/CertificatePrintPage.tsx` and `src/pages/PrelicensingTranscriptPrintPage.tsx`.',
+    flag: 'None — a status value, not a flag.',
+    dateRemoved: '2026-12-03',
+    reason:
+      'Chi\u2019s changes table (certificates-transcript-changes.md, 2026-12-02): "Keep Valid, Expired, Action Required, None Issued \u00b7 Remove Voided and \u201cValid, state has no rule\u201d everywhere", with the status key putting an unregulated state on None Issued. A state that does not regulate the licence issues no certificate, so handing the learner one and calling it valid said something the product could not back.',
+    restoreNote:
+      'Add `not-required` back to `CertificateStatus` in `src/data/transcriptFixtures.ts` and return it from `certificateStatus` where `stateCertificateRule(row.state)` is absent (it falls through to `none-issued` today, two lines below `certificateIssued === false`); restore its arm in `certificateStatusLabel`. In `src/components/account/TranscriptsPanelV2.tsx` restore the `not-required` cases of `statusLabel` and `StatusCell` and add it back to `CertificateLinkCell`\u2019s link test and the sheet\u2019s `primary` and `explanation`. The two print pages test the same status list: `printable` in `src/pages/CertificatePrintPage.tsx` and `certificateWord` in `src/pages/PrelicensingTranscriptPrintPage.tsx`. Tests to change back: "reads an unregulated state as None Issued" in `src/test/StateCertificateRules.test.ts`, and in `src/test/TranscriptsV2.test.tsx` the Texas assertions under "splits Status and Certificate into two columns" and "offers each status its one action, or none", plus the status list in "covers every status at least once in the demo rows".',
+  },
+  {
+    id: 'transcripts-program-row-link',
+    name: 'Certificates & Transcript — the program as a link on the row',
+    what: 'PRD \u00a73a field 1 as the row drew it from 2026-11-25: the course name in the Program cell was a blue link to Home with that course active (`?atlasCourse=\u2026`), stopping its own click so the row\u2019s sheet stayed shut, on the desktop row and the phone card alike. A row whose completion had no course in the library was plain text.',
+    location:
+      'Whole in git: `git show 0b76c37c:src/components/account/TranscriptsPanelV2.tsx` — the `row.courseId ? <Link to={homeTo(\u2026)}>` block in the `<th scope="row">`, the same block in `PhoneCards` (with its `courseTo` and `onCourse` props and the `<PhoneCards>` call site that passed `homeTo` and `presetHomeFor`), and the `PROGRAM_LINK` style.',
+    flag: 'None — the row\u2019s own markup.',
+    dateRemoved: '2026-12-03',
+    reason:
+      'Chi\u2019s changes table (certificates-transcript-changes.md, 2026-12-02): "Course name \u00b7 Table, phone cards \u00b7 Remove \u00b7 Not a link on the row". The whole row has been the target since 2026-11-30, and a link inside it that swallowed its own click competed with that. The behaviour itself was not lost: "Open the course" in the sheet, added the same day, is where PRD field 1 lives now.',
+    restoreNote:
+      'In `src/components/account/TranscriptsPanelV2.tsx` restore the `PROGRAM_LINK` style and the two `row.courseId ?` blocks (the `<th scope="row">` and the `PhoneCards` card top), give `PhoneCards` its `courseTo: (courseId: string) => string` and `onCourse: (courseId: string) => void` props again and pass `homeTo` and `presetHomeFor` at the call site; both links need `data-testid="transcript-program-link"`, `className="cre-transcript-link"` and an `onClick` that calls `e.stopPropagation()`. Tests: "draws the program as text on every row and card" in `src/test/TranscriptsV2.test.tsx` becomes the old "links every row to Home with its course active", and the program-link assertions in "is the default: the row is the target", "opens the certificate\u2019s print view from the link" and the phone-card test come back.',
+  },
+  {
+    id: 'transcripts-ohio-split-rows',
+    name: 'Certificates & Transcript — Ohio as two rows, one per licence line',
+    what: 'The PRD \u00a73a field 3 reading that a course covering two licence lines is two transcript rows: Ohio\u2019s Life & Health Pre-License Course sat on the page twice, `t-xcel-pl-oh-life` (licence line "Life", 20 hrs, completed 12/4/2025, 88%, Ready with the 22-day countdown) and `t-xcel-pl-oh-health` (licence line "Health", 20 hrs, completed 10/20/2025, 84%, Expired 4/18/2026). The Health row was the page\u2019s only Expired demo state.',
+    location:
+      'Whole in git: `git show 0b76c37c:src/data/transcriptFixtures.ts` — the two objects in `_XCEL_TRANSCRIPT_PRELICENSING`, and the `licenseLine` field\u2019s own comment on `TranscriptRecord` stating the two-row rule.',
+    flag: 'None — demo data.',
+    dateRemoved: '2026-12-03',
+    reason:
+      'Chi\u2019s changes table (certificates-transcript-changes.md, 2026-12-02): "Ohio Life & Health \u00b7 Fix \u00b7 ONE row: one program, one combined certificate \u00b7 License line: Life & Health \u00b7 Don\u2019t split into Life and Health rows". One sitting of one course earns one certificate, and splitting it made the learner look as though she had taken the course twice.',
+    restoreNote:
+      'In `src/data/transcriptFixtures.ts` replace `t-xcel-pl-oh-lh` with the two objects at the commit above and put the two-row sentence back on `licenseLine`\u2019s comment in `TranscriptRecord`. ⚠ INDIANA MOVES BACK TOO: it took `certificateIssued: false` off to become the page\u2019s Expired row when the Ohio Health row went, so restoring that row means putting `certificateIssued: false` back on `t-xcel-pl-in-lh` (otherwise there are two Expired rows and no None Issued one from a withheld certificate). Tests: "is one Ohio row" in `src/test/TranscriptsV2.test.tsx` becomes the old "is the Ohio pair", the Showing-7/Programs-7 counts go back to 8, and the Ohio and Indiana assertions in "splits Status and Certificate into two columns", "offers each status its one action, or none" and the phone-card test follow.',
+  },
   {
     id: 'transcripts-row-inline-actions',
     name: 'Certificates & Transcripts — the inline row (the actions in the Certificate cell)',

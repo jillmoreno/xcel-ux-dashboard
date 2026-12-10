@@ -6,7 +6,14 @@ import {
   isRegulatedState,
   stateCertificateRule,
 } from '@/data/stateCertificateRules'
-import { EXPIRY_CUE_DAYS, certificateDaysLeft, certificateExpiryCue, certificateStatus, type TranscriptRecord } from '@/data/transcriptFixtures'
+import {
+  EXPIRY_CUE_DAYS,
+  certificateDaysLeft,
+  certificateExpiryCue,
+  certificateStatus,
+  missingCertificateStep,
+  type TranscriptRecord,
+} from '@/data/transcriptFixtures'
 
 /**
  * THE STATES' CERTIFICATE RULES (PRD §3a, Chi Wang) — the three edge cases the
@@ -73,24 +80,36 @@ describe('the valid-until day', () => {
 describe('the status over time', () => {
   it('flips to Expired the day after valid-until, not on it', () => {
     const r = row('Ohio', '2026-01-15') // valid till 2026-07-14
-    expect(certificateStatus(r, new Date(2026, 6, 13))).toBe('ready')
-    expect(certificateStatus(r, new Date(2026, 6, 14))).toBe('ready') // on the day: still valid
+    expect(certificateStatus(r, new Date(2026, 6, 13))).toBe('valid')
+    expect(certificateStatus(r, new Date(2026, 6, 14))).toBe('valid') // on the day: still valid
     expect(certificateStatus(r, new Date(2026, 6, 15))).toBe('expired') // the day after
   })
 
   it('never expires a no-expiry state, however late', () => {
-    expect(certificateStatus(row('New York', '2015-01-01'), new Date(2040, 0, 1))).toBe('ready')
+    expect(certificateStatus(row('New York', '2015-01-01'), new Date(2040, 0, 1))).toBe('valid')
   })
 
-  it('reads an unregulated state as Not required, whatever the dates', () => {
-    expect(certificateStatus(row('Texas', '2015-01-01'), new Date(2040, 0, 1))).toBe('not-required')
+  /* 2026-12-03: `not-required` is gone and an unregulated state is None Issued — the changes table removed the
+     "Valid, state has no rule" treatment, so Texas has no certificate rather than one that never lapses. */
+  it('reads an unregulated state as None Issued, whatever the dates', () => {
+    expect(certificateStatus(row('Texas', '2015-01-01'), new Date(2040, 0, 1))).toBe('none-issued')
   })
 
   it('asks for the address only in the five states, and only with none on file', () => {
-    expect(certificateStatus(row('Georgia', '2026-03-02', { homeAddressOnFile: false }), new Date(2026, 4, 11))).toBe('address-required')
-    expect(certificateStatus(row('Georgia', '2026-03-02', { homeAddressOnFile: true }), new Date(2026, 4, 11))).toBe('ready')
-    expect(certificateStatus(row('Georgia', '2026-03-02'), new Date(2026, 4, 11))).toBe('ready') // absent counts as on file
-    expect(certificateStatus(row('Ohio', '2026-01-15', { homeAddressOnFile: false }), new Date(2026, 4, 11))).toBe('ready')
+    expect(certificateStatus(row('Georgia', '2026-03-02', { homeAddressOnFile: false }), new Date(2026, 4, 11))).toBe('action-required')
+    expect(certificateStatus(row('Georgia', '2026-03-02', { homeAddressOnFile: true }), new Date(2026, 4, 11))).toBe('valid')
+    expect(certificateStatus(row('Georgia', '2026-03-02'), new Date(2026, 4, 11))).toBe('valid') // absent counts as on file
+    expect(certificateStatus(row('Ohio', '2026-01-15', { homeAddressOnFile: false }), new Date(2026, 4, 11))).toBe('valid')
+  })
+
+  /* ACTION REQUIRED IS WIDER THAN THE ADDRESS (2026-12-03) — the changes table names the affidavit beside it, and the
+     status has to be honest about covering both even though no fixture row carries an unsigned one. */
+  it('takes an unsigned affidavit as Action Required, in any state and ahead of the address', () => {
+    expect(certificateStatus(row('Ohio', '2026-01-15', { affidavitSigned: false }), new Date(2026, 4, 11))).toBe('action-required')
+    expect(missingCertificateStep(row('Ohio', '2026-01-15', { affidavitSigned: false }))).toBe('affidavit')
+    expect(missingCertificateStep(row('Georgia', '2026-03-02', { homeAddressOnFile: false }))).toBe('home-address')
+    expect(missingCertificateStep(row('Georgia', '2026-03-02', { affidavitSigned: false, homeAddressOnFile: false }))).toBe('affidavit')
+    expect(missingCertificateStep(row('Ohio', '2026-01-15'))).toBe(null)
   })
 })
 

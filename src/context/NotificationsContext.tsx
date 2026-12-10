@@ -69,10 +69,20 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { brand } = useAccount()
   const state = (useFeatureFlag('notification-state').variant ??
     'unread') as NotificationState
-  const seed = useMemo(() => notificationsFor(brand, state), [brand, state])
+  /* THE CERTIFICATE NOTIFICATIONS (2026-12-03) — chosen HERE, at the call
+     site, so `CERTIFICATE_NOTIFICATIONS` stays a sibling of the eight rather
+     than an edit to them. See the list's own note in the fixtures. */
+  const withCertificates = useFeatureFlag('transcript-notifications').enabled
+  const seed = useMemo(
+    () => notificationsFor(brand, state, withCertificates),
+    [brand, state, withCertificates],
+  )
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
-  useEffect(() => setReadIds(new Set()), [state])
+  /* `withCertificates` joins `state` as a reset key (2026-12-03): toggling the
+     flag swaps the list out, and read ids held over from the other one would
+     mark a notification read that the learner never saw. */
+  useEffect(() => setReadIds(new Set()), [state, withCertificates])
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)
   // Read through a ref in `markAllRead` so that callback keeps a stable
