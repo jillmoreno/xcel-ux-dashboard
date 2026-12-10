@@ -170,6 +170,25 @@ describe('the Prototypes page', () => {
     expect(screen.getByRole('link', { name: /open the prototype/i })).toBeInTheDocument()
   })
 
+  it('is the front door — a bare `/` opens it', () => {
+    /* 2026-12-10, Jillienne: "default the user on the Prototypes page instead
+       of design page." It was Design for the fortnight after Prototypes came
+       back into the rail, deliberately — the rail's first row and the landing
+       page were held apart. They are one again.
+
+       ⚠ THE ADDRESS WITH NO `?section=` IS THE ONE THAT MOVED. The page drops
+       `?section=` for whatever `DEFAULT_SECTION` names, so this case and the
+       one above it are the same page reached two ways; if the default moves
+       again, this fails and the other does not. */
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <UxDashboardPage />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('heading', { name: 'Prototypes', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /open the prototype/i })).toBeInTheDocument()
+  })
+
   it('points at the same build as the quiet Demo build link at the foot of the rail', () => {
     /* The duplication is deliberate — a one-click shortcut from every page,
        and a page that explains what the build is. Two addresses would be the

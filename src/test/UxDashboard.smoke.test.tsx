@@ -189,18 +189,23 @@ describe('section routing (sectionOf)', () => {
     }
   })
 
-  it('a bare `/` lands on Design, and no feature row is on the front door', () => {
+  it('a bare `/` lands on Prototypes, and no feature row is on the front door', () => {
     /*
      * Was "Prototypes holds exactly the rows meant to be ungated" — the
      * two-directional set check over the rendered Prototypes rows. That
      * section is off the rail since 2026-11-21 (the test is on
-     * `hub-advanced`), and the front door is now the Design BOARD, which lists
-     * links authored on the page rather than `PROTOTYPE_FEATURES` rows. So
-     * what is pinned is the landing section (`DEFAULT_SECTION`) and that no
-     * feature row — with its "Actions for <title>" kebab — is drawn on it.
+     * `hub-advanced`), and the front door became the Design BOARD.
+     *
+     * ⚠ AND IT IS PROTOTYPES AGAIN SINCE 2026-12-10 ("default the user on the
+     * Prototypes page instead of design page") — but NOT the section this case
+     * was first written about. Today's Prototypes is one authored card in
+     * `PrototypePanel.tsx`, not `PROTOTYPE_FEATURES` rows, so the half of the
+     * old check that matters is the half kept below: whatever the front door
+     * is, no feature row — with its "Actions for <title>" kebab — is drawn on
+     * it. That is what would tell you the archived section had come back.
      */
     renderDashboard()
-    expect(screen.getByRole('heading', { level: 1, name: 'Design' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Prototypes' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Actions for / })).toBeNull()
     // …and a gated row is still not among them.
     expect(screen.queryByText('XCEL LMS — Desktop Platform')).not.toBeInTheDocument()
@@ -220,12 +225,14 @@ describe('section routing (sectionOf)', () => {
  * deep link to a hidden section lands on Design rather than on a lock.
  */
 describe('the Designers group is gone (2026-10-15)', () => {
-  it('a ?section=exploration deep link lands on Design — the section is off the rail, not locked', () => {
+  it('a ?section=exploration deep link lands on the front door — off the rail, not locked', () => {
     // `sectionFromParam` refuses a hidden section (2026-11-21), so a link
-    // shared before the simple Hub lands on the first section with no modal.
+    // shared before the simple Hub lands on `DEFAULT_SECTION` with no modal.
+    // ⚠ NO MODAL is the subject; which section catches it is whatever the
+    // landing page is that week (Design until 2026-12-10, Prototypes since).
     renderDashboard('/?section=exploration')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Design')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Prototypes')
   })
 
   it('draws no Designers eyebrow; Design heads the boards, and Research sits directly under it', () => {
@@ -256,11 +263,14 @@ describe('the Designers group is gone (2026-10-15)', () => {
     expect(labels.slice(0, design).map(name)).toEqual(['Prototypes'])
   })
 
-  it('a ?section=design deep link lands on the Design board, not the derived list', () => {
-    // `design` was the derived branch list's id; it is hidden now, so the
-    // value resolves to nothing and the page falls back to the board.
+  it('a ?section=design deep link does NOT draw the derived list', () => {
+    /* `design` was the derived branch list's id; it is hidden now, so the
+       value resolves to nothing and the page falls back to `DEFAULT_SECTION`.
+       ⚠ THAT FALLBACK IS NOT THE DESIGN BOARD ANY MORE (2026-12-10) — the two
+       only ever agreed by coincidence, since the board's id is `demo`. What
+       this case is for is the second line: the derived list stays gone. */
     renderDashboard('/?section=design')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Design')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Prototypes')
     expect(screen.queryByText(/only on the deployed Hub/)).toBeNull()
   })
 })

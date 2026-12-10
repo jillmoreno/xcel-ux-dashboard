@@ -272,8 +272,15 @@ prop — otherwise the sentence quietly loses a word that looks like a link.
 `AtlasCompassSeam.test.tsx` reads the role, not just the address, for exactly
 that reason, and walks the whole seam with `?ff=…:on` so it still has to work.
 
-**The landing page did not move.** A bare `/` still opens Design
-(`DEFAULT_SECTION`): the Hub is where the team works, and the shipped build is
-what you fetch from it. The quiet **Demo build** link at the foot of the rail
+**The landing page moved on 2026-12-10**, in a second pass that day:
+`DEFAULT_SECTION` is `prototypes` ("default the user on the Prototypes page
+instead of design page"). It did NOT move on the first pass — the rail's first
+row and the landing page were held apart for a fortnight, on the reasoning
+that the Hub is where the team works. They are one again, and the reason is
+the simpler one: the shipped build is what most people open the Hub for, and a
+designer who wants their board is one click from it. ⚠ `?section=` is dropped
+from the URL for whichever section `DEFAULT_SECTION` names, so `/` and
+`/?section=prototypes` are now the same page; a saved `/?section=demo` link
+still opens Design. The quiet **Demo build** link at the foot of the rail
 stays, pointing at the same address — `PrototypePage.test.tsx` pins the two
 together so they cannot drift to different builds.

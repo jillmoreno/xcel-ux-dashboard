@@ -164,10 +164,11 @@ const SECTIONS: SectionDef[] = [
        it is in `PrototypePanel.tsx`, not in `PROTOTYPE_FEATURES`: `bySection
        .prototypes` is empty by design, like the three boards'.
 
-       ⚠ FIRST IN THE RAIL, BUT NOT THE LANDING PAGE. `DEFAULT_SECTION` stays
-       `demo` — a bare `/` still opens the Design board, which is where the
-       team works. This row is first because the shipped product is what an
-       outsider is looking for, not because it is where a designer starts. */
+       ⚠ FIRST IN THE RAIL, AND THE LANDING PAGE SINCE 2026-12-10 —
+       `DEFAULT_SECTION` is `prototypes`. It was `demo` for the fortnight in
+       between, on the reasoning that the Hub is where the team works; the
+       answer is that the shipped build is what MOST people open the Hub for,
+       and a designer who wants their board is one click from it. */
     id: 'prototypes',
     label: 'Prototypes',
     /* NO BLURB — 2026-12-10, Jillienne, on the sentence under the heading:
@@ -288,13 +289,24 @@ const SECTIONS: SectionDef[] = [
  * branch (tag `hub-advanced-2026-11-21`).
  */
 
-/** The section a bare `/` opens. Design since 2026-11-21 (Prototypes until
- *  then), and it STAYED Design when Prototypes came back above it on
- *  2026-12-10 — this is no longer "the first in the nav", and the difference
- *  is deliberate: the Hub is where the team works, and the shipped build is
- *  the thing you fetch from it. `?section=` is dropped from the URL when this
- *  is selected, so the landing address stays clean. */
-const DEFAULT_SECTION: UxSection = 'demo'
+/**
+ * The section a bare `/` opens.
+ *
+ * Prototypes → Design (2026-11-21, when Prototypes was archived) → Prototypes
+ * again (2026-12-10, Jillienne: "default the user on the Prototypes page
+ * instead of design page"). It did NOT move on 2026-12-10's first pass, when
+ * Prototypes came back into the rail above Design — the landing page and the
+ * first nav row were held apart deliberately for a fortnight, on the reasoning
+ * that the Hub is where the team works. They are one again now, and the reason
+ * is the simpler one: the shipped build is what most people open the Hub for.
+ *
+ * ⚠ `?section=` IS DROPPED FROM THE URL FOR WHICHEVER SECTION THIS NAMES, so
+ * moving it changes which address is the clean one. `/` and
+ * `/?section=prototypes` are now the same page, and a `/?section=demo` link
+ * someone saved still opens Design — nothing breaks, the bare address just
+ * means something else.
+ */
+const DEFAULT_SECTION: UxSection = 'prototypes'
 
 /**
  * Eyebrow labels drawn above specific ungated rows in the nav rail, added
