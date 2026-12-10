@@ -1,0 +1,107 @@
+/*
+ * The Prototypes card — the things inline styles cannot do.
+ *
+ * A component stylesheet rather than a block in `tokens.css`: this is Hub
+ * chrome on the `--ux-*` palette, not a brand token, and the same shape the
+ * To Do Board's `todoBoard.css` used before it was archived.
+ *
+ * ⚠ THE CARD IS AN `<article>`, SO IT IS NOT FOCUSABLE. The lift is driven by
+ * hovering the card and by focusing the link INSIDE it (`:focus-within`), not
+ * by `:focus-visible` on the card itself — that would never match. This was
+ * the shape of the thing on 2026-12-10, when the card went from one big anchor
+ * to an anchor plus a control row; a button inside an anchor is invalid HTML.
+ *
+ * ⚠ IT OPTS OUT OF THE APP-WIDE LINK HOVER. `tokens.css` steps the font WEIGHT
+ * on `a:hover` to avoid underlines; on a card that would re-set the title's
+ * metrics and nudge the glyph beside it. The rule below pins the weight back.
+ */
+
+.cre-prototype-card {
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cre-prototype-card:hover,
+.cre-prototype-card:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--ux-accent);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+}
+
+/* The title keeps its weight and its ink — see the note above. The underline
+   IS the hover here: on the accent band there is no second ink to step to. */
+.cre-prototype-card:hover h3,
+.cre-prototype-card:focus-within h3 {
+  font-weight: 650;
+}
+
+.cre-prototype-title:hover,
+.cre-prototype-title:focus-visible {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+.cre-prototype-title:focus-visible {
+  outline: 2px solid var(--ux-on-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Someone tabbing to the shot gets a real ring on the thing that will open.
+   Inset, because the shot runs to the card's own edge. */
+.cre-prototype-main:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: -3px;
+  border-radius: 13px;
+}
+
+/* ── The control row, on the accent band ─────────────────────────────────
+   ⚠ EVERY COLOUR HERE IS MIXED FROM `--ux-on-accent`, never a literal. The
+   band is eight different grounds (four palettes × light/dark), and the ink is
+   the one value authored to be legible on each of them — so a wash of that ink
+   is legible on each of them too. A hard-coded white works on exactly half. */
+.cre-prototype-btn {
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.cre-prototype-btn:hover,
+.cre-prototype-btn:focus-visible {
+  background: color-mix(in srgb, var(--ux-on-accent) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ux-on-accent) 70%, transparent);
+}
+
+.cre-prototype-btn:focus-visible {
+  outline: 2px solid var(--ux-on-accent);
+  outline-offset: 2px;
+}
+
+/* ── The kebab menu ─────────────────────────────────────────────────────── */
+.cre-prototype-menuitem {
+  transition: background-color 110ms ease;
+}
+
+.cre-prototype-menuitem:hover,
+.cre-prototype-menuitem:focus-visible {
+  background: var(--ux-bg);
+}
+
+/* A menu item is already inside a bordered sheet; a second ring around each
+   row reads as a box in a box. The background change above is the focus cue,
+   and the sheet's own edge is the boundary. */
+.cre-prototype-menuitem:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cre-prototype-card {
+    transition: border-color 140ms ease;
+  }
+  .cre-prototype-card:hover,
+  .cre-prototype-card:focus-within {
+    transform: none;
+  }
+}

@@ -210,6 +210,29 @@ owners, the Staged tags, the Main · Stage switch, the retired-link screen and
 the `/api/branches` server half. The `prototypes-section` Archive row carries
 all of it and now says at the top which parts are already wired.
 
+**It does not look like the rest of the Hub**, on purpose (Jillienne, with
+Netlify's Projects grid: "large square cards … slightly different then the rest
+of the pages"). Every other page is a list of rows; this one is a 440px square
+card: a screenshot of Atlas Home above a **footer on `--ux-accent`** holding
+the title (**The ATLAS DEMO**), the date the build was cut, and a control row —
+**Open the build**, **Copy link**, and a kebab holding *Open in this tab* and
+*Copy link*. No tint behind the grid, no badge, no blurb: she took all three
+off the first cut. ⚠ **Every colour on that band is `--ux-on-accent` or a
+mix of it** — the band is eight grounds (four palettes × light/dark) and that
+token is the one value authored to be legible on each. A literal white works
+on exactly half. The title needs its colour set INLINE, because `tokens.css`
+paints every `h1`–`h4` with the brand's dark ink. The controls ACT ON the link and never change it,
+which is what keeps the page from becoming a fourth board;
+`PrototypePage.test.tsx` checks what each control is *for*, not whether one
+exists.
+
+⚠ **The shot is a picture and goes stale** —
+`public/prototype-thumbs/atlas-home.png`, captured 2026-12-10. Nothing
+refreshes it and nothing on the card says how old it is. The **Shipped** date
+beside it IS live (`__SHIPPED_AT__`, a Vite `define` reading `HEAD`'s commit
+date), so the two can disagree — and when they do, the picture is what is
+wrong. Re-capture it when Home changes shape.
+
 **The landing page did not move.** A bare `/` still opens Design
 (`DEFAULT_SECTION`): the Hub is where the team works, and the shipped build is
 what you fetch from it. The quiet **Demo build** link at the foot of the rail

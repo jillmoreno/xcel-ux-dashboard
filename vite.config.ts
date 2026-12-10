@@ -4,6 +4,27 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import svgr from 'vite-plugin-svgr'
 import path from 'node:path'
+import { execSync } from 'node:child_process'
+
+/**
+ * WHEN THIS BUILD WAS CUT — read once, at build time, and baked in.
+ *
+ * The Prototypes card prints it ("Shipped 10 Dec, 8:46 AM") so a reviewer can
+ * see how old the thing behind the link is. It is the COMMIT date of `HEAD`,
+ * not the time the build ran: Netlify may rebuild an unchanged commit, and
+ * "shipped" should mean when the work landed.
+ *
+ * ⚠ THE FALLBACK IS THE BUILD CLOCK, and it is a lie by a few minutes rather
+ * than a crash. Any checkout without git history — a tarball, a sandbox —
+ * would otherwise fail the build over a date on a card.
+ */
+function headCommittedAt(): string {
+  try {
+    return execSync('git log -1 --format=%cI', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return new Date().toISOString()
+  }
+}
 
 export default defineConfig({
   plugins: [
@@ -31,6 +52,9 @@ export default defineConfig({
   server: {
     port: process.env.PORT ? Number(process.env.PORT) : 5200,
     strictPort: true,
+  },
+  define: {
+    __SHIPPED_AT__: JSON.stringify(headCommittedAt()),
   },
   resolve: {
     alias: {
