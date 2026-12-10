@@ -60,8 +60,6 @@ export function AtlasHeaderConnected({
   // The phone menu as the desktop's items (2026-12-01) — `atlas-phone-menu-desktop-items`.
   const phoneDesktopItems = useFeatureFlag('atlas-phone-menu-desktop-items').enabled
   const atlasAdmin = useFeatureFlag('atlas-admin').enabled
-  // The bell opens the feed rather than navigating (2026-12-03).
-  const bellDropdown = useFeatureFlag('atlas-header-bell-dropdown').enabled
   /* The profile menu's links in Quick Links' hover, with the account pages'
      Quick Links layout (2026-11-03). */
   const quickLinksMenu = useAtlasAccountPages()
@@ -175,7 +173,7 @@ export function AtlasHeaderConnected({
         photoUrl: avatarOverride ?? user.avatarUrl,
       }}
       notificationCount={unread}
-      notificationsMenu={bellDropdown ? <AtlasNotificationsMenu /> : undefined}
+      notificationsMenu={<AtlasNotificationsMenu />}
       courses={WHITE_COURSES.map((c) => ({
         id: c.id,
         title: c.title,

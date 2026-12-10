@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { ALERT_TONES } from '@/components/ui/alertTones'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { formatAge, type Notification } from '@/data/notificationsFixtures'
 
 /**
@@ -33,8 +32,7 @@ export function NotificationRow({
      ⚠ THE KEY WAS `notification-body-type` FOR ONE DAY, while the change was
      the body alone. It covers the action link too now, and a key that names
      half of what it does is how a flag review ends up surprised. */
-  const smallType = useFeatureFlag('notification-row-type').enabled
-  const actionStyle = smallType ? rowActionSmallStyle : rowActionStyle
+  const actionStyle = rowActionSmallStyle
 
   /* THE PANEL'S BODY IS ONE LINE (2026-12-04) — see `rowBodyClampStyle`.
      ⚠ COMPACT ONLY, AND THIS IS THE ONE PLACE `size` CHANGES WHAT IS SAID
@@ -43,9 +41,9 @@ export function NotificationRow({
      previews a feed and the page IS the feed. The flag is still read inside
      this component, so the two surfaces cannot be made to differ by a call
      site — only by which surface a row is drawn on. */
-  const clamped = useFeatureFlag('notification-row-clamp').enabled && size === 'compact'
+  const clamped = size === 'compact'
   const bodyStyle = {
-    ...(smallType ? rowBodySmallStyle : rowBodyStyle),
+    ...rowBodySmallStyle,
     ...(clamped ? rowBodyClampStyle : null),
   }
   const tone = ALERT_TONES[n.tone]

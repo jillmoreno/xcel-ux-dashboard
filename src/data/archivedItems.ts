@@ -55,6 +55,35 @@ export type ArchivedItem = {
 }
 
 export const ARCHIVED_ITEMS: ArchivedItem[] = [
+  /* ── 2026-12-09, four notification flags retired at the ship ── */
+  {
+    id: 'notification-row-the-larger-type',
+    name: 'The notification row at its old type size, and with a whole body',
+    what:
+      'Two flags on one component, `NotificationRow.tsx`, both decided at the ship on 2026-12-09 and both retired together. `notification-row-type` chose between the row’s original body and action type and the smaller pair you asked for on 2026-12-04 (“reduce the font size for the subtext under each notification”, then “bring it to 12”). `notification-row-clamp` chose between a whole body and a body cut to one line in the bell’s panel only.',
+    location:
+      '`src/components/notifications/NotificationRow.tsx`. Nothing was deleted: the losing paths are the BASE styles the winning ones are built from — `rowBodyStyle` and `rowActionStyle` are still there, and `rowBodySmallStyle` and `rowActionSmallStyle` still spread from them, so the old numbers are one line away. `rowBodyClampStyle` is the clamp itself.',
+    flag: '`notification-row-type` and `notification-row-clamp` — both gone from `FEATURE_FLAGS` and from `REBRAND_FLAGS`.',
+    dateRemoved: '2026-12-09',
+    reason:
+      'The flag review at the ship. Both shipped on, neither had variants left to compare, and keeping a switch whose other arm nobody wants is how a component ends up carrying three flags that all mean “yes”.',
+    restoreNote:
+      'In `NotificationRow.tsx`: `const actionStyle = rowActionSmallStyle` goes back to `smallType ? rowActionSmallStyle : rowActionStyle`, and `...rowBodySmallStyle` in `bodyStyle` back to `smallType ? rowBodySmallStyle : rowBodyStyle`, with `const smallType = useFeatureFlag(\'notification-row-type\').enabled` above them and the import restored. For the clamp, `const clamped = size === \'compact\'` goes back to `useFeatureFlag(\'notification-row-clamp\').enabled && size === \'compact\'`. Then put both keys back in `FEATURE_FLAGS` (group Widgets, `defaultEnabled: true`) and in `REBRAND_FLAGS`. `NotificationsMenu.test.tsx` has three cases that seeded `notification-row-type` and one that seeded the clamp; they assert the computed styles directly now, and the seeds in them are what the flag would need back.',
+  },
+  {
+    id: 'atlas-bell-as-a-navigation',
+    name: 'The Atlas bell as a navigation, and the uncapped panel',
+    what:
+      'The other two flags on one surface, retired at the same ship. `atlas-header-bell-dropdown` chose between the Atlas bell NAVIGATING to the Notifications page — which is what it had done on every Atlas build since 2026-10-13 — and opening `AtlasNotificationsMenu` as a dialog in place. `notification-bell-cap` chose between the panel drawing five rows with “View all (n)” and drawing the whole feed however long it ran.',
+    location:
+      '`src/components/layout/AtlasHeaderConnected.tsx` passes `notificationsMenu={<AtlasNotificationsMenu />}` unconditionally now; the navigation it replaced is the `shell` href the profile menu’s own Notifications item still uses, two lines above. The cap is `BELL_ROW_CAP` in `src/components/notifications/AtlasNotificationsMenu.tsx`, still a named constant. ⚠ THE CLASSIC HEADER IS UNTOUCHED: `NotificationsMenu` still ships there under `atlas-header-v2: off`, and none of this reached it.',
+    flag: '`atlas-header-bell-dropdown` and `notification-bell-cap` — both gone from `FEATURE_FLAGS` and from `REBRAND_FLAGS`.',
+    dateRemoved: '2026-12-09',
+    reason:
+      'Decided at the ship: the dropdown and its five-row cap both go on main, and neither off path is wanted back. The dropdown had been unreachable on Atlas for two months before this branch built it, which is the thing the flag was protecting against and no longer is.',
+    restoreNote:
+      'In `AtlasHeaderConnected.tsx`, `notificationsMenu={<AtlasNotificationsMenu />}` goes back to `bellDropdown ? <AtlasNotificationsMenu /> : undefined` with `const bellDropdown = useFeatureFlag(\'atlas-header-bell-dropdown\').enabled` above it — the hook is already imported there for six other flags. In `AtlasNotificationsMenu.tsx`, `const shown = items.slice(0, BELL_ROW_CAP)` goes back to `capped ? items.slice(0, BELL_ROW_CAP) : items`, with the flag read above it and the import restored. Then both keys back into `FEATURE_FLAGS` (bell-dropdown in group Navigation, the cap in Widgets, both `defaultEnabled: true`) and into `REBRAND_FLAGS`. `AtlasNotificationsMenu.test.tsx` seeded the cap off in four places to see the whole feed; those seeds are gone and the cases assert the cap instead.',
+  },
   /* ── 2026-12-09, the notification feed scoped to an MVP on feat/atlas-survey-notification ── */
   {
     id: 'notifications-outside-the-mvp',

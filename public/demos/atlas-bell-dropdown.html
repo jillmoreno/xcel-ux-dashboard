@@ -280,9 +280,9 @@ section{padding-top:72px; scroll-margin-top:52px}
 
   <p class="meta">
     <span><b>Branch</b> feat/atlas-bell-dropdown</span>
-    <span><b>Flag</b> atlas-header-bell-dropdown &middot; on</span>
+    <span><b>Flag</b> none &mdash; retired 2026-12-09</span>
     <span><b>Built from</b> AtlasNotificationsMenu.tsx, notificationsFixtures.ts</span>
-    <span><b>Updated</b> 2026-12-04</span>
+    <span><b>Updated</b> 2026-12-09</span>
     <span><b>Jill</b></span>
   </p>
 </header>
@@ -486,6 +486,22 @@ section{padding-top:72px; scroll-margin-top:52px}
   <div class="sub">
     <h3>What it leaves behind</h3>
     <p class="note">Every row in the MVP feed is <code>licence</code>. That is not a rule anybody imposed; it is what the four families have in common, each being a credential or an access window. Two things follow, and both are deliberate. The preference sheet now has one category with rows in it &mdash; and that category&rsquo;s in-app switch is the locked one, so there is no mute a reviewer can perform that removes anything. And the five-row cap is filled by certificates alone, which is why the bell&rsquo;s own suite seeds them on rather than pinning them off.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Four switches came off at the ship</h3>
+    <p class="note">9 December 2026, at the flag review. Four of this work&rsquo;s flags were decided &mdash; on,
+    no second arm anybody wanted &mdash; so they left the catalog and the call sites took the winning
+    path: <code>atlas-header-bell-dropdown</code> (the bell opens this panel, full stop),
+    <code>notification-bell-cap</code> (five rows and a count), <code>notification-row-type</code>
+    (12/17) and <code>notification-row-clamp</code> (one line in the panel, the whole body on the page).</p>
+    <p class="note" style="margin-top:10px">⚠ <b>Nothing was deleted.</b> The old numbers are still the base
+    styles the new ones are built from, and the five-row cut is still a named constant. Two Archive rows,
+    <code>notification-row-the-larger-type</code> and <code>atlas-bell-as-a-navigation</code>, name the exact
+    lines to change to put either back.</p>
+    <p class="note" style="margin-top:10px">What stayed switchable: what the feed <i>carries</i> &mdash;
+    <code>course-expiry-notifications</code> and <code>affidavit-notifications</code>, both on, and
+    <code>purchase-notifications</code>, off and out of the MVP.</p>
   </div>
 
   <div class="sub">

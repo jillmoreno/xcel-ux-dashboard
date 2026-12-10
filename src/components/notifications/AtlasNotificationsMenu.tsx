@@ -4,7 +4,6 @@ import { Bell, Check } from '@/icons'
 import { AtlasHeaderMenu } from '@/components/layout/AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from '@/components/layout/atlasHeaderBadge'
 import { NotificationRow } from './NotificationRow'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useNotifications } from '@/context/NotificationsContext'
 import { unreadBadgeLabel } from '@/data/notificationsFixtures'
 import { SURVEY_COURSE_TITLE, SURVEY_NOTIFICATION_ID } from '@/data/surveyNotifications'
@@ -222,7 +221,6 @@ function useRoomBelow() {
 
 export function AtlasNotificationsMenu() {
   const { items: allItems, markRead, markAllRead } = useNotifications()
-  const capped = useFeatureFlag('notification-bell-cap').enabled
   const { ref: listRef, room } = useRoomBelow()
   /* E's survey row opens the mock survey (2026-12-08, Afsana) — the one row
      with somewhere to go that is not a route. */
@@ -258,7 +256,7 @@ export function AtlasNotificationsMenu() {
 
   // Newest first — `NotificationsContext` sorted the merge by age, so this is
   // a slice and not a second ordering to keep in step with the first.
-  const shown = capped ? items.slice(0, BELL_ROW_CAP) : items
+  const shown = items.slice(0, BELL_ROW_CAP)
   const held = items.length - shown.length
 
   return (

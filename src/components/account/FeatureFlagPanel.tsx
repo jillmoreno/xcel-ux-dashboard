@@ -360,18 +360,16 @@ const REBRAND_FLAGS = [
   'dashboard-journey-complete',
   'header-notifications',
   'notification-state',
-  /* The Atlas bell as a dropdown (2026-12-03) — beside its two neighbours
-     because it is the same surface, read from the other header. */
-  'atlas-header-bell-dropdown',
+  /* What the feed CARRIES, beside each other because they are one surface
+     read from two headers. The bell's own shape — that it opens a dropdown
+     at all, and that the dropdown stops at five rows — stopped being a
+     question on 2026-12-09 and left this list with its flags. */
   'course-expiry-notifications',
   'affidavit-notifications',
   'purchase-notifications',
-  'notification-row-type',
-  'notification-bell-cap',
-  'notification-row-clamp',
-  /* The three certificate notifications in the bell (2026-12-03) — the
-     Certificates & Transcript page's statuses, as a feed. Beside its two
-     neighbours because it is the same surface. */
+  /* The certificate notifications in the bell (2026-12-03, five since
+     2026-12-04) — the Certificates & Transcript page's statuses, as a feed.
+     Beside its two neighbours because it is the same surface. */
   'transcript-notifications',
   // How the Study Pace card offers a choice — the clickable week Strip, or
   // three named Options. Variant-only; see the catalog entry.

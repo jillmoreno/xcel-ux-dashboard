@@ -6533,26 +6533,6 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
-    /* THE ATLAS BELL OPENS THE FEED (2026-12-03) — the panel built on
-       2026-09-10 has had one call site all along, `Header.tsx`, and the Atlas
-       header replaced that header wholesale on 2026-10-13. So the bell has
-       been a navigation (since 2026-11-18) or nothing at all (before it) on
-       every Atlas build, while the dropdown sat unreachable.
-
-       Built on `AtlasHeaderMenu` — the header's OWN dropdown, taught to be a
-       dialog — rather than by rendering `NotificationsMenu` here, which would
-       put a third open/close implementation in one header row. Off is the
-       navigation, unchanged; `NotificationsMenu` is untouched and still ships
-       on the classic header under `atlas-header-v2: off`. */
-    key: 'atlas-header-bell-dropdown',
-    group: 'Navigation',
-    label: 'The Atlas bell opens the feed',
-    description:
-      'The Atlas header\u2019s bell opens the notification panel \u2014 the rows, Mark all read and View all \u2014 instead of navigating to the Notifications page. Built on the Atlas header\u2019s own dropdown, so it takes that header\u2019s positioning, outside-click and Escape; the rows are the same `NotificationRow` the full page draws, so the two cannot drift. Off: the bell navigates, as it has since 2026-11-18. \u26a0 Marking a row read does NOT close the panel \u2014 only a row that goes somewhere does.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
     /* COURSE ACCESS RUNNING OUT, IN THE BELL (2026-12-03) — the first of the
        four gaps the branch notes name, and the one that gives the feed its
        second live destination.
@@ -6644,92 +6624,6 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Certificate notifications in the bell',
     description:
       'Five notifications drawn from the Certificates \u0026 Transcript page\u2019s own statuses \u2014 Georgia\u2019s Action Required, Ohio\u2019s 22-day expiry cue, Indiana\u2019s expired certificate, the newest certificate ISSUED (Life \u0026 Health Pre-Licensing, which opens the certificate document itself), and the Texas course that gets NO certificate, which points at the transcript row that is its only record. Merged into the feed by age. Each names a row a reviewer can go and look at, and the dates in the copy are the ones the records render. \u26a0 THE BADGE READS 5, NOT 3: Georgia and Ohio are unread and the other three are read, so the `Notification state` control\u2019s \u201cUnread \u00b7 3\u201d describes the list with THIS flag off. Off removes all five and the badge is 3 again.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    /* THE ROW'S SECONDARY TYPE (2026-12-04) — Jillienne, reading the bell:
-       "reduce the font size for the subtext under each notification", then
-       "bring it to 12" for the action link a few minutes later.
-
-       ⚠ THE KEY WAS `notification-body-type` FOR ONE DAY — renamed when the
-       action link joined it on 2026-12-04, because a key that names half of
-       what it does is how a flag review ends up surprised. Nothing outside
-       this branch had used it.
-
-       ⚠ ONE FLAG, ONE COMPONENT, THREE SURFACES. `NotificationRow` is drawn
-       by the Atlas bell, the classic header menu and the full Notifications
-       page, and it was extracted precisely so those three cannot drift. The
-       flag is read INSIDE the row rather than passed from the call sites, so
-       turning it on cannot move one surface and leave another. The `size`
-       prop is still the per-surface axis (padding, compact vs full); this is
-       the type scale, which is not per-surface. */
-    key: 'notification-row-type',
-    group: 'Widgets',
-    label: 'Smaller notification type',
-    description:
-      'Drop everything under the notification title a step: the body from **13/19** to **12/17**, and the action link from **13** to **12**. 12 is already in the row — the age stamp and the sender line both sit there — so this adds no step to the type scale; it moves the body onto one the row already uses and takes the title-to-body gap from 1px to 2px. The body’s leading comes down with it, because a body that shrinks while its leading stays put reads looser rather than smaller. ⚠ THE ACTION LINK IS THEN TOLD APART BY WEIGHT AND COLOUR rather than by size (600, the action token) — it sat at 13 for one build, which left the row’s one affordance larger than the body explaining it, and it read bottom-heavy. ⚠ ALL THREE SURFACES MOVE — the Atlas bell, the classic header menu and the full Notifications page draw one component, and the flag is read inside it rather than passed by the call sites.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    /* FIVE ROWS IN THE BELL (2026-12-04) — Jillienne, after the measurement:
-       "cap at five".
-
-       The panel was holding ten rows averaging 116px: 1,162px of feed inside
-       a 420px window, so four were visible and a third of the list could be
-       read without dragging. The certificates branch takes it to thirteen,
-       and every row the MVP adds makes it worse — a feed grows linearly and a
-       panel does not.
-
-       ⚠ FIVE IS BORROWED, NOT INVENTED. Nielsen Norman publishes no figure
-       for notification-list length at all; their transferable principle is
-       warning fatigue, which argues for a cap without naming one. The design
-       systems that do name one converge: SAP Fiori's launchpad previews the
-       five most recent and holds the rest in the notification centre, Oracle
-       sends a reader to the full view past five, Internet2 proposes five or
-       ten with a permanent link beside them, SEB caps at twenty and scrolls
-       past six.
-
-       ⚠ THE SCROLLER WENT WITH IT. `LIST` was pinned at 420px, which is four
-       of these rows; it is a window clamp now, so five fit without a drag.
-
-       ⚠ THE FOOTER CARRIES THE TOTAL WHENEVER ROWS ARE HELD BACK. Without
-       that this is a shorter feed rather than a preview of one, and the row
-       that matters most becomes the one the learner never learns is there. */
-    key: 'notification-bell-cap',
-    group: 'Widgets',
-    label: 'Five rows in the bell',
-    description:
-      'Hold the bell to its five newest rows and leave the rest to the Notifications page, which the footer then names by the total — **View all (13)** rather than **View all**. The panel was drawing ten rows into a 420px scroller with four of them visible; this replaces the scroll with a preview, the shape SAP Fiori, Oracle and Internet2 all land on. There is no Nielsen Norman number for this — five is the convergence of the systems that publish one. ⚠ THE BADGE CAN NOW EXCEED WHAT THE PANEL DRAWS: it still counts every unread row in the feed, including any below the cut, because a notification that goes uncounted is suppressed rather than queued. ⚠ The count appears in the footer ONLY when something is held back — the badge counts what is unread, this counts what exists, and the second is worth saying only once rows are hidden. ⚠ Off is main’s arm: every row, in one scrolling list.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    /* ONE-LINE BODY IN THE PANEL (2026-12-04) — Jillienne, on the measurement
-       that came back with the cap: "clamp it".
-
-       `notification-bell-cap` took the bell to five rows, and five of these
-       rows is 536px because a row is ~107 — a title that can wrap, two or
-       three lines of body, an action link. The Atlas header sits 260px down a
-       demo build, so on a 768px window the cap bought a shorter list rather
-       than a list you can see. One line takes a row to about 85 and five to
-       ~430, which fits where the panel actually opens.
-
-       ⚠ COMPACT ONLY. This is the one thing `size` decides about CONTENT
-       rather than padding, and it is the right axis: the bell previews a feed
-       and the page is the feed. The flag is still read inside
-       `NotificationRow`, so no call site can make the two differ.
-
-       ⚠ THE BODY IS GENUINELY CUT. "Chapters 6 and 7 were due Friday. Your
-       plan still gets you to exam day if you clear them this week" becomes the
-       first sentence and an ellipsis. The title carries the event; a preview
-       that shows every row's detail shows four rows. */
-    key: 'notification-row-clamp',
-    group: 'Widgets',
-    label: 'One-line body in the panel',
-    description:
-      'Hold the body under each title to a single line — in the BELL and the classic header menu only. The full Notifications page keeps the whole body, which is what the row’s `size: ‘full’` has always been for and the first thing it has done with it. Five capped rows are 536px tall without this and about 430 with it, which is the difference between five rows you can see and five rows you still have to drag. ⚠ THE TEXT IS CUT, not re-written: the title carries the event and the body’s first words carry as much detail as one line holds. ⚠ `-webkit-line-clamp`, so the cut lands at the last whole word rather than inside one. ⚠ Off: main’s row, every line of it, on every surface.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },

@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { AccountProvider } from '@/context/AccountContext'
-import { FeatureFlagProvider } from '@/context/FeatureFlagContext'
+import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext'
 import { NotificationsProvider } from '@/context/NotificationsContext'
 import { AtlasNotificationsMenu } from '@/components/notifications/AtlasNotificationsMenu'
 import { notificationsFor, unreadCount } from '@/data/notificationsFixtures'
@@ -210,12 +210,11 @@ describe('the feed inside it', () => {
   it('the course-expiry row travels too — it is the second live door', async () => {
     // Purchase Extension is the other destination the bell honours. With the
     // flag on there are two links in the feed, not one.
-    // ⚠ THE CAP COMES OFF HERE. This is about which rows TRAVEL, and the
-    // expiry rung is older than the five the panel previews.
-    seed({
-      'course-expiry-notifications': { enabled: true },
-      'notification-bell-cap': { enabled: false },
-    })
+    /* The cap used to come off here, back when it was a flag. It is the
+       panel's shape now (retired 2026-12-09), and the expiry rung turns out
+       to be new enough to sit inside the five anyway — so the case reads the
+       feed as a reviewer meets it. */
+    seed({ 'course-expiry-notifications': { enabled: true } })
     renderMenu()
     await userEvent.click(bell())
     const links = within(panel())
@@ -233,20 +232,24 @@ describe('the feed inside it', () => {
        Notifications page uses it \u2014 and the BELL drops it. This is the
        first row built since the rule where the destination is genuinely
        there, which is why it is pinned here rather than assumed. */
-    // ⚠ Cap off, as above — the receipts are weeks old and sit below the cut.
+    /* ⚠ THE RECEIPTS ARE WEEKS OLD, so the five-row cap would hide them and
+       this would pass by drawing nothing. The cap was a flag until
+       2026-12-09 and this case switched it off; now it shortens the FEED
+       instead — certificates off leaves the extension, the expiry rung and
+       the two receipts, which fits inside the five. Same proof, no flag. */
     seed({
       'purchase-notifications': { enabled: true },
-      'notification-bell-cap': { enabled: false },
+      'transcript-notifications': { enabled: false },
     })
     renderMenu()
     await userEvent.click(bell())
     // Both rows: the order and the refund.
     expect(within(panel()).getAllByText(/View receipt/)).toHaveLength(2)
-    const links = within(panel())
+    // And neither of them is a link, though `/account/purchases` is a page.
+    const receipts = within(panel())
       .getAllByRole('link')
-      .filter((el) => !/View all/.test(el.textContent ?? ''))
-    expect(links).toHaveLength(1)
-    expect(links[0]).toHaveAccessibleName(/Certificate ready/)
+      .filter((el) => /receipt/i.test(el.textContent ?? ''))
+    expect(receipts).toHaveLength(0)
   })
 
   it('an inert row KEEPS its action label — drawn, not wired', async () => {
@@ -285,9 +288,11 @@ describe('the feed inside it', () => {
     /* The rule was no count at all until 2026-12-04, on the reasoning that
        the trigger two inches up already has one. It is conditional now: the
        badge counts what is UNREAD and the footer counts what EXISTS, and the
-       second is only worth saying once rows are being held back. With the cap
-       off, nothing is. */
-    seed({ 'notification-bell-cap': { enabled: false } })
+       second is only worth saying once rows are being held back. Here
+       nothing is: certificates off leaves a feed shorter than the cap, which
+       is how this is reached since the cap stopped being a flag
+       (2026-12-09). */
+    seed({ 'transcript-notifications': { enabled: false } })
     renderMenu()
     await userEvent.click(bell())
     expect(within(panel()).getByRole('link', { name: /View all/ }).textContent).not.toMatch(/\d/)
@@ -337,15 +342,25 @@ describe('the five-row cap', () => {
     expect(inTheBell().length).toBeGreaterThan(rowCount())
   })
 
-  it('off is main\u2019s panel again — every row, and no count on View all', async () => {
-    seed({ 'notification-bell-cap': { enabled: false } })
+  /* THE OFF ARM STOOD HERE — every row and no count, which is what main's
+     panel did before the cap. It went at the ship of 2026-12-09, with the
+     flag: decided on, nothing left to compare. The behaviour it described is
+     in the Archive row `atlas-bell-as-a-navigation`, which names the one line
+     in `AtlasNotificationsMenu.tsx` that brings it back. */
+  it('has no flag left to switch — the cap IS the panel', async () => {
+    /* ⚠ READ FROM THE CATALOG. A retired key creeping back would make the
+       panel answer to a switch again, and every case above would still pass,
+       because none of them seeds it any more. */
+    for (const key of ['notification-bell-cap', 'atlas-header-bell-dropdown']) {
+      expect(
+        FEATURE_FLAGS.find((f) => f.key === key),
+        `${key} is back in the catalog — retired 2026-12-09`,
+      ).toBeUndefined()
+    }
+    seed()
     renderMenu()
     await userEvent.click(bell())
-    expect(rowCount()).toBeGreaterThan(5)
-    for (const n of inTheBell()) {
-      expect(within(panel()).getByText(n.title)).toBeInTheDocument()
-    }
-    expect(within(panel()).getByRole('link', { name: /View all/ }).textContent).not.toMatch(/\d/)
+    expect(rowCount()).toBe(5)
   })
 
   it('an empty feed keeps View all, and still carries no count', async () => {

@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { AccountProvider } from '@/context/AccountContext'
-import { FeatureFlagProvider } from '@/context/FeatureFlagContext'
+import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext'
 import { NotificationsMenu } from '@/components/notifications/NotificationsMenu'
 import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
 import { NotificationsProvider } from '@/context/NotificationsContext'
@@ -385,42 +385,48 @@ describe('the bell and the full list are two views of ONE list', () => {
     }
   })
 
-  it('the clamp does not ride on the type flag — they are two decisions', async () => {
-    // Main's 13/19 body, still held to one line in the panel. The two flags
-    // are reviewed separately, so neither may quietly require the other.
-    seedState('unread', { 'notification-row-type': { enabled: false } })
+  /* THREE CASES STOOD HERE UNTIL THE SHIP OF 2026-12-09, and all three drove
+     an arm that no longer exists: main's 13/19 body with the type flag off,
+     the whole body with the clamp off, and the two of them off together to
+     prove neither required the other. Both flags were retired at the flag
+     review — decided, on, nothing left to compare — so the seeds became
+     no-ops and the assertions failed against the row they had chosen. The
+     numbers they protected are in the Archive row
+     `notification-row-the-larger-type`, which names the styles to put back.
+     What replaces them is below: not the arms, but the fact that there are
+     no longer any arms. */
+  it('has no flag left to switch — the row IS 12/17, clamped in the panel only', async () => {
+    seedState('unread')
     renderBoth()
     await userEvent.click(bell())
-    for (const body of bodiesIn(panel())) {
-      expect(body.clamp).toBe('1')
-    }
-    for (const cell of bodyType()) expect(cell.fontSize).toBe('13px')
-  })
 
-  it('clamp off is main’s row — the whole body on both surfaces', async () => {
-    seedState('unread', { 'notification-row-clamp': { enabled: false } })
-    renderBoth()
-    await userEvent.click(bell())
-    for (const body of [
-      ...bodiesIn(panel()),
-      ...bodiesIn(screen.getByRole('region', { name: 'Your notifications' })),
-    ]) {
-      expect(body.display).toBe('block')
+    /* ⚠ READ FROM THE CATALOG, NOT FROM A SEED. A retired flag whose key
+       creeps back into `FEATURE_FLAGS` is the failure this guards: the row
+       would start answering to a switch again, and every case below would
+       still pass because they all seed nothing. */
+    for (const key of ['notification-row-type', 'notification-row-clamp']) {
+      expect(
+        FEATURE_FLAGS.find((f) => f.key === key),
+        `${key} is back in the catalog — retired 2026-12-09`,
+      ).toBeUndefined()
+    }
+
+    // The winning numbers, on both surfaces, with no seed asking for them.
+    const cells = bodyType()
+    expect(cells.length).toBeGreaterThan(1)
+    for (const cell of cells) {
+      expect(cell.fontSize).toBe('12px')
+      expect(cell.lineHeight).toBe('17px')
+    }
+    for (const size of actionType()) expect(size).toBe('12px')
+
+    /* And the one distinction the retirement KEPT: `size === 'compact'` still
+       decides the clamp, so the bell previews and the page tells. That is a
+       prop, not a flag, and it survives. */
+    for (const body of bodiesIn(panel())) expect(body.clamp).toBe('1')
+    for (const body of bodiesIn(screen.getByRole('region', { name: 'Your notifications' }))) {
       expect(body.clamp).toBe('')
     }
-  })
-
-  it('leaves main’s 13/19 on the off arm', async () => {
-    /* The flag has to be able to go back. `defaultEnabled` is true on this
-       branch, so OFF is the arm nothing exercises unless a test does. */
-    seedState('unread', { 'notification-row-type': { enabled: false } })
-    renderBoth()
-    await userEvent.click(bell())
-    for (const cell of bodyType()) {
-      expect(cell.fontSize).toBe('13px')
-      expect(cell.lineHeight).toBe('19px')
-    }
-    for (const size of actionType()) expect(size).toBe('13px')
   })
 })
 
