@@ -452,6 +452,43 @@ section{padding-top:72px; scroll-margin-top:52px}
   </div>
 
   <div class="sub">
+    <h3>What the prototype ships &mdash; the MVP feed <span class="tag now">9 December</span></h3>
+    <p class="note">Jillienne, scoping the feed: these are the types of notifications the prototype shows, and &ldquo;anything else should be marked as possible follow-up notifications, but not MVP&rdquo;. The four gaps below are still the right four. This is which of them, and which of the rows already in the feed, a reviewer actually sees on <code>main</code>.</p>
+  </div>
+
+  <div class="ledger">
+    <div class="lrow h"><div><span>In the MVP feed</span></div><div><span>What it is</span></div></div>
+    <div class="lrow"><div class="d"><b>Certificate &mdash; Action&nbsp;Required</b></div><div class="why">Georgia is waiting on a home address. The one state in the product where the learner owes something and is told nowhere, which is why it was the first of the four built.</div></div>
+    <div class="lrow"><div class="d"><b>Certificate &mdash; expiring / expired</b></div><div class="why">Ohio at 22 days, Indiana already lapsed.</div></div>
+    <div class="lrow"><div class="d"><b>Certificate &mdash; issued / none issued</b></div><div class="why">The Life &amp; Health certificate that arrived, and the Texas course that never gets one. Added to the MVP on 9 December: the completion is the event, and where no certificate is coming the transcript row is the only proof there is.</div></div>
+    <div class="lrow"><div class="d"><b>Certificate ready</b></div><div class="why">The Ethics row, which predates all of this and was kept by name &mdash; &ldquo;except the Certificate Ready, add that one&rdquo;. Still the only row in the bell that travels.</div></div>
+    <div class="lrow"><div class="d"><b>Affidavit awaiting signature</b></div><div class="why">Derived from the affidavit stage rather than from a date. The certificate is withheld behind a signature nobody has asked for.</div></div>
+    <div class="lrow"><div class="d"><b>Course access &mdash; soon / urgent / expired</b></div><div class="why">Three rungs, derived live from <code>courseExpiryTier</code>, so they cannot disagree with the countdown on the card.</div></div>
+    <div class="lrow"><div class="d"><b>Course access extended</b> <span class="tag now">new</span></div><div class="why">&ldquo;Congrats, you have received additional course access to study.&rdquo; The one piece of good news in the access story, which until now only ever said what was running out. It carries no date &mdash; every other access row prints the product&rsquo;s own arithmetic, and an authored end date would be a figure nobody computed.</div></div>
+  </div>
+
+  <div class="sub">
+    <h3>Follow-up, not MVP</h3>
+    <p class="note">Not argued against &mdash; scoped out. Every one of these is still in the repo, and the Archive row <code>notifications-outside-the-mvp</code> says in one place how each comes back. <code>MvpNotificationFeed.test.ts</code> holds the line, because a scope written only in prose drifts back.</p>
+  </div>
+
+  <div class="ledger">
+    <div class="lrow h"><div><span>Out of scope</span></div><div><span>Where it went</span></div></div>
+    <div class="lrow"><div class="d"><b>3 study tasks are overdue</b></div><div class="why">Kept whole in <code>FOLLOW_UP_NOTIFICATIONS</code>. Restoring one is a move between two arrays, not a rewrite.</div></div>
+    <div class="lrow"><div class="d"><b>Re: Annuity suitability question</b></div><div class="why">The only <code>messages</code> row, and the reason the bell has a Messages filter at all. With it gone the filter is still there and can no longer be tested through the panel &mdash; the bell suite says so where the assertion used to be.</div></div>
+    <div class="lrow"><div class="d"><b>Exam readiness moved to 64% &middot; Simulator 2 scored 78% &middot; the attempt that was not saved</b></div><div class="why">Three readiness events.</div></div>
+    <div class="lrow"><div class="d"><b>Your Florida licence renews in 45 days</b></div><div class="why">The one to read twice. It is <code>licence</code>, like every MVP row, and it is still out: the four families are about <i>this course&rsquo;s</i> credential and access, and a state licence renewal is a different clock.</div></div>
+    <div class="lrow"><div class="d"><b>20% off your CE renewal package</b></div><div class="why">And with it, the open question below about whether offers belong in the bell at all &mdash; which this scope answers for the prototype without settling the principle.</div></div>
+    <div class="lrow"><div class="d"><b>Orders and refunds</b></div><div class="why">Built, tested and reachable: <code>purchase-notifications</code> is still on the design bar, its default moved to off. The sixth category stays defined.</div></div>
+    <div class="lrow"><div class="d"><b>The end-of-course survey in the bell</b></div><div class="why">Never a default &mdash; it is one arm of <code>atlas-survey-presentation</code>, and the default arm is the optional row on the Home.</div></div>
+  </div>
+
+  <div class="sub">
+    <h3>What it leaves behind</h3>
+    <p class="note">Every row in the MVP feed is <code>licence</code>. That is not a rule anybody imposed; it is what the four families have in common, each being a credential or an access window. Two things follow, and both are deliberate. The preference sheet now has one category with rows in it &mdash; and that category&rsquo;s in-app switch is the locked one, so there is no mute a reviewer can perform that removes anything. And the five-row cap is filled by certificates alone, which is why the bell&rsquo;s own suite seeds them on rather than pinning them off.</p>
+  </div>
+
+  <div class="sub">
     <h3>Four things the product knows and never says</h3>
     <p class="note">Each one is a state the product already derives, on a surface a learner has to go and look at. Each is proposed as an event, with the failure it stops.</p>
   </div>
@@ -495,7 +532,7 @@ section{padding-top:72px; scroll-margin-top:52px}
     <div class="change">
       <p class="n">04</p>
       <div>
-        <h3>Purchases, gifts and extensions <span class="tag now">built, in part</span></h3>
+        <h3>Purchases, gifts and extensions <span class="tag open">follow-up, not MVP</span></h3>
         <p>My Purchases is a page you have to go to. A purchase, a gift sent to a recipient, or an extension on a course is a thing that happened to your account, and the bell is where the durable record of that belongs. <b>Built on this branch</b>, behind <code>purchase-notifications</code> &mdash; but it turned out to be three things with data for only one of them, and the other two are findings rather than rows.</p>
 
         <p>⚠ <b>Purchases: built.</b> Two rows &mdash; <b>the newest order</b>, because that is the receipt anybody is looking for, and <b>the newest refund</b>, because money coming back is the one a learner chases. Derived from the same <code>PurchaseRecord</code> the receipt card renders, through the same <code>formatMoney</code>, so a catalog edit moves both or neither. The founding purchase stays silent: three months old, and the order she certainly remembers. Four receipts in an eight-row feed would make the bell a billing page.</p>

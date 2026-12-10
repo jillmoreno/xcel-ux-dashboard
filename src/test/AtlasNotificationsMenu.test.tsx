@@ -27,13 +27,11 @@ function seed(flags: Record<string, unknown> = {}) {
          count here depend on a date. The rung that travels has its own test
          below, which turns the flag on deliberately. */
       'course-expiry-notifications': { enabled: false },
-      /* And the certificate rows, for the same reason (2026-12-09, when main's
-         feed arrived here). Five of them are newer than every authored row, so
-         on they fill the five-row cap by themselves and this suite's counts,
-         its newest-five check and its one travelling row all become a
-         statement about THAT list instead of about the panel. Their own
-         coverage is `CertificateNotifications.test.ts`. */
-      'transcript-notifications': { enabled: false },
+      /* The certificates stay ON (2026-12-09). They were pinned off for half
+         an hour when main's feed arrived, which was the wrong instinct: after
+         the MVP scope they are not a distraction from the feed, they ARE most
+         of it. Two authored rows cannot fill a five-row cap. */
+      'transcript-notifications': { enabled: true },
       ...flags,
     }),
   )
@@ -59,7 +57,7 @@ function renderMenu() {
  * category is dropped rather than from `notificationsFor` raw.
  */
 const inTheBell = (state: 'unread' | 'all-read' = 'unread') =>
-  notificationsFor('xcel', state).filter((n) => n.category !== 'messages')
+  notificationsFor('xcel', state, true).filter((n) => n.category !== 'messages')
 
 const bell = () => screen.getByRole('button', { name: /^Notifications/ })
 const panel = () => screen.getByRole('dialog', { name: 'Notifications' })
@@ -74,11 +72,13 @@ describe('the trigger', () => {
     seed()
     renderMenu()
     expect(bell()).toHaveAccessibleName(`Notifications, ${unreadCount(inTheBell())} unread`)
-    // And it is genuinely fewer than the fixture holds — the filter is doing
-    // something, so this test cannot pass by accident if it ever stops.
-    expect(unreadCount(inTheBell())).toBeLessThan(
-      unreadCount(notificationsFor('xcel', 'unread')),
-    )
+    /* ⚠ THE SECOND HALF OF THIS CASE IS GONE (2026-12-09). It used to assert
+       the count was genuinely FEWER than the fixture holds, so the Messages
+       filter could not stop working unnoticed. The MVP feed has no `messages`
+       row for it to drop, so the two numbers are equal now by scope rather
+       than by accident. Restore the assertion with the instructor reply —
+       `FOLLOW_UP_NOTIFICATIONS`. */
+    expect(unreadCount(inTheBell())).toBe(unreadCount(notificationsFor('xcel', 'unread', true)))
   })
 
   it('drops the count from the name when there is nothing unread', () => {
@@ -161,10 +161,18 @@ describe('the feed inside it', () => {
     seed()
     renderMenu()
     await userEvent.click(bell())
-    const messages = notificationsFor('xcel', 'unread').filter((n) => n.category === 'messages')
-    expect(messages.length).toBeGreaterThan(0)
+    /* ⚠ SCOPE-BLOCKED SINCE 2026-12-09, and left standing on purpose. The
+       instructor reply was the only `messages` row and it is in
+       `FOLLOW_UP_NOTIFICATIONS` now, so what this case can still say is that
+       none reaches the panel — true, and true for the wrong reason. Put the
+       reply back in `XCEL_NOTIFICATIONS` and this is a real test again with
+       no other line changing. */
+    const messages = notificationsFor('xcel', 'unread', true).filter((n) => n.category === 'messages')
     for (const n of messages) {
       expect(within(panel()).queryByText(n.title)).toBeNull()
+    }
+    for (const row of panel().querySelectorAll('.cre-notification-row')) {
+      expect(row.textContent).not.toMatch(/Annuity suitability/)
     }
   })
 
@@ -178,7 +186,7 @@ describe('the feed inside it', () => {
     await userEvent.click(bell())
     const before = unreadCount(inTheBell())
     await userEvent.click(
-      within(panel()).getByRole('button', { name: /3 study tasks are overdue/ }),
+      within(panel()).getByRole('button', { name: /More time on Florida Life and Health/ }),
     )
     expect(bell()).toHaveAttribute('aria-expanded', 'true')
     expect(bell()).toHaveAccessibleName(`Notifications, ${before - 1} unread`)
@@ -247,9 +255,9 @@ describe('the feed inside it', () => {
     seed()
     renderMenu()
     await userEvent.click(bell())
-    expect(within(panel()).getByText(/Open Study Plan/)).toBeInTheDocument()
+    expect(within(panel()).getByText(/Open My Courses/)).toBeInTheDocument()
     expect(
-      within(panel()).getByRole('button', { name: /3 study tasks are overdue/ }),
+      within(panel()).getByRole('button', { name: /More time on Florida Life and Health/ }),
     ).toBeInTheDocument()
   })
 

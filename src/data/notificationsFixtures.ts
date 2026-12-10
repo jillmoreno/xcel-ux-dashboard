@@ -233,7 +233,86 @@ export type Notification = {
  * care about, and lorem cannot answer that. Ordered newest first — the list
  * renders in array order, so this is the order, not a sort key.
  */
+/**
+ * THE MVP FEED (2026-12-09) — Jillienne, naming the four events the prototype
+ * shows: the certificate's Action Required, the certificate expiring or
+ * expired, the affidavit awaiting a signature, and course access running
+ * soon, urgent or out. Everything else "should be marked as possible
+ * follow-up notifications, but not MVP".
+ *
+ * So this list is down to two authored rows — the certificate that is ready
+ * (kept by name: "except the Certificate Ready, add that one") and the
+ * extension that landed. The other five families are below, in
+ * `FOLLOW_UP_NOTIFICATIONS`, and the rest of the MVP set is derived:
+ * `CERTIFICATE_NOTIFICATIONS` here, `affidavitNotifications` and
+ * `courseExpiryNotifications` in their own files.
+ *
+ * ⚠ EVERY MVP ROW IS `licence`. That is not a rule, it is what the four
+ * families turned out to have in common — each one is a credential or an
+ * access window, which is why `study-plan`, `readiness`, `messages`,
+ * `offers`, `purchases` and `feedback` now have no rows in the default feed
+ * while their preference switches remain. See the Archive row.
+ */
 const XCEL_NOTIFICATIONS: Notification[] = [
+  {
+    id: 'certificate-ready',
+    category: 'licence',
+    tone: 'success',
+    title: 'Certificate ready — Ethics for Insurance Professionals',
+    body: 'Your completion certificate has been filed and is ready to download.',
+    hoursAgo: 74,
+    read: true,
+    href: '/dashboard-rebrand?section=certificates',
+    actionLabel: 'View certificate',
+    raisesToast: true,
+  },
+  {
+    /* THE EXTENSION LANDED (2026-12-09) — Jillienne, scoping the feed to an
+       MVP: "Also add a Congrats, you have received additional course access
+       to study." The one piece of good news in the access story, which until
+       now only ever told a learner what was running out.
+
+       ⚠ IT CARRIES NO DATE, DELIBERATELY. Every other access row is derived
+       from `courseExpiryTier` and prints the product's own arithmetic; an
+       authored row with a new end date in it would be a figure nobody
+       computed. The course card is where the extended date renders, and this
+       row's job is to say that it happened and send her to look.
+
+       ⚠ AND IT DOES NOT TRAVEL. The bell honours two destinations — View
+       certificate, and Purchase Extension on the row that is still selling
+       one. An extension already bought has nothing left to sell, so this row
+       keeps its label and stays put, like almost every row in the feed. */
+    id: 'access-extended',
+    category: 'licence',
+    tone: 'success',
+    title: 'More time on Florida Life and Health Pre-licensing',
+    body: 'Congratulations — your extension has been applied, so there is more time to finish the coursework.',
+    hoursAgo: 3,
+    read: false,
+    actionLabel: 'Open My Courses',
+  },
+]
+
+/**
+ * THE FOLLOW-UP ROWS (2026-12-09) — not deleted, not shipped. Each one is a
+ * notification the product could raise and does not, scoped out of the MVP
+ * rather than argued against: study tasks overdue, an instructor's reply, the
+ * two readiness events and the failed attempt, the licence renewal, and the CE
+ * promotion.
+ *
+ * ⚠ NOTHING RENDERS THIS. It is exported so `MvpNotificationFeed.test.ts`
+ * can hold the decision — the only thing that reads it is the test that
+ * asserts none of it reaches the feed. The archive convention applied to data rather
+ * than to a file — bringing one back is moving it up into
+ * `XCEL_NOTIFICATIONS`, not writing it again. `ARCHIVED_ITEMS` carries the row
+ * that says so.
+ *
+ * ⚠ THE LICENCE RENEWAL IS THE ONE TO READ TWICE. It is `licence`, like
+ * every MVP row, and it is still out: the four families are about THIS
+ * course's credential and access, and a state licence renewal 45 days out is
+ * a different clock.
+ */
+export const FOLLOW_UP_NOTIFICATIONS: Notification[] = [
   {
     id: 'tasks-overdue',
     category: 'study-plan',
@@ -286,18 +365,6 @@ const XCEL_NOTIFICATIONS: Notification[] = [
     hoursAgo: 52,
     read: true,
     href: '/dashboard-rebrand?section=courses',
-  },
-  {
-    id: 'certificate-ready',
-    category: 'licence',
-    tone: 'success',
-    title: 'Certificate ready — Ethics for Insurance Professionals',
-    body: 'Your completion certificate has been filed and is ready to download.',
-    hoursAgo: 74,
-    read: true,
-    href: '/dashboard-rebrand?section=certificates',
-    actionLabel: 'View certificate',
-    raisesToast: true,
   },
   {
     id: 'ce-promo',

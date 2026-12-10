@@ -54,15 +54,19 @@ function note(id: string): Notification {
 describe('the flag is additive — off is exactly what main ships', () => {
   it('adds five and removes none', () => {
     expect(withCerts()).toHaveLength(withoutCerts().length + 5)
-    // Every one of the eight survives, by id and by object.
+    // Every authored row survives, by id and by object.
     for (const original of withoutCerts()) {
       expect(withCerts()).toContain(original)
     }
   })
 
-  it('off leaves the badge at 3, on takes it to 5 — the three records are read', () => {
-    expect(unreadCount(withoutCerts())).toBe(3)
-    expect(unreadCount(withCerts())).toBe(5)
+  it('off leaves the badge at 1, on takes it to 3 — the three records are read', () => {
+    /* 2026-12-09: the authored list was trimmed to the MVP feed, so the row
+       the badge counts without this flag is the extension landing and nothing
+       else. The arithmetic the flag is responsible for is unchanged — it adds
+       Georgia and Ohio unread, and the other three already read. */
+    expect(unreadCount(withoutCerts())).toBe(1)
+    expect(unreadCount(withCerts())).toBe(3)
   })
 
   it('all-read clears the certificate rows too', () => {

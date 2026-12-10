@@ -55,6 +55,21 @@ export type ArchivedItem = {
 }
 
 export const ARCHIVED_ITEMS: ArchivedItem[] = [
+  /* ── 2026-12-09, the notification feed scoped to an MVP on feat/atlas-survey-notification ── */
+  {
+    id: 'notifications-outside-the-mvp',
+    name: 'The notification rows outside the MVP feed',
+    what:
+      'Seven authored rows and one derived pair, all of which shipped in the feed until today: 3 study tasks are overdue (`tasks-overdue`), Re: Annuity suitability question (`instructor-reply`), Your exam readiness moved to 64% (`readiness-moved`), Exam Simulator 2 scored 78% (`simulator-scored`), We couldn’t save your last practice attempt (`attempt-not-saved`), Your Florida licence renews in 45 days (`licence-expiring`), 20% off your CE renewal package (`ce-promo`) — and the orders and refunds that `purchaseNotifications` derives.',
+    location:
+      'The seven are kept VERBATIM as `FOLLOW_UP_NOTIFICATIONS` in `src/data/notificationsFixtures.ts`, directly below the list they came out of; nothing renders it, and `MvpNotificationFeed.test.ts` is the only reader. Orders and refunds are untouched in `src/data/purchaseNotifications.ts` behind `purchase-notifications`, whose default moved to off in `src/context/FeatureFlagContext.tsx`; the control is still on the design bar and the rows still have `PurchaseNotifications.test.ts`. The survey row in the bell was never a default — `surveyNotifications` only emits under `atlas-survey-presentation: notification`, and the default variant is `optional-row`.',
+    flag: '`purchase-notifications` — kept, default off. The seven authored rows never had one.',
+    dateRemoved: '2026-12-09',
+    reason:
+      'Jillienne, naming the four events the prototype shows — the certificate’s Action Required, the certificate expiring or expired, the affidavit awaiting a signature, and course access soon, urgent or out: everything else "should be marked as possible follow-up notifications, but not MVP". Certificate ready was kept by name, and a row for the extension landing was added beside it. Not an argument against any of these rows — a scope.',
+    restoreNote:
+      'One row: move its object from `FOLLOW_UP_NOTIFICATIONS` back up into `XCEL_NOTIFICATIONS` in `src/data/notificationsFixtures.ts` — they are the same shape and the array is sorted by `hoursAgo`, so it goes back where its age puts it. Its category is still defined in `NOTIFICATION_CATEGORIES` and its preference switch still exists, so nothing else has to change. Then update the counts in `MvpNotificationFeed.test.ts`, which asserts that none of this list reaches the feed, and in `NotificationsMenu.test.tsx` and `AtlasNotificationsMenu.test.tsx`, which count the rows the bell draws. Orders and refunds: set `defaultEnabled` back to true on `purchase-notifications`; no code moved, so that one line is the whole of it.',
+  },
   /* ── 2026-11-24, two design-bar controls retired from the PRD card work on feat/atlas-updates-11-23 ─────────── */
   {
     id: 'atlas-my-courses-ce-package-card',

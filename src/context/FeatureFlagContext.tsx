@@ -6725,7 +6725,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     label: 'Orders and refunds in the bell',
     description:
       'Put what happened to the ACCOUNT in the notification feed — the newest order and the newest refund, derived live from the same `PurchaseRecord` the receipt card renders, through the same `formatMoney`. They carry a sixth notification category, **Purchases & receipts**, which appears in the preferences sheet: a receipt is not a promotion, and nobody who mutes discount emails wants to lose the refund confirmation. ⚠ BOTH ROWS READ ON THE DEFAULT DAY — the newest order a learner has actually placed is thirty-nine days old, and a receipt is a record rather than a demand. ⚠ BUILDING THIS FOUND AN ORDER DATED FOUR MONTHS INTO THE FUTURE — fixed at the source on 2026-12-04 (it now sits two days before the enrolment it pays for), and the guard that refuses a future-dated order stayed, because a derived list reading authored dates needs one.',
-    defaultEnabled: true,
+    /* ⚠ OFF SINCE 2026-12-09, AND THAT IS THE SCOPE DECISION, NOT A BUG.
+       Jillienne named the four events the prototype shows — the certificate's
+       Action Required, the certificate expiring or expired, the affidavit
+       awaiting a signature, course access soon, urgent or out — and said
+       everything else is "possible follow-up … but not MVP". Orders and
+       refunds are built, tested and reachable from this control; they are
+       simply not in the MVP feed, so main's default does not raise them.
+       The sixth category stays defined for the same reason. */
+    defaultEnabled: false,
     defaultVariant: 'newest',
     variants: [
       {

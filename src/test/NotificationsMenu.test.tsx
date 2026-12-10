@@ -9,11 +9,14 @@ import { NotificationsPanel } from '@/components/notifications/NotificationsPane
 import { NotificationsProvider } from '@/context/NotificationsContext'
 import { ALERT_TONES, type AlertTone } from '@/components/ui/alertTones'
 import {
+  FOLLOW_UP_NOTIFICATIONS,
   NOTIFICATION_CATEGORIES,
+  defaultNotificationPrefs,
   formatAge,
   notificationsFor,
   unreadBadgeLabel,
   unreadCount,
+  visibleNotifications,
   UNREAD_BADGE_CAP,
   type NotificationState,
 } from '@/data/notificationsFixtures'
@@ -173,13 +176,18 @@ describe('opening the panel', () => {
   })
 
   it('marks one row read on click, and only that row', async () => {
-    seedState('unread')
+    /* Seeded WITH the certificates (2026-12-09). The MVP feed holds a single
+       unread row without them, and "only that row" needs others left standing
+       to mean anything. */
+    seedCertificates('unread')
     renderMenu()
-    const unreadBefore = unreadCount(notificationsFor('xcel', 'unread'))
+    const unreadBefore = unreadCount(notificationsFor('xcel', 'unread', true))
     await userEvent.click(bell())
-    // The message row has no href, so it is the button — clicking it marks
-    // read without navigating, which is what makes this assertable.
-    await userEvent.click(screen.getByRole('button', { name: /^Message:/ }))
+    /* An href-less row is the button — clicking it marks read without
+       navigating, which is what makes this assertable. It was the instructor
+       reply until 2026-12-09, when the feed was scoped to the MVP set; the
+       extension row is the unread, inert one now. */
+    await userEvent.click(screen.getByRole('button', { name: /^Success: More time/ }))
     expect(bell()).toHaveAccessibleName(`Notifications — ${unreadBefore - 1} unread`)
   })
 
@@ -303,9 +311,9 @@ describe('the bell and the full list are two views of ONE list', () => {
     // Scoped to the bell's panel. Unscoped this matches the page's copy of
     // the same row too — the same ambiguity that made the Readiness chapter
     // and topic columns need `role="group"` labels.
-    await userEvent.click(within(panel()).getByRole('button', { name: /^Message:/ }))
+    await userEvent.click(within(panel()).getByRole('button', { name: /^Success: More time/ }))
     const list = screen.getByRole('region', { name: 'Your notifications' })
-    expect(within(list).queryByLabelText(/^Message:.*Unread\.$/)).toBeNull()
+    expect(within(list).queryByLabelText(/^Success: More time.*Unread\.$/)).toBeNull()
   })
 
   it('Mark all read on the PAGE clears the bell’s badge', async () => {
@@ -441,11 +449,16 @@ describe('notification preferences', () => {
   }
 
   it('a category is NOT a tone — two categories share one tone, which is why the axis is separate', () => {
-    // "3 tasks are overdue" and "your licence renews in 45 days" are both
-    // `warning`, and muting the first while keeping the second is the entire
-    // point of the sheet. If the preferences ever key on tone instead, this
-    // fails — which is the moment to notice.
-    const items = notificationsFor('xcel', 'unread')
+    /* "3 tasks are overdue" and "your licence renews in 45 days" are both
+       `warning`, and muting the first while keeping the second is the entire
+       point of the sheet. If the preferences ever key on tone instead, this
+       fails — which is the moment to notice.
+
+       ⚠ READ ACROSS BOTH LISTS SINCE 2026-12-09. The MVP feed is `licence`
+       end to end, so the shipped rows alone can no longer show two categories
+       sharing a tone. The claim is about the data model, not about which
+       rows are in scope this week, so the follow-up rows count here. */
+    const items = [...notificationsFor('xcel', 'unread', true), ...FOLLOW_UP_NOTIFICATIONS]
     const warnings = items.filter((n) => n.tone === 'warning')
     expect(new Set(warnings.map((n) => n.category)).size).toBeGreaterThan(1)
   })
@@ -472,19 +485,57 @@ describe('notification preferences', () => {
     expect(screen.getByRole('button', { name: /^Preferences$/ })).toBeInTheDocument()
   })
 
-  it('muting a category really removes it — from the page AND the bell', async () => {
+  /* MUTING, AFTER THE MVP SCOPE (2026-12-09). These two were driven through
+     the rendered sheet — mute Offers, watch the promo leave; mute Study plan,
+     watch the overdue row leave and come back unread. Neither category has a
+     row any more, and the one category that does, `licence`, is the one whose
+     in-app switch is LOCKED. So there is no mute a reviewer can perform on
+     the shipped feed that removes anything, and the rendered form of this
+     claim cannot be written at all.
+
+     It is tested at `visibleNotifications` instead, which is the function the
+     page and the bell both filter through, over the rows that left. The last
+     case below holds the consequence itself, so that the day a follow-up row
+     comes back these can go back to being driven through the sheet. */
+  it('muting a category really removes it — the filter both surfaces share', () => {
     // The whole justification for shipping these switches. A toggle that
     // controls nothing is the Membership Plan card's defect, which is why the
     // card that stood here first said "not designed yet" instead.
+    const items = [...notificationsFor('xcel', 'unread', true), ...FOLLOW_UP_NOTIFICATIONS]
+    const before = visibleNotifications(items, defaultNotificationPrefs())
+    expect(before.some((n) => n.category === 'offers')).toBe(true)
+    const muted = { ...defaultNotificationPrefs(), offers: { 'in-app': false, email: true } }
+    const after = visibleNotifications(items, muted)
+    expect(after.length).toBeLessThan(before.length)
+    expect(after.some((n) => n.category === 'offers')).toBe(false)
+  })
+
+  it('muting does not mark anything read — unmuting brings it back as it was', () => {
+    const items = [...notificationsFor('xcel', 'unread', true), ...FOLLOW_UP_NOTIFICATIONS]
+    const overdue = () => items.find((n) => n.id === 'tasks-overdue')
+    expect(overdue()?.read).toBe(false)
+    const muted = { ...defaultNotificationPrefs(), 'study-plan': { 'in-app': false, email: true } }
+    expect(visibleNotifications(items, muted).some((n) => n.id === 'tasks-overdue')).toBe(false)
+    // Unmuted, the row is the same object it always was — still unread.
+    const back = visibleNotifications(items, defaultNotificationPrefs())
+    expect(back.find((n) => n.id === 'tasks-overdue')?.read).toBe(false)
+  })
+
+  it('leaves the shipped feed with no mute a reviewer can perform', async () => {
+    /* The consequence of the MVP scope, pinned so it is a decision rather
+       than a surprise: every row in the feed is `licence`, and `licence` is
+       required in app. Restoring any follow-up row gives the sheet something
+       to do again — and should turn the two cases above back into rendered
+       ones. */
     seedState('unread')
     renderBoth()
     const before = document.querySelectorAll('.cre-notification-row').length
+    expect(before).toBeGreaterThan(0)
+    const categories = new Set(notificationsFor('xcel', 'unread', true).map((n) => n.category))
+    expect([...categories]).toEqual(['licence'])
     const dialog = await openPrefs()
-    const offers = within(dialog).getByRole('region', { name: 'Offers & promotions' })
-    await userEvent.click(within(offers).getByRole('switch', { name: /Show in the app/ }))
-    const after = document.querySelectorAll('.cre-notification-row').length
-    expect(after).toBeLessThan(before)
-    expect(screen.queryByLabelText(/^Offer:/)).toBeNull()
+    const licence = within(dialog).getByRole('region', { name: 'Licence & renewals' })
+    expect(within(licence).getByRole('switch', { name: /Show in the app/ })).toBeDisabled()
   })
 
   it('says on the page that the list is filtered', async () => {
@@ -497,20 +548,6 @@ describe('notification preferences', () => {
     const offers = within(dialog).getByRole('region', { name: 'Offers & promotions' })
     await userEvent.click(within(offers).getByRole('switch', { name: /Show in the app/ }))
     expect(screen.getByText(/1 category hidden/)).toBeInTheDocument()
-  })
-
-  it('muting does not mark anything read — unmuting brings it back as it was', async () => {
-    seedState('unread')
-    renderWith(<NotificationsPanel />)
-    const dialog = await openPrefs()
-    const studyPlan = within(dialog).getByRole('region', { name: 'Study plan' })
-    const sw = within(studyPlan).getByRole('switch', { name: /Show in the app/ })
-    // The overdue-tasks row is the unread study-plan one.
-    expect(screen.getByLabelText(/^Warning: 3 study tasks.*Unread\.$/)).toBeInTheDocument()
-    await userEvent.click(sw)
-    expect(screen.queryByLabelText(/^Warning: 3 study tasks/)).toBeNull()
-    await userEvent.click(sw)
-    expect(screen.getByLabelText(/^Warning: 3 study tasks.*Unread\.$/)).toBeInTheDocument()
   })
 
   it('locks the licence row in-app but NOT its email — the refusal is about the fact, not the channel', async () => {
@@ -527,7 +564,9 @@ describe('notification preferences', () => {
     expect(within(licence).getByText(/lapsed\s+licence/i)).toBeInTheDocument()
     // And turning the email off does not remove it from the feed.
     await userEvent.click(email)
-    expect(screen.getAllByLabelText(/Florida licence renews/).length).toBeGreaterThan(0)
+    // A licence row that is still in the feed — the renewal this line used to
+    // name went to `FOLLOW_UP_NOTIFICATIONS` on 2026-12-09.
+    expect(screen.getAllByLabelText(/More time on Florida Life and Health/).length).toBeGreaterThan(0)
   })
 
   it('offers no frequency control — a digest is a delivery system, not a switch', async () => {
@@ -552,11 +591,13 @@ describe('notification preferences', () => {
  * are the only tests here that know the flag exists.
  */
 describe('the certificate notifications in the bell', () => {
-  it('reaches the feed and takes the badge from 3 to 5', async () => {
+  it('reaches the feed and takes the badge from 1 to 3', async () => {
     seedCertificates('unread')
     renderMenu()
-    // Georgia and Ohio are unread; Indiana lapsed in December and is not.
-    expect(bell()).toHaveAccessibleName('Notifications — 5 unread')
+    /* Georgia and Ohio are unread; Indiana lapsed in December and is not.
+       The 1 it starts from is the extension row — the only unread row the
+       MVP feed holds without this flag (2026-12-09). */
+    expect(bell()).toHaveAccessibleName('Notifications — 3 unread')
     await userEvent.click(bell())
     expect(within(panel()).getByLabelText(/Georgia certificate is waiting/)).toBeInTheDocument()
     expect(within(panel()).getByLabelText(/Ohio certificate expires in 22 days/)).toBeInTheDocument()
@@ -566,7 +607,7 @@ describe('the certificate notifications in the bell', () => {
   it('off, the bell is exactly what main ships', async () => {
     seedState('unread')
     renderMenu()
-    expect(bell()).toHaveAccessibleName('Notifications — 3 unread')
+    expect(bell()).toHaveAccessibleName('Notifications — 1 unread')
     await userEvent.click(bell())
     expect(within(panel()).queryByLabelText(/Georgia certificate/)).toBeNull()
   })
