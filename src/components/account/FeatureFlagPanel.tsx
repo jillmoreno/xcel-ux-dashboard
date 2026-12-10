@@ -369,6 +369,10 @@ const REBRAND_FLAGS = [
   'notification-row-type',
   'notification-bell-cap',
   'notification-row-clamp',
+  /* The three certificate notifications in the bell (2026-12-03) — the
+     Certificates & Transcript page's statuses, as a feed. Beside its two
+     neighbours because it is the same surface. */
+  'transcript-notifications',
   // How the Study Pace card offers a choice — the clickable week Strip, or
   // three named Options. Variant-only; see the catalog entry.
   'study-pace-chooser',

@@ -6604,6 +6604,31 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    /* THE BELL LEARNS THE CERTIFICATE STATUSES (2026-12-03) — the feed had
+       nothing from the Certificates & Transcript page, whose four statuses
+       shipped the same day. Three notifications, one per status that can
+       change WITHOUT the learner looking; None Issued gets none, because an
+       unregulated state never had a certificate to lose.
+
+       ⚠ THAT LAST SENTENCE WAS REVERSED ON 2026-12-04 and the two rows it
+       ruled out are now in the list — the completion is the event, and where
+       no certificate is coming the transcript row is the only proof there is.
+       The reasoning is kept in full beside the list in `notificationsFixtures`
+       rather than summarised here.
+
+       ⚠ ADDITIVE, AND A SIBLING LIST: `CERTIFICATE_NOTIFICATIONS` in
+       `notificationsFixtures.ts` is separate from the eight main ships, which
+       are untouched. Off is exactly main's feed — this is the house rule for
+       changing something that already exists, applied to a fixture. */
+    key: 'transcript-notifications',
+    group: 'Widgets',
+    label: 'Certificate notifications in the bell',
+    description:
+      'Five notifications drawn from the Certificates \u0026 Transcript page\u2019s own statuses \u2014 Georgia\u2019s Action Required, Ohio\u2019s 22-day expiry cue, Indiana\u2019s expired certificate, the newest certificate ISSUED (Life \u0026 Health Pre-Licensing, which opens the certificate document itself), and the Texas course that gets NO certificate, which points at the transcript row that is its only record. Merged into the feed by age. Each names a row a reviewer can go and look at, and the dates in the copy are the ones the records render. \u26a0 THE BADGE READS 5, NOT 3: Georgia and Ohio are unread and the other three are read, so the `Notification state` control\u2019s \u201cUnread \u00b7 3\u201d describes the list with THIS flag off. Off removes all five and the badge is 3 again.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     /* THE ROW'S SECONDARY TYPE (2026-12-04) — Jillienne, reading the bell:
        "reduce the font size for the subtext under each notification", then
        "bring it to 12" for the action link a few minutes later.

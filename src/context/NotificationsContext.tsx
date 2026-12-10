@@ -103,8 +103,15 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
   const surveyPresentation = useFeatureFlag('atlas-survey-presentation').variant
 
+  /* The certificate statuses, as a feed. Chosen HERE too, so
+     `CERTIFICATE_NOTIFICATIONS` stays a sibling of the eight authored rows
+     rather than an edit to them — see the list's own note in the fixtures.
+     It is the one merged list that is AUTHORED rather than derived, which is
+     why it is passed into `notificationsFor` instead of concatenated below. */
+  const withCertificates = useFeatureFlag('transcript-notifications').enabled
+
   const seed = useMemo(() => {
-    const authored = notificationsFor(brand, state)
+    const authored = notificationsFor(brand, state, withCertificates)
     if (state === 'empty') return authored
     const derived = [
       ...(withExpiry ? courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined) : []),
@@ -118,14 +125,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     // feed, with the badge cleared", and a derived row that stayed unread
     // through it would leave a badge the control cannot clear.
     return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
-  }, [brand, state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation])
+  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
   // The flag joins the reset key: turning it on or off changes which rows
   // exist, and read state carried across would mark the new ones read.
   useEffect(
     () => setReadIds(new Set()),
-    [state, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation],
+    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation],
   )
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)

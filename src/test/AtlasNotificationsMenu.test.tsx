@@ -27,6 +27,13 @@ function seed(flags: Record<string, unknown> = {}) {
          count here depend on a date. The rung that travels has its own test
          below, which turns the flag on deliberately. */
       'course-expiry-notifications': { enabled: false },
+      /* And the certificate rows, for the same reason (2026-12-09, when main's
+         feed arrived here). Five of them are newer than every authored row, so
+         on they fill the five-row cap by themselves and this suite's counts,
+         its newest-five check and its one travelling row all become a
+         statement about THAT list instead of about the panel. Their own
+         coverage is `CertificateNotifications.test.ts`. */
+      'transcript-notifications': { enabled: false },
       ...flags,
     }),
   )
