@@ -1564,7 +1564,14 @@ export function AtlasHomeAffidavitJourney({
                   accessDays: accessCalendarDays,
                   examDays: scenarioExam,
                 }),
-          goalIso: paceFit.finishIso,
+          /* ⚠ THE GOAL DEFAULTS TO THE DAY ACCESS ENDS (2026-12-11, Jillienne:
+             "the goal date will default to the access end date"). Home has
+             nowhere to type one, so that default is the only goal there is.
+             ⚠ WHICH MEANS "BEHIND YOUR GOAL DATE" CANNOT BE REACHED BY
+             DEFAULT — past the goal is past access, and access is checked
+             first. The demo bar's own row for it stands for a learner who
+             SET an earlier goal: the day the plan lands. */
+          goalIso: paceScenario === 'goal' || !accessIso ? paceFit.finishIso : accessIso,
           accessIso,
           examIso: examDate,
           /* The plan's own name and day, for the plan line and the options. */

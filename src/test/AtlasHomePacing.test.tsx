@@ -75,11 +75,26 @@ describe('the pacing Home', () => {
     expect(screen.getByRole('region', { name: 'Performance score — Not Started' })).toHaveTextContent('Not Started 0%')
   })
 
-  it('is on track at the plan’s own rate, landing on the goal date exactly', () => {
+  it('is on track at the plan’s own rate, early against a goal that defaults to the day access ends', () => {
     renderHome(IN_PROGRESS)
     expect(status()).toHaveAttribute('data-status', 'ontrack')
     expect(pace().getByText('Projected finish')).toBeInTheDocument()
-    expect(pace().getByText('You’ll finish right on it')).toBeInTheDocument()
+    expect(pace().getByText(/^You’ll finish \d+ days? early$/)).toBeInTheDocument()
+  })
+
+  /* Past the default goal is past access, and access is checked first — so
+     the amber status needs a goal the learner set earlier, which is what the
+     demo bar's row stands for. */
+  it('reaches Behind Your Goal Date only against an earlier goal', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-scenario:goal`)
+    expect(status()).toHaveAttribute('data-status', 'goal')
+    expect(pace().getByText(/^You’ll finish \d+ days? late$/)).toBeInTheDocument()
+    cleanup()
+    for (const standing of ['behind', 'off-track']) {
+      renderHome(`${IN_PROGRESS},atlas-pace-standing:${standing}`)
+      expect(status().getAttribute('data-status')).not.toBe('goal')
+      cleanup()
+    }
   })
 
   /* ⚠ THE DEMO BAR SETS AN INPUT, NOT AN OUTCOME. Pace standing scales the
