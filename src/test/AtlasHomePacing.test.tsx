@@ -80,6 +80,8 @@ describe('the pacing Home', () => {
     expect(status()).toHaveAttribute('data-status', 'ontrack')
     expect(pace().getByText('Projected finish')).toBeInTheDocument()
     expect(pace().getByText(/^You’ll finish \d+ days? early$/)).toBeInTheDocument()
+    expect(pace().getByText('Steady')).toBeInTheDocument()
+    expect(pace().getByText(/^Your goal is [\d.]+ hours? a week$/)).toBeInTheDocument()
   })
 
   /* Past the default goal is past access, and access is checked first — so

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CLOSE_DAYS, exampleScoreFor, formatWeekMins, paceDateStatus, performanceBand, shortOnTime } from '@/components/compass/paceDateStatus'
+import { CLOSE_DAYS, exampleScoreFor, formatWeekMins, paceDateStatus, paceNameFor, performanceBand, shortOnTime } from '@/components/compass/paceDateStatus'
 
 /*
  * THE CANVAS'S OWN FIXTURE — "Status on dates — the column rebuilt": today 22
@@ -32,7 +32,8 @@ describe('paceDateStatus — the verdict is a date, not a rate', () => {
     expect(s.paceFigure).toBe('Not started')
     expect(s.finish).toEqual({ eyebrow: 'Projected finish', big: '—', note: 'Nothing scheduled' })
     expect(s.examNote).toBe('No rate to measure it against')
-    expect(s.planLine).toBe('Your plan is 7.5 hours a week — Get started today')
+    expect(s.planLine).toBe('Your goal is 7.5 hours a week — Get started today')
+    expect(s.paceName).toBeNull()
     expect(s.goalNote).toBe('What your plan is measured against')
   })
 
@@ -41,10 +42,11 @@ describe('paceDateStatus — the verdict is a date, not a rate', () => {
     expect(s.key).toBe('ahead')
     expect(s.projectedIso).toBe('2026-10-06')
     expect(s.projectedDays).toBe(14)
-    expect(s.paceFigure).toBe('9h 15m a week')
+    expect(s.paceFigure).toBe('Accelerated')
+    expect(s.paceRate).toBe('9h 15m')
     /* The nearest wall is the goal, not the exam three weeks behind it. */
     expect(s.goalNote).toBe('You’ll finish 24 days early')
-    expect(s.planLine).toBe('Your plan is 7.5 hours a week')
+    expect(s.planLine).toBe('Your goal is 7.5 hours a week')
     expect(s.goalNote).toBe('You’ll finish 24 days early')
     expect(s.goalLate).toBe(false)
   })
@@ -139,12 +141,12 @@ describe('shortOnTime — no plan fits, in the board’s words', () => {
 
 /* The board's own cards, figure for figure — 1h 30m a day, Monday to Friday. */
 describe('the options block — only when a date will be missed', () => {
-  const day = { planMinsPerDay: 90, planDaysPerWeek: 5, planName: 'Steady' }
+  const day = { planMinsPerDay: 90, planDaysPerWeek: 5 }
   const at = (rate: number, examIso?: string) => paceDateStatus({ ...base, ...day, observedMinsPerWeek: rate, examIso })
 
   it('behind the goal date: keep the plan, make the date, or move it', () => {
     const s = at(165)
-    expect(s.planLine).toBe('Steady is 7.5 hours a week')
+    expect(s.paceName).toBe('Relaxed')
     expect(s.goalFigure).toBe('OCT 30')
     expect(s.examFigure).toBe('Not set')
     expect(s.examNote).toBe('Add one if you have booked it')
@@ -186,5 +188,19 @@ describe('the options block — only when a date will be missed', () => {
     expect(at(320, OCT20).examNote).toBe('4 days after you finish')
     expect(at(450, NOV21).options).toBeNull()
     expect(at(555, NOV21).goalNote).toBe('You’ll finish 24 days early')
+  })
+})
+
+describe('the pace has one of the planner’s three names', () => {
+  it('reads it off the rate against the goal', () => {
+    expect(paceNameFor(555, 450)).toBe('Accelerated')
+    expect(paceNameFor(450, 450)).toBe('Steady')
+    expect(paceNameFor(440, 450)).toBe('Steady')
+    expect(paceNameFor(320, 450)).toBe('Relaxed')
+    expect(paceNameFor(0, 450)).toBeNull()
+  })
+
+  it('names nothing once the course is finished', () => {
+    expect(paceDateStatus({ ...base, finished: true, observedMinsPerWeek: 450 }).paceName).toBeNull()
   })
 })

@@ -159,7 +159,7 @@ import {
   type JourneyStop,
 } from '@/components/learning/studyJourneyUtil'
 import { getLicensedStepsFor, jurisdictionName } from '@/data/nyProducerRequirements'
-import { defaultPreset, formatPaceDate, formatPaceDateLong, studyPace, daysUntil, dateFromIso, isoFromDate, isoPlusDays, NOT_STARTED_NIGHTS, PACE_STYLE_FLAG_KEY, PACE_STYLE_LABELS, PRESET_LABELS, resolvePaceStyle } from '@/lib/studyPace'
+import { defaultPreset, formatPaceDate, formatPaceDateLong, studyPace, daysUntil, dateFromIso, isoFromDate, isoPlusDays, NOT_STARTED_NIGHTS, PACE_STYLE_FLAG_KEY, PACE_STYLE_LABELS, resolvePaceStyle } from '@/lib/studyPace'
 import { paceIconFor } from './paceStyleIcon'
 import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
@@ -1574,8 +1574,7 @@ export function AtlasHomeAffidavitJourney({
           goalIso: paceScenario === 'goal' || !accessIso ? paceFit.finishIso : accessIso,
           accessIso,
           examIso: examDate,
-          /* The plan's own name and day, for the plan line and the options. */
-          planName: PRESET_LABELS[paceFit.id],
+          /* The plan's own day, for the options. */
           planMinsPerDay: paceFit.minsPerNight,
           planDaysPerWeek: paceFit.nights,
         })

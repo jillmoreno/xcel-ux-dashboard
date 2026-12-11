@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Bullseye, CalendarThin, GaugeLight } from '@/icons'
 import { ATLAS_SECTION_EYEBROW } from './atlasSectionEyebrow'
-import type { PaceDateStatus, PaceDateTone, shortOnTime } from './paceDateStatus'
+import type { PaceDateStatus, PaceDateTone, PaceName, shortOnTime } from './paceDateStatus'
 
 /**
  * THE ATLAS HOME'S PACE COLUMN, WHEN THE VERDICT IS A DATE — 2026-12-11, from
@@ -59,8 +59,15 @@ export function AtlasPaceDatesColumn({
 
             <Row
               eyebrow={status.key === 'finished' ? 'What’s next' : 'Your current pace'}
-              icon={paceIcon ?? <GaugeLight size={33} aria-hidden />}
-              figure={<span style={FIGURE_MEDIUM}>{status.paceFigure}</span>}
+              /* The planner's own three glyphs once there is a pace to name;
+                 the gauge only where there is none (not started, finished). */
+              icon={status.paceName ? <PaceGlyph name={status.paceName} /> : (paceIcon ?? <GaugeLight size={33} aria-hidden />)}
+              figure={
+                <span style={PACE_LINE}>
+                  <span style={FIGURE_MEDIUM}>{status.paceFigure}</span>
+                  {status.paceRate ? <span style={PACE_RATE}>{status.paceRate}</span> : null}
+                </span>
+              }
               note={<span style={NOTE}>{status.planLine}</span>}
             />
 
@@ -116,6 +123,25 @@ export function AtlasPaceDatesColumn({
         </section>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * Accelerated · Steady · Relaxed — the planner's "What your week looks like"
+ * icons, path for path (its `fast` / `even` / `easy`). Drawn here rather than
+ * taken from `@/icons` because the registry has no equals or leaf, and these
+ * three are the design's own strokes.
+ */
+const PACE_PATHS: Record<PaceName, string> = {
+  Accelerated: 'M13 2L5 14h6l-1 8 8-12h-6l1-8z',
+  Steady: 'M4 9h16M4 15h16',
+  Relaxed: 'M19 5c0 9-5 14-14 14 0-9 5-14 14-14zM5 19c3-4.5 6.5-7 10-8.5',
+}
+function PaceGlyph({ name }: { name: PaceName }) {
+  return (
+    <svg data-pace={name} width={30} height={30} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable={false}>
+      <path d={PACE_PATHS[name]} />
+    </svg>
   )
 }
 
@@ -212,7 +238,10 @@ const SERIF: CSSProperties = {
 }
 const FIGURE_LARGE: CSSProperties = { ...SERIF, fontSize: 34, lineHeight: '34px', letterSpacing: '-0.04em' }
 const FIGURE_MEDIUM: CSSProperties = { ...SERIF, fontSize: 22, lineHeight: '24px', letterSpacing: '-0.03em' }
-const FIGURE_SMALL: CSSProperties = { ...SERIF, fontSize: 19, lineHeight: '19px', letterSpacing: '-0.03em' }
+/* ONE SIZE for the pace name, the goal date and the score band (2026-12-11,
+   Jillienne: "these 3 font styles should be similar size") — it was 19 under
+   the pace's 22, which read as three different kinds of fact. */
+const FIGURE_SMALL: CSSProperties = FIGURE_MEDIUM
 
 const NOTE: CSSProperties = {
   fontFamily: 'var(--font-body)',
@@ -220,6 +249,10 @@ const NOTE: CSSProperties = {
   lineHeight: '15px',
   color: 'var(--color-text-secondary)',
 }
+/* The name, with the rate riding beside it — "Accelerated 12h 30m" on the
+   planner's cards. Wraps under the name when the column is too narrow. */
+const PACE_LINE: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 7 }
+const PACE_RATE: CSSProperties = { fontFamily: 'var(--font-body)', fontSize: 12, lineHeight: '15px', color: 'var(--color-text-secondary)' }
 const NOTE_LATE: CSSProperties = { ...NOTE, fontWeight: 600, color: 'var(--color-error-600)' }
 
 
@@ -250,13 +283,10 @@ const CHIP_TONE: Record<PaceDateTone, CSSProperties> = {
 }
 
 const SCORE_LINE: CSSProperties = { ...FIGURE_SMALL, margin: 0 }
-const SCORE_FIGURE: CSSProperties = {
-  fontFamily: 'var(--font-body)',
-  fontSize: 15,
-  fontWeight: 600,
-  letterSpacing: 0,
-  color: 'var(--color-text-secondary)',
-}
+/* The percentage is the band's own serif, at the band's size (2026-12-11,
+   Jillienne: "fix the performance score percentage to be the serif font") —
+   it was 15px Open Sans in grey beside a 22px serif word. */
+const SCORE_FIGURE: CSSProperties = { fontFamily: 'inherit' }
 
 const DIAL_WRAP: CSSProperties = { flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }
 const DIAL_TEXT: CSSProperties = {

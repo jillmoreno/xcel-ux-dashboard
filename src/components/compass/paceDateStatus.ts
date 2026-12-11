@@ -41,6 +41,24 @@ const TAGS: Record<PaceDateStatusKey, { tag: string; tone: PaceDateTone }> = {
   ontrack: { tag: 'You Are On Track', tone: 'ontrack' },
 }
 
+/**
+ * THE PLANNER'S THREE PACES, as the name of the rate the learner is keeping
+ * (2026-12-11, Jillienne, with the planner's "What your week looks like"
+ * cards: "current pacing should be based on these, Accelerated, Steady,
+ * Relaxed. Incorporate those same icons.").
+ *
+ * ⚠ ON THE PLANNER THESE ARE PLANS THE LEARNER PICKS, with fixed hours. Home
+ * has no picker, so here the name is READ OFF THE RATE against the goal:
+ * above it, on it, below it. `PACE_BAND` is the width of "on it".
+ */
+export type PaceName = 'Accelerated' | 'Steady' | 'Relaxed'
+export const PACE_BAND = 0.05
+export function paceNameFor(rateMins: number, goalMins: number): PaceName | null {
+  if (!(rateMins > 0) || !(goalMins > 0)) return null
+  const ratio = rateMins / goalMins
+  return ratio > 1 + PACE_BAND ? 'Accelerated' : ratio < 1 - PACE_BAND ? 'Relaxed' : 'Steady'
+}
+
 export type PaceDateInput = {
   today: Date
   /** Coursework is done — the whole pacing question closes. */
@@ -63,9 +81,6 @@ export type PaceDateInput = {
   goalIso: string
   accessIso?: string
   examIso?: string
-  /** The plan's name — "Recommended is 6.5 hours a week". Without one the
-   *  line reads "Your plan is …". */
-  planName?: string
   /** The plan's own day: minutes a study day, and study days a week. They
    *  price the options block; without them it is not drawn. */
   planMinsPerDay?: number
@@ -89,6 +104,11 @@ export type PaceDateStatus = {
   projectedDays: number | null
   /** "5h 20m a week" — or the state's own words when there is no rate. */
   paceFigure: string
+  /** Which of the planner's three paces the CURRENT rate is — null with no
+   *  rate, and once finished. The figure is this name; `paceRate` rides beside it. */
+  paceName: PaceName | null
+  /** "3h 40m" — the rate itself, beside the name. Empty with no rate. */
+  paceRate: string
   /** "Your plan is 7h 30m a week" */
   planLine: string
   goalFigure: string
@@ -118,7 +138,6 @@ export function formatWeekMins(mins: number): string {
   return `${h}h${r ? ` ${String(r).padStart(2, '0')}m` : ''}`
 }
 
-const perWeek = (mins: number) => `${formatWeekMins(mins)} a week`
 
 /** "17h 55m", "45m", "2h 5m" — the board's `hm`, for work left and a day's study. */
 export function formatWorkMins(mins: number): string {
@@ -304,7 +323,9 @@ export function paceDateStatus(input: PaceDateInput): PaceDateStatus {
           ? `${days(afterExam)} after you finish`
           : `${days(-afterExam)} before you finish`
 
-  const planLine = `${input.planName ? `${input.planName} is` : 'Your plan is'} ${roundHours(plan)} a week`
+  /* "Your goal is…" — what the plan asks for, in the learner's words for it. */
+  const planLine = `Your goal is ${roundHours(plan)} a week`
+  const paceName = finished ? null : paceNameFor(rate, plan)
 
   return {
     key,
@@ -313,7 +334,9 @@ export function paceDateStatus(input: PaceDateInput): PaceDateStatus {
     projectedDays,
     /* With no rate the big line repeats the status rather than naming the
        same nothing a third way ("Nothing logged"). */
-    paceFigure: finished ? 'Practice' : rate > 0 ? perWeek(rate) : 'Not started',
+    paceFigure: finished ? 'Practice' : (paceName ?? 'Not started'),
+    paceName,
+    paceRate: !finished && rate > 0 ? formatWeekMins(rate) : '',
     planLine: finished ? 'Your course work is done \u2014 keep your scores up in Practice.' : key === 'none' ? `${planLine} \u2014 Get started today` : planLine,
     goalFigure: formatKeyDate(goalIso),
     finish: finished
