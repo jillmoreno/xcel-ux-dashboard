@@ -60,9 +60,9 @@ export function SurveyMockModal({
   )
 }
 
-/** The survey itself — header, questions, the arrow, Powered by Qualtrics —
- *  for the pop-up above and for the Feedback tab's slide-out panel
- *  (`SurveyFeedbackTab`, 2026-12-10), so the two show one survey. */
+/** The survey itself — header, questions, the arrow, Powered by Qualtrics.
+ *  (The Feedback tab shared it from 2026-12-10 until 2026-12-11, when it took
+ *  Qualtrics' own feedback-tab survey instead — see `SurveyFeedbackTab`.) */
 export function SurveyMockContent({
   onClose,
   courseTitle,
