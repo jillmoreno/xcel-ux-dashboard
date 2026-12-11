@@ -63,7 +63,7 @@ describe('the stand-alone invite flow page', () => {
     expect(screen.getByText('User is signed into XCEL and wants to make a purchase.')).toBeInTheDocument()
   })
 
-  it('lists Not signed in to XCEL before Signed in', () => {
+  it('lists Not signed in to XCEL before Signed in, then Log In', () => {
     render(
       <MemoryRouter>
         <InviteV3StartPage />
@@ -73,6 +73,7 @@ describe('the stand-alone invite flow page', () => {
     expect(within(b2c).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Not signed into XCEL (OCD)',
       'Signed into XCEL (OCD)',
+      'Log In',
     ])
   })
 
@@ -102,7 +103,8 @@ describe('the stand-alone invite flow page', () => {
       </MemoryRouter>,
     )
     const starts = screen.getAllByRole('link', { name: /Atlas account \(opens in a new tab\)/ })
-    expect(starts).toHaveLength(8)
+    /* Two per checkout flow, and Log In's Atlas account (2026-11-20). */
+    expect(starts).toHaveLength(9)
     for (const link of starts) {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
@@ -129,22 +131,32 @@ describe('the stand-alone invite flow page', () => {
    script writes. A tiny stand-in manifest is enough to pin the layout. */
 describe('the stand-alone page’s Screens tab', () => {
   const manifest = {
-    capturedAt: '2026-11-18',
-    flows: [
+    capturedAt: '2026-11-19',
+    components: [
       {
-        id: 'direct-email',
-        label: 'Direct Email',
-        model: 'b2b',
-        variants: [
-          {
-            label: 'No Atlas account',
-            slug: 'no-atlas',
-            shots: [
-              { file: 'direct-email/no-atlas/01-email.png', title: 'Invitation email', state: 'Unread' },
-              { file: 'direct-email/no-atlas/02-code.png', title: 'Verify your email', state: 'Wrong code' },
-            ],
-          },
+        id: 'modal-verify-your-email',
+        title: 'Verify your email',
+        kind: 'modal',
+        flows: ['Direct Email', 'QR Code'],
+        states: [
+          { file: 'modals/verify-your-email/01-empty.png', state: 'Empty', seenIn: ['Direct Email · No Atlas account'] },
+          { file: 'modals/verify-your-email/02-wrong-code.png', state: 'Wrong code', seenIn: ['QR Code · No Atlas account'] },
         ],
+      },
+      {
+        id: 'card-ocd-log-in',
+        title: 'OCD log in',
+        kind: 'card',
+        flows: ['Log In'],
+        capturedAt: '2026-11-23',
+        states: [{ file: 'cards/ocd-log-in/01-empty.png', state: 'Email, empty', seenIn: ['Log In · OCD account'] }],
+      },
+      {
+        id: 'page-your-cart',
+        title: 'Your cart',
+        kind: 'page',
+        flows: ['Not signed into XCEL (OCD)'],
+        states: [{ file: 'pages/your-cart/01-targeted.png', state: 'Targeted course', seenIn: ['Not signed into XCEL (OCD) · Targeted only · No Atlas account'] }],
       },
     ],
   }
@@ -155,29 +167,64 @@ describe('the stand-alone page’s Screens tab', () => {
     vi.unstubAllGlobals()
   })
 
-  it('opens on Flows, and Screens lists each flow’s pictures with their states', async () => {
+  it('opens on Flows, and Screens lists each component once with its states and flows', async () => {
     render(
       <MemoryRouter initialEntries={['/invite-v3']}>
         <InviteV3StartPage />
       </MemoryRouter>,
     )
     expect(screen.getByRole('tab', { name: 'Flows' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('heading', { name: 'Direct Email' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('tab', { name: 'Screens' }))
-    expect(await screen.findByRole('button', { name: '2. Verify your email — Wrong code' })).toBeInTheDocument()
-    expect(screen.getByText(/Captured 2026-11-18/)).toBeInTheDocument()
+    const modal = await screen.findByRole('article', { name: 'Verify your email (Modal)' })
+    expect(within(modal).getByText('Used in: Direct Email · QR Code')).toBeInTheDocument()
+    expect(within(modal).getByRole('button', { name: 'Verify your email — Wrong code' })).toBeInTheDocument()
+    /* Components first, pages after. */
+    const components = screen.getByRole('region', { name: 'Components' })
+    const pages = screen.getByRole('region', { name: 'Pages' })
+    expect(within(components).queryByRole('article', { name: /Your cart/ })).not.toBeInTheDocument()
+    expect(within(pages).getByRole('article', { name: 'Your cart (Page)' })).toBeInTheDocument()
+    expect(screen.getByText(/Captured 2026-11-19/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /No Atlas account/ })).not.toBeInTheDocument()
   })
 
-  it('opens a picture full size, and steps through them', async () => {
+  it('splits Screens into Invite & Purchase Flow (first) and Revised Log In Page (2026-11-23)', async () => {
     render(
       <MemoryRouter initialEntries={['/invite-v3?tab=screens']}>
         <InviteV3StartPage />
       </MemoryRouter>,
     )
-    await userEvent.click(await screen.findByRole('button', { name: '1. Invitation email — Unread' }))
-    const dialog = screen.getByRole('dialog', { name: 'Invitation email — Unread' })
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', '/invite-v3-screens/direct-email/no-atlas/01-email.png')
+    /* Two rows: the page's, and Screens' own. */
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Flows',
+      'Screens',
+      'Invite & Purchase Flow',
+      'Revised Log In Page',
+    ])
+    expect(screen.getByRole('tab', { name: 'Invite & Purchase Flow' })).toHaveAttribute('aria-selected', 'true')
+    await screen.findByRole('article', { name: 'Verify your email (Modal)' })
+    expect(screen.queryByRole('article', { name: /OCD log in/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: 'Revised Log In Page' }))
+    expect(await screen.findByRole('article', { name: 'OCD log in (On the page)' })).toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: /Verify your email/ })).not.toBeInTheDocument()
+    /* Grouped by what it is, not by kind (2026-11-23). */
+    expect(screen.getByRole('region', { name: 'Net New OCD Designs that integrate Keycloak' })).toContainElement(
+      screen.getByRole('article', { name: 'OCD log in (On the page)' }),
+    )
+    expect(screen.queryByRole('region', { name: 'Components' })).not.toBeInTheDocument()
+    /* Its own capture date, not the run's. */
+    expect(screen.getByText(/^Captured 2026-11-23\./)).toBeInTheDocument()
+  })
+
+  it('opens a state full size, says where it is seen, and steps through them', async () => {
+    render(
+      <MemoryRouter initialEntries={['/invite-v3?tab=screens']}>
+        <InviteV3StartPage />
+      </MemoryRouter>,
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Verify your email — Empty' }))
+    const dialog = screen.getByRole('dialog', { name: 'Verify your email — Empty' })
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', '/invite-v3-screens/modals/verify-your-email/01-empty.png')
+    expect(dialog).toHaveTextContent('seen in Direct Email · No Atlas account')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('dialog', { name: 'Verify your email — Wrong code' })).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')

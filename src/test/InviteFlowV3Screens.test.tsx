@@ -17,6 +17,7 @@ import { InviteFlowEntrySync } from '@/pages/EndToEndPageSync'
 import { LOADING_HANDOFF_MS } from '@/components/e2e/XcelLoadingPage'
 import { E2E_LEARNER_EMAIL } from '@/pages/endToEndDemo'
 import { SETTING_UP_MS } from '@/pages/InvitedConfirmationPageV3'
+import { ResetPasswordPageV3 } from '@/pages/ResetPasswordPageV3'
 import {
   INVITE_FLOWS_V3,
   emailCheckV3,
@@ -252,8 +253,14 @@ describe('Invite Flow V3 — the Direct Email invitation', () => {
     await userEvent.click(within(ask).getByRole('button', { name: 'Continue' }))
     const dialog = screen.getByRole('dialog', { name: 'Verify your email' })
     expect(dialog).toHaveTextContent(E2E_LEARNER_EMAIL)
-    /* The partner named the address, so there is no other to go back for. */
-    expect(within(dialog).queryByRole('button', { name: 'Use a different email' })).not.toBeInTheDocument()
+    /* Use a different email under Didn't receive the code?, here too since
+       2026-11-23 — back to the email step, the address still in it. */
+    const resend = within(dialog).getByText('Didn’t receive the code?')
+    const change = within(dialog).getByRole('button', { name: 'Use a different email' })
+    expect(resend.compareDocumentPosition(change) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await userEvent.click(change)
+    const back = screen.getByRole('dialog', { name: 'Enter your email to continue' })
+    expect(within(back).getByLabelText(/^Email\s*\*?$/)).toHaveValue(E2E_LEARNER_EMAIL)
   })
 
   it('leaves the checkout’s email plain until the check is done, then locks it', async () => {
@@ -301,7 +308,7 @@ describe('Invite Flow V3 — the Direct Email invitation', () => {
     const dialog = screen.getByRole('dialog', { name: 'Log in to continue' })
     /* Log in keeps its design: the line, and the address pre-filled in the
        Email field — locked, the checkout's grey, no lock icon (2026-11-18). */
-    expect(dialog).toHaveAccessibleDescription('Welcome back, Jordan! Sign in to finish checking out.')
+    expect(dialog).toHaveAccessibleDescription('Welcome back! Enter your password.')
     const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
     expect(field).toHaveValue(E2E_LEARNER_EMAIL)
     expect(field).toBeDisabled()
@@ -353,7 +360,7 @@ describe('Invite Flow V3 — the email check', () => {
     expect(screen.queryByText('Please enter a valid email address')).not.toBeInTheDocument()
   })
 
-  it('carries an address changed on the email step into Direct Email’s locked log-in field, and offers the help center', async () => {
+  it('carries an address changed on the email step into Direct Email’s locked log-in field, with no help-center line', async () => {
     renderAt(CHECKOUT, 'invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:direct-email,invite-v3-email-account:atlas')
     const ask = screen.getByRole('dialog', { name: 'Enter your email to continue' })
     const given = within(ask).getByLabelText(/^Email\s*\*?$/)
@@ -364,8 +371,8 @@ describe('Invite Flow V3 — the email check', () => {
     const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
     expect(field).toHaveValue('jordan@example.com')
     expect(field).toBeDisabled()
-    expect(dialog).toHaveTextContent('Can’t log in? Visit our help center')
-    expect(within(dialog).getByRole('button', { name: 'Visit our help center' })).toBeInTheDocument()
+    /* "Can't log in? Visit our help center" went on 2026-11-23. */
+    expect(dialog).not.toHaveTextContent('Can’t log in?')
   })
 
   it('shows the one-time code step with the logo, and unlocks Resend after 10 minutes', async () => {
@@ -377,10 +384,11 @@ describe('Invite Flow V3 — the email check', () => {
 
       const dialog = screen.getByRole('dialog')
       expect(within(dialog).getByAltText(/XCEL/)).toBeInTheDocument()
-      expect(dialog).toHaveTextContent('We sent a 6-digit code to sam@example.com. Be sure to check your spam or junk folders.')
+      /* The expiry ends the lead (2026-11-23; under the boxes from 11-13). */
+      expect(within(dialog).getByText(/^We sent a 6-digit code to/)).toHaveTextContent(
+        'We sent a 6-digit code to sam@example.com. Be sure to check your spam or junk folders. The code expires in 10 minutes.',
+      )
       expect(within(dialog).getByText('sam@example.com').tagName).toBe('STRONG')
-      /* The expiry, under the boxes (2026-11-13). */
-      expect(dialog).toHaveTextContent('The code expires in 10 minutes')
       expect(dialog).toHaveTextContent('Didn’t receive the code? Resend code in 10:00')
       expect(within(dialog).queryByRole('button', { name: 'Resend code' })).not.toBeInTheDocument()
       expect(within(dialog).getByRole('button', { name: 'Use a different email' })).toBeInTheDocument()
@@ -459,8 +467,10 @@ describe('Invite Flow V3 — the email check', () => {
     await userEvent.type(screen.getByLabelText('Digit 1 of 6'), '000000')
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
 
+    /* Red text under the boxes, the attempts counted down (2026-11-23). */
     const error = screen.getByRole('alert')
-    expect(error).toHaveTextContent('Invalid code. Please try again.')
+    expect(error).toHaveTextContent('Incorrect code. 4 attempts left.')
+    expect(error.style.color).toBe('var(--color-error-600)')
     expect(screen.getByRole('heading', { name: 'Verify your email' })).toBeInTheDocument()
     expect(screen.getByLabelText('Digit 1 of 6')).toHaveAttribute('aria-describedby', 'code-invalid')
     /* The red stroke along the bottom of every box. */
@@ -473,6 +483,17 @@ describe('Invite Flow V3 — the email check', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('counts the attempts down with each wrong code — 4, 3, 2, then 1 attempt', async () => {
+    renderAt(CHECKOUT, V3_B2B)
+    await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'sam@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    for (const left of ['4 attempts', '3 attempts', '2 attempts', '1 attempt']) {
+      await userEvent.type(screen.getByLabelText('Digit 1 of 6'), '000000')
+      await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(screen.getByRole('alert')).toHaveTextContent(`Incorrect code. ${left} left.`)
+    }
+  })
+
   it('says an expired code has expired — the demo’s 999999, or any code after the 10 minutes', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
@@ -481,7 +502,8 @@ describe('Invite Flow V3 — the email check', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       await userEvent.type(screen.getByLabelText('Digit 1 of 6'), '999999')
       await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
-      expect(screen.getByRole('alert')).toHaveTextContent('The code has expired. Request another code.')
+      /* An expired code is a used attempt (2026-11-23). */
+      expect(screen.getByRole('alert')).toHaveTextContent('The code has expired. Request another code. 4 attempts left.')
       expect(screen.getByLabelText('Digit 1 of 6').style.boxShadow).toBe('inset 0 -2px 0 var(--color-error-600)')
 
       /* A good code after the countdown has run out is expired too. */
@@ -489,7 +511,7 @@ describe('Invite Flow V3 — the email check', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       for (let i = 0; i < 600; i++) await act(() => vi.advanceTimersByTimeAsync(1000))
       await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
-      expect(screen.getByRole('alert')).toHaveTextContent('The code has expired. Request another code.')
+      expect(screen.getByRole('alert')).toHaveTextContent('The code has expired. Request another code. 3 attempts left.')
 
       /* Resend clears it and starts a fresh 10 minutes. */
       await userEvent.click(screen.getByRole('button', { name: 'Resend code' }))
@@ -517,25 +539,66 @@ describe('Invite Flow V3 — the email check', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('Forgot password? says a reset link went to the address; Resend link waits; Back to sign in returns', async () => {
+  /* Forgot password? asks for the address first (2026-11-19, Afsana). */
+  async function requestReset(address: string) {
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+    const ask = screen.getByRole('dialog', { name: 'Reset your password' })
+    await userEvent.type(within(ask).getByLabelText(/^Email\s*\*?$/), address)
+    await userEvent.click(within(ask).getByRole('button', { name: 'Send reset link' }))
+  }
+
+  it('Forgot password? asks for an email first; Send reset link waits for a valid one; Back to sign in returns', async () => {
+    renderAt(CHECKOUT, `${V3_B2B},invite-v3-email-account:atlas`)
+    await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'jordan@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Reset your password' })
+    expect(within(dialog).getByAltText('XCEL Insurance Training by Colibri')).toBeInTheDocument()
+    expect(dialog).toHaveTextContent('Enter your email and we’ll send you a link to reset your password.')
+    /* ← Back first, then Send reset link and "Need help? Contact us" —
+       Forgot Email? and Back to sign in went on 2026-11-23. */
+    expect(within(dialog).queryByText('Forgot Email?')).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Back to sign in' })).not.toBeInTheDocument()
+    const contact = within(dialog).getByRole('link', { name: /Contact us/ })
+    expect(contact.closest('p')).toHaveTextContent(/^Need help\? Contact us/)
+    expect(dialog).not.toHaveTextContent('Can’t log in?')
+    expect(contact).toHaveAttribute('href', 'https://www.xcelsolutions.com/contact-us')
+    expect(contact).toHaveAttribute('target', '_blank')
+    const order = [...dialog.querySelectorAll('button:not([aria-label]), a')].map((e) =>
+      e.textContent?.replace(' (opens in a new tab)', ''),
+    )
+    expect(order).toEqual(['Back', 'Send reset link', 'Contact us'])
+    const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
+    expect(field).toHaveValue('')
+    expect(field).toBeEnabled()
+    const send = within(dialog).getByRole('button', { name: 'Send reset link' })
+    expect(send).toBeDisabled()
+    await userEvent.type(field, 'jordan@')
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Please enter a valid email address')
+    expect(send).toBeDisabled()
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('heading', { name: 'Log in to continue' })).toBeInTheDocument()
+  })
+
+  it('Send reset link says a reset link went to the address; Resend link waits; ← Back returns', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
       renderAt(CHECKOUT, `${V3_B2B},invite-v3-email-account:atlas`)
       await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'jordan@example.com')
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-      await userEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+      await requestReset('pat@example.com')
 
       const dialog = screen.getByRole('dialog', { name: 'Check your email' })
       expect(dialog).toHaveTextContent(
-        'We sent a password reset link to jordan@example.com. Follow the instructions in the email to reset your password. Be sure to check your spam or junk folders.',
+        'We sent a password reset link to pat@example.com. Follow the instructions in the email to reset your password. Be sure to check your spam or junk folders.',
       )
-      expect(within(dialog).getByText('jordan@example.com').tagName).toBe('STRONG')
+      /* The address the learner typed, not the log-in's. */
+      expect(within(dialog).getByText('pat@example.com').tagName).toBe('STRONG')
       expect(within(dialog).queryByLabelText(/^Password/)).not.toBeInTheDocument()
-
-      /* The address, in a field nobody can change (2026-11-13). */
-      const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
-      expect(field).toHaveValue('jordan@example.com')
-      expect(field).toBeDisabled()
+      /* No Email field — the lead names it (2026-11-19). */
+      expect(within(dialog).queryByLabelText(/^Email/)).not.toBeInTheDocument()
 
       /* A link just went out, so Resend link waits, counting down under the
          button — and again after each resend. */
@@ -552,47 +615,132 @@ describe('Invite Flow V3 — the email check', () => {
       expect(within(dialog).getByRole('timer')).toHaveTextContent('You can resend the link in 0:30')
       expect(within(dialog).queryByRole('status')).not.toBeInTheDocument()
 
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Back to sign in' }))
+      expect(within(dialog).queryByRole('button', { name: 'Back to sign in' })).not.toBeInTheDocument()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Back' }))
       expect(screen.getByRole('heading', { name: 'Log in to continue' })).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
   })
 
-  it('a click on Check your email opens Reset your password; Reset password returns to Log in with a banner', async () => {
+  it('a click on Check your email opens the reset page in a new tab; the checkout tab stays put', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      renderAt(CHECKOUT, `${V3_B2B},invite-v3-email-account:atlas`)
+      await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'jordan@example.com')
+      await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      await requestReset('pat@example.com')
+
+      /* Its buttons keep their jobs: ← Back still goes back. */
+      await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+      expect(screen.getByRole('heading', { name: 'Log in to continue' })).toBeInTheDocument()
+      await requestReset('pat@example.com')
+      expect(open).not.toHaveBeenCalled()
+
+      /* Anywhere else on the modal — or its demo link — stands in for the
+         email's link: the reset page, in a new tab, for that address. */
+      await userEvent.click(screen.getByText(/We sent a password reset link/))
+      await userEvent.click(screen.getByRole('button', { name: 'open the reset link in a new tab' }))
+      expect(open).toHaveBeenCalledTimes(2)
+      const [url, target] = open.mock.calls[0]
+      expect(String(url)).toMatch(/^\/end-to-end-demo\/reset-password\?/)
+      expect(new URLSearchParams(String(url).split('?')[1]).get('email')).toBe('pat@example.com')
+      expect(target).toBe('_blank')
+
+      /* This tab stays on Check your email; no reset here, and no banner on
+         Log in afterwards (2026-11-19). */
+      expect(screen.getByRole('dialog', { name: 'Check your email' })).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+      expect(within(screen.getByRole('dialog', { name: 'Log in to continue' })).queryByRole('status')).not.toBeInTheDocument()
+    } finally {
+      open.mockRestore()
+    }
+  })
+
+  it('the checkout modals take XCEL’s type, buttons and card; the reset page keeps its own (2026-11-24)', async () => {
     renderAt(CHECKOUT, `${V3_B2B},invite-v3-email-account:atlas`)
-    await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'jordan@example.com')
-    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+    const dialog = screen.getByRole('dialog')
+    const title = within(dialog).getByRole('heading', { name: 'Enter your email to continue' })
+    /* Avenir Heavy (800 in the system Avenir family) — 24 / 28 since
+       2026-11-25. */
+    expect([title.style.fontWeight, title.style.fontSize, title.style.lineHeight]).toEqual(['800', '24px', '28px'])
+    const lead = dialog.querySelector<HTMLElement>('#verify-email-lead')!
+    expect([lead.style.fontWeight, lead.style.fontSize, lead.style.lineHeight]).toEqual(['400', '14px', '21px'])
+    const cont = within(dialog).getByRole('button', { name: 'Continue' })
+    /* The red and its hover live in the class; only "off" is inline. */
+    expect(cont).toHaveClass('cre-xcel-btn')
+    expect([cont.style.fontWeight, cont.style.fontSize, cont.style.lineHeight]).toEqual(['500', '16px', '24px'])
+    expect(dialog.style.padding).toBe('32px')
+    const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
+    await userEvent.type(field, 'jordan@')
+    const error = within(dialog).getByRole('alert')
+    expect([error.style.fontSize, error.style.lineHeight]).toEqual(['13px', '18px'])
+    await userEvent.clear(field)
+    await userEvent.type(field, 'jordan@example.com')
+    expect(cont.style.background).toBe('')
+    expect(dialog.style.borderRadius).toBe('5px')
+    expect(dialog.style.boxShadow).toBe('0 0 12px 2px var(--color-xcel-modal-shadow)')
+    expect((dialog.parentElement as HTMLElement).style.background).toBe('var(--color-xcel-overlay)')
+  })
 
-    /* Its two buttons keep their jobs: Back to sign in still goes back. */
-    await userEvent.click(screen.getByRole('button', { name: 'Back to sign in' }))
-    expect(screen.getByRole('heading', { name: 'Log in to continue' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+  it('the reset page keeps its card and button, with the 2026-11-25 sizes', () => {
+    render(
+      <MemoryRouter initialEntries={['/end-to-end-demo/reset-password?email=jordan@example.com']}>
+        <ResetPasswordPageV3 />
+      </MemoryRouter>,
+    )
+    const card = screen.getByRole('region', { name: 'Reset your password' })
+    expect(card.style.borderRadius).toBe('8px')
+    expect(card.style.padding).toBe('32px')
+    const title = within(card).getByRole('heading', { name: 'Reset your password' })
+    expect([title.style.fontSize, title.style.lineHeight]).toEqual(['24px', '28px'])
+    const button = within(card).getByRole('button', { name: 'Reset password' })
+    /* XCEL red and its lighter hover, from the class (2026-11-25). */
+    expect(button).toHaveClass('cre-xcel-btn')
+    expect([button.style.fontSize, button.style.lineHeight]).toEqual(['16px', '24px'])
+  })
 
-    /* Anywhere else on the modal stands in for following the link. */
-    await userEvent.click(screen.getByText(/We sent a password reset link/))
-    const dialog = screen.getByRole('dialog', { name: 'Reset your password' })
-    expect(within(dialog).getByText('jordan@example.com').tagName).toBe('STRONG')
-    expect(within(dialog).getByRole('meter', { name: 'Password strength' })).toHaveAttribute('aria-valuenow', '0')
-    expect(within(dialog).getByText(/^be different from email/)).toBeInTheDocument()
-    const reset = within(dialog).getByRole('button', { name: 'Reset password' })
+  it('the reset page: header logo, the card centred, the rules and eyes, then Password reset', async () => {
+    window.history.replaceState({}, '', '/end-to-end-demo/reset-password?email=jordan@example.com')
+    render(
+      <MemoryRouter initialEntries={['/end-to-end-demo/reset-password?email=jordan@example.com']}>
+        <ResetPasswordPageV3 />
+      </MemoryRouter>,
+    )
+    expect(within(screen.getByRole('banner')).getByAltText('XCEL Insurance Training by Colibri')).toBeInTheDocument()
+    const card = screen.getByRole('region', { name: 'Reset your password' })
+    /* The logo is the header's alone (2026-11-19). */
+    expect(within(card).queryByAltText('XCEL Insurance Training by Colibri')).not.toBeInTheDocument()
+    expect(within(card).getByText('jordan@example.com').tagName).toBe('STRONG')
+    expect(within(card).getByRole('meter', { name: 'Password strength' })).toHaveAttribute('aria-valuenow', '0')
+    expect(within(card).getByText(/^be different from email/)).toBeInTheDocument()
+    const reset = within(card).getByRole('button', { name: 'Reset password' })
     expect(reset).toBeDisabled()
 
-    await userEvent.type(dialog.querySelector<HTMLInputElement>('#reset-password')!, 'Navarro#2027')
-    await userEvent.type(within(dialog).getByLabelText(/^Confirm new password/), 'Navarro#20')
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Passwords do not match.')
+    expect(within(card).getByLabelText(/^New Password/)).toHaveAttribute('id', 'reset-password')
+    /* The eye is Keycloak's — an outline and a hollow ring, no filled pupil,
+       no slash while hidden — not an image (2026-11-19). */
+    const eye = within(card).getByRole('button', { name: 'Show new password' })
+    expect(eye.querySelector('img')).toBeNull()
+    expect(eye.querySelector('svg')).toHaveAttribute('fill', 'none')
+    expect(eye.querySelector('svg circle')).not.toHaveAttribute('fill')
+    expect(eye.querySelectorAll('svg path')).toHaveLength(1)
+    await userEvent.click(eye)
+    expect(within(card).getByRole('button', { name: 'Hide new password' }).querySelectorAll('svg path')).toHaveLength(2)
+    await userEvent.click(within(card).getByRole('button', { name: 'Hide new password' }))
+    await userEvent.type(card.querySelector<HTMLInputElement>('#reset-password')!, 'Navarro#2027')
+    await userEvent.type(within(card).getByLabelText(/^Confirm New Password/), 'Navarro#20')
+    expect(within(card).getByRole('alert')).toHaveTextContent('Passwords do not match.')
     expect(reset).toBeDisabled()
-    expect(within(dialog).getByLabelText(/^Confirm new password/).style.boxShadow).toBe('')
-    await userEvent.type(within(dialog).getByLabelText(/^Confirm new password/), '27')
+    expect(within(card).getByLabelText(/^Confirm New Password/).style.boxShadow).toBe('')
+    await userEvent.type(within(card).getByLabelText(/^Confirm New Password/), '27')
     expect(reset).toBeEnabled()
 
     await userEvent.click(reset)
-    expect(screen.getByRole('heading', { name: 'Log in to continue' })).toBeInTheDocument()
-    expect(within(screen.getByRole('dialog', { name: 'Log in to continue' })).getByRole('status')).toHaveTextContent(
-      'Your password has been reset.',
-    )
-    expect(document.querySelector('#login-password')).toHaveValue('')
+    const done = screen.getByRole('status')
+    expect(within(done).getByRole('heading', { name: 'Your password has been successfully reset!' })).toBeInTheDocument()
+    expect(within(done).queryByAltText('XCEL Insurance Training by Colibri')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reset password' })).not.toBeInTheDocument()
   })
 
   it('asks after the partner question on a B2C flow, never both at once', async () => {
@@ -768,7 +916,7 @@ describe('Invite Flow V3 — the Has Atlas sign-in', () => {
       /* The address in a locked Email field under Welcome back — every flow
          since 2026-11-18; the password is the one thing to type. */
       const dialog = screen.getByRole('dialog')
-      expect(dialog).toHaveTextContent('Welcome back, Jordan! Sign in to finish checking out.')
+      expect(dialog).toHaveTextContent('Welcome back! Enter your password.')
       expect(within(dialog).getByLabelText(/^Email\s*\*?$/)).toHaveValue('jordan@example.com')
       expect(within(dialog).getByLabelText(/^Email\s*\*?$/)).toBeDisabled()
       const logIn = screen.getByRole('button', { name: 'Log in' })
@@ -803,8 +951,11 @@ describe('Invite Flow V3 — the Has Atlas sign-in', () => {
   })
 
   it('asks every flow’s email, and knows which sign in', () => {
-    /* The OCD flows' check depends on the cart — see their own tests. */
-    for (const flow of INVITE_FLOWS_V3.filter((f) => f.id !== 'xcel-signed-in' && f.id !== 'xcel-signed-out')) {
+    /* The OCD flows' check depends on the cart — see their own tests. Log In
+       buys nothing, so it has no checkout to check an email over
+       (`LogInFlowV3.test.tsx`). */
+    const checksOut = (id: string) => id !== 'xcel-signed-in' && id !== 'xcel-signed-out' && id !== 'xcel-log-in'
+    for (const flow of INVITE_FLOWS_V3.filter((f) => checksOut(f.id))) {
       expect(verifiesEmailFirst(flow)).toBe(true)
     }
     const qr = INVITE_FLOWS_V3.find((f) => f.id === 'qr')!
@@ -991,7 +1142,7 @@ describe('Invite Flow V3 — not signed into XCEL (OCD)', () => {
   it('goes straight to the checkout on No — no Signing you out', async () => {
     cartAt('targeted')
     await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
-    await userEvent.click(screen.getByRole('button', { name: 'NO' }))
+    await userEvent.click(screen.getByRole('button', { name: /^no$/i }))
     expect(screen.queryByRole('dialog', { name: 'Signing you out' })).not.toBeInTheDocument()
     expect(screen.getByText('Checkout page')).toBeInTheDocument()
     expect(screen.getByTestId('where').textContent).toContain('partner=no')
@@ -1002,7 +1153,7 @@ describe('Invite Flow V3 — not signed into XCEL (OCD)', () => {
     cartAt('mixed')
     expect(screen.getByText('New York Life and Health Flashcards')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
-    await userEvent.click(screen.getByRole('button', { name: 'NO' }))
+    await userEvent.click(screen.getByRole('button', { name: /^no$/i }))
     expect(screen.getByRole('dialog', { name: /not supported/ })).toHaveTextContent('New York Life and Health Flashcards')
     await userEvent.click(screen.getByRole('button', { name: 'Proceed to checkout' }))
     expect(screen.queryByRole('dialog', { name: 'Signing you out' })).not.toBeInTheDocument()
@@ -1024,9 +1175,9 @@ describe('Invite Flow V3 — not signed into XCEL (OCD)', () => {
   it('does nothing on Yes, as when signed in', async () => {
     cartAt('targeted')
     await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
-    await userEvent.click(screen.getByRole('button', { name: 'YES' }))
+    await userEvent.click(screen.getByRole('button', { name: /^yes$/i }))
     expect(screen.queryByRole('dialog', { name: 'Enter your Partner Code' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'YES' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^yes$/i })).toBeInTheDocument()
     expect(screen.queryByText('Checkout page')).not.toBeInTheDocument()
   })
 })
@@ -1114,7 +1265,7 @@ describe('Invite Flow V3 — the OCD flows’ checkout after an Atlas log-in', (
           `invite-flow-version:v3,invite-v3-model:b2c,invite-v3-flow-b2c:${id},invite-v3-cart:targeted,invite-v3-email-account:atlas`,
         )
         /* The cart answers the partner question on a real walk; here, No. */
-        const no = screen.queryByRole('button', { name: 'NO' })
+        const no = screen.queryByRole('button', { name: /^no$/i })
         if (no) await userEvent.click(no)
         await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'sam@example.com')
         await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -1149,12 +1300,12 @@ describe('Invite Flow V3 — the OCD flows’ checkout after an Atlas log-in', (
         CHECKOUT,
         `invite-flow-version:v3,invite-v3-model:b2c,invite-v3-flow-b2c:${id},invite-v3-cart:${cart},invite-v3-email-account:atlas`,
       )
-      const no = screen.queryByRole('button', { name: 'NO' })
+      const no = screen.queryByRole('button', { name: /^no$/i })
       if (no) await userEvent.click(no)
       await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'sam@example.com')
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       const dialog = screen.getByRole('dialog', { name: 'Log in to continue' })
-      expect(dialog).toHaveAccessibleDescription('Welcome back, Jordan! Sign in to finish checking out.')
+      expect(dialog).toHaveAccessibleDescription('Welcome back! Enter your password.')
       const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
       expect(field).toHaveValue('sam@example.com')
       expect(field).toBeDisabled()
@@ -1167,7 +1318,7 @@ describe('Invite Flow V3 — the OCD flows’ checkout after an Atlas log-in', (
     await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Email\s*\*?$/), 'sam@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     const dialog = screen.getByRole('dialog', { name: 'Log in to continue' })
-    expect(dialog).toHaveAccessibleDescription('Welcome back, Jordan! Sign in to finish checking out.')
+    expect(dialog).toHaveAccessibleDescription('Welcome back! Enter your password.')
     const field = within(dialog).getByLabelText(/^Email\s*\*?$/)
     expect(field).toHaveValue('sam@example.com')
     expect(field).toBeDisabled()
@@ -1243,9 +1394,9 @@ describe('Invite Flow V3 — signed into XCEL (OCD)', () => {
     for (const cart of ['targeted', 'mixed']) {
       const { unmount } = cartAt(`${SIGNED_IN},invite-v3-cart:${cart}`)
       await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
-      await userEvent.click(screen.getByRole('button', { name: 'YES' }))
+      await userEvent.click(screen.getByRole('button', { name: /^yes$/i }))
       expect(screen.queryByRole('dialog', { name: 'Enter your Partner Code' })).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'YES' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /^yes$/i })).toBeInTheDocument()
       expect(screen.queryByRole('dialog', { name: 'Signing you out' })).not.toBeInTheDocument()
       expect(screen.queryByText('Checkout page')).not.toBeInTheDocument()
       unmount()
@@ -1256,7 +1407,7 @@ describe('Invite Flow V3 — signed into XCEL (OCD)', () => {
     cartAt(`${SIGNED_IN},invite-v3-cart:${cart}`)
     await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('Do you have a Partner Code?')
-    await userEvent.click(screen.getByRole('button', { name: 'NO' }))
+    await userEvent.click(screen.getByRole('button', { name: /^no$/i }))
   }
 
   async function expectSignedOutToCheckout() {
@@ -1292,7 +1443,7 @@ describe('Invite Flow V3 — signed into XCEL (OCD)', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
       await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
-      await userEvent.click(screen.getByRole('button', { name: 'NO' }))
+      await userEvent.click(screen.getByRole('button', { name: /^no$/i }))
       await userEvent.click(screen.getByRole('button', { name: 'Proceed to checkout' }))
       await expectSignedOutToCheckout()
     } finally {
