@@ -278,12 +278,19 @@ export function paceDateStatus(input: PaceDateInput): PaceDateStatus {
      weeks — the model's `minsPerWeek` is `minsTotal ÷ (days ÷ 7)` — so at the
      plan's own rate this lands on the goal exactly rather than a rounding
      day either side of it. */
-  const projectedDays = !finished && rate > 0 && planMinsPerWeek > 0 ? Math.ceil((planDays * planMinsPerWeek) / input.observedMinsPerWeek) : null
+  /* ⚠ NOT STARTED STILL PROJECTS (2026-12-11, Jillienne: "no matter what
+     there should be a projected finish date … the Pace will default to a
+     suggested steady"). With no rate of their own the learner is projected
+     at the plan's — the suggested Steady — so the countdown and the goal
+     note are never blank. */
+  const started = rate > 0
+  const projectedDays =
+    finished || !(planMinsPerWeek > 0) ? null : started ? Math.ceil((planDays * planMinsPerWeek) / input.observedMinsPerWeek) : Math.ceil(planDays)
   const projectedIso = projectedDays == null ? null : isoPlusDays(today, projectedDays)
 
   const key: PaceDateStatusKey = finished
     ? 'finished'
-    : projectedIso == null
+    : projectedIso == null || !started
       ? 'none'
       : accessIso && slack(accessIso, projectedIso) > 0
         ? 'access'
@@ -334,10 +341,10 @@ export function paceDateStatus(input: PaceDateInput): PaceDateStatus {
     projectedDays,
     /* With no rate the big line repeats the status rather than naming the
        same nothing a third way ("Nothing logged"). */
-    paceFigure: finished ? 'Practice' : (paceName ?? 'Not started'),
+    paceFigure: finished ? 'Practice' : (paceName ?? 'Not Started'),
     paceName,
     paceRate: !finished && rate > 0 ? formatWeekMins(rate) : '',
-    planLine: finished ? 'Your course work is done \u2014 keep your scores up in Practice.' : key === 'none' ? `${planLine} \u2014 Get started today` : planLine,
+    planLine: finished ? 'Your course work is done \u2014 keep your scores up in Practice.' : key === 'none' ? `Steady is ${roundHours(plan)} a week \u2014 Get started today` : planLine,
     goalFigure: formatKeyDate(goalIso),
     finish: finished
       ? /* ⚠ NO "You finished 45 days ago" — that is the board's fixture, and

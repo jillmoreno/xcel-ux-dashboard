@@ -24,17 +24,19 @@ const NOV1 = '2026-11-01'
 const OCT20 = '2026-10-20'
 
 describe('paceDateStatus — the verdict is a date, not a rate', () => {
-  it('has no status to give before any study is logged', () => {
+  it('projects a learner who has not started at the suggested Steady pace', () => {
     const s = paceDateStatus({ ...base, observedMinsPerWeek: 0, examIso: NOV21 })
     expect(s.key).toBe('none')
     expect(s.tag).toBe('Not Started')
-    expect(s.projectedIso).toBeNull()
-    expect(s.paceFigure).toBe('Not started')
-    expect(s.finish).toEqual({ eyebrow: 'Projected finish', big: '—', note: 'Nothing scheduled' })
-    expect(s.examNote).toBe('No rate to measure it against')
-    expect(s.planLine).toBe('Your goal is 7.5 hours a week — Get started today')
+    expect(s.projectedDays).toBe(Math.ceil(base.planDays))
+    expect(s.paceFigure).toBe('Not Started')
+    expect(s.finish.eyebrow).toBe('Projected finish')
+    expect(s.finish.big).toBe(`${Math.ceil(base.planDays)} days`)
+    expect(s.finish.note).not.toBe('Nothing scheduled')
+    expect(s.planLine).toBe('Steady is 7.5 hours a week — Get started today')
     expect(s.paceName).toBeNull()
-    expect(s.goalNote).toBe('What your plan is measured against')
+    expect(s.paceRate).toBe('')
+    expect(s.goalNote).toMatch(/^You’ll finish (\d+ days? early|right on it)$/)
   })
 
   it('reads Ahead off the rate — the one status that still is', () => {

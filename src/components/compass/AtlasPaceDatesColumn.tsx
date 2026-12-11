@@ -61,7 +61,7 @@ export function AtlasPaceDatesColumn({
               eyebrow={status.key === 'finished' ? 'What’s next' : 'Your current pace'}
               /* The planner's own three glyphs once there is a pace to name;
                  the gauge only where there is none (not started, finished). */
-              icon={status.paceName ? <PaceGlyph name={status.paceName} /> : (paceIcon ?? <GaugeLight size={33} aria-hidden />)}
+              icon={status.paceName || status.key === 'none' ? <PaceGlyph name={status.paceName ?? 'Steady'} /> : (paceIcon ?? <GaugeLight size={33} aria-hidden />)}
               figure={
                 <span style={PACE_LINE}>
                   <span style={FIGURE_MEDIUM}>{status.paceFigure}</span>

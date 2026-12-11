@@ -66,12 +66,16 @@ describe('the pacing Home', () => {
     expect(screen.getAllByRole('img', { name: /^Course progress/ })).toHaveLength(1)
   })
 
-  it('has no standing before the learner starts — and no projection to print', () => {
+  it('has no standing before the learner starts — and still projects a finish, at a suggested Steady', () => {
     renderHome()
     expect(status()).toHaveAttribute('data-status', 'none')
     expect(status()).toHaveTextContent('Not Started')
-    expect(pace().getByText('Nothing scheduled')).toBeInTheDocument()
-    expect(pace().getByText(/Get started today$/)).toBeInTheDocument()
+    expect(pace().queryByText('Nothing scheduled')).not.toBeInTheDocument()
+    expect(pace().getByText(/^\d+ days?$/)).toBeInTheDocument()
+    /* The chip and the pace figure both say it. */
+    expect(pace().getAllByText('Not Started')).toHaveLength(2)
+    expect(pace().getByText(/^Steady is [\d.]+ hours? a week — Get started today$/)).toBeInTheDocument()
+    expect(pace().getByText(/^You’ll finish \d+ days? early$/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Performance score — Not Started' })).toHaveTextContent('Not Started 0%')
   })
 
