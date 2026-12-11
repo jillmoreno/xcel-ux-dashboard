@@ -1,4 +1,5 @@
 import { PACE_SCENARIOS, PACE_SCENARIO_FLAG_KEY, resolvePaceScenario } from '@/components/compass/paceDateStatus'
+import { BranchNotesButton } from './BranchNotesSheet'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
@@ -951,6 +952,11 @@ export function DemoControlsBar({
           `PublicGateway.test.tsx`, which had been using Lo-fi as its one
           remaining subject and now says the gate is untested rather than
           pretending otherwise. */}
+          {/* BRANCH NOTES — 2026-12-11, Jillienne: "i want it in the demo bar
+          header." Opens a sheet of every notes page on this build; it draws
+          its own trigger in Reset's shape. First of the tools, so the
+          destructive one keeps its place. See `BranchNotesSheet.tsx`. */}
+          <BranchNotesButton />
           {/* RESET — an icon since 2026-10-05, the direct ask ("circle arrow
           style"), matching the two icon buttons beside it.
 

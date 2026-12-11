@@ -24,6 +24,8 @@ import { primaryPreviewSrc } from '@/components/prototype/featurePreviewSrc'
 import { ArchiveTable } from '@/components/prototype/ArchiveTable'
 import { DemoPanel, PrdsPanel, ResearchPanel } from '@/components/prototype/LinksPanel'
 import { PrototypePanel } from '@/components/prototype/PrototypePanel'
+import { BranchNotesPanel } from '@/components/prototype/BranchNotesPanel'
+import { BRANCH_NOTES } from '@/data/branchNotes'
 import { isLive } from '@/data/linkStore'
 import { formatUpdated } from '@/components/prototype/formatUpdated'
 import { DEMO_BOARD, useDemoCount } from '@/data/demoStore'
@@ -131,6 +133,9 @@ type UxSection =
   | 'demo'
   | 'prds'
   | 'research'
+  /* 2026-12-11 — the notes pages in `public/demos/`, listed. Read-only and
+     derived from the folder; see `BranchNotesPanel.tsx`. */
+  | 'branch-notes'
   | 'development'
   | 'done'
   | 'archive'
@@ -224,6 +229,18 @@ const SECTIONS: SectionDef[] = [
     label: 'PRDs',
     blurb:
       'The requirements documents the designs answer.',
+  },
+  {
+    /* BRANCH NOTES — 2026-12-11, Jillienne: "every branch notes that were ever
+       created for a branch would be available easily from the top Nav element
+       for the ux hub." Every `public/demos/*.html` on this build, so on main
+       it is every notes page that has shipped. Not a board: nobody adds a row
+       on the page, the count is the number of files, and the same list opens
+       from the notebook icon on the demo controls bar (`BranchNotesSheet.tsx`). */
+    id: 'branch-notes',
+    label: 'Branch Notes',
+    blurb: 'What changed on each branch and why — one page per branch.',
+    count: BRANCH_NOTES.length,
   },
   /* EXPLORATIONS stood here, directly under PRDs, until 2026-11-21 — see
      `explorations-section` in `src/data/archivedItems.ts`. */
@@ -1324,6 +1341,8 @@ export function UxDashboardPage() {
       // Same again: boards, counted by `useResearchCount` / `usePrdCount`.
       research: [],
       prds: [],
+      // Files in `public/demos/`, not feature rows — counted on its `SectionDef`.
+      'branch-notes': [],
       development: [],
       done: [],
       archive: [],
@@ -1660,6 +1679,10 @@ export function UxDashboardPage() {
           <ResearchPanel />
         ) : section === 'prds' ? (
           <PrdsPanel />
+        ) : section === 'branch-notes' ? (
+          // Derived from `public/demos/` at build time — nothing to add,
+          // filter or archive here.
+          <BranchNotesPanel />
         ) : section === 'demo' ? (
           // The same panel with the Design board behind it — see
           // `LinkBoardPanel` and `DemoPanel`.

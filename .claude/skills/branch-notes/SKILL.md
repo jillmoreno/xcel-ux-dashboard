@@ -1,9 +1,9 @@
 ---
 name: branch-notes
 description: Write the branch's notes page — one standalone HTML file in public/demos/, in the demos house style, that says what changed on this branch and why, where a reviewer can click, every state drawn at once, what will trip a build, and what is still open. Served on the branch build, so it is one link to paste on the Hub's Design page, and the page's own primary button opens the build. The simple companion to dev-handoff-notes — a product person can read it end to end, and a developer can scan it in a minute. Trigger on "write branch notes", "write the notes page", "branch notes for <feature>", "notes page for this branch", "document this branch", "write up what changed on this branch", "/branch-notes".
-version: 0.1.0
+version: 0.2.0
 author: UX Design — Colibri
-last_updated: 2026-12-01
+last_updated: 2026-12-11
 status: active
 ---
 
@@ -137,6 +137,32 @@ instead. Nothing else competes.
 and its default, the file it was built from, the date, the owner. A reader
 three weeks later needs to know how old the drawing is before they trust it.
 
+### The four tags in the `<head>` — what lists the page
+
+**Every notes page carries these, directly under the viewport tag (2026-12-11):**
+
+```html
+<meta name="notes:title" content="Atlas Home: pacing">
+<meta name="notes:branch" content="feat/atlas-home-pacing">
+<meta name="notes:author" content="Jill">
+<meta name="notes:date" content="2026-12-11">
+```
+
+| Tag | Value |
+|---|---|
+| `notes:title` | the page's `h1`, as plain text — no "— branch notes" suffix |
+| `notes:branch` | the full branch name, prefix included |
+| `notes:author` | the designer's first name, as the Hub's roster spells it |
+| `notes:date` | `YYYY-MM-DD` — the same date as the masthead's **Updated** |
+
+They are what the Hub's **Branch Notes** page and the notebook icon on the
+demo controls bar read (`src/data/branchNotes.ts`, built from this folder by
+`vite.config.ts`). Nothing else registers the page: the file being in
+`public/demos/` IS the row. `notes:branch` is what pins the page first, under
+"This branch", in the sheet on its own branch build. **Re-stamp `notes:date`
+whenever you re-stamp the masthead** — `BranchNotes.test.tsx` fails a page
+with no author or date.
+
 ### The cost, stated plainly
 
 **A SPECIMEN IS A DRAWING, AND A DRAWING GOES STALE.** The dev handoff's whole
@@ -199,6 +225,10 @@ was written and **which sections are thin**. Then ask ONE yes:
 
 **The designer pastes it.** Never POST to the board for them — the same rule
 `share-my-work` works under, and for the same reason.
+
+**The Design row is for the branch while it is unshipped.** On the branch
+build the page already lists on Branch Notes and in the demo bar's sheet;
+once the branch ships it lists on `main`'s too, with nothing to paste.
 
 **Running it again on the same branch** reads the existing page, diffs the
 branch since it was written, and changes only what moved. Re-stamp the date.

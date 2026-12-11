@@ -7,3 +7,12 @@
  * there is no runtime fetch to fail.
  */
 declare const __SHIPPED_AT__: string
+
+/**
+ * The branch notes pages on this build — every `public/demos/*.html`, read
+ * and parsed by `vite.config.ts`. Read through `src/data/branchNotes.ts`.
+ */
+declare const __BRANCH_NOTES__: import('./data/branchNotesParse').BranchNote[]
+
+/** The branch this build was cut from (`main` on production). */
+declare const __BUILD_BRANCH__: string

@@ -85,6 +85,8 @@ const ALL_SECTIONS = [
   'Design',
   'Research',
   'PRDs',
+  // 2026-12-11 — the notes pages in public/demos/, listed.
+  'Branch Notes',
   'Development',
   'Done',
   'Archive',

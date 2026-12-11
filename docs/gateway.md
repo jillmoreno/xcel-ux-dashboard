@@ -1,6 +1,6 @@
 # The Hub (`/`)
 
-The project list at `/` — six pages, two quiet links, one site. **This file
+The project list at `/` — eight pages, two quiet links, one site. **This file
 describes the simple Hub of 2026-11-21.** The advanced Hub's `docs/gateway.md`
 — 1,800 lines of dated decisions about fourteen sections, stage, the derived
 Design list, Release, the To Do Board, the public site and the rest — is on
@@ -8,15 +8,41 @@ the `hub-advanced` branch, verbatim: `git show hub-advanced:docs/gateway.md`.
 
 ## The page
 
-`src/pages/UxDashboardPage.tsx`. `SECTIONS` is the rail, in order: Design
-(id `demo`) · Research · PRDs · Development · Done · Archive. `DEFAULT_SECTION`
-is Design, so a bare `/` opens it and `?section=` is dropped from the address.
+`src/pages/UxDashboardPage.tsx`. `SECTIONS` is the rail, in order: Prototypes
+· Design (id `demo`) · Research · PRDs · Branch Notes · Development · Done ·
+Archive. `DEFAULT_SECTION` is Prototypes since 2026-12-10, so a bare `/` opens
+it and `?section=` is dropped from the address.
 `sectionFromParam` resolves `?section=<id>` and the legacy aliases
 (`dashboard` → Design, `dev` → Development, `links` → Design); anything else
 lands on Design. Two eyebrows: *Design & Research* over Design, *Dev Handoff*
 over Development. The rail foot carries **Guide** (`/contributing/`) and
 **Demo build** (`/dashboard-rebrand?demo=1&journey=full`), both new-tab links,
 then the Appearance menu (palette and theme, per browser).
+
+## Branch Notes (2026-12-11)
+
+`?section=branch-notes`, under PRDs. A read-only list of every
+`public/demos/*.html` on the build — on `main`, every notes page that has
+shipped. One row per page (title · branch · who · date), newest first, opening
+the page in a new tab. `BranchNotesPanel.tsx`.
+
+**The list is derived, not authored.** `vite.config.ts` reads the folder at
+build time, parses each page's four `notes:*` meta tags
+(`src/data/branchNotesParse.ts`) and bakes the result in as
+`__BRANCH_NOTES__`, the way `__SHIPPED_AT__` is; `src/data/branchNotes.ts`
+is where it is read. A page missing a tag falls back to its `<title>`, its
+masthead's Updated date, then git's first commit of the file — it still
+lists. No store, no endpoint, no Add link: a row arrives when a file reaches
+the build through git, which is the Prototypes page's lock again.
+
+**The same list opens inside the demo.** The demo controls bar carries a
+notebook icon among its tools, left of Reset (`BranchNotesSheet.tsx`, drawn
+by `DemoControlsBar`). It opens the shared `Sheet` with the same rows, the
+build's own branch pinned first under "This branch" (`__BUILD_BRANCH__`,
+Netlify's `BRANCH`), and a link to this page at the foot. No flag — the bar
+is the switch. It was in the Atlas header for an hour on the first cut and
+moved: the product's header stays the product's. ⚠ A dev server reads the
+folder once, at start.
 
 ## The three boards
 

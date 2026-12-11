@@ -36,8 +36,12 @@ points at.
 
 ## What this folder is not
 
-A home. A branch-notes page retires when its branch ships — the handoff on
-Development is what a developer builds from afterwards. An exploration that
+A dumping ground. **Every `.html` here is listed** (2026-12-11): the Hub's
+Branch Notes page and the notebook icon on the demo controls bar both show this
+folder, newest first, read from each page's `notes:*` meta tags — see the
+`branch-notes` routine for the four tags. So a branch-notes page no longer
+retires when its branch ships; it stays, dated, as the record of why. The
+handoff on Development is still what a developer builds from. An exploration that
 becomes a finished argument moves into `public/prototypes/`; one that becomes
 a product surface moves into the React app. Nothing here gets a
 `PROTOTYPE_FEATURES` row, and the smoke suites do not cover it.

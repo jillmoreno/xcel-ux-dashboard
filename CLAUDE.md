@@ -1,6 +1,6 @@
 # XCEL UX Dashboard
 
-**One app with two front doors.** `/` is the **Hub** — seven pages where the
+**One app with two front doors.** `/` is the **Hub** — eight pages where the
 team's work is seen. `/dashboard-rebrand` is the XCEL LMS product itself, which
 is what most design work actually changes. They share one Vite build, one
 token file, one icon registry and one `AccountContext`, which is why they are
@@ -21,6 +21,7 @@ it back. `docs/simple-hub.md` is the step-by-step record of the strip.
 | **Design** | links to the work — branch builds, Figma files, documents, decks | anyone, on the page: Add link, paste, title, note, your name |
 | **Research** | the studies and findings behind the designs, grouped by project | anyone, the same way |
 | **PRDs** | the requirements documents the designs answer | anyone, the same way |
+| **Branch Notes** | every notes page on the build — the files in `public/demos/`, newest first | nobody, on the page — Claude writes the file via "write branch notes"; the list is read from the folder |
 | **Development** | the dev handoffs — one file per feature in `src/data/handoffs/` | Claude, via "write dev handoff notes", on the designer's branch |
 | **Done** | handoffs for finished work | whoever marks one done |
 | **Archive** | links archived off the three boards, and things removed from the project with the re-wire | the row's ⋯ → Archive; `ARCHIVED_ITEMS` in code |
@@ -291,3 +292,38 @@ from the URL for whichever section `DEFAULT_SECTION` names, so `/` and
 still opens Design. The quiet **Demo build** link at the foot of the rail
 stays, pointing at the same address — `PrototypePage.test.tsx` pins the two
 together so they cannot drift to different builds.
+
+## 2026-12-11 — Branch Notes, in the rail and on the demo bar
+
+Jillienne: "every branch notes that were ever created for a branch would be
+available easily from the top Nav element for the ux hub" — and, of the demo,
+"click an icon in the header, and a sheet comes out with links out to all the
+branch notes." Two doors, **one list**:
+
+- **The Hub's Branch Notes page** — under PRDs, `?section=branch-notes`,
+  `BranchNotesPanel.tsx`. Read-only rows, each opening a page in a new tab.
+- **The notebook icon on the demo controls bar** — `BranchNotesSheet.tsx`,
+  first of the bar's tools, left of Reset. It opens the shared `Sheet` with
+  the same rows and a link to the Hub page.
+
+**The list is the folder.** `vite.config.ts` reads `public/demos/*.html` at
+build time and bakes it in as `__BRANCH_NOTES__` (`src/data/branchNotes.ts`),
+beside `__SHIPPED_AT__`. Each page describes itself in four meta tags —
+`notes:title`, `notes:branch`, `notes:author`, `notes:date` — which the
+`branch-notes` routine now writes; a page without them still lists, from its
+`<title>` and git. Nothing is authored twice and nothing is posted anywhere:
+on `main` the list is every notes page that has shipped, on a branch build it
+is those plus the branch's own, pinned first in the sheet under "This branch".
+
+**Why not a board.** Same answer as Prototypes: a board takes a row from
+anyone, and a list read from files is locked by the thing that already locks
+`main`. ⚠ It also means **unshipped branches' notes are not on `main`'s
+list** — those still reach the team as a link on Design, as before.
+
+⚠ **The icon is on the demo bar, not in the product's header.** The first
+cut put it beside the bell in the Atlas header; Jillienne, the same day: "oh
+no, i want it in the demo bar header." No flag — the bar is the switch.
+`BranchNotes.test.tsx` pins both halves (on the bar, absent from the header),
+so nobody builds a notebook into the LMS. Separately, the
+explorations in that folder (`terms-modal.html`, `terms-address.html`) list
+beside the branch notes — the folder is the unit, not the routine.

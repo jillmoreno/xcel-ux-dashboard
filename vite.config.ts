@@ -4,7 +4,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import svgr from 'vite-plugin-svgr'
 import path from 'node:path'
+import fs from 'node:fs'
 import { execSync } from 'node:child_process'
+import { parseNotesPage, sortNotes, type BranchNote } from './src/data/branchNotesParse.ts'
 
 /**
  * WHEN THIS BUILD WAS CUT — read once, at build time, and baked in.
@@ -24,6 +26,47 @@ function headCommittedAt(): string {
   } catch {
     return new Date().toISOString()
   }
+}
+
+/**
+ * THE BRANCH NOTES ON THIS BUILD — every `public/demos/*.html`, read once.
+ *
+ * The Hub's Branch Notes page and the sheet in the demo's header both list
+ * these; see `src/data/branchNotes.ts`. Each page says what it is in its own
+ * `notes:*` meta tags, so git is asked ONLY for a page that is missing one —
+ * the first commit's author and date — and a checkout with no history (or a
+ * shallow one) simply lists that page without them.
+ */
+function git(args: string): string {
+  try {
+    return execSync(`git ${args}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return ''
+  }
+}
+
+function branchNotes(): BranchNote[] {
+  const dir = path.resolve(__dirname, 'public/demos')
+  if (!fs.existsSync(dir)) return []
+  const notes = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.html'))
+    .map((file) => {
+      const html = fs.readFileSync(path.join(dir, file), 'utf8')
+      const page = parseNotesPage(file, html)
+      if (page.author && page.date) return page
+      const [author, date] = git(`log --diff-filter=A --format=%an%x09%aI -- "public/demos/${file}"`)
+        .split('\n')
+        .pop()!
+        .split('\t')
+      return parseNotesPage(file, html, { author, date })
+    })
+  return sortNotes(notes)
+}
+
+/** Netlify names the branch in `BRANCH`; locally, ask git. */
+function buildBranch(): string {
+  return process.env.BRANCH || git('rev-parse --abbrev-ref HEAD') || 'main'
 }
 
 export default defineConfig({
@@ -55,6 +98,8 @@ export default defineConfig({
   },
   define: {
     __SHIPPED_AT__: JSON.stringify(headCommittedAt()),
+    __BRANCH_NOTES__: JSON.stringify(branchNotes()),
+    __BUILD_BRANCH__: JSON.stringify(buildBranch()),
   },
   resolve: {
     alias: {
