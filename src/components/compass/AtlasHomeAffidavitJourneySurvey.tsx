@@ -2134,7 +2134,7 @@ export function AtlasHomeAffidavitJourneySurvey({
                 course is under way, gone once it is complete (2026-12-10,
                 Afsana). */}
             {surveyPresentation === 'notification' && surveyMoment === 'early-course-tab' && rung.percent > 0 && !rung.complete ? (
-              <SurveyFeedbackTab courseTitle={shownTitle} moment={surveyMoment} />
+              <SurveyFeedbackTab />
             ) : null}
             {surveyPresentation === 'completion-prompt' ? (
               <SurveyCompletionPrompt
