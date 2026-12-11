@@ -49,10 +49,9 @@ describe('every page carries its own controls', () => {
        mounted on the demo alone. Known and accepted when the bar was asked
        for; mounting the band here too is the fix. */
     const home = onBar('jill-atlas-main', 'jill', 'atlas:home')
-    expect(home).toEqual([
-      'atlas-extension-offer',
-      'atlas-extension-band-style',
-    ])
+    /* …and the pacing Home's on/off (2026-12-11), declared beside the ring
+       card's Figma flag it sits next to at the call site. */
+    expect([...home].sort()).toEqual(['atlas-extension-band-style', 'atlas-extension-offer', 'atlas-home-pacing'])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')
   })

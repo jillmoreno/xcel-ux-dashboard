@@ -45,8 +45,15 @@ const withV1 = (search: string) =>
       ? search.replace('ff=', `ff=${OFFER_V1},`)
       : `${search}${search.includes('?') ? '&' : '?'}ff=${OFFER_V1}`
 
+/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
+   branch (the flag rule), and it swaps the column this file reads for
+   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
+   still exists behind the flag's off side and is still what main draws, so
+   the pin says "this file is about the ring card", not "ignore the default".
+   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
+const PACING_OFF = 'atlas-home-pacing:off'
 function renderHome(rawSearch: string) {
-  const search = withV1(rawSearch)
+  const search = withV1(rawSearch).replace('ff=', `ff=${PACING_OFF},`)
   /* ⚠ THE SEARCH HAS TO BE ON `window.location`, NOT ONLY ON THE ROUTER
      ENTRY. The demo controls read the real address, so a `replaceState` that
      drops the query renders the 30-day default and every pinned case quietly

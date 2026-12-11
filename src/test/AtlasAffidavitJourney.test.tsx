@@ -49,8 +49,16 @@ beforeEach(() => localStorage.clear())
  * has always been (Colorado's two affidavits) and leaves `the journey
  * follows the state` below free to say the rest.
  */
+/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
+   branch (the flag rule), and it swaps the column this file reads for
+   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
+   still exists behind the flag's off side and is still what main draws, so
+   the pin says "this file is about the ring card", not "ignore the default".
+   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
+const PACING_OFF = 'atlas-home-pacing:off'
 function renderHome(ff = '') {
-  const pins = ff.includes('affidavit-v2-state:') ? ff : ['affidavit-v2-state:CO', ff].filter(Boolean).join(',')
+  const statePins = ff.includes('affidavit-v2-state:') ? ff : ['affidavit-v2-state:CO', ff].filter(Boolean).join(',')
+  const pins = ff.includes('atlas-home-pacing') ? statePins : `${PACING_OFF},${statePins}`
   const query = `?demo=1&version=jill-atlas-main${pins ? `&ff=${pins}` : ''}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(

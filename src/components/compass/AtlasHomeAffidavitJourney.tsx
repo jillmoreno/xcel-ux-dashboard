@@ -131,7 +131,18 @@ import {
   step1DoneFor,
 } from './atlasAffidavitLadder'
 import { CompassExamCover } from './CompassExamCover'
-import { paceStandingMessage, type PaceStanding } from './paceStanding'
+import { observedHoursFor, paceStandingMessage, type PaceStanding } from './paceStanding'
+import { AtlasCourseProgressDial, AtlasPaceDatesColumn } from './AtlasPaceDatesColumn'
+import {
+  exampleScoreFor,
+  paceDateStatus,
+  performanceBand,
+  PACE_SCENARIO_FLAG_KEY,
+  resolvePaceScenario,
+  scenarioExamDays,
+  scenarioObservedMins,
+  shortOnTime,
+} from './paceDateStatus'
 import { AtlasPaceRingCard } from './AtlasPaceRingCard'
 import { AtlasPaceRingCardFigma } from './AtlasPaceRingCardFigma'
 import { AtlasReadinessCard } from './AtlasReadinessCard'
@@ -148,7 +159,7 @@ import {
   type JourneyStop,
 } from '@/components/learning/studyJourneyUtil'
 import { getLicensedStepsFor, jurisdictionName } from '@/data/nyProducerRequirements'
-import { defaultPreset, formatPaceDate, formatPaceDateLong, studyPace, daysUntil, dateFromIso, isoFromDate, NOT_STARTED_NIGHTS, PACE_STYLE_FLAG_KEY, PACE_STYLE_LABELS, resolvePaceStyle } from '@/lib/studyPace'
+import { defaultPreset, formatPaceDate, formatPaceDateLong, studyPace, daysUntil, dateFromIso, isoFromDate, isoPlusDays, NOT_STARTED_NIGHTS, PACE_STYLE_FLAG_KEY, PACE_STYLE_LABELS, PRESET_LABELS, resolvePaceStyle } from '@/lib/studyPace'
 import { paceIconFor } from './paceStyleIcon'
 import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
@@ -441,7 +452,7 @@ export function AtlasHomeAffidavitJourney({
   today,
   hoursRemaining,
   accessExpiresAt,
-  examDate,
+  examDate: storedExamDate,
   notStarted = false,
   onBegin,
   onOverview,
@@ -623,6 +634,39 @@ export function AtlasHomeAffidavitJourney({
      regains a per-state arm. */
   // The card's own access date when the learner came from a card (2026-11-24); the Expires control's window otherwise.
   const accessIso = cardCourse?.expiresAt ?? accessExpiresAt
+  /*
+   * THE PACING HOME, AND THE DEMO BAR'S PACE STATUS — 2026-12-11. See the long
+   * note at `pacingStatus` for what the flag swaps; it is read up here because
+   * a scenario decides the EXAM DATE, and the pace model below reads that.
+   *
+   * ⚠ A SCENARIO'S EXAM REPLACES THE STORED ONE FOR THE WHOLE PAGE, not for
+   * the chip alone. Step 3 prints it, the plan is built against it and the
+   * status is measured on it — one date in three places, which is the only
+   * way "You Will Miss Your Exam" is not sitting above "When is your exam?".
+   * The store itself is not written: `auto` puts the learner's own date back.
+   * And the moment someone edits or removes the date in Step 3 the scenario
+   * lets go (see `saveExamDate`), so that control is never a dead end.
+   */
+  const pacingHome = useFeatureFlag('atlas-home-pacing').enabled && paceCard === 'ring'
+  const paceScenarioVariant = useFeatureFlag(PACE_SCENARIO_FLAG_KEY).variant
+  /* ONE MEMO FOR THE SCENARIO AND THE DATE IT BOOKS, on the raw inputs — the
+     pace model's `useMemo` below depends on `examDate`, and the React
+     Compiler lint will not accept a dependency built from a chain of calls
+     on `today`. The same reason `cardCourse` above is memoised. */
+  const { paceScenario, accessCalendarDays, scenarioExam, examDate } = useMemo(() => {
+    const scenario = pacingHome ? resolvePaceScenario(paceScenarioVariant) : 'auto'
+    const accessDays = daysUntil(accessIso, today) ?? 0
+    const examIn = scenario === 'auto' ? null : scenarioExamDays(scenario, accessDays)
+    return {
+      paceScenario: scenario,
+      accessCalendarDays: accessDays,
+      scenarioExam: examIn,
+      examDate: scenario === 'auto' ? storedExamDate : examIn == null ? undefined : isoPlusDays(today, examIn),
+    }
+  }, [pacingHome, paceScenarioVariant, accessIso, today, storedExamDate])
+  /* Its own handle on the flag writer, declared BEFORE the two exam handlers
+     that call it — the page's `setVariant` is destructured far below them. */
+  const { setVariant: setPaceScenarioFlag } = useFeatureFlags()
   /**
    * EXPIRY IMPLIES THE LEARNER HAD STARTED (2026-10-20, Jillienne: "when
    * expired, lets show some sort of progress as most users would have at
@@ -767,6 +811,8 @@ export function AtlasHomeAffidavitJourney({
      change. */
   const saveExamDate = (iso: string) => {
     writeExamDate(iso)
+    /* The learner's own date outranks a scenario's — see `paceScenario`. */
+    if (paceScenario !== 'auto') setPaceScenarioFlag(PACE_SCENARIO_FLAG_KEY, 'auto')
     setPicking(false)
   }
   /* ⚠ REMOVE IS WHAT MAKES READING THE DATE LEGITIMATE — see the note at
@@ -774,6 +820,7 @@ export function AtlasHomeAffidavitJourney({
      undo, which is the whole of the bug the baseline was fixed for. */
   const removeExamDate = () => {
     clearExamDate()
+    if (paceScenario !== 'auto') setPaceScenarioFlag(PACE_SCENARIO_FLAG_KEY, 'auto')
     setPicking(false)
   }
   /* ⚠ ONE SUBTRACTION FOR BOTH PLACES THAT PRINT IT — the Scheduled stop and
@@ -1477,6 +1524,74 @@ export function AtlasHomeAffidavitJourney({
      sit beside the dial, so its full-width row stands in. The tabs keep
      their own. */
   const phoneAltLayout = phoneSwitch && (phoneLayout !== 'columns' || completedView)
+  /*
+   * THE PACING HOME — 2026-12-11, `atlas-home-pacing`, from the design canvas
+   * "Atlas Home — Pacing" ("Home — pacing prototype" on the 11 December
+   * status-on-dates rule). Three things move, and all three are chosen at
+   * call sites below; `AtlasPaceRingCardFigma`, `AtlasReadinessCard` and the
+   * head row's own layout are untouched:
+   *   1. the ring goes UP into the course head (cover 180, title H6);
+   *   2. the column becomes `AtlasPaceDatesColumn` — a status computed from
+   *      the dates, the projected finish, the current pace and the goal date;
+   *   3. readiness becomes one Performance score line at the column's foot.
+   *
+   * ⚠ THE INPUTS ARE THE PAGE'S OWN. The plan and its rate are `paceFit`'s,
+   * the goal date is the day that plan lands on, access and the exam are the
+   * dates this Home already holds. Only the OBSERVED rate is scenario data —
+   * the plan scaled by the demo bar's Pace standing arm, as the ring card's
+   * sentence already does — so that control now sets an input and the status
+   * falls out, rather than picking the status itself.
+   */
+  const pacingStatus =
+    !pacingHome || expiryTier === 'expired' || !paceFit || !Number.isFinite(paceFit.minsPerWeek)
+      ? null
+      : paceDateStatus({
+          today,
+          finished: completedView || noStudyLeft,
+          planMinsPerWeek: paceFit.minsPerWeek,
+          planDays: paceFit.days,
+          /* Nobody has a rate before they start — the same rule that keeps
+             the standing sentence off the ring card at 0%. */
+          observedMinsPerWeek: atZeroProgress
+            ? 0
+            : paceScenario === 'auto'
+              ? observedHoursFor(paceFit.minsPerWeek / 60, paceStanding) * 60
+              : /* The demo bar's Pace status — the rate that reaches the row
+                   picked, measured against this page's own dates. */
+                scenarioObservedMins(paceScenario, {
+                  planMinsPerWeek: paceFit.minsPerWeek,
+                  planDays: paceFit.days,
+                  accessDays: accessCalendarDays,
+                  examDays: scenarioExam,
+                }),
+          goalIso: paceFit.finishIso,
+          accessIso,
+          examIso: examDate,
+          /* The plan's own name and day, for the plan line and the options. */
+          planName: PRESET_LABELS[paceFit.id],
+          planMinsPerDay: paceFit.minsPerNight,
+          planDaysPerWeek: paceFit.nights,
+        })
+  const pacingScore = atZeroProgress ? 0 : exampleScoreFor(rung.readiness)
+  const pacingColumn = (
+    <AtlasPaceDatesColumn
+      status={pacingStatus}
+      /* No plan fits the window: the model's own reason, in the plan's place. */
+      noPace={
+        expiryTier === 'expired' || pacingStatus
+          ? undefined
+          : shortOnTime({
+              binding: noPace.binding === 'exam' ? 'exam' : 'access',
+              minsLeft: hoursRemaining * 60,
+              daysLeft: noPace.binding === 'exam' ? noPace.examDays : noPace.days,
+            })
+      }
+      /* ⚠ GONE WITH THE PLAN WHEN ACCESS HAS ENDED — the rule `showReadiness`
+         already keeps for the readiness card this line replaces. */
+      score={expiryTier === 'expired' ? null : { band: atZeroProgress ? 'Not Started' : performanceBand(pacingScore), percent: pacingScore }}
+      paceIcon={paceIconFor(paceStyle)}
+    />
+  )
   const ringCard = (
     <RingCard
       /* Ready 100%: the dial alone — no rule, no Study pace (2026-11-03,
@@ -1847,6 +1962,11 @@ export function AtlasHomeAffidavitJourney({
           coverRadius={4}
           cover={shownCover ?? undefined}
           title={shownTitle}
+          /* The pacing Home's head: the ring at the right, a 180 cover and an
+             H6 title to make room for it — see `pacingHome`. */
+          coverWidth={pacingHome ? 180 : undefined}
+          compactTitle={pacingHome}
+          aside={pacingHome ? <AtlasCourseProgressDial percent={progress.percent ?? percent} expired={expiryTier === 'expired'} /> : undefined}
           meta={showExtensionBand ? undefined : courseMeta}
           /* ⚠ THE CONGRATULATION IS THE EYEBROW AT 100% (2026-10-21). It used
              to sit in the meta row beside the access date, which left that row
@@ -1953,11 +2073,15 @@ export function AtlasHomeAffidavitJourney({
               style={{
                 ...(onWhite
                   ? paceCard === 'ring'
-                    ? { ...WHITE_PROGRESS_PANEL, gap: 0, ...(RingCard === AtlasPaceRingCardFigma ? { paddingLeft: 32, paddingRight: 32, paddingBottom: 40 } : null) }
+                    ? { ...WHITE_PROGRESS_PANEL, gap: 0, ...(RingCard === AtlasPaceRingCardFigma || pacingHome ? { paddingLeft: 32, paddingRight: 32, paddingBottom: 40 } : null) }
                     : WHITE_PROGRESS_PANEL
                   : { display: 'contents' }),
                 ...(phoneSwitch ? { position: 'relative' as const } : null),
                 ...(phoneAltLayout && phoneLayout === 'tabs' ? { marginTop: PACE_TAB_H, borderTopLeftRadius: 0, borderTopRightRadius: 0, border: `1px solid ${PACE_TAB_STROKE}` } : null),
+                /* The pacing column has nothing to say once access has ended
+                   — the ring is in the head — so the panel goes rather than
+                   standing empty. */
+                ...(pacingHome && expiryTier === 'expired' ? { display: 'none' } : null),
               }}
             >
             {phoneAltLayout && phoneLayout === 'tabs' ? <PacePhoneTabs active={phoneTab} onSelect={setPhoneTab} /> : null}
@@ -1980,7 +2104,9 @@ export function AtlasHomeAffidavitJourney({
                 The STATES arm keeps Eric's behaviour: it swaps the whole
                 column for his Congratulations panel at completion, and that
                 panel is his design. */}
-            {paceCard === 'ring' ? (
+            {pacingHome ? (
+              pacingColumn
+            ) : paceCard === 'ring' ? (
               /* THE RING (2026-10-16, the default). The week goal is DERIVED
                  from the same `paceFit` the Expected-completion date reads,
                  not typed: the card beside it prints a finish date, and a
@@ -2068,7 +2194,8 @@ export function AtlasHomeAffidavitJourney({
             {showReadiness && onWhite && !completedView && paceCard !== 'ring' ? (
               <span aria-hidden style={WHITE_PROGRESS_RULE} />
             ) : null}
-            {!showReadiness ? null : (
+            {/* On the pacing Home the column's own Performance score line stands in for it. */}
+            {!showReadiness || pacingHome ? null : (
             <AtlasReadinessCard
               bare={onWhite}
               key={`readiness-${stagePick}-${refreshKey}`}

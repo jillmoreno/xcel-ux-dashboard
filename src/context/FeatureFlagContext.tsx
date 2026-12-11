@@ -5201,6 +5201,82 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-home-pacing',
+    /* THE PACING HOME — 2026-12-11, Jillienne, from the design canvas "Atlas
+       Home — Pacing" ("Home — pacing prototype", on the 11 December
+       status-on-dates rule). On, Jill/Atlas-Main's affidavit-journey Home:
+         - moves the progress ring UP into the course head (cover 180, title
+           H6 28 / 32, the dial at the right);
+         - swaps the pace column for `AtlasPaceDatesColumn` — a status chip
+           computed from the dates (access, then exam, then goal), the
+           projected finish, the current pace against the plan, the goal date;
+         - replaces the readiness card with one Performance score line.
+       Off, the Home as it was: `AtlasPaceRingCardFigma` and the readiness
+       card are untouched, and the choice is made at the Home's call sites.
+
+       ⚠ THE OBSERVED RATE IS SCENARIO DATA. Nothing measures weekly minutes
+       yet, so "Your current pace" is the plan scaled by the demo bar's Pace
+       standing arm (`observedHoursFor`). The verdict, the projection and the
+       sentence are all computed from it — see `paceDateStatus.ts` — but the
+       input is not a reading of anything. Settle that before this ships.
+
+       ⚠ ONLY ON THE RING ARM of `atlas-pace-card`, and not on the optional
+       survey's sibling Home (`AtlasHomeAffidavitJourneySurvey`).
+
+       ON on this branch, per the flag rule; main decides at Ship. */
+    surface: 'design',
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    /* On the Home's own bar, beside Extension offer — the surface it changes. */
+    surfaces: ['atlas:home'],
+    group: 'Widgets',
+    label: 'Home: pacing',
+    description:
+      'The Atlas Home from the pacing canvas: the progress ring in the course head, and a pace column whose status is computed from the dates \u2014 projected finish, current pace, goal date, Performance score. Off draws the ring card and readiness as they were. The current pace is scenario data, set by Pace standing.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-pace-scenario',
+    /* THE DEMO BAR'S PACE STATUS — 2026-12-11, Jillienne: "add a demo tool to
+       show all the different variants possible here". One dropdown beside
+       Pacing that walks the pacing Home's column through every status the
+       date rule can produce from a rate: Ahead, On Track, Cutting It Close,
+       Behind Your Goal Date, You Will Miss Your Exam, Your Access Will Run
+       Out. Not Started and Finished stay the Progress control's.
+
+       ⚠ EACH ROW SETS INPUTS — a weekly rate, and an exam date where the
+       status is about one — and the status is still computed. See
+       `PACE_SCENARIOS` in `paceDateStatus.ts`, which is also where the rows
+       live so the bar and the Home cannot disagree about them.
+
+       ⚠ ONLY WHILE `atlas-home-pacing` IS ON; the bar hides the control and
+       the Home ignores the value otherwise. `auto` is no scenario: the rate
+       follows Pace standing and the exam is the learner's own.
+
+       ⚠ NO `surface: 'design'` — it is a demo control, drawn by
+       `DemoControlsBar`, because which standing the LEARNER is in is a
+       property of the learner, like Progress and Expires. */
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Pace status',
+    description:
+      'Which pace status the pacing Home\u2019s column is walked to: each row sets the weekly rate (and an exam date where the status needs one) and the status is computed from the dates. Auto follows Pace standing and the learner\u2019s own exam date.',
+    defaultEnabled: true,
+    defaultVariant: 'auto',
+    variants: [
+      { value: 'auto', label: 'Auto' },
+      { value: 'ahead', label: 'Ahead of Schedule' },
+      { value: 'ontrack', label: 'You Are On Track' },
+      { value: 'close', label: 'Cutting It Close' },
+      { value: 'goal', label: 'Behind Your Goal Date' },
+      { value: 'exam', label: 'You Will Miss Your Exam' },
+      { value: 'access', label: 'Your Access Will Run Out' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-sheet-title-serif',
     /* THE SIDE SHEETS' TITLES IN PLAYFAIR (2026-11-03, Eric's request:
        "change the title in the side sheets to playfair"). On, Exam Details,

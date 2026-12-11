@@ -27,8 +27,16 @@ afterEach(() => {
 })
 beforeEach(clearExamDate)
 
+/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
+   branch (the flag rule), and it swaps the column this file reads for
+   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
+   still exists behind the flag's off side and is still what main draws, so
+   the pin says "this file is about the ring card", not "ignore the default".
+   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
+const PACING_OFF = 'atlas-home-pacing:off'
 function renderHome(version = 'jill-atlas-main', ff = '') {
-  window.history.replaceState({}, '', `/dashboard-rebrand?demo=1&version=${version}${ff}`)
+  const pins = ff ? ff.replace('ff=', `ff=${PACING_OFF},`) : `&ff=${PACING_OFF}`
+  window.history.replaceState({}, '', `/dashboard-rebrand?demo=1&version=${version}${pins}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&version=${version}`]}>
       <AccountProvider>

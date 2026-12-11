@@ -1,3 +1,4 @@
+import { PACE_SCENARIOS, PACE_SCENARIO_FLAG_KEY, resolvePaceScenario } from '@/components/compass/paceDateStatus'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
@@ -415,6 +416,11 @@ export function DemoControlsBar({
      browser holding `quick` from before the 2026-10-20 rename would otherwise
      tick nothing and silently run at Average. */
   const activePaceStyle = resolvePaceStyle(useFeatureFlag(PACE_STYLE_FLAG_KEY).variant)
+  /* PACE STATUS — 2026-12-11. Only while the pacing Home is on: the ring card
+     it replaces has no status to walk, and a control that moves nothing is
+     worse than no control. */
+  const pacingHomeOn = useFeatureFlag('atlas-home-pacing').enabled
+  const activePaceScenario = resolvePaceScenario(useFeatureFlag(PACE_SCENARIO_FLAG_KEY).variant)
   // The What's New / Featured toggle was removed 2026-09-16 with its flag (see
   // the note in the Persona dropdown below). `whatsNewOn` is pinned off so the
   // persona resolver and the `?wn=` codec keep working unchanged.
@@ -992,6 +998,8 @@ export function DemoControlsBar({
           setSecondaryVariant(COURSE_FLAG_KEY, DEFAULT_SEQUENCING)
           // …and the access window back to each state's own.
           setVariant(EXPIRY_FLAG_KEY, String(DEFAULT_EXPIRY))
+          // …and the pace status back to following the learner.
+          setVariant(PACE_SCENARIO_FLAG_KEY, 'auto')
           // (dashboard-clp-layout removed 2026-08-17 — V1 is baked in.)
           // What's New back to Off (the combined band restored).
           setEnabled('dashboard-clp-fullwidth', true)
@@ -1839,6 +1847,50 @@ export function DemoControlsBar({
                   }}
                 >
                   <span style={{ flex: 1 }}>{PACE_STYLE_LABELS[id]}</span>
+                  {active && <Check size={15} aria-hidden />}
+                </button>
+              )
+            })}
+          </DemoDropdown>
+        )}
+
+        {/* PACE STATUS — every status the pacing Home's column can reach from a
+            rate, one row each (2026-12-11, Jillienne: "add a demo tool to show
+            all the different variants possible here"). Beside Pacing because
+            it is the third of the column's inputs: how long the learner has,
+            how hard the plan asks them to work, and how they are actually
+            doing. Each row sets a rate — and an exam date where the status is
+            about one — and the status is computed; see `PACE_SCENARIOS`.
+            Not Started and Finished are Progress's rows, not these. */}
+        {showControl.pace && pacingHomeOn && (
+          <DemoDropdown
+            id="paceStatus"
+            square
+            hidden={!show('pace')}
+            label={PACE_SCENARIOS.find((s) => s.value === activePaceScenario)?.label ?? 'Auto'}
+            eyebrow="Pace status"
+            openId={openId}
+            onToggle={toggle}
+            panelRole="radiogroup"
+            panelLabel="How the learner is doing against their dates"
+            panelMinWidth={260}
+          >
+            {PACE_SCENARIOS.map((opt) => {
+              const active = opt.value === activePaceScenario
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`cre-menu-item cre-demo-controls-btn${active ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setVariant(PACE_SCENARIO_FLAG_KEY, opt.value)
+                    close()
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{opt.label}</span>
                   {active && <Check size={15} aria-hidden />}
                 </button>
               )

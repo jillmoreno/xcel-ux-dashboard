@@ -20,8 +20,15 @@ afterEach(cleanup)
  * against the pace card, and the exam's two day-counts). The hours a week are
  * asserted MOVING, not just the label.
  */
+/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
+   branch (the flag rule), and it swaps the column this file reads for
+   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
+   still exists behind the flag's off side and is still what main draws, so
+   the pin says "this file is about the ring card", not "ignore the default".
+   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
+const PACING_OFF = 'atlas-home-pacing:off'
 function renderHome(style?: string) {
-  window.history.replaceState({}, '', style ? `/dashboard-rebrand?ff=dashboard-pace-style:${style}` : '/dashboard-rebrand')
+  window.history.replaceState({}, '', style ? `/dashboard-rebrand?ff=${PACING_OFF},dashboard-pace-style:${style}` : `/dashboard-rebrand?ff=${PACING_OFF}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&version=jill-atlas-main${style ? `&ff=dashboard-pace-style:${style}` : ''}`]}>
       <AccountProvider>

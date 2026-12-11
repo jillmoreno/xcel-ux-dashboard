@@ -2156,9 +2156,26 @@ export function AtlasCourseHeadRow({
   onViewCertificate,
   tier = 'normal',
   coverRadius = 12,
+  coverWidth,
+  compactTitle = false,
+  aside,
 }: {
   onWhite: boolean
   cover?: string
+  /**
+   * THREE ADDITIVE PROPS FOR THE PACING HOME (2026-12-11, `atlas-home-pacing`)
+   * — absent, the row is exactly what it was. The canvas moves the progress
+   * ring up into the head: the cover comes down to 180, the title to H6
+   * 28 / 32, and the dial sits at the row's right. The card stays 800 wide, so
+   * 720 of content is 180 + 24 + 368 + 24 + 124.
+   */
+  /** The cover's width on White, in place of the left column's. */
+  coverWidth?: number
+  /** The title at H6 28 / 32 rather than H4 — and off the two Home title
+   *  classes, whose `!important` sizes would win over it. */
+  compactTitle?: boolean
+  /** Drawn at the row's right, after the title column — the head's dial. */
+  aside?: ReactNode
   /** The cover's corners on White — 12, or a host's own (Jill/Atlas-Main's 4, 2026-11-10). */
   coverRadius?: number
   title: string
@@ -2255,7 +2272,9 @@ export function AtlasCourseHeadRow({
               ...COVER_FRAME,
               ...COVER_TOGGLE,
               ...(onWhite
-                ? { borderRadius: coverRadius, width: V3_LEFT_W - WHITE_HEAD_PAD, flex: '0 1 auto', minWidth: 224 }
+                ? coverWidth != null
+                  ? { borderRadius: coverRadius, width: coverWidth, flex: 'none' }
+                  : { borderRadius: coverRadius, width: V3_LEFT_W - WHITE_HEAD_PAD, flex: '0 1 auto', minWidth: 224 }
                 : null),
             }}
           >
@@ -2270,10 +2289,20 @@ export function AtlasCourseHeadRow({
             column now holds the width its own content needs and the COVER
             yields first, down to 224. Below that the row wraps and the two
             stack, which is the honest end of the scale rather than a crush. */}
-        <div style={{ flex: '1 1 436px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 15, justifyContent: 'center' }}>
+        {/* With a dial at the right the column gives up its 436 basis — 180 +
+            24 + 436 + 24 + 124 is 788 of the panel's 720, so the dial would
+            wrap under the cover. 240 still wraps before the title is crushed. */}
+        <div style={{ flex: aside ? '1 1 240px' : '1 1 436px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 15, justifyContent: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <p style={EYEBROW}>{eyebrow}</p>
-            <h2 className="cre-compass-course-title cre-atlas-home-course-title cre-atlas-home-v2-course-title" style={TITLE}>
+            <h2
+              className={
+                compactTitle
+                  ? 'cre-compass-course-title cre-atlas-home-pacing-title'
+                  : 'cre-compass-course-title cre-atlas-home-course-title cre-atlas-home-v2-course-title'
+              }
+              style={compactTitle ? TITLE_COMPACT : TITLE}
+            >
               {title}
             </h2>
             {meta}
@@ -2365,6 +2394,7 @@ export function AtlasCourseHeadRow({
             ) : null}
           </div>
         </div>
+        {aside}
       </div>
   )
 }
@@ -2576,6 +2606,12 @@ const TITLE: CSSProperties = {
   lineHeight: 'var(--type-atlas-h4-base-line, 40px)',
   letterSpacing: '-0.01em',
   color: 'var(--color-compass-page-heading)',
+}
+/* The pacing Home's title — H6, see `compactTitle`. */
+const TITLE_COMPACT: CSSProperties = {
+  ...TITLE,
+  fontSize: 'var(--type-atlas-h6-base-size, 28px)',
+  lineHeight: 'var(--type-atlas-h6-base-line, 32px)',
 }
 // Page and step dividers in primary-100 (2026-10-09, Eric; briefly 200) — were the warm nav rule.
 const RULE: CSSProperties = { display: 'block', height: 1, background: 'var(--color-primary-100)' }

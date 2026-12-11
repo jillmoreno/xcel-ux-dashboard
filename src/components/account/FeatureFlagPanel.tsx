@@ -235,6 +235,9 @@ const REBRAND_FLAGS = [
      band), and the band's style arm. On the design bar as well (2026-12-07);
      here is where they are findable from anywhere in the version. */
   'atlas-extension-offer',
+  'atlas-home-pacing',
+  // The demo bar's Pace status — which status the pacing column is walked to, 2026-12-11.
+  'atlas-pace-scenario',
   'atlas-extension-band-style',
   'atlas-admin',
   'atlas-admin-left-nav',

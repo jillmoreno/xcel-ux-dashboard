@@ -1,0 +1,191 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { AccountProvider } from '@/context/AccountContext'
+import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext'
+import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsPanelContext'
+import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
+import { PlatformShell } from '@/components/layout/PlatformShell'
+import { clearExamDate } from '@/data/examDateStore'
+import { DemoControlsBar } from '@/components/prototype/DemoControlsBar'
+import { DashboardVersionsPanelProvider } from '@/components/dashboard/DashboardVersionsPanelContext'
+import { FeatureFlagPanelProvider } from '@/components/account/FeatureFlagPanelContext'
+import { PACE_SCENARIOS } from '@/components/compass/paceDateStatus'
+
+/**
+ * THE PACING HOME — 2026-12-11, `atlas-home-pacing`, from the design canvas
+ * "Atlas Home — Pacing".
+ *
+ * ⚠ WHAT IS PINNED IS WHAT MOVED, not the pixels: the ring is in the course
+ * head and nowhere else, the column reports a status that FALLS OUT of the
+ * dates rather than being picked, and the flag's off side is the Home as it
+ * was. The rule itself — precedence, thresholds, sentences — is
+ * `PaceDateStatus.test.ts`'s.
+ */
+const HOME = '?demo=1&version=jill-atlas-main'
+const IN_PROGRESS = 'atlas-affidavit-stage:in-progress'
+
+beforeEach(() => {
+  localStorage.clear()
+  clearExamDate()
+})
+afterEach(cleanup)
+
+function renderHome(ff = '') {
+  const query = `${HOME}${ff ? `&ff=${ff}` : ''}`
+  window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
+  return render(
+    <MemoryRouter initialEntries={[`/dashboard-rebrand${query}`]}>
+      <AccountProvider>
+        <FeatureFlagProvider>
+          <LearningPathsPanelProvider>
+            <JumpBackInPanelProvider>
+              <PlatformShell />
+            </JumpBackInPanelProvider>
+          </LearningPathsPanelProvider>
+        </FeatureFlagProvider>
+      </AccountProvider>
+    </MemoryRouter>,
+  )
+}
+
+const pace = () => within(screen.getByRole('region', { name: 'Study pace' }))
+const status = () => screen.getByTestId('atlas-pace-status')
+
+describe('the pacing Home', () => {
+  it('is a design-bar control on the Home, on for its branch', () => {
+    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-home-pacing')
+    expect(flag?.surface).toBe('design')
+    expect(flag?.surfaces).toEqual(['atlas:home'])
+  })
+
+  it('draws the ring in the course head, and only there', () => {
+    renderHome(IN_PROGRESS)
+    const head = within(screen.getByTestId('atlas-course-head'))
+    expect(head.getByRole('img', { name: /^Course progress \d+% complete$/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('img', { name: /^Course progress/ })).toHaveLength(1)
+  })
+
+  it('has no standing before the learner starts — and no projection to print', () => {
+    renderHome()
+    expect(status()).toHaveAttribute('data-status', 'none')
+    expect(status()).toHaveTextContent('Not Started')
+    expect(pace().getByText('Nothing scheduled')).toBeInTheDocument()
+    expect(pace().getByText(/Get started today$/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Performance score — Not Started' })).toHaveTextContent('Not Started 0%')
+  })
+
+  it('is on track at the plan’s own rate, landing on the goal date exactly', () => {
+    renderHome(IN_PROGRESS)
+    expect(status()).toHaveAttribute('data-status', 'ontrack')
+    expect(pace().getByText('Projected finish')).toBeInTheDocument()
+    expect(pace().getByText('You’ll finish right on it')).toBeInTheDocument()
+  })
+
+  /* ⚠ THE DEMO BAR SETS AN INPUT, NOT AN OUTCOME. Pace standing scales the
+     observed rate; what the chip says is whatever the dates then support. */
+  it('reads Ahead when the rate beats the plan', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-standing:ahead`)
+    expect(status()).toHaveAttribute('data-status', 'ahead')
+    expect(pace().getByText(/days? early$/)).toBeInTheDocument()
+  })
+
+  it('lets the dates decide what a slow rate means', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-standing:off-track`)
+    /* Whichever wall the projection crosses first — never the rate's own name. */
+    expect(['access', 'exam', 'goal']).toContain(status().getAttribute('data-status'))
+    expect(pace().getByText(/days? late$/)).toBeInTheDocument()
+    expect(pace().queryByText(/Off Track/i)).not.toBeInTheDocument()
+  })
+
+  it('goes back to the ring card when the flag is off', () => {
+    renderHome(`${IN_PROGRESS},atlas-home-pacing:off`)
+    expect(screen.queryByTestId('atlas-pace-status')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('atlas-head-dial')).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^Course progress \d+% complete$/ })).toBeInTheDocument()
+    expect(within(screen.getByTestId('atlas-course-head')).queryByRole('img', { name: /^Course progress/ })).not.toBeInTheDocument()
+  })
+})
+
+/*
+ * THE DEMO BAR'S PACE STATUS — 2026-12-11, Jillienne: "add a demo tool to show
+ * all the different variants possible here".
+ *
+ * ⚠ EVERY ROW HAS TO LAND ON THE STATUS IT NAMES, on the demo's own fixture.
+ * A row sets a rate and (for two of them) an exam date; the chip is computed.
+ * So this is the test that the cheapest-inputs arithmetic in
+ * `scenarioObservedMins` still reaches each branch of the rule.
+ */
+describe('the demo bar’s Pace status', () => {
+  it('offers the same rows the flag declares', () => {
+    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-pace-scenario')
+    expect(flag?.variants?.map((v) => [v.value, v.label])).toEqual(PACE_SCENARIOS.map((s) => [s.value, s.label]))
+    expect(flag?.surface).toBeUndefined()
+  })
+
+  it.each(PACE_SCENARIOS.filter((s) => s.value !== 'auto'))('$label — the chip says so, computed', ({ value, label }) => {
+    renderHome(`${IN_PROGRESS},atlas-pace-scenario:${value}`)
+    expect(status()).toHaveAttribute('data-status', value)
+    expect(status()).toHaveTextContent(label)
+  })
+
+  it('books the exam for the whole page, not for the chip alone', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-scenario:exam`)
+    expect(screen.queryByText('When is your exam?')).not.toBeInTheDocument()
+    expect(status()).toHaveAttribute('data-status', 'exam')
+    expect(screen.getByText('Scheduled')).toBeInTheDocument()
+  })
+
+  it('draws no options block, even where a date is missed', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-scenario:goal`)
+    expect(screen.queryByRole('region', { name: 'Short on time' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Here are your options:')).not.toBeInTheDocument()
+    expect(pace().queryByText('State exam')).not.toBeInTheDocument()
+  })
+
+  it('books none on the rows that are not about an exam', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-scenario:goal`)
+    expect(screen.getByText('When is your exam?')).toBeInTheDocument()
+  })
+
+  it('leaves Not Started to the Progress control', () => {
+    renderHome('atlas-pace-scenario:access')
+    expect(status()).toHaveAttribute('data-status', 'none')
+  })
+
+  /* The bar is mounted by `AppLayout`, not by the shell this file renders,
+     so it gets its own harness — `DemoControlsBar.test.tsx`'s providers. */
+  it('is on the bar only while the pacing Home is on, and writes the flag', () => {
+    const bar = (ff: string) => {
+      window.history.replaceState({}, '', `/dashboard-rebrand${HOME}&ff=${ff}`)
+      return render(
+        <MemoryRouter initialEntries={[`/dashboard-rebrand${HOME}&ff=${ff}`]}>
+          <AccountProvider>
+            <FeatureFlagProvider>
+              <FeatureFlagPanelProvider>
+                <DashboardVersionsPanelProvider>
+                  <DemoControlsBar />
+                </DashboardVersionsPanelProvider>
+              </FeatureFlagPanelProvider>
+            </FeatureFlagProvider>
+          </AccountProvider>
+        </MemoryRouter>,
+      )
+    }
+    bar('atlas-home-pacing:off')
+    expect(screen.queryByRole('button', { name: /Pace status/i })).not.toBeInTheDocument()
+    cleanup()
+    bar('atlas-home-pacing:on')
+    fireEvent.click(screen.getByRole('button', { name: 'Pace status: Auto' }))
+    const rows = within(screen.getByRole('radiogroup', { name: 'How the learner is doing against their dates' })).getAllByRole('radio')
+    expect(rows.map((r) => r.textContent)).toEqual(PACE_SCENARIOS.map((s) => s.label))
+    fireEvent.click(rows[3])
+    expect(screen.getByRole('button', { name: 'Pace status: Cutting It Close' })).toBeInTheDocument()
+  })
+
+  it('does nothing to the ring card when the pacing Home is off', () => {
+    renderHome(`${IN_PROGRESS},atlas-home-pacing:off,atlas-pace-scenario:exam`)
+    expect(screen.getByText('When is your exam?')).toBeInTheDocument()
+  })
+})
+
