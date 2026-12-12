@@ -4,32 +4,41 @@ import { resolve } from 'node:path'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AccountProvider } from '@/context/AccountContext'
-import { FeatureFlagProvider } from '@/context/FeatureFlagContext'
+import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext'
 import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsPanelContext'
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
 import { ATLAS_SECTION_EYEBROW } from '@/components/compass/atlasSectionEyebrow'
 import { accessDateLabel } from '@/components/compass/atlasCourseAccess'
+import { RETIRED_BAND_GROUNDS } from '@/components/compass/atlasExtensionBandRetiredGrounds'
 
 /**
- * THE EXTENSION OFFER'S SURFACE — `atlas-extension-offer`, 2026-12-07/08.
+ * THE EXTENSION OFFER — the standing band under the course head, with the
+ * offer written into its sentence.
  *
- * V1 is what main draws: the course head's own Purchase Extension button.
- * V2 is a standing band under the head, offering from the moment the course
- * has an access date, with the head's pre-expiry button suppressed.
+ * ⚠ DECIDED 2026-12-11 (Jillienne: "band link offer was decided. we need to
+ * set as default, remove other options, same with Band style = Beige"). This
+ * file compared three arms of `atlas-extension-offer` — V1 the head's own
+ * button, V2 the band with a button, V3 the band with a link — and four
+ * grounds of `atlas-extension-band-style`. Both flags are retired: V3 on
+ * Beige is drawn with no flag. So:
  *
- * ⚠ WHAT THIS FILE IS REALLY FOR IS THE SWAP, NOT THE BAND. Drawing a band is
- * hard to get wrong and easy to see. Getting the offer made TWICE on one
- * screen, or NOT AT ALL, is neither — both render cleanly and neither errors.
- * So every V2 case counts the offers on the page rather than asserting the
- * band exists, and the expired cases are here because that is the state where
+ *   - every V1 case is INVERTED to "a stale `:v1` cannot bring the head's
+ *     button back", or gone where it only described V1;
+ *   - every "v2 and v3 both…" loop is one case;
+ *   - the quiet, solid and deep-beige cases are gone; the constants they
+ *     read are `RETIRED_BAND_GROUNDS` beside the component, and the two Archive
+ *     rows list the cases by name so a restore knows what to bring back.
+ *
+ * ⚠ WHAT THIS FILE IS STILL REALLY FOR IS THE COUNT. Getting the offer made
+ * TWICE on one screen, or NOT AT ALL, both render cleanly and neither errors.
+ * So the cases count the offers on the page rather than asserting the band
+ * exists, and the expired cases are here because that is the state where
  * "not at all" would be worst: nothing else is left to do.
  *
- * ⚠ ALL THREE HOMES, BECAUSE THE CONTROL REACHES ALL THREE. `versionInScope`
- * hands a flag scoped to `eric-atlas-e2e` to Jill/Atlas-Main, whose Home is
- * `AtlasHomeAffidavitJourney` by default and `AtlasHomeJillMain` with the
- * journey off. A mount on one of the three is a control that does nothing on
- * the other two, which is exactly the defect this pins against.
+ * ⚠ ALL THREE HOMES. Jill/Atlas-Main's Home is `AtlasHomeAffidavitJourney`
+ * by default and `AtlasHomeJillMain` with the journey off; the End-to-End
+ * Demo is `AtlasHomeEricE2E`. The band is mounted on each.
  */
 afterEach(cleanup)
 
@@ -92,114 +101,64 @@ const HOMES = [
 describe.each(HOMES)('$name', ({ q }) => {
   const at = (days: string, extra = '') =>
     `${q}${q.includes('ff=') ? ',' : '&ff='}dashboard-course-expiry:${days}${extra}`
-  /* ⚠ V1 HAS TO BE ASKED FOR NOW (2026-12-08, Jillienne on the V3 control:
-     "set this as the default when the course access is more then 7 days").
-     `defaultVariant` was 'v1' while the three arms were being compared, so
-     every case here about the HEAD's own arrangement got it by saying
-     nothing. It is V3's now, and saying nothing gets the band — so the head
-     cases name the arm they are about. Hunting these down one failure at a
-     time is the cost of a default that used to be the absence of a choice. */
-  const V1 = ',atlas-extension-offer:v1'
 
-  it('draws the band by default, and the offer is in the sentence', () => {
-    /* ⚠ THE DEFAULT IS A DECISION NOW, not a baseline. Until this morning
-       picking nothing drew what main draws; from here it draws V3, which is
-       a flag whose committed default Ship has to decide rather than carry
-       over. Pinned on all three Homes because `versionInScope` makes the
-       e2e family answer for a control scoped to the demo — a default that
-       landed on one Home and not the others would be the harder bug. */
+  it('draws the band, and the offer is in the sentence', () => {
     renderHome(at('30'))
     expect(band()).not.toBeNull()
     expect(band()!.querySelector('a.cre-atlas-band-link')).not.toBeNull()
   })
 
-  it('draws no band on V1, which is what main still draws', () => {
-    renderHome(at('30', V1))
-    expect(band()).toBeNull()
-  })
-
-  /* ⚠ BOTH BAND ARMS MAKE THE SAME PROMISES. V3 is V2 with the offer
-     written into the sentence (2026-12-08), so it stands when V2 stands and
-     suppresses what V2 suppresses — and the way to keep that true is to ask
-     it of both rather than to trust that one implies the other. The Homes
-     gate on `!== 'v1'`; written as `=== 'v2'` every V3 case below fails,
-     which is the point. */
-  for (const arm of ['v2', 'v3'] as const) {
-    it(`${arm} offers outside the warning window, where V1 offers nothing at all`, () => {
-      /* The point of the band: 30 days out, V1's head has no button on any of
-         the three Homes. */
-      renderHome(at('30', V1))
-      expect(offers()).toEqual([])
+  it('does not go back to the head’s button for a stale `:v1` or `:v2`', () => {
+    /* INVERTED from "draws no band on V1, which is what main still draws"
+       and "V1 still keeps the expired head's own button". A saved link from
+       the week the arms were being compared must land on the decided band. */
+    for (const arm of ['v1', 'v2'] as const) {
+      renderHome(at('30', `,atlas-extension-offer:${arm}`))
+      expect(band()!.querySelector('a.cre-atlas-band-link'), arm).not.toBeNull()
+      expect(offers(), arm).toEqual(['A'])
       cleanup()
-      renderHome(at('30', `,atlas-extension-offer:${arm}`))
-      expect(band()).not.toBeNull()
-      expect(offers()).toEqual(['A'])
-    })
-
-    it(`${arm} makes the offer ONCE inside the warning window`, () => {
-      /* ⚠ THE CASE THE FLAG EXISTS FOR. Seven days out the head carries the
-         button on the Jill Homes and the band would sit under it — the same
-         offer twice on one screen. The band arms suppress the head's. */
-      renderHome(at('7', `,atlas-extension-offer:${arm}`))
-      expect(band()).not.toBeNull()
-      expect(offers()).toEqual(['A'])
-    })
-
-    it(`${arm} moves the access row into the band — once, not twice`, () => {
-      renderHome(at('30', `,atlas-extension-offer:${arm}`))
-      const rows = accessLabels()
-      expect(rows).toHaveLength(1)
-      expect(band()!.contains(rows[0])).toBe(true)
-    })
-  }
-
-  for (const arm of ['v2', 'v3'] as const) {
-    it(`${arm} stands once access has gone, and still offers exactly once`, () => {
-      /* ⚠ THIS REVERSES 2026-12-07, which had the band stand down here and
-         the head keep its primary. The old reasoning was that the band
-         offers MORE time, which is not what an expired learner is buying.
-         What changed (2026-12-08, "work on the different variants possible
-         for expired, expiring soon etc.") is that the band stopped being a
-         one-state strip: it carries the deadline, the state's own sentence
-         and the offer, which in this state are the three things the page has
-         to say.
-
-         ⚠ THE COUNT IS STILL THE ASSERTION, and it is why the head's button
-         had to move in the same change. The band arms suppress that button
-         in every tier now; leaving the old exception in place would put the
-         same offer on one screen twice, and taking the band away without it
-         would leave an expired learner no offer at all. Both failures
-         render cleanly. */
       renderHome(at('-3', `,atlas-extension-offer:${arm}`))
-      expect(band()).not.toBeNull()
-      /* An anchor either way: V2's band button and V3's inline link both
-         leave for the store, where the head's button was wired to nothing. */
-      expect(offers()).toEqual(['A'])
-    })
-  }
-
-  it('V1 still keeps the expired head’s own button', () => {
-    /* The baseline is untouched by any of this — main still draws the head's
-       primary once access has gone, and V1 is what main draws. */
-    renderHome(at('-3', V1))
-    expect(band()).toBeNull()
-    expect(offers()).toEqual(['BUTTON'])
+      expect(band(), arm).not.toBeNull()
+      expect(offers(), arm).toEqual(['A'])
+      cleanup()
+    }
   })
 
-  it('V1 keeps the access row in the header', () => {
-    renderHome(at('30', V1))
-    const rows = accessLabels()
-    expect(rows).toHaveLength(1)
-    expect(band()).toBeNull()
+  it('offers outside the warning window', () => {
+    /* The point of the band: 30 days out the head has no button on any of
+       the three Homes, and never did. */
+    renderHome(at('30'))
+    expect(offers()).toEqual(['A'])
   })
 
-  it('V2 MOVES the access row into the band — once, not twice', () => {
+  it('makes the offer ONCE inside the warning window', () => {
+    /* ⚠ THE CASE THE BAND EXISTS FOR. Seven days out the head used to carry
+       the button on the Jill Homes and the band would sit under it — the
+       same offer twice on one screen. The head is never handed it now. */
+    renderHome(at('7'))
+    expect(band()).not.toBeNull()
+    expect(offers()).toEqual(['A'])
+  })
+
+  it('stands once access has gone, and still offers exactly once', () => {
+    /* ⚠ THIS REVERSED 2026-12-07, which had the band stand down here and the
+       head keep its primary. The band carries the deadline, the state's own
+       sentence and the offer, which in this state are the three things the
+       page has to say — and taking it away would leave an expired learner
+       no offer at all. An anchor: it leaves for the store, where the head's
+       button was wired to nothing. */
+    renderHome(at('-3'))
+    expect(band()).not.toBeNull()
+    expect(offers()).toEqual(['A'])
+  })
+
+  it('MOVES the access row into the band — once, not twice', () => {
     /* ⚠ THE COUNT IS THE ASSERTION (2026-12-08, Jillienne: hide it from the
        header area and put it in the band). Rendering it in the band is the
        easy half; the half that breaks quietly is the head going on drawing
        it, which puts one deadline on the screen twice with four rules
        stacked between the title and the buttons and errors nowhere. */
-    renderHome(at('30', ',atlas-extension-offer:v2'))
+    renderHome(at('30'))
     const rows = accessLabels()
     expect(rows).toHaveLength(1)
     expect(band()!.contains(rows[0])).toBe(true)
@@ -209,7 +168,7 @@ describe.each(HOMES)('$name', ({ q }) => {
     /* ⚠ ONE DEADLINE, ONE SOURCE. The band is handed the very props the
        head would have had, so the figures cannot drift: the same date, and
        the same USABLE-day count the pace model plans against. */
-    renderHome(at('30', ',atlas-extension-offer:v2'))
+    renderHome(at('30'))
     /* ⚠ NO SPACES BETWEEN THE SPANS — the row is a flex line and its `gap`
        does the spacing, so `textContent` reads "29 daysto complete". The
        same trap `AtlasCourseExpiry.test.tsx` documents. */
@@ -220,7 +179,8 @@ describe.each(HOMES)('$name', ({ q }) => {
 })
 
 describe('the band’s own arms', () => {
-  const v2 = '?demo=1&ff=dashboard-course-expiry:30,atlas-extension-offer:v2'
+  /* Named `v2` from when this block pinned that arm; it is simply the 30-day Home now. */
+  const v2 = '?demo=1&ff=dashboard-course-expiry:30'
 
   it('leads with the deadline and asks the question under it', () => {
     /* 2026-12-08, Jillienne: the row above the copy, one rule. The ORDER is
@@ -275,17 +235,12 @@ describe('the band’s own arms', () => {
        white card. On beige (224 219 205) that is seven units of a COOLER
        grey — it renders as nothing, and the band looks like it simply has no
        dividers rather than like anything is broken. */
+    /* Beige alone since 2026-12-11 — quiet, deep beige and solid each had
+       a row here and are retired. */
     for (const [ground, ink] of [
-      ['quiet', 'var(--color-compass-page-card-border)'],
-      /* ⚠ THE RULE MOVES WITH THE GROUND (2026-12-08). Tan 500 on the
-         lighter beige would be the same ink over half the distance — a
-         harder line on the quieter band, which is backwards. Each arm's
-         rule is about 25 units down from what it sits on. */
+      /* ⚠ THE RULE MOVES WITH THE GROUND (2026-12-08). Tan 300 on Tan 100:
+         about 25 units down from what it sits on. */
       ['beige', 'var(--color-atlas-tan-300)'],
-      ['beige-deep', 'var(--color-atlas-tan-500)'],
-      /* Serialised as jsdom gives it back — it rewrites the space-separated
-         form into legacy `rgba()`, so the source's own string never matches. */
-      ['solid', 'rgba(255, 255, 255, 0.3)'],
     ] as const) {
       cleanup()
       renderHome(`${v2},atlas-extension-band-style:${ground}`)
@@ -344,7 +299,7 @@ describe('the band’s own arms', () => {
     expect(kids.indexOf(segment)).toBe(2)
   })
 
-  it('says something different in each state, and the same in both arms', () => {
+  it('says something different in each state', () => {
     /* 2026-12-08, Jillienne: "work on the different variants possible for
        expired, expiring soon etc."
 
@@ -372,16 +327,12 @@ describe('the band’s own arms', () => {
        Three states ask a question now; the fourth states a fact. The case
        below pins that the band says it exactly once there. */
     for (const [days, state] of [['30', 'normal'], ['7', 'soon'], ['1', 'urgent']] as const) {
-      for (const arm of ['v2', 'v3'] as const) {
-        cleanup()
-        renderHome(`?demo=1&ff=dashboard-course-expiry:${days},atlas-extension-offer:${arm}`)
-        const p = band()!.querySelector('p:not([style*="letter-spacing"])')!
-        /* V3 appends the offer to the sentence, so compare the lead only. */
-        const lead = (p.textContent ?? '').replace(/\s+/g, ' ').replace(/ ?Purchase an extension\.$/, '')
-        const prior = seen.get(state)
-        if (prior === undefined) seen.set(state, lead)
-        else expect(lead, `${state} differs between arms`).toBe(prior)
-      }
+      cleanup()
+      renderHome(`?demo=1&ff=dashboard-course-expiry:${days}`)
+      const p = band()!.querySelector('p:not([style*="letter-spacing"])')!
+      /* The offer ends the normal state's sentence, so read the lead only. */
+      const lead = (p.textContent ?? '').replace(/\s+/g, ' ').replace(/ ?Purchase an extension\.$/, '')
+      seen.set(state, lead)
     }
     expect(seen.size).toBe(3)
     /* Three states, three sentences — no two alike. */
@@ -415,65 +366,42 @@ describe('the band’s own arms', () => {
     expect(band()!.style.borderWidth || band()!.style.border).toMatch(/1px/)
   })
 
-  it('offers four grounds, beige by default', () => {
-    /* ⚠ BEIGE SINCE 2026-12-09, decided at the ship. Quiet was the default
-       while the band was still being argued; at the normal tier it sits so
-       close to the page's own grey that the band stopped reading as its own
-       object. The catalog's reasoning is beside the key; this is the half of
-       it that cannot drift, because a default nothing asserts is a default
-       that moves by accident. */
+  it('is beige, and a stale style value cannot make it anything else', () => {
+    /* ⚠ INVERTED from "offers four grounds, beige by default" — decided
+       2026-12-11. Beige had been the default since the ship of 2026-12-09;
+       now it is the only ground while nothing is wrong, and a link shared
+       against `:solid`, `:quiet` or `:beige-deep` lands on it. */
     renderHome(v2)
     expect(band()!.getAttribute('data-style')).toBe('beige')
-    for (const ground of ['quiet', 'solid', 'beige', 'beige-deep'] as const) {
+    expect(FEATURE_FLAGS.find((f) => f.key === 'atlas-extension-band-style')).toBeUndefined()
+    expect(FEATURE_FLAGS.find((f) => f.key === 'atlas-extension-offer')).toBeUndefined()
+    for (const ground of ['quiet', 'solid', 'beige-deep'] as const) {
       cleanup()
       renderHome(`${v2},atlas-extension-band-style:${ground}`)
-      expect(band()!.getAttribute('data-style')).toBe(ground)
+      expect(band()!.getAttribute('data-style'), ground).toBe('beige')
     }
   })
 
-  it('beige is the progress dial’s own track, not a near-enough one', () => {
-    /* ⚠ THE TOKEN, READ OFF WHAT IS RENDERED (2026-12-08). "The darker
-       beige color used in the progress" is a match or it is nothing — two
-       warm greys a step apart down one page look like a rendering fault
-       rather than a palette. `--color-atlas-tan-300` is a near-twin (225 221
-       210 against 224 219 205) and is exactly what this rules out.
-
-       ⚠ AND BOTH BEIGES ARE HERE NOW. The lighter one, `--color-atlas-tan-100`,
-       is the progress PANEL's fill; it held the `beige` value, was dropped
-       the morning of 2026-12-08 for reading as a faintly warm white, and was
-       asked for again that evening. The deep one took the `beige` value
-       while the lighter was gone and has moved to `beige-deep`, where it
-       belonged — so a link shared against `beige` in that window lands on
-       the OTHER arm now. There is no way to tell those links apart, and the
-       cost of getting it wrong is a band one shade off in a screenshot. */
-    renderHome(`${v2},atlas-extension-band-style:beige-deep`)
-    expect(band()!.style.background).toContain('--color-atlas-nav-rule')
-    /* ⚠ AND THE LIGHTER ARM IS NOT THE SAME COLOUR, which is the whole of
-       what putting them both on the bar was for. Asserting only the deep
-       one would pass just as well if `beige` had been left pointing at it —
-       the state this arm was IN until this afternoon, when picking "Beige
-       (deep)" quietly drew the quiet band. */
-    cleanup()
-    renderHome(`${v2},atlas-extension-band-style:beige`)
-    /* ⚠ TAN 100, WHICH THIS CASE ONCE RULED OUT (2026-12-08: dropped in the morning for reading as a warm white,
-       asked for again that evening — "try Tan 100" — with the deep arm on the bar beside it, which is the
-       comparison it lost the first time without). The assertion is the token, not the argument. */
+  it('beige is the Course progress panel’s own fill, and has no edge', () => {
+    /* ⚠ TAN 100 (2026-12-08: dropped in the morning for reading as a warm
+       white, asked for again that evening — "try Tan 100"). The assertion is
+       the token, not the argument. The deep beige this case used to compare
+       it against (`--color-atlas-nav-rule`, the dial's track) is retired. */
+    renderHome(v2)
     expect(band()!.style.background).toContain('--color-atlas-tan-100')
-    /* And no edge — on any ground now (2026-12-08, "remove the outline
-       stroke"), which is why the border moved onto the band itself.
-       Transparent, NOT absent: that pixel is the 32nd of the 31 + 1 inset
-       that lines the icon up with the cards below, so deleting it shifts
-       every ground a pixel out of the column. */
+    /* And no edge. Transparent, NOT absent: that pixel is the 32nd of the
+       31 + 1 inset that lines the icon up with the cards below, so deleting
+       it shifts the band a pixel out of the column. */
     expect(band()!.style.border).toBe('1px solid transparent')
-    for (const ground of ['quiet', 'solid'] as const) {
-      cleanup()
-      renderHome(`${v2},atlas-extension-band-style:${ground}`)
-      expect(band()!.style.border, ground).toBe('1px solid transparent')
-    }
+  })
+
+  it('keeps the unused grounds in the file, unwired', () => {
+    /* The archive convention: the losing arms are kept, not deleted. */
+    expect(Object.keys(RETIRED_BAND_GROUNDS).sort()).toEqual(['beige-deep', 'quiet', 'solid'])
   })
 
   it('and beige keeps the light ground’s ink — only solid flips the row', () => {
-    renderHome(`${v2},atlas-extension-band-style:beige`)
+    renderHome(v2)
     const row = accessRow()
     expect(row.style.color).not.toContain('text-inverse')
     /* And the question is the Journey rows' ink, a step below the headings
@@ -482,103 +410,34 @@ describe('the band’s own arms', () => {
       .toBe('var(--color-text-secondary)')
   })
 
-  it('flips the access row’s ink on the solid ground, tone and all', () => {
-    /* ⚠ THE ROW IS BUILT FOR A LIGHT PAGE. Neutral 700 on CTA 700 is
-       unreadable, and so are Warning 700 and Error 600 — so `inverse` moves
-       the same three states to the light steps of the same ramps rather than
-       dropping the tone, which would lose the urgency cue entirely. */
-    renderHome(`${v2},atlas-extension-band-style:solid`)
-    const row = accessRow()
-    expect(row.style.color).toContain('text-inverse')
-    expect(row.style.borderTopColor).not.toContain('primary-200')
-    cleanup()
-    /* ⚠ `inverse` AND `plain` HAVE TO COMPOSE, and this is the case that
-       says so. The band passes `plain` always — no tier mark, no tier ink
-       — and on the solid ground it also passes `inverse`. Written so that
-       `plain` simply drops the tone, the row came out Neutral 700 on CTA
-       700: the one combination in this component that renders as nothing at
-       all, on the one ground where nothing else would catch it. `plain`
-       means "no tier CUE"; the dark ground's white is not one.
-
-       ⚠ AND SOLID IS A NORMAL-STATE GROUND NOW, which is why there is no
-       amber case here any more. This used to wind the clock to seven days
-       and read Warning 300 off the row — the light step `inverse` moves the
-       amber tier to so it survives CTA 700. From 2026-12-08 the state picks
-       the ground at seven days and solid does not get a turn; and the band
-       draws the row `plain` in any case, so the tier arms of `inverse` are
-       unreachable from here twice over. They stay: both decisions are a day
-       old, and a prop arm is cheaper to keep than to rebuild. */
-    renderHome('?demo=1&ff=dashboard-course-expiry:7,atlas-extension-offer:v2,atlas-extension-band-style:solid')
-    expect(band()!.getAttribute('data-style')).toBe('amber')
-  })
-
-  it('wears the head’s own button classes, and paints no ground of its own', () => {
+  it('wears the head’s own button classes once it is a button, and paints no ground of its own', () => {
     /* ⚠ TWO DEFECTS, ONE CAUSE (2026-12-08, Jillienne: "hovering over this
        should not change the size, and also there should be no white
-       background of the button").
+       background of the button"). The CTA was a CLASSLESS anchor with
+       hand-rolled colours: it painted Neutral 50 over the ground, and it
+       walked into the app-wide text-link rule, which steps `a:not([class])`
+       from 700 to 800 on hover — so the button grew.
 
-       The CTA was a CLASSLESS anchor with hand-rolled colours. That painted
-       Neutral 50 over whichever ground was behind it, and it walked into the
-       app-wide text-link rule (tokens.css, Eric 2026-11-18), which steps
-       `a:not([class])` from inline 700 to 800 on hover — `:not([class])`
-       being its whole test for "this anchor is a text link". The button is
-       `nowrap` and its width is its text, so it grew on hover.
+       ⚠ SO THE CLASS IS THE ASSERTION; tokens.css is not loaded here.
 
-       ⚠ SO THE CLASS IS THE ASSERTION, and jsdom cannot check it any other
-       way: tokens.css is not loaded here, so `backgroundColor` reads empty
-       whether the class would make it transparent or not. What this case can
-       see is the two things that were actually wrong — that the anchor is
-       classed at all (which is what takes it out of the text-link rule), and
-       that no arm re-paints a background inline over the class. */
-    for (const ground of ['quiet', 'solid', 'beige'] as const) {
-      cleanup()
-      renderHome(`${v2},atlas-extension-band-style:${ground}`)
-      const cta = band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!
-      expect(cta.className, ground).toBe('cre-compass-secondary cre-atlas-home-secondary')
-      expect(cta.style.background, ground).toBe('')
-      expect(cta.style.backgroundColor, ground).toBe('')
-    }
-  })
-
-  it('moves the solid arm’s CTA by the variable, not by three properties', () => {
-    /* `.cre-atlas-home-secondary` reads `--color-atlas-home-secondary-ink`
-       for ink, border AND the 8% tint it mixes for hover, and it sets
-       `border-color` with `!important`. On the dark ground an inline border
-       would simply lose, and the hover would go on mixing the light-ground
-       steel into a tint invisible against CTA 700. Repointing the variable
-       moves all three at once. */
-    renderHome(`${v2},atlas-extension-band-style:solid`)
+       ⚠ AT SEVEN DAYS SINCE 2026-12-11. The button was V2's offer in every
+       state; with V3 decided it is drawn only once the band escalates, so
+       that is where this reads it. */
+    renderHome('?demo=1&ff=dashboard-course-expiry:7')
     const cta = band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!
-    expect(cta.style.getPropertyValue('--color-atlas-home-secondary-ink')).toBe('var(--color-text-inverse)')
-    /* And the arm adds no border colour of its own: what is left inline is
-       `HEADER_BUTTON`'s shared transparent base, the same on every ground,
-       which the class overrides. An inverse border HERE would be the version
-       that cannot survive the `!important`. */
+    expect(cta.className).toBe('cre-compass-secondary cre-atlas-home-secondary')
+    expect(cta.style.background).toBe('')
+    expect(cta.style.backgroundColor).toBe('')
     expect(cta.style.borderColor).toBe('transparent')
-    cleanup()
-    renderHome(`${v2},atlas-extension-band-style:quiet`)
-    expect(band()!.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!.style.borderColor)
-      .toBe('transparent')
   })
 
-  it('asks both arms the SAME question — V3 only adds the offer to it', () => {
-    /* 2026-12-08, Jillienne, asked whether V2 should take V3's shorter
-       wording: "Yes, match them". This OVERRIDES the brief's "do not
-       reword", and knowingly — that line was written when the band was one
-       design.
-
-       ⚠ SO THE ASSERTION IS THAT THEY AGREE, not what either one says. Two
-       arms of one comparison differing by a clause is the kind of drift
-       nobody decides on: a reviewer reads it as one of them being stale, and
-       a copy change landing on a single arm would never fail a test that
-       only checked its own string. */
+  it('asks the question, then makes the offer in the same sentence', () => {
+    /* It was "asks both arms the SAME question" while V2 and V3 were being
+       compared (2026-12-08: "Yes, match them"). One arm now; the wording is
+       what is left to pin. */
     renderHome(v2)
-    const v2Text = (screen.getByText(/Need more time/).textContent ?? '').replace(/\s+/g, ' ')
-    expect(v2Text).toBe('Need more time to complete your course?')
-    cleanup()
-    renderHome(v2.replace('offer:v2', 'offer:v3'))
-    const v3Text = (screen.getByText(/Need more time/).textContent ?? '').replace(/\s+/g, ' ')
-    expect(v3Text.startsWith(v2Text)).toBe(true)
+    const text = (screen.getByText(/Need more time/).textContent ?? '').replace(/\s+/g, ' ')
+    expect(text).toBe('Need more time to complete your course? Purchase an extension.')
   })
 
   it('V3 writes the offer into the question, and draws no button', () => {
@@ -638,24 +497,6 @@ describe('the band’s own arms', () => {
     expect(link.style.display).toBe('inline')
   })
 
-  it('and on the solid ground it stays readable instead of darkening', () => {
-    /* Primary 700 on CTA 700 is very nearly black on blue — the link would
-       disappear at the moment it is pointed at. The ground opts out of the
-       INK through the rule's own variable rather than out of the rule. */
-    renderHome(`${v2.replace('offer:v2', 'offer:v3')},atlas-extension-band-style:solid`)
-    const link = band()!.querySelector<HTMLAnchorElement>('[data-testid="atlas-extension-band-cta"]')!
-    expect(link.className).toBe('cre-atlas-band-link')
-    expect(link.style.getPropertyValue('--cre-link-hover-ink')).toBe('var(--color-text-inverse)')
-  })
-
-  it('V3 on the solid ground does not leave the offer in light-page steel', () => {
-    /* `INLINE_LINK`'s colour is built for a white page; on CTA 700 the offer
-       would be the least readable thing in the band. */
-    renderHome(`${v2.replace('offer:v2', 'offer:v3')},atlas-extension-band-style:solid`)
-    const link = band()!.querySelector<HTMLAnchorElement>('[data-testid="atlas-extension-band-cta"]')!
-    expect(link.style.color).toBe('var(--color-text-inverse)')
-  })
-
   it('leaves for the storefront, where the card sheet’s own extension goes', () => {
     /* ⚠ THE SAME CONSTANT, NOT THE SAME STRING. `STORE_URL` is imported from
        the card sheet so the two cannot drift once product decides which page
@@ -689,9 +530,11 @@ describe('the ground the state picks', () => {
   const PRIMARY = 'cre-compass-primary cre-compass-btn-primary'
   const cta = () => document.querySelector<HTMLElement>('[data-testid="atlas-extension-band-cta"]')!
   const at = (days: string, arm: string, ground = '') =>
-    `?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:${days},atlas-extension-offer:${arm}${ground ? `,atlas-extension-band-style:${ground}` : ''}`
+    /* `arm` and `ground` are ignored since 2026-12-11 — both flags are retired — except that a ground is still
+       put on the URL, as a stale value the band must not obey. */
+    `?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:${days}${arm && ground ? `,atlas-extension-band-style:${ground}` : ''}`
 
-  for (const arm of ['v2', 'v3'] as const) {
+  for (const arm of ['v3'] as const) {
     it(`${arm}: seven usable days or fewer is amber, on an outline CTA`, () => {
       /* ⚠ BOTH TIERS INSIDE THE SEVEN, NOT JUST `soon`. `urgent` is the last
          two days of the same window, and it keeps the amber GROUND while the
@@ -746,24 +589,21 @@ describe('the ground the state picks', () => {
     }
   })
 
-  it('the state outranks the style flag', () => {
-    /* ⚠ THE FLAG STOPS DECIDING ONCE SOMETHING IS WRONG, on purpose. A
-       quiet/beige/solid switch that went on working at two days would let
-       the band be set to look calm in the state the escalation exists for.
-       Asserted on `solid`, the one that would show it worst: it is the only
-       dark ground, so if it won here the access row would flip to inverse
-       ink on an amber ground and the band would be unreadable rather than
-       merely wrong. */
-    for (const ground of ['quiet', 'beige', 'solid'] as const) {
+  it('the state picks the ground, and nothing else does', () => {
+    /* ⚠ IT WAS "the state outranks the style flag": quiet, beige and solid
+       each held at 30 days and each gave way at one day and at expired. With
+       Beige decided (2026-12-11) the normal state has one ground, and the
+       stale values a saved link might carry move none of the three. */
+    for (const ground of ['', 'quiet', 'solid'] as const) {
       cleanup()
       renderHome(at('30', 'v2', ground))
-      expect(band()!.getAttribute('data-style')).toBe(ground)
+      expect(band()!.getAttribute('data-style'), ground).toBe('beige')
       cleanup()
       renderHome(at('1', 'v2', ground))
-      expect(band()!.getAttribute('data-style')).toBe('amber')
+      expect(band()!.getAttribute('data-style'), ground).toBe('amber')
       cleanup()
       renderHome(at('-3', 'v2', ground))
-      expect(band()!.getAttribute('data-style')).toBe('expired')
+      expect(band()!.getAttribute('data-style'), ground).toBe('expired')
     }
   })
 
@@ -845,7 +685,7 @@ describe('the ground the state picks', () => {
  */
 describe('the band’s mark', () => {
   const at = (days: string, arm = 'v2') =>
-    `?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:${days},atlas-extension-offer:${arm}`
+    `?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:${days}${arm ? '' : ''}`
   const icon = () => document.querySelector<HTMLElement>('[data-testid="atlas-extension-band"] [data-icon]')!
 
   it('is an hourglass while there is time, and a flagged date once there is not', () => {
@@ -870,7 +710,7 @@ describe('the band’s mark', () => {
        carry a 13px triangle at seven days and a 13px calendar at two and
        once expired — so the states where the big icon now says it are the
        states that had a second one. One, always, on either arm. */
-    for (const arm of ['v2', 'v3'] as const) {
+    for (const arm of ['v3'] as const) {
       for (const days of ['30', '7', '1', '-3']) {
         cleanup()
         renderHome(at(days, arm))
@@ -879,15 +719,15 @@ describe('the band’s mark', () => {
     }
   })
 
-  it('leaves the head’s own row alone', () => {
-    /* V1 at seven days: no band, the head draws the row itself, and its
-       13px triangle is still the only cue there that survives greyscale —
-       in Warning 700, which is the other half `plain` turns off. The prop
-       defaults to false and this is what holds the head where it is. */
-    renderHome(at('7', 'v1'))
-    expect(band()).toBeNull()
-    const row = accessRow()
-    expect(row.querySelectorAll('svg').length).toBeGreaterThan(0)
+  it('carries the row unmarked — the band’s icon is the only mark', () => {
+    /* ⚠ INVERTED from "leaves the head's own row alone", which read V1 at
+       seven days: no band, and the head's row with its own 13px triangle.
+       The head draws no row while the band stands now, so what is left to
+       pin is the other half — the band's copy goes in `plain`. */
+    renderHome(at('7'))
+    expect(band()).not.toBeNull()
+    expect(accessRow().querySelectorAll('svg')).toHaveLength(0)
+    expect(band()!.querySelectorAll('svg')).toHaveLength(1)
   })
 })
 
@@ -939,7 +779,7 @@ describe('the expired band leads the page', () => {
      them, which here drew no band at all on a Home that should have had
      one. Comma when there is already an `ff=`, `&ff=` when there is not. */
   const at = (days: string, q = '?demo=1&version=eric-atlas-e2e') =>
-    `${q}${q.includes('ff=') ? ',' : '&ff='}dashboard-course-expiry:${days},atlas-extension-offer:v2`
+    `${q}${q.includes('ff=') ? ',' : '&ff='}dashboard-course-expiry:${days}`
   /* ⚠ THE HEAD WRAPPER ITSELF, not a control inside it. This read Course
      Overview first, which is on the End-to-End head in every tier but is not
      on all three Homes once access has gone — so the all-Homes case below
@@ -1026,8 +866,9 @@ describe('the expired band leads the page', () => {
     expect(accessLabels()[0].textContent).toBe('Ends on:')
     expect(band()!.contains(accessLabels()[0])).toBe(true)
     cleanup()
-    // V1: no band, the head draws its own row. Named since 2026-12-08, when V3 took the default.
-    renderHome('?demo=1&version=eric-atlas-e2e&ff=dashboard-course-expiry:30,atlas-extension-offer:v1')
+    /* The head still draws its own row where the band stands down — a
+       finished course. It was V1 that showed this until 2026-12-11. */
+    renderHome('?demo=1&ff=atlas-affidavit-stage:complete')
     expect(band()).toBeNull()
     expect(accessLabels()[0].textContent).toBe('Course Access Ends:')
   })

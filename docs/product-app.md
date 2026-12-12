@@ -59,6 +59,10 @@ so a brand without the feature never reaches it.
 
 ### Jump Back In — the Today's Tasks variant
 
+> **Retired 2026-12-11.** `clp-jump-back-in` is no longer a flag: Today's Tasks
+> is the layout, and Up Next is only what a path with no plan falls back to.
+> What follows is the history. See "Twenty-six pre-Atlas flags retired".
+
 `clp-jump-back-in` on the Dashboard Rebrand flag page. The white Jump Back In
 card inside the full-width Current Learning Path band has two layouts:
 
@@ -4186,6 +4190,10 @@ combination, not a dead one. The `gift-recipients` trio is the other near-miss:
 either way — but `giftRecipientsFixtures.ts` names that gap as **the one worth
 fixing**, so removing its flags would have paved over the todo.
 
+> **2026-12-11:** `dashboard-career-tools` was retired at OFF, so the section
+> below is no longer reachable and neither is the bug; `dashboard-recommended-blurb`
+> was retired at ON. See "Twenty-six pre-Atlas flags retired".
+
 **One bug this surfaced, not fixed here.** `dashboard-career-tools` survives (it
 is live on Home, default off) and switching it on prints a **"Member Exclusive"**
 badge and *"all included with membership"* on a brand that sells none. It is the
@@ -4875,3 +4883,94 @@ Form = TRUE** (CO, CT, MN after the exam, NY, WI, WV) must match its document
   answered.
 
 Pinned in `AffidavitModalV2.test.tsx`.
+
+### Atlas Home, four flags retired (2026-12-11)
+
+Jillienne, reviewing the demo: "band link offer was decided. we need to set as
+default, remove other options, same with Band style = Beige, and home pacing =
+on" — and, of the flag that orphaned, "retire it too". Each has an Archive row
+with the re-wire.
+
+| Flag | What won | What is drawn now |
+|---|---|---|
+| `atlas-extension-offer` | V3 | The standing band under the course head, the offer a link ending its sentence; a button from seven usable days, filled once access has gone. The head is never handed its Purchase Extension button |
+| `atlas-extension-band-style` | Beige | Tan 100 while nothing is wrong. Amber and the expired grey are still the state's, not a control's |
+| `atlas-home-pacing` | On | The ring in the course head and `AtlasPaceDatesColumn` in the column, on the ring arm of `atlas-pace-card`. The ring card is off this Home; the other two Homes still draw it |
+| `e2e-pace-here-opens-compass` | — | Nothing. The door it guarded was the ring card's "here" |
+
+**The Atlas↔Compass seam is two flags, not three**:
+`e2e-course-overview-opens-compass` and `e2e-begin-opens-compass-session`, both
+off on `main`. The third guarded the Study pace card's "here" → Compass's study
+planner; that card left the walk's Home with the pacing decision, so the flag
+switched nothing. ⚠ The rule it was made for stands: a new link from the pacing
+layout into Compass gets a flag before it ships, or the handed-out link stops
+being Atlas only. ⚠ Not covered then or now: `AtlasHomeJillMain`,
+`AtlasHomeEricE2E` and `AtlasHomeAffidavitJourneySurvey` still open Compass
+from the ring card's "here" with no flag. None is the Home the handed-out link
+draws.
+
+Home's design controls bar is empty again. Pinned in `AtlasExtensionBand.test.tsx`,
+`AtlasHomePacing.test.tsx`, `AtlasCompassSeam.test.tsx` and `DesignBarScope.test.tsx`.
+
+### Twenty-six pre-Atlas flags retired (2026-12-11)
+
+Jillienne: "i want to clean up the other flags", then "Yes, retire all 26" to a
+list of flags unchanged since the September import. Each was retired **at the
+value it already had**. The catalog went from 216 flags to 190.
+
+**How they were unwired.** Each call site keeps its losing branch and reads a
+constant where the flag read was, under a comment starting `RETIRED 2026-12-11`.
+Nothing was deleted; restoring is putting the read and the catalog entry back.
+Ten Archive rows carry the detail, and `RetiredFlags.test.ts` pins the list.
+
+**Twenty-one changed nothing a person can see:**
+
+| Flag | Frozen at | Archive row |
+|---|---|---|
+| `courses-hide-filters` | off | `courses-page-flags` |
+| `courses-table-view` | off | `courses-page-flags` |
+| `learning-paths-table-view` | off | `learning-paths-flags` |
+| `learning-paths-status-taxonomy` | `compliance` | `learning-paths-flags` |
+| `dashboard-recommended-blurb` | on | `recommended-band-flags` |
+| `dashboard-recommended-carousel` | off | `recommended-band-flags` |
+| `learning-library-hero` | `full` | `resource-library-flags` |
+| `learning-library-card-style` | `image-shelf` | `resource-library-flags` |
+| `setup-goal-layout` | `size`, count `auto` | `setup-goal-step-flags` |
+| `setup-goal-renew`, `-certification`, `-ce`, `-explore` | on, all four | `setup-goal-step-flags` |
+| `dashboard-free-content-bands` | off | `overview-widget-flags` |
+| `dashboard-career-tools` | off | `overview-widget-flags` |
+| `clp-jump-back-in` | `todays-tasks` | `overview-widget-flags` |
+| `resource-attachments` | on | `resource-rail-flags` |
+| `resource-suggested-topics` | on | `resource-rail-flags` |
+| `resource-suggestion-reason` | off | `resource-rail-flags` |
+| `resource-suggestion-filters` | off | `resource-rail-flags` |
+| `gift-recipients-reminder` | `detail` | `gift-recipients-reminder` |
+
+**Five do change something, and went on a second yes** ("Retire all five"):
+
+| Flag | Frozen at | What went with it |
+|---|---|---|
+| `dashboard-setup-variant` | `default` (ask goal, course tiles) | The interest-pills and skip-goal walks |
+| `onboarding-education-type` | `ce` | The Qualifying Education and Exam Prep walks |
+| `onboarding-license-count` | `single` | The multi-licence License step |
+| `onboarding-state-count` | `single` | The multi-state picker |
+| `home-recommended-card-ab` | off | Either A/B arm on the real Home |
+
+⚠ **`/onboarding-flow` lost its demo bar.** `OnboardingDemoBar` had four
+dropdowns and all four wrote the first four flags above, so it is unmounted
+(file kept). The wizard walks one scenario: Continuing Education, goal asked,
+course tiles, one licence, one state. Row `onboarding-journey-flags`.
+
+⚠ **`ce` is the catalog default, not `defaultEducationType()`** — that helper
+returns `qe` and was only the fallback for a flag with no value. Restoring the
+read without the catalog entry opens the wizard on Pre-Licensing.
+
+**The A/B arms are still drawn on `/recommended-card-ab`**, which never read the
+flag (it hands the band a `preview`). What stopped working is an address
+carrying `?ff=home-recommended-card-ab:<arm>` — `recCardTest.ts` still builds
+them and the `VITE_REC_CARD_ARM` redirect in `App.tsx` still follows one; both
+were left alone and now land on the normal card. Row `recommended-card-ab`.
+
+⚠ Side effects in the robot's flag panel, none on a product page: the
+**My Courses** page card is gone (a page with no flags draws none), and on
+`/onboarding-flow` and `/resource-updates` the panel's scope is an empty list.

@@ -119,19 +119,17 @@ describe('no membership upsell reaches XCEL', () => {
     expect(document.body.textContent).not.toMatch(/Starting at\s+\/\s*year/)
   })
 
-  it('prints no "Member Exclusive" with the Career Tools flag ON', () => {
-    // The bug the flag audit recorded and left. It is default-off, so the flag
-    // has to be seeded ON — a test rendering the default would pass while the
-    // defect sat one toggle away.
+  it('draws no Career Tools section, and so no "Member Exclusive"', () => {
+    /* REPLACES two cases that seeded `dashboard-career-tools` ON — the flag
+       was retired at OFF on 2026-12-11, so there is nothing to seed. A stale
+       stored value must not bring the section, or its membership copy, back.
+       ⚠ Restoring the flag means restoring those two cases; the
+       `overview-widget-flags` Archive row says so. */
     seed('non-member', { 'dashboard-career-tools': { enabled: true } })
     renderShell()
+    expect(screen.queryByText('Career Tools')).toBeNull()
     expect(screen.queryByText('Member Exclusive')).toBeNull()
     expect(document.body.textContent).not.toMatch(/included with membership/i)
-  })
-
-  it('offers no membership CTA anywhere on the overview', () => {
-    seed('non-member', { 'dashboard-career-tools': { enabled: true } })
-    renderShell()
     expect(screen.queryByRole('button', { name: /Explore Membership|Upgrade Membership/ })).toBeNull()
   })
 

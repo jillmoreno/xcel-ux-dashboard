@@ -187,7 +187,8 @@ export function LibraryPanel({
   // title + meta over the cover behind a gradient (no footer band) — the Home
   // "Recommended for you" tile style. The standalone `/membership` library
   // (already `default`) is unaffected.
-  const cardStyleFlag = useFeatureFlag('learning-library-card-style').variant ?? 'shelf'
+  /* RETIRED 2026-12-11 — `learning-library-card-style` frozen at `image-shelf`; Archive row `resource-library-flags`. */
+  const cardStyleFlag = 'image-shelf' as 'shelf' | 'image-shelf' | 'classic'
   const effectiveCardVariant =
     cardVariant === 'shelf' && cardStyleFlag === 'classic' ? 'default' : cardVariant
   const shelfBannerless = cardVariant === 'shelf' && cardStyleFlag === 'image-shelf'

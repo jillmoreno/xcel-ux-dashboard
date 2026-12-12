@@ -20,15 +20,13 @@ afterEach(cleanup)
  * against the pace card, and the exam's two day-counts). The hours a week are
  * asserted MOVING, not just the label.
  */
-/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
-   branch (the flag rule), and it swaps the column this file reads for
-   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
-   still exists behind the flag's off side and is still what main draws, so
-   the pin says "this file is about the ring card", not "ignore the default".
-   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
-const PACING_OFF = 'atlas-home-pacing:off'
+/* ⚠ NO PACING PIN ANY MORE — 2026-12-11. This file pinned
+   `atlas-home-pacing:off` for a few hours so it could go on reading the ring
+   card; the flag was decided ON and retired the same day, so the column this
+   Home draws is `AtlasPaceDatesColumn` and the cases below read that. What
+   each ring-card case became is noted at the case. */
 function renderHome(style?: string) {
-  window.history.replaceState({}, '', style ? `/dashboard-rebrand?ff=${PACING_OFF},dashboard-pace-style:${style}` : `/dashboard-rebrand?ff=${PACING_OFF}`)
+  window.history.replaceState({}, '', style ? `/dashboard-rebrand?ff=dashboard-pace-style:${style}` : '/dashboard-rebrand')
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&version=jill-atlas-main${style ? `&ff=dashboard-pace-style:${style}` : ''}`]}>
       <AccountProvider>
@@ -45,8 +43,11 @@ function renderHome(style?: string) {
 }
 
 function hoursPerWeek(): number {
-  const el = screen.getByText(/about \d+ hours? \/ week/)
-  return Number(/about (\d+)/.exec(el.textContent ?? '')?.[1])
+  /* The pacing column's own sentence: "Steady is 3.5 hours a week — Get
+     started today" at Not Started. It was the ring card's "about N hours /
+     week" until 2026-12-11. */
+  const el = screen.getByText(/[\d.]+ hours? a week/)
+  return Number(/([\d.]+) hours? a week/.exec(el.textContent ?? '')?.[1])
 }
 
 describe('the pacing axis', () => {
@@ -81,14 +82,21 @@ describe('the pacing axis', () => {
     expect(flag?.variants?.map((v) => v.value)).toEqual([...PACE_STYLE_ORDER])
   })
 
-  it('moves the name AND the figures together', () => {
+  /* ⚠ THE FIGURES, AND NO LONGER THE NAME — 2026-12-11. The ring card
+     printed the style's own name ("Crammer", "Thorough") beside its hours,
+     and this case read both. The pacing column names the PACE instead —
+     Accelerated, Steady, Relaxed, from the observed rate against the plan —
+     so the style's name is not on this Home at all. What the control must
+     still do is move the plan's hours, which is the half that was always the
+     point: a label that moved while the figure stood still. */
+  it('moves the figures', () => {
     renderHome('crammer')
-    expect(screen.getByText('Crammer')).toBeTruthy()
+    expect(screen.queryByText('Crammer')).toBeNull()
     const fast = hoursPerWeek()
     cleanup()
 
     renderHome('thorough')
-    expect(screen.getByText('Thorough')).toBeTruthy()
+    expect(screen.queryByText('Thorough')).toBeNull()
     const slow = hoursPerWeek()
 
     /* Thorough costs MORE hours for the same course — x1.3 against x0.75 — so
@@ -97,7 +105,18 @@ describe('the pacing axis', () => {
   })
 
   it('opens on Average, as the committed default', () => {
+    /* Read off the hours since 2026-12-11 — the word "Average" was the ring
+       card's. Average sits strictly between the other two. */
+    renderHome('crammer')
+    const fast = hoursPerWeek()
+    cleanup()
+    renderHome('thorough')
+    const slow = hoursPerWeek()
+    cleanup()
     renderHome()
-    expect(screen.getByText('Average')).toBeTruthy()
+    const dflt = hoursPerWeek()
+    expect(dflt).toBeGreaterThan(fast)
+    expect(dflt).toBeLessThan(slow)
+    expect(FEATURE_FLAGS.find((f) => f.key === 'dashboard-pace-style')?.defaultVariant).toBe('average')
   })
 })

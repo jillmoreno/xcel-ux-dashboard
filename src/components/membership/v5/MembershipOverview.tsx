@@ -2119,7 +2119,8 @@ export function MembershipOverview({
  * so `BenefitSections` self-hides and the section renders empty (harmless).
  */
 function CareerToolsSection() {
-  const enabled = useFeatureFlag('dashboard-career-tools').enabled
+  /* RETIRED 2026-12-11 — `dashboard-career-tools` frozen at OFF; Archive row `overview-widget-flags`. */
+  const enabled = false as boolean
   const { access: acctAccess, brand } = useAccount()
   if (!enabled) return null
   /*

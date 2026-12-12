@@ -416,10 +416,8 @@ export function DemoControlsBar({
      browser holding `quick` from before the 2026-10-20 rename would otherwise
      tick nothing and silently run at Average. */
   const activePaceStyle = resolvePaceStyle(useFeatureFlag(PACE_STYLE_FLAG_KEY).variant)
-  /* PACE STATUS — 2026-12-11. Only while the pacing Home is on: the ring card
-     it replaces has no status to walk, and a control that moves nothing is
-     worse than no control. */
-  const pacingHomeOn = useFeatureFlag('atlas-home-pacing').enabled
+  /* PACE STATUS — 2026-12-11. It was gated on `atlas-home-pacing`; that flag
+     was decided ON and retired the same day, so the control always stands. */
   const activePaceScenario = resolvePaceScenario(useFeatureFlag(PACE_SCENARIO_FLAG_KEY).variant)
   // The What's New / Featured toggle was removed 2026-09-16 with its flag (see
   // the note in the Persona dropdown below). `whatsNewOn` is pinned off so the
@@ -1862,7 +1860,7 @@ export function DemoControlsBar({
             doing. Each row sets a rate — and an exam date where the status is
             about one — and the status is computed; see `PACE_SCENARIOS`.
             Not Started and Finished are Progress's rows, not these. */}
-        {showControl.pace && pacingHomeOn && (
+        {showControl.pace && (
           <DemoDropdown
             id="paceStatus"
             square

@@ -19,10 +19,12 @@ import {
  *
  * Scoped to **CRE** (Colibri Real Estate): the page seeds the demo account to CRE
  * on entry (independent of `/dashboard-rebrand`, which force-seeds Elite). A
- * **Member / Non-member** toggle covers both audiences in one view. To see a
- * single variant live on the real Home, flip the `home-recommended-card-ab`
- * feature flag (Admin tools → Feature Flag panel) — this page is the no-setup way
- * to compare the two.
+ * **Member / Non-member** toggle covers both audiences in one view.
+ *
+ * ⚠ THIS PAGE IS NOW THE ONLY PLACE THE TWO ARMS ARE DRAWN (2026-12-11). The
+ * `home-recommended-card-ab` flag that put one arm on the real Home was
+ * retired at OFF; the page never read it — it uses `preview` — so it is
+ * unchanged. Archive row `recommended-card-ab`.
  */
 
 const VARIANT_A: RecommendedBandPreview = { cardStyle: 'shelf', background: 'white' }
@@ -82,11 +84,10 @@ export function RecommendedCardABComparePage() {
       />
 
       <p style={flagNoteStyle}>
-        <strong>Flag:</strong> <code style={codeStyle}>home-recommended-card-ab</code> (Widgets ·
-        Dashboard Rebrand). <strong>Off by default</strong> — the real Home band keeps its normal
-        card style. Turn it on and pick <em>A · Compact square</em> or <em>B · What&rsquo;s
-        Trending</em> to see the chosen variant live on <code style={codeStyle}>/dashboard-rebrand</code>{' '}
-        (switch the brand to Real Estate via the Demo Controls first).
+        <strong>Flag:</strong> <code style={codeStyle}>home-recommended-card-ab</code> was{' '}
+        <strong>retired on 2026-12-11</strong>, off — the real Home band keeps its normal card
+        style and there is no control that puts either arm on it. This page is where the two are
+        compared.
       </p>
     </div>
   )

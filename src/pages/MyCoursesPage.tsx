@@ -15,7 +15,6 @@ import { SearchInput } from '@/components/ui/SearchInput'
 import { Select } from '@/components/ui/Select'
 import { ViewToggle, type ViewMode } from '@/components/ui/ViewToggle'
 import { useAccount } from '@/context/AccountContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import {
   myCoursesFor,
   isRecentlyAdded,
@@ -122,7 +121,8 @@ export function MyCoursesPage({
   // Rebrand-only demo flag: hide the left filter rail so the list runs
   // full-width. Only applies to the embedded (Dashboard Rebrand) Courses
   // section — the standalone /my-learning/courses page is untouched.
-  const hideFiltersFlag = useFeatureFlag('courses-hide-filters').enabled
+  /* RETIRED 2026-12-11 — `courses-hide-filters` frozen at OFF; Archive row `courses-page-flags`. */
+  const hideFiltersFlag = false as boolean
   /* ⚠ `hideListControls` TAKES THE FILTER COLUMN TOO (2026-11-02). It always
      did in effect — every host that passed it also passed an `aside`, which
      REPLACES this column, so the rail was never drawn beside hidden controls.
@@ -148,7 +148,8 @@ export function MyCoursesPage({
   const requestedView = (params.get('view') ?? 'card') as ViewMode
   // The Card / Table view toggle only shows when the `courses-table-view` flag
   // is on; off (default) → card only, no toggle.
-  const tableViewEnabled = useFeatureFlag('courses-table-view').enabled
+  /* RETIRED 2026-12-11 — `courses-table-view` frozen at OFF; Archive row `courses-page-flags`. */
+  const tableViewEnabled = false as boolean
   // Force card view on narrow viewports — the 10-column table isn't usable
   // below ~700px. URL param is preserved so the table returns on resize.
   const forceCardView = useMediaQuery('(max-width: 700px)')

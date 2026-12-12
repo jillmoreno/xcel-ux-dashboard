@@ -72,7 +72,8 @@ export function GiftRecipientsPanel() {
   // inside the expanded detail (the reference UX) or on the collapsed row, so a
   // manager working a long unclaimed list never has to expand a record.
   // Cards only: the roster table has its own row action + bulk bar.
-  const reminderPlacement = useFeatureFlag('gift-recipients-reminder').variant ?? 'detail'
+  /* RETIRED 2026-12-11 — `gift-recipients-reminder` frozen at `detail`; Archive row `gift-recipients-reminder`. */
+  const reminderPlacement = 'detail' as 'detail' | 'row'
   const reminderOnRow = reminderPlacement === 'row'
 
   // THE A/B: Option A (`cards`, default) = month-grouped expandable cards, the

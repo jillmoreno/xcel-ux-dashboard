@@ -18,7 +18,6 @@ import { ProseFacts, ProseList } from './sheetProse'
 import { proseSectionStyle, proseSectionTitleStyle, splitLead } from './sheetProseStyles'
 import { useCourseLauncher } from '@/components/layout/CourseLauncherContext'
 import { useAccount } from '@/context/AccountContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import {
   coursesWithDerivedStatus,
   mandatoryCoursesFor,
@@ -329,7 +328,8 @@ export function LearningPathDetailPanelContent({
   // `learning-paths-status-taxonomy` flag (compliance ⇄ status); color comes
   // from the shared `HOME_STATUS_META` so the band matches the Learning Paths
   // landing badges.
-  const statusVariant = useFeatureFlag('learning-paths-status-taxonomy').variant === 'status'
+  /* RETIRED 2026-12-11 — `learning-paths-status-taxonomy` frozen at `compliance`; Archive row `learning-paths-flags`. */
+  const statusVariant = false as boolean
   // Status Display exploration (`learning-path-status-display`, variant-only):
   //   • style: 'strip' (default — pill + message on a light status tint, no
   //     "Status" title) | 'band' (older neutral band) | 'callout' (alert card)

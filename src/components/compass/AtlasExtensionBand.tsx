@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 import { CalendarExclamationThin, HourglassClockThin } from '@/icons'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
 import { HEADER_BUTTON, INLINE_LINK } from './compassButton'
 import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
@@ -16,15 +15,17 @@ import { STORE_URL } from './AtlasCourseCardFigmaV2'
  *
  * ⚠ IT REPLACES THE HEAD'S BUTTON, IT DOES NOT STAND BESIDE IT (2026-12-07,
  * Jillienne: "I want the band to simply replace the logic in the course
- * head"). `atlas-extension-offer` picks between the two:
+ * head"). It was one arm of `atlas-extension-offer` until 2026-12-11:
  *
- *   V1 — today. No band; the head's `onPurchaseExtension` arm draws the
- *        button, on this Home at one usable day or fewer.
- *   V2 — this band, standing from the moment the course has an access date,
- *        and the head's pre-expiry button suppressed at the call site.
+ *   V1 — no band; the head's `onPurchaseExtension` arm drew the button.
+ *   V2 — this band, the offer a button at its right edge.
+ *   V3 — this band, the offer a link ending the sentence.
  *
- * The comparison is the point: V1 offers an extension only at the very end,
- * V2 offers it all along. Both are drawn from one deadline.
+ * ⚠ DECIDED 2026-12-11 (Jillienne: "band link offer was decided. we need to
+ * set as default, remove other options, same with Band style = Beige"). V3 on
+ * Beige is the only band now and no flag is read here or at the call sites.
+ * See the `atlas-extension-offer` and `atlas-extension-band-style` Archive
+ * rows for what V1, V2 and the other three grounds were and how to re-wire.
  *
  * ⚠ AND IT STANDS WHEN ACCESS HAS GONE (2026-12-08, reversing the call of
  * the day before). The band used to stop at the expiry line and hand the
@@ -66,19 +67,6 @@ export function AtlasExtensionBand({
   tier: CourseExpiryTier
   complete?: boolean
 }) {
-  /* One presentation question, read here rather than threaded through the
-     page: it does not change WHEN the offer is made, only how it looks.
-     Which Home draws the band at all is the call site's decision, because
-     the same answer also suppresses the head's button and its access row. */
-  const ground = useFeatureFlag('atlas-extension-band-style').variant ?? 'quiet'
-  /* ⚠ V3 IS A TREATMENT, NOT A SECOND BAND (2026-12-08, Jillienne: "lets do
-     a V3 of this banner that uses a text link style cta"). Same band, same
-     deadline row, same icon — the offer stops being a button and becomes the
-     end of the sentence that asks the question. Read here for the same reason
-     the ground is: it changes how the offer LOOKS, not when it is made, and
-     the call sites already answer the only question that is theirs (whether
-     the band stands at all, which also suppresses the head's button). */
-  const offer = useFeatureFlag('atlas-extension-offer').variant ?? 'v1'
   /* ⚠ THE STATE OUTRANKS THE FLAG (2026-12-08, Jillienne: "when the
      expiration is 7 days or less, I want the UI to shift completely to an
      amber themed block … when it is expired, I want the UI to shift to the
@@ -98,19 +86,10 @@ export function AtlasExtensionBand({
      borrows quiet's ink wholesale and changes only what it sits on. Amber and
      red are light grounds too — and an escalated band is never solid, so the
      row never flips. */
-  const solid = ground === 'solid' && !escalation
-  const tone =
-    escalation === 'expired'
-      ? EXPIRED
-      : escalation === 'amber'
-        ? AMBER
-        : solid
-          ? SOLID
-          : ground === 'beige'
-            ? BEIGE
-            : ground === 'beige-deep'
-              ? BEIGE_DEEP
-              : QUIET
+  /* BEIGE, AND ONLY BEIGE, WHILE NOTHING IS WRONG (decided 2026-12-11). The
+     quiet, solid and deep-beige grounds are kept, unwired, in
+     `atlasExtensionBandRetiredGrounds.ts` beside this file. */
+  const tone = escalation === 'expired' ? EXPIRED : escalation === 'amber' ? AMBER : BEIGE
   /* ⚠ V3'S LINK IS A RESTING-STATE TREATMENT, and the escalation takes it
      back. The ladder the two arms climb together is link → outline button →
      filled button: V3 starts a rung below V2 and they converge, which is what
@@ -119,7 +98,7 @@ export function AtlasExtensionBand({
      offer in it — and V3's own sentence, "Need more time to complete your
      course? Purchase an extension.", is a normal-state sentence that the
      escalated copy no longer ends in. */
-  const asLink = offer === 'v3' && !escalation
+  const asLink = !escalation
   /* FILLED, ONCE THERE IS NOTHING LEFT TO LOSE (the same note). Buying is no
      longer one of the things a learner could do on this page; it is the only
      one, so it stops being an outline. `cre-compass-btn-primary` is the head's
@@ -159,9 +138,8 @@ export function AtlasExtensionBand({
     <div
       style={{ ...BAND, ...tone.band }}
       data-testid="atlas-extension-band"
-      /* The ground ACTUALLY DRAWN, which is the flag's answer only in the
-         normal state. `data-tier` beside it is what decided. */
-      data-style={escalation ?? ground}
+      /* The ground ACTUALLY DRAWN. `data-tier` beside it is what decided. */
+      data-style={escalation ?? 'beige'}
       data-tier={tier}
     >
       {/* ⚠ THE ICON IS PART OF THE STATE (2026-12-08, Jillienne: the
@@ -218,7 +196,6 @@ export function AtlasExtensionBand({
           days={days}
           tier={tier}
           complete={complete}
-          inverse={solid}
           rule="none"
           /* ⚠ NEUTRAL IN HERE, ALWAYS — no 13px mark, no tier ink — and
              `true` flat rather than `escalation`, because the two say the
@@ -513,23 +490,6 @@ const BAND_LINK: CSSProperties = {
   textUnderlineOffset: undefined,
 }
 
-/* QUIET — the band belongs to the page: the emphasis fill on a hairline, the
-   page's own heading and body ink, and the CTA in Atlas's crimson on white. */
-const QUIET = {
-  band: { background: 'var(--color-emphasis-fill)' },
-  icon: { color: 'var(--color-atlas-cta)' },
-  title: { color: 'var(--color-text-secondary)' },
-  cta: {},
-  link: {},
-  eyebrow: {},
-  /* The page's card border, not `ICON_RULE`'s default: `--color-border-subtle`
-     is a neutral grey built for white, and on the emphasis fill it is barely
-     a line. This was also the band's own outline until that was removed
-     (2026-12-08) — the inner rules keep the colour, which is now the only
-     place on the quiet arm that line survives. */
-  rule: { background: 'var(--color-compass-page-card-border)' },
-} satisfies Record<string, CSSProperties>
-
 /* BEIGE — Tan 100 (249 248 246), the Course progress PANEL's own fill.
  *
  * ⚠ 2026-12-08, Jillienne, on the deep band: "this beige should be the
@@ -571,62 +531,6 @@ const BEIGE = {
      twice the distance — so the rule moves with the ground: Tan 300 here,
      Tan 500 there, each about 25 units down from what it sits on. */
   rule: { background: 'var(--color-atlas-tan-300)' },
-} satisfies Record<string, CSSProperties>
-
-/* BEIGE (DEEP) — "the darker beige color used in the progress" (2026-12-08,
-   Jillienne, pointing at the Course progress dial). That is
-   `--color-atlas-nav-rule`, the dial's own track, used here as a GROUND,
-   which the token's name does not suggest — so: it is this token and not a
-   fill-ramp step because the ask was to match a colour on screen, and this
-   is the colour on screen. `--color-atlas-tan-300` is a near-twin (225 221
-   210 against 224 219 205) and would read tidier, but near-twin is exactly
-   what "matches the progress" rules out.
-
-   ⚠ AND IT WAS ON THE BAR WITHOUT BEING WIRED. `beige-deep` has been a
-   variant of `atlas-extension-band-style` since the two beiges were first
-   drawn; when the lighter one was dropped that morning the deep colour took
-   over the `beige` key and this arm was left pointing at nothing, so picking
-   it on the design bar drew the QUIET band — a control that silently does
-   something other than what it says. Both arms are real now. */
-const BEIGE_DEEP = {
-  ...BEIGE,
-  band: { background: 'var(--color-atlas-nav-rule)' },
-  rule: { background: 'var(--color-atlas-tan-500)' },
-} satisfies Record<string, CSSProperties>
-
-/* SOLID — the band is its own object: the upsell band's plum ground, white
-   copy, and the outline CTA that treatment already uses. The icon at 55%
-   white is `WhatsNewUpsellBand`'s own, for the same reason — a soft
-   affordance on the ground rather than a hard tile. */
-const SOLID = {
-  band: { background: 'var(--color-cta-700)' },
-  icon: { color: 'rgb(255 255 255 / 0.55)' },
-  title: { color: 'var(--color-text-inverse)' },
-  /* `INLINE_LINK`'s steel is a light-page colour; on CTA 700 the offer would
-     be the least readable thing in the band. */
-  link: {
-    color: 'var(--color-text-inverse)',
-    /* ⚠ AND THE HOVER INK WITH IT. `.cre-atlas-band-link` darkens to
-       Primary 700 on hover, which on this ground is nearly black on blue —
-       the link would vanish at the moment it is being pointed at. White, and
-       the underline does the work. */
-    '--cre-link-hover-ink': 'var(--color-text-inverse)',
-  } as CSSProperties,
-  /* `--color-border-subtle` is a light-page hairline; on CTA 700 it is not
-     a quieter rule, it is no rule at all. The same translucent white the
-     access row's own rules use on this ground. */
-  rule: { background: 'rgb(255 255 255 / 0.3)' },
-  /* The eyebrow's `--color-compass-page-eyebrow` is a mid grey for a light
-     card; on CTA 700 it is the first thing to disappear. */
-  eyebrow: { color: 'rgb(255 255 255 / 0.7)' },
-  /* ⚠ THE VARIABLE, NOT THE THREE PROPERTIES. `.cre-atlas-home-secondary`
-     reads `--color-atlas-home-secondary-ink` for its ink, its border and the
-     8% tint it mixes for hover, and it sets `border-color` with `!important`
-     — so an inline border on a dark ground would lose, and the hover would
-     go on mixing the light-ground steel into a tint that cannot be seen.
-     Repointing the variable moves all three together, through the channel
-     each brand's skin already uses. */
-  cta: { '--color-atlas-home-secondary-ink': 'var(--color-text-inverse)' } as CSSProperties,
 } satisfies Record<string, CSSProperties>
 
 /* AMBER — seven usable days or fewer (2026-12-08, Jillienne: "when the

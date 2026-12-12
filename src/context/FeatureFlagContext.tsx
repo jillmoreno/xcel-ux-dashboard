@@ -717,59 +717,10 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     // surfaces it under its own page card.
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'courses-hide-filters',
-    group: 'Courses',
-    label: 'Hide Courses Filters',
-    description:
-      "Hide the Courses page's left filter rail (Results count, Sort By, and the Profession / State / Course Type / Credit Type / Credit Hours / Enrollment Date accordions). The course list expands to full width. Page-specific — affects only the Courses section (the embedded rebrand Courses view). Grouped under the My Courses page; still surfaced in the Dashboard Rebrand scope since that's where the Courses section lives.",
-    defaultEnabled: false,
-    // Page-specific: this flag governs the Courses page only, so it lives under
-    // `my-courses` (not the whole `dashboard-rebrand` feature). It's still in
-    // REBRAND_FLAGS so the rebrand-scoped panel surfaces it under its own
-    // "My Courses" page card.
-    page: 'my-courses',
-  },
-  {
-    key: 'courses-table-view',
-    group: 'Courses',
-    label: 'Table View',
-    description:
-      "Show the Card / Table view toggle on the Courses page. Off (default) → only the card grid shows and the toggle is hidden; on → the toggle appears and the sortable table view becomes available. Page-specific — grouped under the My Courses page card.",
-    defaultEnabled: false,
-    page: 'my-courses',
-  },
-  {
-    key: 'learning-paths-table-view',
-    group: 'Learning Path',
-    label: 'Table View',
-    description:
-      "Show the Grid / Table view toggle on the Learning Paths landing page. Off (default) → only the grid of tile cards shows and the toggle is hidden; on → the toggle appears and the sortable table view becomes available. Page-specific — grouped under the Learning Path page card.",
-    defaultEnabled: false,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'learning-paths-status-taxonomy',
-    group: 'Learning Path',
-    label: 'Status Labels',
-    description:
-      "How the Learning Paths landing labels each path's status (the filter tabs + card badges). Compliance (default) speaks in license terms — On Track / At Risk / Off Track / Not Started / Completed / Expired. Status reframes them to plain progress terms — In Progress / Expiring Soon (< 30 days to expiration) / Not Started / Complete / Expired. Same underlying derivation; only the labels change.",
-    defaultEnabled: true,
-    defaultVariant: 'compliance',
-    variants: [
-      {
-        value: 'compliance',
-        label: 'Compliance',
-        description: 'On Track · At Risk · Off Track · Not Started · Completed · Expired.',
-      },
-      {
-        value: 'status',
-        label: 'Status',
-        description: 'In Progress · Expiring Soon · Not Started · Complete · Expired.',
-      },
-    ],
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `courses-hide-filters` frozen at OFF; Archive row `courses-page-flags`. */
+  /* RETIRED 2026-12-11 — `courses-table-view` frozen at OFF; Archive row `courses-page-flags`. */
+  /* RETIRED 2026-12-11 — `learning-paths-table-view` frozen at OFF; Archive row `learning-paths-flags`. */
+  /* RETIRED 2026-12-11 — `learning-paths-status-taxonomy` frozen at `compliance`; Archive row `learning-paths-flags`. */
   {
     key: 'state-count',
     group: 'Learning Path',
@@ -3852,158 +3803,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'atlas-extension-offer',
-    /* WHERE THE EXTENSION OFFER LIVES — 2026-12-07, Jillienne: "I want the
-       band to simply replace the logic in the course head, but I want to show
-       both of these options ... to compare".
-
-       V1 is today: no band, and the head's own Purchase Extension button,
-       which on THIS Home appears at one usable day or fewer. V2 is the
-       standing band under the head, offering from the moment the course has
-       an access date, with the head's pre-expiry button suppressed. The two
-       are the same offer made at two different moments, which is the
-       question — not two treatments of one moment.
-
-       ⚠ V3 IS THE DEFAULT SINCE 2026-12-08, Jillienne, on the V3 control:
-       "set this as the default when the course access is more then 7 days".
-       V1 held it until then, on the ground that the arm was the question and
-       the baseline was not — true while the three were being compared, and
-       the comparison has been decided.
-
-       ⚠ AND THE SEVEN DAYS ARE NOT A SECOND CONDITION TO WRITE. V3's link
-       IS the resting state and nothing else: `asLink` is
-       `offer === 'v3' && !escalation`, so inside seven usable days the band
-       escalates to amber with an outlined button, and once access has gone to
-       the expired ground with a filled one — exactly as V2 does. Choosing V3
-       chooses what the band looks like OUTSIDE the last week; the last week
-       was decided separately and is not reopened by this default. A `days > 7`
-       test at the call site would be that rule written twice, in two files,
-       free to disagree.
-
-       ⚠ AND THIS ONE DOES MOVE A DEFAULT ON MAIN, unlike the V1 arrangement
-       it replaces — so it is a FLAG REVIEW question at Ship, not a silent
-       carry-over.
-
-       ⚠ THE SEVEN-DAY / ONE-DAY DISAGREEMENT IS WHY THIS EXISTS AT ALL. The
-       `xcel-purchase-extension` handoff says the head's button appears from
-       seven usable days out, and `AtlasHomeJillMain`, `AtlasHomeAffidavitJourney`
-       and the handoff's own preview all gate on `expiryTier !== 'normal'`,
-       which is seven. This Home alone still gates on `accessDays <= 1`, as it
-       has since 2026-10-21 — the same day the other three moved. V2 does not
-       pick a winner: it takes the offer off that trigger entirely and makes it
-       standing, so the band and the head can be compared rather than reconciled.
-
-       ⚠ V3 IS V2 WITH A DIFFERENT CTA, NOT A THIRD MOMENT (2026-12-08,
-       Jillienne: "lets do a V3 of this banner that uses a text link style
-       cta"). It stands exactly when V2 stands and suppresses exactly what V2
-       suppresses; the offer leaves the button and becomes the end of the
-       question — "Need more time to complete your course? Purchase an
-       extension." So V1 vs V2 is a question about WHEN, and V2 vs V3 is a
-       question about HOW LOUD, and the two are decided separately.
-
-       ⚠ EXPIRED IS NOT PART OF THE SWAP. V2 suppresses the head's pre-expiry
-       button only; once access has gone the head keeps its primary Purchase
-       Extension and the band is not drawn. The band offers MORE time, which
-       is not what an expired learner is buying, and stripping both would
-       leave the one state where the offer is the only remaining action with
-       no offer on the page. */
-    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
-       "can we put that toggle in the design bar which is what is supposed to
-       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
-       learner side hide all design controls, except for breakpoint"), and
-       that emptiness was the END of a clear-out, not a rule against the bar
-       ever carrying a live question again. This is one: which surface makes
-       the extension offer is undecided, and the bar is where a designer
-       decides.
-
-       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
-       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
-       control scoped to the demo reaches its copy — the trap two Archive rows
-       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
-       mounted on the End-to-End Demo alone, so on her Home these three are
-       controls that change nothing. Mounting `AtlasExtensionBand` there as
-       well is the fix if that becomes a nuisance; it was deliberately out of
-       scope.
-
-       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
-       for its reason: the bar is the fast route while you are on the Home,
-       the panel is where it is findable from anywhere in the version. */
-    surface: 'design',
-    owner: 'jill',
-    versions: ['eric-atlas-e2e'],
-    surfaces: ['atlas:home'],
-    group: 'Widgets',
-    label: 'Extension offer',
-    description:
-      'Where the End-to-End Demo’s Home offers to buy more course time. V1 (today’s baseline): no band, and the course head’s own Purchase Extension button, which on this Home appears at one usable day or fewer. V2: a standing band under the course head — one line of copy, the course-access row moved down out of the header, and a CTA to the storefront — shown from the moment the course has an access date and is neither complete nor expired, with the head’s pre-expiry button suppressed so the offer is made once. Once access has gone both arms are identical: no band, and the head’s primary Purchase Extension. Band style only bites on V2.',
-    variants: [
-      { value: 'v1', label: 'V1 — course head', description: 'The head’s button, at the end' },
-      { value: 'v2', label: 'V2 — standing band', description: 'The band, all along' },
-      { value: 'v3', label: 'V3 — band, link offer', description: 'The same band, offer in the sentence' },
-    ],
-    defaultVariant: 'v3',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'atlas-extension-band-style',
-    /* HOW LOUD THE BAND IS. Quiet puts it on the page — the emphasis fill on
-       a hairline, the page's own ink, the CTA in Atlas's crimson on white.
-       Solid makes it its own object on the upsell band's plum, which is the
-       treatment the product already uses when it is selling something.
-
-       ⚠ QUIET IS THE DEFAULT, and not only as the safer arm: the offer stands
-       for the whole life of the course under V2, and a plum band shouting for
-       ninety days is a different proposition from one shouting for seven.
-       Nothing to decide until the band itself is decided. */
-    /* ⚠ ON THE DESIGN BAR, AND IT REOPENS HOME'S — 2026-12-07, Jillienne:
-       "can we put that toggle in the design bar which is what is supposed to
-       be used for". Home's bar had been empty since 2026-11-19 (Eric: "on the
-       learner side hide all design controls, except for breakpoint"), and
-       that emptiness was the END of a clear-out, not a rule against the bar
-       ever carrying a live question again. This is one: which surface makes
-       the extension offer is undecided, and the bar is where a designer
-       decides.
-
-       ⚠ IT LANDS ON JILL/ATLAS-MAIN TOO, and there is no way to stop it.
-       `versionInScope` makes the e2e family answer for `eric-atlas-e2e`, so a
-       control scoped to the demo reaches its copy — the trap two Archive rows
-       already name (`atlas-pace-standing`, `atlas-home-align`). The band is
-       mounted on the End-to-End Demo alone, so on her Home these three are
-       controls that change nothing. Mounting `AtlasExtensionBand` there as
-       well is the fix if that becomes a nuisance; it was deliberately out of
-       scope.
-
-       ⚠ IN THE PANEL AS WELL, which is `atlas-heading-font`'s arrangement and
-       for its reason: the bar is the fast route while you are on the Home,
-       the panel is where it is findable from anywhere in the version. */
-    surface: 'design',
-    owner: 'jill',
-    versions: ['eric-atlas-e2e'],
-    surfaces: ['atlas:home'],
-    group: 'Widgets',
-    label: 'Band style',
-    description:
-      'The extension band’s treatment on the End-to-End Demo’s Home — three grounds. Quiet (default): the emphasis fill on a hairline, the page’s heading ink, and a white pill CTA outlined in Atlas’s crimson — the band reads as part of the page. Beige: the same ink and CTA on the Course progress panel’s own tan (--color-atlas-tan-100), no edge, so the band and that card are one family down the page. Beige (deep): the same again on the progress dial’s track (--color-atlas-nav-rule), a step darker. Solid: the membership upsell band’s dark ground with white copy, a 55% white icon and a white outline CTA — the band reads as its own object, and the access row inside it moves to the light steps of its own tone ramps so the tier still reads. Only bites on V2 of Extension offer.',
-    variants: [
-      { value: 'quiet', label: 'Quiet', description: 'Emphasis fill, hairline, steel CTA' },
-      { value: 'solid', label: 'Solid', description: 'Dark ground, white copy' },
-      { value: 'beige', label: 'Beige', description: 'The Course progress panel\u2019s own fill' },
-      { value: 'beige-deep', label: 'Beige (deep)', description: 'The progress dial\u2019s own track' },
-    ],
-    /* ⚠ BEIGE SINCE THE SHIP OF 2026-12-09, and it is a decision rather than
-       a tidy-up. Quiet was the default while the band was being argued, on
-       the reasoning that a band nobody had agreed to should recede; the
-       band is agreed now, and at the normal tier quiet is close enough to
-       the page's own grey that the row reads as part of the card above it.
-       Tan 100 is a half step warmer — far enough to be its own object, not
-       so far that it reads as an advert. The three escalating tiers are
-       untouched either way: they tint and mark themselves. */
-    defaultVariant: 'beige',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `atlas-extension-offer` (Extension offer). V3, the band with the offer as a link, was decided and is drawn with no flag. Archive row: `atlas-extension-offer`. */
+  /* RETIRED 2026-12-11 — `atlas-extension-band-style` (Band style). Beige was decided. Archive row: `atlas-extension-band-style`. */
   {
     key: 'atlas-exam-date-step',
     /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request; Figma 466:856).
@@ -4852,10 +4653,12 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       'On the End-to-End row\u2019s walk (?journey=full), the Atlas course card\u2019s Course Overview opens Anjani\u2019s Compass Learning. Off, it does nothing, as before. Eric\u2019s Atlas Learning tile is unaffected either way, and none of his course pages are removed.',
     /* ⚠ DEFAULT OFF SINCE 2026-12-10 — Jillienne, on the Prototypes card's
        link: "literally rip out the compass course experience side. This link
-       needs to be ALL Atlas only." The seam is NOT deleted; all three of its
+       needs to be ALL Atlas only." The seam is NOT deleted; both of its
        flags are simply off on `main`, so the one link handed out shows Atlas
-       and only Atlas. `?ff=e2e-course-overview-opens-compass:on` (and its two
-       siblings) still walks the whole seam for anyone comparing them. */
+       and only Atlas. `?ff=e2e-course-overview-opens-compass:on,e2e-begin-opens-compass-session:on`
+       still walks the whole seam for anyone comparing them. (There were
+       three until 2026-12-11; the Study pace "here" door and its flag are an
+       Archive row.) */
     defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
@@ -5019,46 +4822,21 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       'On the End-to-End row\u2019s walk (?journey=full), Begin Course on the Atlas course card opens Anjani\u2019s Compass session \u2014 the lesson view, not the dashboard. Off, it does nothing, as before. Eric\u2019s Atlas Learning tile is unaffected either way.',
     /* ⚠ DEFAULT OFF SINCE 2026-12-10 — Jillienne, on the Prototypes card's
        link: "literally rip out the compass course experience side. This link
-       needs to be ALL Atlas only." The seam is NOT deleted; all three of its
+       needs to be ALL Atlas only." The seam is NOT deleted; both of its
        flags are simply off on `main`, so the one link handed out shows Atlas
-       and only Atlas. `?ff=e2e-course-overview-opens-compass:on` (and its two
-       siblings) still walks the whole seam for anyone comparing them. */
+       and only Atlas. `?ff=e2e-course-overview-opens-compass:on,e2e-begin-opens-compass-session:on`
+       still walks the whole seam for anyone comparing them. (There were
+       three until 2026-12-11; the Study pace "here" door and its flag are an
+       Archive row.) */
     defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'e2e-pace-here-opens-compass',
-    /* THE THIRD DOOR INTO COMPASS, and the one that had no flag until
-       2026-12-10. The Study pace card's sentence ends "...customize your pace
-       here.", and `here` is a button — it opened Compass's study planner
-       (2026-10-16, Jillienne: "have the 'here' be a link to the study planner
-       of the compass application").
-
-       ⚠ IT NEEDED A KEY OF ITS OWN BEFORE IT COULD BE TURNED OFF. Course
-       Overview and Begin Course were each already gated; this one was wired
-       straight through, so "the link is Atlas only" was two flags and a hole.
-       A fourth door would be the same bug, so when one is added it gets a
-       flag in the same breath.
-
-       ⚠ OFF MEANS INERT, NOT ABSENT. The pace card draws PLAIN TEXT when it
-       is given no handler, which would quietly change the sentence; off hands
-       it a no-op instead, so `here` still looks like the link it is and does
-       nothing — the same shape `LINKS_OFF` gives the other two.
-
-       ⚠ THE WALK ONLY, like its siblings: ANDed with `?journey=full`. */
-    group: 'Navigation',
-    label: 'Study pace "here" opens Compass',
-    description:
-      'On the End-to-End row\u2019s walk (?journey=full), the Study pace card\u2019s "customize your pace here" link opens Anjani\u2019s Compass study planner. Off \u2014 the default since 2026-12-10 \u2014 the link is drawn and does nothing.',
-    /* ⚠ DEFAULT OFF SINCE 2026-12-10 — Jillienne, on the Prototypes card's
-       link: "literally rip out the compass course experience side. This link
-       needs to be ALL Atlas only." The seam is NOT deleted; all three of its
-       flags are simply off on `main`, so the one link handed out shows Atlas
-       and only Atlas. `?ff=e2e-course-overview-opens-compass:on` (and its two
-       siblings) still walks the whole seam for anyone comparing them. */
-    defaultEnabled: false,
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `e2e-pace-here-opens-compass` (Study pace "here"
+     opens Compass). The door it guarded was the ring card's "here", which
+     left the walk's Home with `atlas-home-pacing`; Jillienne: "retire it
+     too". The seam is TWO flags now. ⚠ A new link from the pacing layout
+     into Compass gets a flag in the same breath — that rule is why this key
+     existed. Archive row: `e2e-pace-here-opens-compass`. */
   /* ======================================================================
      THE ATLAS LEARNING PAGES — 2026-11-02, Jillienne: "there should be a my
      courses and my certificates page that is accessible from the home page,
@@ -5200,42 +4978,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'atlas-home-pacing',
-    /* THE PACING HOME — 2026-12-11, Jillienne, from the design canvas "Atlas
-       Home — Pacing" ("Home — pacing prototype", on the 11 December
-       status-on-dates rule). On, Jill/Atlas-Main's affidavit-journey Home:
-         - moves the progress ring UP into the course head (cover 180, title
-           H6 28 / 32, the dial at the right);
-         - swaps the pace column for `AtlasPaceDatesColumn` — a status chip
-           computed from the dates (access, then exam, then goal), the
-           projected finish, the current pace against the plan, the goal date;
-         - replaces the readiness card with one Performance score line.
-       Off, the Home as it was: `AtlasPaceRingCardFigma` and the readiness
-       card are untouched, and the choice is made at the Home's call sites.
-
-       ⚠ THE OBSERVED RATE IS SCENARIO DATA. Nothing measures weekly minutes
-       yet, so "Your current pace" is the plan scaled by the demo bar's Pace
-       standing arm (`observedHoursFor`). The verdict, the projection and the
-       sentence are all computed from it — see `paceDateStatus.ts` — but the
-       input is not a reading of anything. Settle that before this ships.
-
-       ⚠ ONLY ON THE RING ARM of `atlas-pace-card`, and not on the optional
-       survey's sibling Home (`AtlasHomeAffidavitJourneySurvey`).
-
-       ON on this branch, per the flag rule; main decides at Ship. */
-    surface: 'design',
-    owner: 'jill',
-    versions: ['eric-atlas-e2e'],
-    /* On the Home's own bar, beside Extension offer — the surface it changes. */
-    surfaces: ['atlas:home'],
-    group: 'Widgets',
-    label: 'Home: pacing',
-    description:
-      'The Atlas Home from the pacing canvas: the progress ring in the course head, and a pace column whose status is computed from the dates \u2014 projected finish, current pace, goal date, Performance score. Off draws the ring card and readiness as they were. The current pace is scenario data, set by Pace standing.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `atlas-home-pacing` (Home: pacing). On was decided; the ring arm of `atlas-pace-card` is the pacing Home. Archive row: `atlas-home-pacing`. */
   {
     key: 'atlas-pace-scenario',
     /* THE DEMO BAR'S PACE STATUS — 2026-12-11, Jillienne: "add a demo tool to
@@ -5250,8 +4993,9 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        `PACE_SCENARIOS` in `paceDateStatus.ts`, which is also where the rows
        live so the bar and the Home cannot disagree about them.
 
-       ⚠ ONLY WHILE `atlas-home-pacing` IS ON; the bar hides the control and
-       the Home ignores the value otherwise. `auto` is no scenario: the rate
+       ⚠ ONLY ON THE RING ARM of `atlas-pace-card` — which is the pacing Home
+       since `atlas-home-pacing` was retired ON (2026-12-11); the states arm
+       ignores the value. `auto` is no scenario: the rate
        follows Pace standing and the exam is the learner's own.
 
        ⚠ NO `surface: 'design'` — it is a demo control, drawn by
@@ -6371,48 +6115,9 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'dashboard-recommended-blurb',
-    group: 'Recommended For You',
-    label: 'Recommended card blurb',
-    description:
-      'The short "what this is" blurb under the title on the Dashboard Rebrand "Recommended for you" cards (the What’s Trending image cards). ON (default) shows the blurb; OFF hides it, leaving just the title + meta row.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'dashboard-recommended-carousel',
-    group: 'Recommended For You',
-    label: 'Recommended layout (carousel)',
-    description:
-      'How the Dashboard Rebrand "Recommended for you" band lays out its cards. ON = the horizontal carousel (the ShelfScroller) — a scrolling track with a peek + arrows. OFF (default) = a fit-to-screen grid that shows only as many WHOLE cards as fit the row width (no carousel) and re-packs as the window resizes; it falls back to a swipe row only when the viewport is too narrow to show two cards. Works with every Card style (Shelf / Large / What\u2019s Trending).',
-    defaultEnabled: false,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'home-recommended-card-ab',
-    group: 'Recommended For You',
-    label: 'Recommended card A/B',
-    description:
-      'A/B test for the Dashboard Rebrand Home "Recommended for you" band card style. OFF (default) leaves the band on its normal card style (whatever the Recommended band flag’s Card style axis is set to). ON overrides that with the A/B contender: A · Compact square (the compact square cover cards — small footprint, more per row) or B · What’s Trending (large image-forward cards — full-bleed cover photo, title/meta over a scrim, play affordance on audio/video). Compare both side-by-side from the "Recommended Card A/B" feature tile.',
-    defaultEnabled: false,
-    defaultVariant: 'compact',
-    variants: [
-      {
-        value: 'compact',
-        label: 'A · Compact square',
-        description:
-          'The compact square cover cards (SimpleCard) — small footprint, fits more per row.',
-      },
-      {
-        value: 'trending',
-        label: 'B · What’s Trending',
-        description:
-          'Large image-forward cards (VibrantCard) — full-bleed cover photo, title + meta over a dark scrim, and a play affordance on audio/video.',
-      },
-    ],
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `dashboard-recommended-blurb` frozen at ON; Archive row `recommended-band-flags`. */
+  /* RETIRED 2026-12-11 — `dashboard-recommended-carousel` frozen at OFF; Archive row `recommended-band-flags`. */
+  /* RETIRED 2026-12-11 — `home-recommended-card-ab` frozen at OFF; Archive row `recommended-card-ab`. */
   {
     key: 'profession-count',
     group: 'Widgets',
@@ -6441,58 +6146,8 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     // page's Profession filter too).
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'learning-library-hero',
-    group: 'Resource Library',
-    label: 'Library Hero',
-    description:
-      "The Resource Library header treatment. Full (default) is the tall custom hero — the membership eyebrow + Passport tier pill + the three benefit tiles (Courses & CE / Video Skills / CE Podcasts) + a large search. Compact swaps it for the standard section hero used by Course Catalog and the other Explore sections — the smaller brand-gradient band with title + description + inline search.",
-    defaultEnabled: true,
-    defaultVariant: 'full',
-    variants: [
-      {
-        value: 'full',
-        label: 'Full',
-        description: 'The tall custom hero with benefit tiles + large search (current default).',
-      },
-      {
-        value: 'compact',
-        label: 'Compact',
-        description: 'The standard smaller gradient section hero, matching Course Catalog.',
-      },
-    ],
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'learning-library-card-style',
-    group: 'Resource Library',
-    label: 'Card Style',
-    description:
-      "The Resource Library results card treatment. Shelf (default) is the compact square cover card with a colored footer band + the title over it. Image shelf is the same compact square card, but the title + format · rating float over the cover image behind a dark gradient (no footer band) — matching the Home \"Recommended for you\" image tiles. Classic is the older-style card — a white card with the cover image on top, an outlined format chip, title, a short description, a divider, and a star rating + optional tag along the bottom.",
-    defaultEnabled: true,
-    // Default to the image-tile treatment (bannerless cover image + gradient +
-    // overlaid title/meta) — matches the Home "Recommended for you" tiles.
-    defaultVariant: 'image-shelf',
-    variants: [
-      {
-        value: 'shelf',
-        label: 'Shelf',
-        description: 'Compact square cover cards with a colored footer band.',
-      },
-      {
-        value: 'image-shelf',
-        label: 'Image shelf',
-        description:
-          'Compact square cards with the title + format · rating floated over the cover image behind a gradient (no footer band) — the Home "Recommended for you" tile style.',
-      },
-      {
-        value: 'classic',
-        label: 'Classic',
-        description: 'White cards — image header + format chip + title + description + rating/tag.',
-      },
-    ],
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `learning-library-hero` frozen at `full`; Archive row `resource-library-flags`. */
+  /* RETIRED 2026-12-11 — `learning-library-card-style` frozen at `image-shelf`; Archive row `resource-library-flags`. */
   {
     // Merged 2026-08-17: the old `platform-nav-color` (6 shipped rails) flag was
     // folded into this one — its six options now live at the TOP of this
@@ -6538,34 +6193,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'clp-jump-back-in',
-    group: 'Widgets',
-    label: 'Jump Back In — card layout',
-    description:
-      "The white Jump Back In card inside the full-width Current Learning Path band. \"Up Next\" is the shipped layout — a full-width course cover, then title / meta / progress, the Resume CTA, and two not-started courses below. \"Today's Tasks\" compresses the resume block to roughly a quarter of the card (small cover LEFT, title and meta RIGHT of it, progress and CTA below) and gives the space back to today's tasks from the learner's STUDY PLAN, with a View all link into the Study Plan page when the day has more than fit.",
-    defaultEnabled: true,
-    // Default flipped to `todays-tasks` 2026-09-09 — the tasks layout is the
-    // one this demo is about, and the shipped Up Next card is the comparison.
-    // It sat on `up-next` for a day, which meant clearing local flag state
-    // silently reverted the card a reviewer thought was the current design.
-    defaultVariant: 'todays-tasks',
-    variants: [
-      {
-        value: 'up-next',
-        label: 'Up Next — courses',
-        description:
-          'The shipped card: large cover, then the next two not-started COURSES. Knows nothing about the study plan, so it reads the same for a learner with a plan and one without.',
-      },
-      {
-        value: 'todays-tasks',
-        label: "Today's Tasks — study plan",
-        description:
-          "Compact resume block over today's tasks from the study plan. Needs the CURRENT PATH to have a plan, not just the brand — XCEL's Continuing Ed path deliberately has none, so on the default view this falls back to Up Next. Switch Education to Pre-Licensing to see it.",
-      },
-    ],
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `clp-jump-back-in` frozen at `todays-tasks`; Archive row `overview-widget-flags`. */
   {
     key: 'dashboard-clp-fullwidth',
     group: 'Widgets',
@@ -6988,194 +6616,23 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     ],
     page: 'dashboard-rebrand',
   },
-  {
-    // Variants of the new-user learning-setup wizard (Onboarding Flow).
-    // Variant-only.
-    key: 'dashboard-setup-variant',
-    label: 'Setup wizard variant',
-    description:
-      "Which variant of the new-user learning-setup wizard runs on the Onboarding Flow. Default: Goal → License → About you → Interests (course tiles) → How you learn. Interest pills: the Interests step becomes a pill multi-select (\"What are your interests?\") with a \"more\" link. Skip goal: the platform already knows the goal, so the Goal step is skipped and Interests use pills. Variant-only. All four brands.",
-    defaultEnabled: true,
-    defaultVariant: 'default',
-    variants: [
-      { value: 'default', label: 'Ask goal · course tiles', description: 'Goal step + the Courses-of-interest tile step (the original flow).' },
-      { value: 'interest-pills', label: 'Ask goal · interest pills', description: 'Goal step + the Interests step as a pill multi-select with a "more" link.' },
-      { value: 'renew-known', label: 'Skip goal · pills', description: 'Skips the Goal step (goal already known) and uses the interest pills.' },
-    ],
-    page: 'onboarding-flow',
-  },
-  {
-    // Goal-step tile presentation — two independent axes (like
-    // `dashboard-learning-path-width`): an ICON TREATMENT (primary) and an
-    // OPTION COUNT (secondary), giving all 9 combos from the goal-tile
-    // exploration. Variant-only (read variant + secondaryVariant; ignore
-    // enabled). All four brands — goals are data-driven per brand + education
-    // type, so the count axis just slices however many that brand presents.
-    key: 'setup-goal-layout',
-    group: 'Goal step layout',
-    label: 'Goal tile style',
-    description:
-      "How the Goal-step tiles look. Icon treatment: Size + position (the plate scales with the room; stacked tiles gain an oversized watermark glyph — the current look), Icon as accent (a colored left rail + a small inline glyph, no plate), or Icon-forward (a big expressive icon in a soft disc). Option count (secondary): Auto follows the brand's real goals; Four keeps the compact 2×2 grid (bigger title); Three and Two stack vertically. Variant-only. All four brands.",
-    defaultEnabled: true,
-    defaultVariant: 'size',
-    variants: [
-      { value: 'size', label: 'Size + position', description: 'Plate scales with the available room; stacked tiles add an oversized watermark glyph. Closest to today.' },
-      { value: 'accent', label: 'Icon as accent', description: 'No plate — a colored left rail plus a small inline glyph beside the title. Quietest; leans on text + selection.' },
-      { value: 'forward', label: 'Icon-forward', description: 'A big expressive icon in a soft disc anchors each tile (centered at 4-up, big-icon-left when stacked).' },
-    ],
-    secondaryVariants: [
-      { value: 'auto', label: 'Auto', description: "Follows the brand's real goal count (respects the four Goal-tile toggles)." },
-      { value: 'four', label: 'Four (2×2)', description: 'Force four goals in the compact 2×2 grid with the larger title.' },
-      { value: 'three', label: 'Three (stacked)', description: 'Force three goals stacked vertically.' },
-      { value: 'two', label: 'Two (stacked)', description: 'Force two goals stacked vertically — the most breathing room.' },
-    ],
-    defaultSecondaryVariant: 'auto',
-    secondaryVariantLabel: 'Option count',
-    page: 'onboarding-flow',
-  },
-  {
-    // QE (Qualifying / exam prep / pre-licensing) vs CE (renewal / continuing
-    // education) — drives the goal options, license types, and interest courses
-    // the Onboarding Flow shows. Variant-only.
-    key: 'onboarding-education-type',
-    label: 'Education type',
-    description:
-      'Which journey the Onboarding Flow runs: Qualifying Education (get licensed), Exam Prep, or Continuing Education (renew / stay current). Brand-labeled — Real Estate "Pre-Licensing", Appraisal "Qualifying Ed", Healthcare / Securities "Exam Prep". Only XCEL offers all three; every other brand bundles exam prep into its qualifying education, so their Exam Prep arm shows the same goals, licence types and courses as Qualifying Education. Variant-only.',
-    defaultEnabled: true,
-    defaultVariant: 'ce',
-    variants: [
-      { value: 'qe', label: 'Qualifying Education', description: 'Pre-licensing goals, license types, and courses.' },
-      { value: 'exam-prep', label: 'Exam Prep', description: 'Exam-preparation goals and the study-tool shelf. Aliased to Qualifying Education on every brand except XCEL.' },
-      { value: 'ce', label: 'Continuing Education', description: 'Renewal / CE goals, license types, and courses.' },
-    ],
-    page: 'onboarding-flow',
-  },
-  {
-    // Single vs. multiple licenses/registrations — the License step's type
-    // picker becomes a multi-select when `multiple`. Variant-only.
-    key: 'onboarding-license-count',
-    label: 'Licenses held',
-    description:
-      'Whether the learner holds a single license/registration or multiple. Multiple makes the Onboarding Flow License step a multi-select. Variant-only.',
-    defaultEnabled: true,
-    defaultVariant: 'single',
-    variants: [
-      { value: 'single', label: 'Single', description: 'One license/registration (single-select).' },
-      { value: 'multiple', label: 'Multiple', description: 'Several licenses/registrations (multi-select).' },
-    ],
-    page: 'onboarding-flow',
-  },
-  {
-    // Single vs. multiple states — the License step's state picker becomes a
-    // multi-select when `multiple`. Variant-only.
-    key: 'onboarding-state-count',
-    label: 'States licensed',
-    description:
-      'Whether the learner is licensed in a single state or several. Multiple makes the Onboarding Flow License step\'s state picker a multi-select. Variant-only.',
-    defaultEnabled: true,
-    defaultVariant: 'single',
-    variants: [
-      { value: 'single', label: 'Single', description: 'Licensed in one state (single-select).' },
-      { value: 'multiple', label: 'Multiple', description: 'Licensed in several states (multi-select).' },
-    ],
-    page: 'onboarding-flow',
-  },
-  {
-    // One on/off flag per goal-tile SLOT on the setup wizard's Goal step. The
-    // flags map by position (1–4), so they work for EVERY brand + education
-    // type — the tile each controls varies (e.g. slot 1 = "Renew my license" on
-    // McKissock CE, "Get my license" on CRE QE). Turning a slot off hides that
-    // tile; turning all four off skips the Goal step entirely. Grouped so they
-    // cluster in the panel.
-    key: 'setup-goal-renew',
-    group: 'Setup goal options',
-    label: 'Goal tile 1',
-    description: 'Show the 1st goal tile on the setup Goal step (varies by brand + education type, e.g. "Renew my license"). On by default; turn all four off to skip the Goal step.',
-    defaultEnabled: true,
-    page: 'onboarding-flow',
-  },
-  {
-    key: 'setup-goal-certification',
-    group: 'Setup goal options',
-    label: 'Goal tile 2',
-    description: 'Show the 2nd goal tile on the setup Goal step (varies by brand + education type, e.g. "Complete USPAP" / "Earn a certification"). On by default.',
-    defaultEnabled: true,
-    page: 'onboarding-flow',
-  },
-  {
-    key: 'setup-goal-ce',
-    group: 'Setup goal options',
-    label: 'Goal tile 3',
-    description: 'Show the 3rd goal tile on the setup Goal step (varies by brand + education type, e.g. "Stay current with CE"). On by default.',
-    defaultEnabled: true,
-    page: 'onboarding-flow',
-  },
-  {
-    key: 'setup-goal-explore',
-    group: 'Setup goal options',
-    label: 'Goal tile 4',
-    description: 'Show the 4th goal tile on the setup Goal step (varies by brand + education type, usually "Just exploring"). On by default.',
-    defaultEnabled: true,
-    page: 'onboarding-flow',
-  },
-  {
-    key: 'dashboard-free-content-bands',
-    group: 'Widgets',
-    label: 'Free Content bands',
-    description:
-      'Show a promo band per Free Content item (the blog + the podcast) on the Dashboard Rebrand member overview, under the membership upsell band. Same banner treatment as the upsell, in the brand colour rather than the upsell plum, since these are free to everyone. Copy + glyphs come from the same fixture the Free Content page uses. Brand-gated by that fixture, so it self-hides where there is no free content.',
-    // New — off by default so it is a deliberate stakeholder toggle.
-    defaultEnabled: false,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'dashboard-career-tools',
-    group: 'Widgets',
-    label: 'Career Tools section',
-    description:
-      'Show the "Career Tools" section at the bottom of the Dashboard Rebrand overview — the three Rubi AI tool cards (Interview Simulation, Resume Review, Career Path Explorer), all included with membership.',
-    // Project default: off (per demo baseline).
-    defaultEnabled: false,
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `dashboard-setup-variant` frozen at `default`; Archive row `onboarding-journey-flags`. */
+  /* RETIRED 2026-12-11 — `setup-goal-layout` frozen at `size` · `auto`; Archive row `setup-goal-step-flags`. */
+  /* RETIRED 2026-12-11 — `onboarding-education-type` frozen at `ce`; Archive row `onboarding-journey-flags`. */
+  /* RETIRED 2026-12-11 — `onboarding-license-count` frozen at `single`; Archive row `onboarding-journey-flags`. */
+  /* RETIRED 2026-12-11 — `onboarding-state-count` frozen at `single`; Archive row `onboarding-journey-flags`. */
+  /* RETIRED 2026-12-11 — `setup-goal-renew` frozen at ON; Archive row `setup-goal-step-flags`. */
+  /* RETIRED 2026-12-11 — `setup-goal-certification` frozen at ON; Archive row `setup-goal-step-flags`. */
+  /* RETIRED 2026-12-11 — `setup-goal-ce` frozen at ON; Archive row `setup-goal-step-flags`. */
+  /* RETIRED 2026-12-11 — `setup-goal-explore` frozen at ON; Archive row `setup-goal-step-flags`. */
+  /* RETIRED 2026-12-11 — `dashboard-free-content-bands` frozen at OFF; Archive row `overview-widget-flags`. */
+  /* RETIRED 2026-12-11 — `dashboard-career-tools` frozen at OFF; Archive row `overview-widget-flags`. */
 
   /* ─── Learning Resources Updates (resource viewer) ───────────────── */
-  {
-    key: 'resource-attachments',
-    group: 'Learning Resources',
-    label: 'Attachments block',
-    description:
-      'Show the Attachments block at the top of the resource right rail. ON (default) surfaces any attachments included with the resource; OFF hides the block entirely. Count-driven treatment: 0 → block omitted, 1 → single pinned card, 2+ → collapsed behind the "Attachments (n)" header.',
-    defaultEnabled: true,
-    page: 'learning-resources',
-  },
-  {
-    key: 'resource-suggested-topics',
-    group: 'Learning Resources',
-    label: 'Suggested Topics pane',
-    description:
-      'Show the "Suggested Similar Topics" pane in the resource right rail (the YouTube-style related-resources list). ON (default) shows the pane below any attachments; OFF hides it.',
-    defaultEnabled: true,
-    page: 'learning-resources',
-  },
-  {
-    key: 'resource-suggestion-reason',
-    group: 'Learning Resources',
-    label: 'Suggestion reason chips',
-    description:
-      'Show the "why you\'re seeing this" reason tag (Same topic, Popular with nurses…) on each Suggested Topics card. ON shows the chip; OFF (default) hides it. No effect when the Suggested Topics pane is off.',
-    defaultEnabled: false,
-    page: 'learning-resources',
-  },
-  {
-    key: 'resource-suggestion-filters',
-    group: 'Learning Resources',
-    label: 'Suggestion filter chips',
-    description:
-      'Show the category filter-chip row (All · Medical Reference · Clinical Skills…) above the Suggested Topics list. ON shows the chips and enables client-side filtering; OFF (default) shows the full list with no filter row. No effect when the Suggested Topics pane is off.',
-    defaultEnabled: false,
-    page: 'learning-resources',
-  },
+  /* RETIRED 2026-12-11 — `resource-attachments` frozen at ON; Archive row `resource-rail-flags`. */
+  /* RETIRED 2026-12-11 — `resource-suggested-topics` frozen at ON; Archive row `resource-rail-flags`. */
+  /* RETIRED 2026-12-11 — `resource-suggestion-reason` frozen at OFF; Archive row `resource-rail-flags`. */
+  /* RETIRED 2026-12-11 — `resource-suggestion-filters` frozen at OFF; Archive row `resource-rail-flags`. */
 
   /* ─── My Purchases ─────────────────────────────────────────────────── */
   {
@@ -7264,30 +6721,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     ],
     page: 'dashboard-rebrand',
   },
-  {
-    key: 'gift-recipients-reminder',
-    group: 'Gift Recipients',
-    label: 'Send Reminder placement (card arm only)',
-    description:
-      'Where the Send Reminder action sits on an unclaimed record. CARD ARM ONLY — the roster table has its own per-row link, so with the card list archived this flag is inert unless you pin `?ff=gift-recipients-layout:cards`. Variant-only — read the variant, ignore the toggle.',
-    defaultEnabled: true,
-    defaultVariant: 'detail',
-    variants: [
-      {
-        value: 'detail',
-        label: 'In details',
-        description:
-          'Reminder button lives inside the expanded record, under Claim status — the reference UX. The manager reads the record before nudging.',
-      },
-      {
-        value: 'row',
-        label: 'On the row',
-        description:
-          'Reminder button sits on the collapsed row beside View Details, so a long unclaimed list can be worked without expanding each record. Better for bulk purchasers (100+ seats).',
-      },
-    ],
-    page: 'dashboard-rebrand',
-  },
+  /* RETIRED 2026-12-11 — `gift-recipients-reminder` frozen at `detail`; Archive row `gift-recipients-reminder`. */
   /* ── feat/atlas-compass-global-nav (merged 2026-10-02) ── */
   {
     // The Atlas home's LAYOUT (2026-10-02, the designer's request): V2 is

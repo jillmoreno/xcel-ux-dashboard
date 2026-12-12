@@ -90,14 +90,13 @@
  * demo's Home can change without changing either. Its WIP branches (the
  * `onWhite` false sides) are carried over unchanged and never taken here.
  */
-import { cloneElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ATLAS_SECTION_EYEBROW } from './atlasSectionEyebrow'
 import { Link, useSearchParams } from 'react-router-dom'
 import { isEricAtlasWhiteLike, resolveDashboardVersion } from '@/data/dashboardVersions'
 import {
   useBeginOpensCompassSession,
   useCourseOverviewOpensCompass,
-  usePaceHereOpensCompass,
   useDashboardCourseTitle,
 } from '@/pages/endToEndDemo'
 import { AffidavitModalV2 } from '@/components/e2e/AffidavitModalV2'
@@ -131,7 +130,7 @@ import {
   step1DoneFor,
 } from './atlasAffidavitLadder'
 import { CompassExamCover } from './CompassExamCover'
-import { observedHoursFor, paceStandingMessage, type PaceStanding } from './paceStanding'
+import { observedHoursFor, type PaceStanding } from './paceStanding'
 import { AtlasCourseProgressDial, AtlasPaceDatesColumn } from './AtlasPaceDatesColumn'
 import {
   exampleScoreFor,
@@ -159,7 +158,7 @@ import {
   type JourneyStop,
 } from '@/components/learning/studyJourneyUtil'
 import { getLicensedStepsFor, jurisdictionName } from '@/data/nyProducerRequirements'
-import { defaultPreset, formatPaceDate, formatPaceDateLong, studyPace, daysUntil, dateFromIso, isoFromDate, isoPlusDays, NOT_STARTED_NIGHTS, PACE_STYLE_FLAG_KEY, PACE_STYLE_LABELS, resolvePaceStyle } from '@/lib/studyPace'
+import { defaultPreset, formatPaceDate, studyPace, daysUntil, dateFromIso, isoFromDate, isoPlusDays, NOT_STARTED_NIGHTS, PACE_STYLE_FLAG_KEY, resolvePaceStyle } from '@/lib/studyPace'
 import { paceIconFor } from './paceStyleIcon'
 import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
@@ -438,12 +437,6 @@ function withSurveyRow(titles: string[], required: boolean): string[] {
   return at < 0 ? [...titles, SURVEY_ROW] : [...titles.slice(0, at), SURVEY_ROW, ...titles.slice(at)]
 }
 
-function inDaysNote(days: number): string {
-  if (days < 0) return '(date has passed)'
-  if (days === 0) return '(today)'
-  return `(in ${days} ${days === 1 ? 'day' : 'days'})`
-}
-
 export function AtlasHomeAffidavitJourney({
   path,
   courseTitle,
@@ -494,10 +487,11 @@ export function AtlasHomeAffidavitJourney({
   const overviewOpensCompass = useCourseOverviewOpensCompass()
   /* …and Begin Course, which opens the Compass SESSION on the same walk. */
   const beginOpensCompass = useBeginOpensCompassSession()
-  /* …and the Study pace card's "here", which opens Compass's study planner.
-     The seam's third door — see the flag, added 2026-12-10 when the other two
-     turned out not to cover it. */
-  const paceHereOpensCompass = usePaceHereOpensCompass()
+  /* ⚠ TWO DOORS, NOT THREE (2026-12-11). The third was the ring card's
+     "here", which left with `atlas-home-pacing`'s off path, and its flag
+     `e2e-pace-here-opens-compass` was retired the same day. If the pacing
+     column ever links into Compass, that link gets a flag and a hook beside
+     these two before it ships — see the Archive row of that name. */
   /* The walk's tidied Study Journey steps — see `useWalkStudyJourneySteps`. */
   /*
    * ⚠ THE WALK'S JOURNEY IS THIS VERSION'S DEFAULT — 2026-10-20, after
@@ -647,7 +641,9 @@ export function AtlasHomeAffidavitJourney({
    * And the moment someone edits or removes the date in Step 3 the scenario
    * lets go (see `saveExamDate`), so that control is never a dead end.
    */
-  const pacingHome = useFeatureFlag('atlas-home-pacing').enabled && paceCard === 'ring'
+  /* ⚠ NO FLAG — `atlas-home-pacing` was decided ON and retired 2026-12-11.
+     The ring arm of `atlas-pace-card` IS the pacing Home now. */
+  const pacingHome = paceCard === 'ring'
   const paceScenarioVariant = useFeatureFlag(PACE_SCENARIO_FLAG_KEY).variant
   /* ONE MEMO FOR THE SCENARIO AND THE DATE IT BOOKS, on the raw inputs — the
      pace model's `useMemo` below depends on `examDate`, and the React
@@ -823,10 +819,6 @@ export function AtlasHomeAffidavitJourney({
     if (paceScenario !== 'auto') setPaceScenarioFlag(PACE_SCENARIO_FLAG_KEY, 'auto')
     setPicking(false)
   }
-  /* ⚠ ONE SUBTRACTION FOR BOTH PLACES THAT PRINT IT — the Scheduled stop and
-     the pace column. Two call sites each doing their own is how the mock ended
-     up showing 29 and 18 for the same date. */
-  const examDays = examDate ? daysUntil(examDate, today) : null
   const examPromptProps = {
     examDate,
     picking,
@@ -951,20 +943,11 @@ export function AtlasHomeAffidavitJourney({
      11/04/2026 and 27 days. Like the rest of the card, it is the first
      course's whichever tab is picked. */
   const expiresOn = dateFromIso(accessIso)
-  /* THE EXTENSION OFFER'S SURFACE — `atlas-extension-offer`, 2026-12-08.
-     Mounted here as well as on the End-to-End Demo because the control
-     reaches this version whether or not the band does: `versionInScope` hands
-     a flag scoped to `eric-atlas-e2e` to its copy, so without this the three
-     rows would sit on this Home's design bar changing nothing. V1 is this
-     page as it stands — the head's button from seven usable days out. V2 is
-     the standing band, with that button suppressed. */
-  /* ⚠ ANY ARM BUT V1, NOT `=== 'v2'`. V3 is V2 with the offer written
-     into the sentence instead of a button (2026-12-08); it stands when V2
-     stands and suppresses what V2 suppresses, and the band itself picks
-     the treatment. Tested against 'v2' here, V3 would draw no band AND
-     leave the head's button suppressed — the offer gone from the page
-     with nothing erroring. */
-  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
+  /* THE EXTENSION OFFER IS THE BAND — decided 2026-12-11 (Jillienne: "band
+     link offer was decided"). `atlas-extension-offer` is retired: the band
+     stands wherever the conditions below allow it, and the head's Purchase
+     Extension button is never handed a handler. The head's own
+     `onPurchaseExtension` arm is untouched; see the Archive row. */
   /* Access GONE. V2 leaves this state alone in every Home: the band is not
      drawn once the date has passed, so taking the head's primary Purchase
      Extension too would leave the one state where the offer is the only
@@ -984,7 +967,7 @@ export function AtlasHomeAffidavitJourney({
 
      ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
      layout, a different arrangement of the Home; it still draws no band. */
-  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView
+  const showExtensionBand = Boolean(expiresOn) && !completedView
   /* ⚠ EXPIRED PUTS THE BAND ABOVE THE HEAD (2026-12-08, Jillienne, on the
      red band: "when expired, move this to the top of the page"). In every
      other state the band is the course's own business and reads under the
@@ -1598,168 +1581,11 @@ export function AtlasHomeAffidavitJourney({
       paceIcon={paceIconFor(paceStyle)}
     />
   )
-  const ringCard = (
-    <RingCard
-      /* Ready 100%: the dial alone — no rule, no Study pace (2026-11-03,
-         Eric's request); a finished course has no plan left to pace.
-         ⚠ AND IN THE EXAM (stage 4, 2026-12-01), for the same reason one
-         stage earlier: the attempt is open, every hour of coursework is
-         behind her, and a weekly goal, a standing sentence and an estimated
-         completion date are all advice about work that is finished. It takes
-         the booked-exam row with it — that row lives inside the Study pace
-         section — which only shows when a reviewer has entered a STATE exam
-         date. */
-      progressOnly={completedView || noStudyLeft}
-      /* The ladder carries the figure for every state now,
-         including 0 — see the note there. The `percent` prop is the
-         persona's and only stands in for a state with no figure. */
-      percent={progress.percent ?? percent}
-      /* ⚠ NO FALLBACK (2026-10-19). It was `: 3` — a week count
-         nothing had computed, printed at the one moment the model
-         has no plan to offer. `undefined` is what the card reads as
-         "no pace fits", and it is the same condition that already
-         empties the hours line and the completion date, so all
-         three now say the same thing instead of two vanishing while
-         the third made a number up. */
-      weeks={paceFit ? Math.max(1, Math.round(paceFit.days / 7)) : undefined}
-      /* The name and the glyph are the SAME choice as the figures
-         above — see `paceStyle`. The demo's card passes neither and
-         keeps the frozen "Average" it has always printed. */
-      paceStyleName={PACE_STYLE_LABELS[paceStyle]}
-      paceIcon={paceIconFor(paceStyle)}
-      /* ⚠ THE BOOKED EXAM, from the same store the prompt writes and
-         counted off the same `today` — 2026-10-20, the third screen's
-         "FLORIDA STATE EXAM / November 16 · 18 days".
-
-         This is the pair the mock could not make agree: the count
-         there read 18 beside a "29 Days" in Step 2 for one date,
-         because the calendar was on the wall clock and this column on
-         the fixture. Both are `daysUntil(examDate, today)` now, so
-         they are the same subtraction or neither renders.
-
-         The LABEL names the state, which is why the card takes it
-         rather than typing it — `state` is `jurisdictionName(path.state)`,
-         so it follows the Course control like every other fact here. */
-      exam={
-        examDate && examDays != null
-          ? {
-              label: state ? `${state} state exam`.toUpperCase() : 'STATE EXAM',
-              value: formatPaceDateLong(examDate),
-              /* The three arms moved into `inDaysNote` on
-                 2026-10-20 so this row and Estimated completion
-                 count in one voice — see the note there. */
-              note: inDaysNote(examDays),
-            }
-          : undefined
-      }
-      noPace={noPace}
-      /* ⚠ THE SAME `paceFit` THE WEEK COUNT READS, which is the
-         whole reason both live on this card: the span and the date
-         it lands on come from one model, so they cannot describe
-         two different plans. The states card's `expected` prop is
-         built from the same place for the same reason — see its
-         note there. */
-      /* ⚠ NO "AT CURRENT PACE" AT 0% (2026-10-16, Jillienne: "at 0%
-         remove this bit"). There is no current pace to be at — the
-         learner has not started, so the date is what the
-         RECOMMENDED plan would reach, not a projection from
-         anything they have done. The note would be claiming a
-         measurement that does not exist yet. The DATE stays: it is
-         the plan's, and the plan is real. */
-      /* ⚠ NO NOTE ON THE RING CARD SINCE 2026-10-19, and it is the
-         one-line row that decides it (Jillienne: "move this to the
-         right of the eyebrow - no need for 2 lines"). The label
-         takes 166 of the column's 272, which leaves room for a
-         date and not for a date plus a qualifier — with the note
-         the value wrapped to "May 24 · At / current pace", which
-         is two lines and an ugly break rather than the one line
-         that was asked for. "At current pace" was already
-         suppressed at 0% (there is no current pace before you
-         start); this drops it at every state, on the ring arm
-         only. The STATES card below still passes it. */
-      expected={
-        paceFit
-          ? {
-              /* The month written out — this figure stands alone
-                 at 19px, where the short form is for dates inside
-                 sentences. See `formatPaceDateLong`. */
-              value: formatPaceDateLong(paceFit.finishIso),
-              /* ⚠ A NOTE HERE AGAIN, AND IT IS A DIFFERENT ONE
-                 (2026-10-20, Jillienne: "add the days underneath
-                 this section too"). The note dropped on 10-19 was
-                 "At current pace" — a qualifier on the date, which
-                 had nowhere to go on a one-line row and was wrong
-                 at 0% anyway, where there is no current pace to be
-                 at. This is a COUNT, it is true at every state,
-                 and the row has a second line for it now.
-                 ⚠ `paceFit.days` — the model's own span, the same
-                 one the week goal is rounded from, so the date and
-                 the count cannot describe two different plans. */
-              note: inDaysNote(paceFit.days),
-            }
-          : undefined
-      }
-      /* THE MODEL'S OWN `minsPerWeek`, not `hoursRemaining / weeks`.
-         The model spreads the work over the nights a learner
-         actually studies; dividing the total myself would answer a
-         different question and disagree with the plan it sits
-         under. Rounded to the hour — the sentence says "about". */
-      hoursPerWeek={paceFit ? Math.max(1, Math.round(paceFit.minsPerWeek / 60)) : undefined}
-      /* So the card knows whether its last rule has anything below
-         it to divide — see `readinessBelow`. */
-      standingMessage={
-        atZeroProgress || !paceFit
-          ? undefined
-          : paceStandingMessage({
-              standing: paceStanding,
-              /* The model's own figure for this pace, so the
-                 sentence and the week goal above it cannot
-                 disagree about the plan. */
-              goalHoursPerWeek: Number.isFinite(paceFit.minsPerWeek) ? paceFit.minsPerWeek / 60 : 0,
-              weeks: Math.max(1, Math.round(paceFit.days / 7)),
-              finishIso: paceFit.finishIso,
-            })
-      }
-      readinessBelow={showReadiness}
-      /* Everything under the dial describes a plan, and there is
-         none once the window has closed — see the card's note. */
-      expired={expiryTier === 'expired'}
-      align={columnAlign}
-      /* ⚠ "HERE" GOES TO COMPASS'S STUDY PLANNER (2026-10-16,
-         Jillienne: "have the 'here' be a link to the study planner
-         of the compass application"). It was `onOpenStop(
-         'study-plan')` — the Atlas journey's own stop, a different
-         page with a similar name. `compassPage` seeds Compass's
-         page on arrival, the same param the lesson's exit uses.
-
-         ⚠ AND IT IS THE SEAM'S THIRD DOOR, flagged since 2026-12-10
-         (`e2e-pace-here-opens-compass`, default OFF) — Jillienne:
-         the handed-out link "needs to be ALL Atlas only". Course
-         Overview and Begin Course were already gated; this was not,
-         so turning the seam off left one way through.
-
-         ⚠ `NO_LINK`, NOT `undefined`. The pace card draws plain
-         text when it gets no handler, which would silently edit the
-         sentence; a no-op keeps "here" looking like the link it is
-         and makes it do nothing — the same shape `LINKS_OFF` gives
-         the other two buttons. */
-      onCustomize={
-        paceHereOpensCompass
-          ? () =>
-              setParams(
-                (prev) => {
-                  const next = new URLSearchParams(prev)
-                  next.set('section', 'compass')
-                  next.set('compassPage', 'study-planner')
-                  next.delete('coursePage')
-                  return next
-                },
-                { replace: true },
-              )
-          : NO_LINK
-      }
-    />
-  )
+  /* ⚠ NO `ringCard` HERE ANY MORE (2026-12-11). `atlas-home-pacing` was decided
+     ON, so on this Home the ring arm draws `pacingColumn` and the element that
+     mounted `AtlasPaceRingCard` / `AtlasPaceRingCardFigma` went with the off
+     path. Both files are untouched and still drawn by the other two Homes; the
+     element itself is at f05953cc — see the `atlas-home-pacing` Archive row. */
 
   /*
    * WHICH AFFIDAVIT IS ON SCREEN — built in one place because it is drawn
@@ -2013,13 +1839,9 @@ export function AtlasHomeAffidavitJourney({
              the offer instead, and from the start rather than from seven days
              out. `accessGone` keeps the expired head's primary button in both
              arms. */
-          onPurchaseExtension={
-            expiryTier === 'normal' || completedView
-              ? undefined
-              : extensionBand
-                ? undefined
-                : NO_LINK
-          }
+          /* ⚠ NO `onPurchaseExtension` — the band makes the offer (decided
+             2026-12-11). V1 handed `NO_LINK` here outside the normal tier;
+             the `atlas-extension-offer` Archive row has the expression. */
           /* ⚠ BOTH, AT 100%. Review Course reopens the material; this opens the
              thing they finished it for. */
           /* ⚠ `certificateAvailable`, NOT `completedView` — THE SPLIT THIS
@@ -2039,7 +1861,7 @@ export function AtlasHomeAffidavitJourney({
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
 
-        {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
+        {/* THE STANDING EXTENSION OFFER — the band `atlas-extension-offer` chose
             (2026-12-07, Jillienne). Under the head, above the two columns, so
             it reads as the course's own business rather than the page's —
             in every state but expired, which leads the page instead. */}
@@ -2112,14 +1934,6 @@ export function AtlasHomeAffidavitJourney({
                 panel is his design. */}
             {pacingHome ? (
               pacingColumn
-            ) : paceCard === 'ring' ? (
-              /* THE RING (2026-10-16, the default). The week goal is DERIVED
-                 from the same `paceFit` the Expected-completion date reads,
-                 not typed: the card beside it prints a finish date, and a
-                 hardcoded week count is how those two start describing
-                 different plans. `HybridHomeV1` pins its 3 deliberately and
-                 records the derivation it dropped — this one keeps it. */
-              phoneAltLayout && phoneLayout !== 'stack' ? cloneElement(ringCard, { listProgress: true, listPace: phoneLayout === 'list' }) : ringCard
             ) : completedView ? null : (
             <AtlasCourseProgressStates
               bare={onWhite}

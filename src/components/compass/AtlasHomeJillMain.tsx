@@ -701,20 +701,11 @@ export function AtlasHomeJillMain({
      11/04/2026 and 27 days. Like the rest of the card, it is the first
      course's whichever tab is picked. */
   const expiresOn = dateFromIso(accessIso)
-  /* THE EXTENSION OFFER'S SURFACE — `atlas-extension-offer`, 2026-12-08.
-     Mounted here as well as on the End-to-End Demo because the control
-     reaches this version whether or not the band does: `versionInScope` hands
-     a flag scoped to `eric-atlas-e2e` to its copy, so without this the three
-     rows would sit on this Home's design bar changing nothing. V1 is this
-     page as it stands — the head's button from seven usable days out. V2 is
-     the standing band, with that button suppressed. */
-  /* ⚠ ANY ARM BUT V1, NOT `=== 'v2'`. V3 is V2 with the offer written
-     into the sentence instead of a button (2026-12-08); it stands when V2
-     stands and suppresses what V2 suppresses, and the band itself picks
-     the treatment. Tested against 'v2' here, V3 would draw no band AND
-     leave the head's button suppressed — the offer gone from the page
-     with nothing erroring. */
-  const extensionBand = (useFeatureFlag('atlas-extension-offer').variant ?? 'v1') !== 'v1'
+  /* THE EXTENSION OFFER IS THE BAND — decided 2026-12-11 (Jillienne: "band
+     link offer was decided"). `atlas-extension-offer` is retired: the band
+     stands wherever the conditions below allow it, and the head's Purchase
+     Extension button is never handed a handler. The head's own
+     `onPurchaseExtension` arm is untouched; see the Archive row. */
   /* Access GONE. V2 leaves this state alone in every Home: the band is not
      drawn once the date has passed, so taking the head's primary Purchase
      Extension too would leave the one state where the offer is the only
@@ -734,7 +725,7 @@ export function AtlasHomeJillMain({
 
      ⚠ `expiredView` IS NOT THIS. That is the demo's whole-page expired
      layout, a different arrangement of the Home; it still draws no band. */
-  const showExtensionBand = extensionBand && Boolean(expiresOn) && !completedView
+  const showExtensionBand = Boolean(expiresOn) && !completedView
   /* ⚠ EXPIRED PUTS THE BAND ABOVE THE HEAD (2026-12-08, Jillienne, on the
      red band: "when expired, move this to the top of the page"). In every
      other state the band is the course's own business and reads under the
@@ -1387,13 +1378,9 @@ export function AtlasHomeJillMain({
              the offer instead, and from the start rather than from seven days
              out. `accessGone` keeps the expired head's primary button in both
              arms. */
-          onPurchaseExtension={
-            expiryTier === 'normal' || completedView
-              ? undefined
-              : extensionBand
-                ? undefined
-                : NO_LINK
-          }
+          /* ⚠ NO `onPurchaseExtension` — the band makes the offer (decided
+             2026-12-11). V1 handed `NO_LINK` here outside the normal tier;
+             the `atlas-extension-offer` Archive row has the expression. */
           /* ⚠ BOTH, AT 100%. Review Course reopens the material; this opens the
              thing they finished it for. */
           onViewCertificate={completedView ? () => go('certificates') : undefined}
@@ -1406,7 +1393,7 @@ export function AtlasHomeJillMain({
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
 
-        {/* THE STANDING EXTENSION OFFER — V2 of `atlas-extension-offer`
+        {/* THE STANDING EXTENSION OFFER — the band `atlas-extension-offer` chose
             (2026-12-07, Jillienne). Under the head, above the two columns, so
             it reads as the course's own business rather than the page's —
             in every state but expired, which leads the page instead. */}

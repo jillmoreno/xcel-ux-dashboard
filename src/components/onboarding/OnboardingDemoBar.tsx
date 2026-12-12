@@ -9,6 +9,10 @@ import {
 } from '@/data/onboarding/onboardingContent'
 
 /**
+ * ⚠ UNMOUNTED 2026-12-11 — kept, not drawn. The four flags this bar writes
+ * were retired at their defaults, so every control here now sets a value
+ * nothing reads. Archive row `onboarding-journey-flags` says how it comes back.
+ *
  * Stakeholder demo controls for the standalone Onboarding Flow (`/onboarding-flow`).
  *
  * A friendly, always-visible bar (sibling of the Dashboard Rebrand's

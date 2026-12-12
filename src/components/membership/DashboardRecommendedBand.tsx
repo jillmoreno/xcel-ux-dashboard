@@ -2,7 +2,6 @@ import { Children, useEffect, useMemo, useRef, useState, type CSSProperties } fr
 import { Link } from 'react-router-dom'
 import { Crown, Monitor, Package, Podcast, RubiLogo, StarSolid, Users, Video } from '@/icons'
 import { useAccount } from '@/context/AccountContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useTheme } from '@/context/ThemeContext'
 import { buildShelves } from '@/data/recommendedCategoriesFixtures'
 import { type BenefitRowItem } from '@/data/membership/membershipFirstFixtures'
@@ -96,7 +95,9 @@ export function DashboardRecommendedBand({
   // the live Home. OFF → the band keeps its default card style; ON → `compact`
   // (shelf cards) or `trending` (What's Trending image cards). The `preview` prop
   // (compare page / handoff) wins over both.
-  const abFlag = useFeatureFlag('home-recommended-card-ab')
+  /* RETIRED 2026-12-11 — `home-recommended-card-ab` frozen at OFF; Archive row
+     `recommended-card-ab`. Both arms still draw through the `preview` prop. */
+  const abFlag = { enabled: false as boolean, variant: 'compact' as 'compact' | 'trending' }
   const abCardStyle: RecommendedCardStyle | undefined = abFlag.enabled
     ? abFlag.variant === 'trending'
       ? 'trending-3up'
@@ -148,9 +149,11 @@ export function DashboardRecommendedBand({
   // Layout axis — carousel (the horizontal ShelfScroller, default) vs. a
   // fit-to-screen grid that shows only as many WHOLE cards as fit the row
   // width (no carousel). Governed by the `dashboard-recommended-carousel` flag.
-  const carousel = useFeatureFlag('dashboard-recommended-carousel').enabled
+  /* RETIRED 2026-12-11 — `dashboard-recommended-carousel` frozen at OFF; Archive row `recommended-band-flags`. */
+  const carousel = false as boolean
   // Show/hide the "what this is" blurb under the title on the trending cards.
-  const showBlurb = useFeatureFlag('dashboard-recommended-blurb').enabled
+  /* RETIRED 2026-12-11 — `dashboard-recommended-blurb` frozen at ON; Archive row `recommended-band-flags`. */
+  const showBlurb = true as boolean
   // Min card width per style — drives how many whole cards the fit-to-screen
   // grid packs into one row (and the fallback swipe-card width when too narrow).
   // The bannerless shelf tiles pack four across (smaller min + a 4-column cap

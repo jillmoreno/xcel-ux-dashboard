@@ -4,6 +4,7 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AccountProvider } from '@/context/AccountContext'
 import { FeatureFlagProvider } from '@/context/FeatureFlagContext'
 import { MyCoursesPage } from '@/pages/MyCoursesPage'
+import { MyCoursesTable } from '@/components/courses/MyCoursesTable'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as myCoursesFixtures from '@/data/myCoursesFixtures'
 import { FIXTURE_TODAY, isRecentlyAdded, myCoursesFor } from '@/data/myCoursesFixtures'
@@ -22,12 +23,25 @@ function LocationProbe() {
   return <div data-testid="location" data-search={location.search} />
 }
 
-// The Card / Table view toggle is gated behind the `courses-table-view` flag
-// (off by default). Seed it on before rendering the View-toggle tests.
-function enableTableView() {
+/* `courses-table-view` was retired at OFF on 2026-12-11 — the page no longer
+   reaches the table. The table is kept (Archive row `courses-page-flags`), and
+   so is its coverage: the column cases render `MyCoursesTable` directly. */
+function staleTableView() {
   window.localStorage.setItem(
     'cgp.featureFlags',
     JSON.stringify({ 'courses-table-view': { enabled: true } }),
+  )
+}
+
+function renderTable() {
+  return render(
+    <AccountProvider>
+      <FeatureFlagProvider>
+        <MemoryRouter>
+          <MyCoursesTable rows={MY_COURSES} />
+        </MemoryRouter>
+      </FeatureFlagProvider>
+    </AccountProvider>,
   )
 }
 
@@ -132,26 +146,23 @@ describe('Recently Added tab', () => {
 })
 
 describe('View toggle', () => {
-  it('defaults to card view; clicking Table swaps the list to a <table>', async () => {
-    enableTableView()
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  it('draws no Card / Table toggle, and no table — even for a stale flag', () => {
+    /* INVERTED from "clicking Table swaps the list to a <table>". */
+    staleTableView()
     renderAt('/my-learning/courses')
-    expect(screen.getByRole('button', { name: /card view/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: /table view/i })).toBeNull()
     expect(screen.queryByRole('table')).toBeNull()
-    await user.click(screen.getByRole('button', { name: /table view/i }))
-    expect(screen.getByRole('table')).toBeInTheDocument()
   })
 
-  it('?view=table deep link renders the table on first paint', () => {
-    enableTableView()
+  it('ignores a ?view=table deep link', () => {
+    /* INVERTED from "?view=table deep link renders the table on first paint". */
+    staleTableView()
     renderAt('/my-learning/courses?view=table')
-    expect(screen.getByRole('table')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /table view/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('table')).toBeNull()
   })
 
   it('table renders seven columns; the Course Name column folds in Type/Credit Type/Hours', () => {
-    enableTableView()
-    renderAt('/my-learning/courses?view=table')
+    renderTable()
     const headerCells = screen.getAllByRole('columnheader')
     expect(headerCells).toHaveLength(7)
     expect(headerCells[0]).toHaveTextContent(/course name/i)
@@ -179,8 +190,7 @@ describe('View toggle', () => {
   })
 
   it('table view has no per-row Course Actions kebab', () => {
-    enableTableView()
-    renderAt('/my-learning/courses?view=table')
+    renderTable()
     expect(screen.queryByRole('button', { name: /more actions for/i })).toBeNull()
   })
 })

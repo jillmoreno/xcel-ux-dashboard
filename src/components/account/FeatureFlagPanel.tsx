@@ -154,7 +154,6 @@ const REBRAND_FLAGS = [
   // panel on every other (unscoped) route.
   // Personalize-profile nudge band on the overview.
   // Free Content promo bands (blog + podcast) under the upsell band.
-  'dashboard-free-content-bands',
   // Full-width course header above the overview — off by default.
   // Study Journey rail treatment — compact rail / syllabus card.
   'dashboard-journey-style',
@@ -231,14 +230,8 @@ const REBRAND_FLAGS = [
   // Every container at a 16 corner, 2026-11-03 — on/off.
   'atlas-card-radius-16',
   'atlas-exam-date-step',
-  /* The extension offer — V1 (the course head's button) vs V2 (the standing
-     band), and the band's style arm. On the design bar as well (2026-12-07);
-     here is where they are findable from anywhere in the version. */
-  'atlas-extension-offer',
-  'atlas-home-pacing',
   // The demo bar's Pace status — which status the pacing column is walked to, 2026-12-11.
   'atlas-pace-scenario',
-  'atlas-extension-band-style',
   'atlas-admin',
   'atlas-admin-left-nav',
   'atlas-admin-student-analysis',
@@ -273,7 +266,6 @@ const REBRAND_FLAGS = [
   'e2e-loading-opens-home',
   'e2e-course-overview-opens-compass',
   'e2e-begin-opens-compass-session',
-  'e2e-pace-here-opens-compass',
   'feedback-survey-notifications',
   'e2e-session-keeps-atlas-header',
   /* The Atlas learning pages (2026-11-02) — My Courses' data source and its
@@ -387,21 +379,16 @@ const REBRAND_FLAGS = [
   // Recommended for You band — show/hide the whole section.
   'dashboard-recommended',
   // Recommended card blurb — show/hide the "what this is" line on the cards.
-  'dashboard-recommended-blurb',
   // Recommended band layout — ON = horizontal carousel (scroll); OFF = a
   // fit-to-screen grid that shows only as many whole cards as fit (no scroll),
   // keeping the See All link and every Card style (Shelf / Large / Trending).
-  'dashboard-recommended-carousel',
   // Recommended card A/B — a dedicated two-way toggle (Compact square ⇄ What's
   // Trending) that overrides the band's card style on the live Home. OFF leaves
   // the band on its normal Card style. Drives the "Recommended Card A/B" tile.
-  'home-recommended-card-ab',
   // Single ⇄ multiple professions — drives the Resource Library Profession filter row.
   'profession-count',
   // Resource Library hero — full custom hero ⇄ compact standard section hero.
-  'learning-library-hero',
   // Resource Library card style — compact shelf cards ⇄ classic image-header cards.
-  'learning-library-card-style',
   // "Your study weeks" band above Recommended for You.
   'dashboard-week-summary',
   // Whether the Continuing Ed path has a study plan at all. Gates the content
@@ -409,14 +396,12 @@ const REBRAND_FLAGS = [
   'ce-study-plan',
   // Jump Back In card layout inside that band — Up Next courses ⇄ today's
   // study-plan tasks.
-  'clp-jump-back-in',
   // Full-width Current Learning Path band (navy CLP + Jump Back In) — variant
   // D/E, or Jump Back In only. (Its "When to show" secondary axis was removed
   // 2026-09-16 with `dashboard-whats-new-layout`.)
   'dashboard-clp-fullwidth',
   // Career Tools section — show/hide the Rubi AI tool cards at the bottom of
   // the dashboard overview.
-  'dashboard-career-tools',
   // Left-nav SECTION VISIBILITY — one toggle per rail item (Home excepted; see
   // NAV_SECTION_FLAGS). Spread from the same list the catalog and the rail read,
   // so a new rail item is in scope automatically rather than being authored
@@ -435,14 +420,10 @@ const REBRAND_FLAGS = [
   // Switch Learning Path sheet, or V2 the searchable landing page.
   'learning-path-version',
   // Hide the Courses page's left filter rail (list expands full-width).
-  'courses-hide-filters',
   // Show the Courses page Card / Table view toggle (+ table view).
-  'courses-table-view',
   // Show the Learning Paths landing Grid / Table view toggle (+ table view).
-  'learning-paths-table-view',
   // Learning Paths status labels — compliance (On Track/At Risk…) ⇄ status
   // (In Progress/Expiring Soon…).
-  'learning-paths-status-taxonomy',
   // Current Learning Path → Details sheet: status Style (band ⇄ color-coded
   // callout) + Placement (in Progress tab ⇄ above the tabs).
   // Single ⇄ multiple states — drives the Learning Paths landing State filter row.
@@ -465,7 +446,6 @@ const REBRAND_FLAGS = [
   // their own "Purchases" page card rather than under Dashboard Rebrand.
   'gift-recipients',
   'gift-recipients-layout',
-  'gift-recipients-reminder',
   // The Atlas/Compass version's own flags (feat/atlas-compass-global-nav). They
   // were added to the catalog without this scope on 2026-09-28/30, so the panel
   // never showed them on /dashboard-rebrand — added 2026-09-30.
@@ -481,29 +461,20 @@ const REBRAND_FLAGS = [
  * shape, the QE/CE education type, single ⇄ multiple licenses + states, and the
  * per-option Goal toggles (Elite CE).
  */
-const ONBOARDING_FLAGS = [
-  'dashboard-setup-variant',
-  'setup-goal-layout',
-  'onboarding-education-type',
-  'onboarding-license-count',
-  'onboarding-state-count',
-  'setup-goal-renew',
-  'setup-goal-certification',
-  'setup-goal-ce',
-  'setup-goal-explore',
-]
+/* EMPTY since 2026-12-11 — every onboarding flag was retired at its default
+   (Archive rows `onboarding-journey-flags` and `setup-goal-step-flags`). The
+   scope stays so the route still narrows the panel. */
+const ONBOARDING_FLAGS: string[] = []
 
 /**
  * Learning Resources Updates scope — the standalone `/resource-updates`
  * demo page. Surfaces only the resource-viewer flags (attachments block +
  * suggested-topics pane and its two sub-toggles).
  */
-const RESOURCE_UPDATES_FLAGS = [
-  'resource-attachments',
-  'resource-suggested-topics',
-  'resource-suggestion-reason',
-  'resource-suggestion-filters',
-]
+/* EMPTY since 2026-12-11 — the four `resource-*` flags were retired at their
+   defaults (Archive row `resource-rail-flags`). The scope stays so the route
+   still narrows the panel instead of falling through to every flag. */
+const RESOURCE_UPDATES_FLAGS: string[] = []
 
 /**
  * The in-scope flag keys for a route, or `null` when unscoped (show all).

@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react'
 import { ChevronDown, FileText, StarSolid, ChevronRight } from '@/icons'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { ATTACHMENT_ICON } from './resourceContentIcons'
 import type {
   ResourceAttachment,
@@ -39,8 +38,10 @@ type Props = {
 }
 
 export function ResourceRail({ attachments, suggested, seeAllLabel }: Props) {
-  const attachmentsFlag = useFeatureFlag('resource-attachments')
-  const suggestedFlag = useFeatureFlag('resource-suggested-topics')
+  /* RETIRED 2026-12-11 — `resource-attachments` frozen at ON; Archive row `resource-rail-flags`.
+     RETIRED 2026-12-11 — `resource-suggested-topics` frozen at ON; Archive row `resource-rail-flags`. */
+  const attachmentsFlag = { enabled: true as boolean }
+  const suggestedFlag = { enabled: true as boolean }
 
   const showAttachments = attachmentsFlag.enabled && attachments.length > 0
   const showSuggested = suggestedFlag.enabled && suggested.length > 0
@@ -133,8 +134,10 @@ function SuggestedTopics({
   suggested: SuggestedResource[]
   seeAllLabel?: string
 }) {
-  const reasonFlag = useFeatureFlag('resource-suggestion-reason')
-  const filtersFlag = useFeatureFlag('resource-suggestion-filters')
+  /* RETIRED 2026-12-11 — `resource-suggestion-reason` frozen at OFF; Archive row `resource-rail-flags`.
+     RETIRED 2026-12-11 — `resource-suggestion-filters` frozen at OFF; Archive row `resource-rail-flags`. */
+  const reasonFlag = { enabled: false as boolean }
+  const filtersFlag = { enabled: false as boolean }
   const showReason = reasonFlag.enabled
   const showFilters = filtersFlag.enabled
 

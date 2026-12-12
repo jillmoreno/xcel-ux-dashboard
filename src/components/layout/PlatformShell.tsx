@@ -2328,7 +2328,8 @@ function SectionShell({
   // The `learning-library-hero` flag's `compact` variant swaps the member's
   // custom hero for the standard section hero (matching Course Catalog); the
   // non-member upsell hero always stays (it carries the join CTA).
-  const libraryHeroCompact = useFeatureFlag('learning-library-hero').variant === 'compact'
+  /* RETIRED 2026-12-11 — `learning-library-hero` frozen at `full`; Archive row `resource-library-flags`. */
+  const libraryHeroCompact = false as boolean
   const libraryHero = active === 'm-learning-library' && !(isMember && libraryHeroCompact)
   // Non-member-upsell sections suppress the shell header — they render their own
   // hero (marketing band) instead.

@@ -84,12 +84,13 @@ export function LearningPathsHome({ paths, onSelect }: Props) {
   // The Grid / Table view toggle only shows when the `learning-paths-table-view`
   // flag is on; off (default) → grid only, no toggle (even if a stale `table`
   // choice lingers in localStorage).
-  const tableViewEnabled = useFeatureFlag('learning-paths-table-view').enabled
+  /* RETIRED 2026-12-11 — `learning-paths-table-view` frozen at OFF; Archive row `learning-paths-flags`. */
+  const tableViewEnabled = false as boolean
   const effectiveViewMode: ViewMode = tableViewEnabled ? viewMode : 'grid'
   // Status label set (compliance vs. status) — drives the filter tab labels;
   // the card badges read the same flag via LearningPathStatusBadge.
-  const statusTaxonomy = (useFeatureFlag('learning-paths-status-taxonomy').variant ??
-    'compliance') as StatusTaxonomy
+  /* RETIRED 2026-12-11 — `learning-paths-status-taxonomy` frozen at `compliance`; Archive row `learning-paths-flags`. */
+  const statusTaxonomy = 'compliance' as StatusTaxonomy
   // When the Profession row is hidden (single profession), never scope by
   // profession even if a stale selection lingers in state.
   const activeProfession = multipleProfessions ? profession : 'all'

@@ -26,34 +26,22 @@ import { isoPlusDays } from '@/lib/studyPace'
  */
 afterEach(cleanup)
 
-/* ⚠ V1, PINNED — 2026-12-08, when `atlas-extension-offer` took V3 as its
-   default ("set this as the default when the course access is more then 7
-   days"). V3 moves the access row and the Purchase Extension button OUT of
-   the course head and into the standing band, which is most of what this
-   file reads. Pinning the arm here keeps these cases about the HEAD's own
-   arrangement — which still exists, behind V1, and is still what main
-   draws. The band has its own file.
+/* ⚠ NO PINS ANY MORE — 2026-12-11. This file pinned `atlas-extension-offer:v1`
+   (2026-12-08) and `atlas-home-pacing:off` (2026-12-11) so it could go on
+   reading the HEAD's access row and button and the RING CARD under it. Both
+   flags were decided and retired on 2026-12-11 — V3 and On — so neither arm
+   is drawn. The V1 pin said what to do when that happened: "these cases
+   should be rewritten or retired, not re-pinned". So:
 
-   ⚠ NOT A WORKAROUND FOR A BROKEN DEFAULT. If the head stops being drawn
-   at all, these cases should be rewritten or retired, not re-pinned — the
-   pin says "this file is about V1", not "ignore the default". */
-const OFFER_V1 = 'atlas-extension-offer:v1'
-const withV1 = (search: string) =>
-  search.includes('atlas-extension-offer')
-    ? search
-    : search.includes('ff=')
-      ? search.replace('ff=', `ff=${OFFER_V1},`)
-      : `${search}${search.includes('?') ? '&' : '?'}ff=${OFFER_V1}`
-
-/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
-   branch (the flag rule), and it swaps the column this file reads for
-   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
-   still exists behind the flag's off side and is still what main draws, so
-   the pin says "this file is about the ring card", not "ignore the default".
-   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
-const PACING_OFF = 'atlas-home-pacing:off'
+     - the access row and the offer are read in `AtlasExtensionBand`, which
+       is where they are drawn; the tiers are the same four;
+     - the dial is read in the course head, where the pacing Home puts it;
+     - the ring card's expired arrangement — "Progress paused", the "You
+       completed 36%…" message above the dial, the hairline under it — is
+       not on this Home, and its four cases are gone. They are named at the
+       describe they left, and in the `atlas-home-pacing` Archive row. */
 function renderHome(rawSearch: string) {
-  const search = withV1(rawSearch).replace('ff=', `ff=${PACING_OFF},`)
+  const search = rawSearch
   /* ⚠ THE SEARCH HAS TO BE ON `window.location`, NOT ONLY ON THE ROUTER
      ENTRY. The demo controls read the real address, so a `replaceState` that
      drops the query renders the 30-day default and every pinned case quietly
@@ -80,8 +68,13 @@ function renderHome(rawSearch: string) {
    space is inserted at every element boundary here rather than writing
    `\\s*` into each assertion, which is how a test comes to pass on
    "29 daysto" and nobody notices the line is unreadable. */
+const band = () => screen.getByTestId('atlas-extension-band')
+const bandIcon = () => band().querySelector('[data-icon]')!.getAttribute('data-icon')
+const courseHead = () => screen.getByTestId('atlas-course-head')
 const metaRow = () => {
-  const row = screen.getByText(/Course Access End/).closest('div')!
+  /* The band, since 2026-12-11 — it draws the head's own `WhiteCourseMeta`
+     under a Course access eyebrow, so the wording is "Ends on:". */
+  const row = band()
   return [...row.querySelectorAll('*')]
     .filter((el) => el.children.length === 0)
     .map((el) => el.textContent ?? '')
@@ -164,7 +157,6 @@ describe('what the Atlas Home course card prints', () => {
 
   it('warns inside the week, and the icon comes with it', () => {
     renderHome('?demo=1&ff=dashboard-course-expiry:7')
-    const row = screen.getByText(/Course Access End/).closest('div')!
     /* ⚠ "LEFT to complete" ON THE WARNING TIERS (2026-10-21, the direct ask).
        The unwarned row says "29 days to complete" — a quantity to plan
        against; once it is being warned about, the sentence is about what
@@ -172,8 +164,11 @@ describe('what the Atlas Home course card prints', () => {
        unwarned wording is asserted in the case above, so both survive. */
     expect(metaRow()).toMatch(/6 days left to complete/)
     /* ⚠ THE ICON IS PART OF THE STATE, not decoration — it is the cue that
-       survives a greyscale screen, where the tone alone says nothing. */
-    expect(row.querySelectorAll('svg').length).toBe(1)
+       survives a greyscale screen, where the tone alone says nothing. In the
+       band it is the BAND's own mark that changes (the row inside goes in
+       `plain`); in the head it was a 13px mark on the row. */
+    expect(band().getAttribute('data-style')).toBe('amber')
+    expect(bandIcon()).toBe('calendar-exclamation')
   })
 
   it('does not say "0 days" on the last day', () => {
@@ -187,7 +182,8 @@ describe('what the Atlas Home course card prints', () => {
   it('leaves the 30-day default unwarned', () => {
     // The shipped default must not open on an amber card.
     renderHome('?demo=1')
-    expect(screen.getByText(/Course Access End/).closest('div')!.querySelectorAll('svg').length).toBe(0)
+    expect(band().getAttribute('data-style')).toBe('beige')
+    expect(bandIcon()).toBe('hourglass-clock')
   })
 })
 
@@ -221,43 +217,54 @@ describe('Expired is a row on the Expires control', () => {
 })
 
 describe('Purchase Extension', () => {
-  const buttons = () =>
-    [...document.querySelectorAll('button')]
+  /* ⚠ THE BAND MAKES THE OFFER, IN EVERY TIER — decided 2026-12-11. These
+     cases were about the course HEAD's button (V1 of `atlas-extension-offer`):
+     absent unwarned, to the left of Course Overview from a week out, outlined
+     in the tier's own amber then red, primary and alone once expired. The
+     head is never handed that button now. What is pinned is the same ladder
+     where it is drawn: a link in the sentence, an outline button, a filled
+     one. `AtlasExtensionBand.test.tsx` has the band's own detail. */
+  const ctas = () =>
+    [...document.querySelectorAll('button, a')]
       .map((b) => (b.textContent ?? '').trim())
-      .filter((t) => /^(Purchase Extension|Course Overview|Begin Course|Resume Course)$/.test(t))
+      .filter((t) => /^(Purchase Extension|Purchase an extension|Course Overview|Begin Course|Resume Course)$/.test(t))
+  const headButtons = () => [...courseHead().querySelectorAll('button')].map((b) => (b.textContent ?? '').trim())
+  const offer = () => screen.getByTestId('atlas-extension-band-cta')
 
-  it('is absent while there is no warning', () => {
+  it('is a link in the band’s sentence while there is no warning', () => {
     renderHome('?demo=1&ff=dashboard-course-expiry:30')
-    expect(buttons()).not.toContain('Purchase Extension')
+    expect(headButtons()).not.toContain('Purchase Extension')
+    expect(offer().tagName).toBe('A')
+    expect(offer().textContent).toBe('Purchase an extension')
+    expect(offer().className).toBe('cre-atlas-band-link')
   })
 
-  it('appears from a week out, to the LEFT of Course Overview', () => {
-    /* ⚠ THE ORDER IS THE ASK ("a secondary button to the left of course
-       overview"), and it is the reason this reads positions rather than mere
-       presence — the action the warning argues for should be where the eye
-       lands first. */
+  it('becomes a button from a week out — in the band, never in the head', () => {
     renderHome('?demo=1&ff=dashboard-course-expiry:7')
-    const order = buttons()
-    expect(order.indexOf('Purchase Extension')).toBeGreaterThanOrEqual(0)
-    expect(order.indexOf('Purchase Extension')).toBeLessThan(order.indexOf('Course Overview'))
+    expect(headButtons()).not.toContain('Purchase Extension')
+    expect(band().contains(offer())).toBe(true)
+    expect(offer().textContent).toBe('Purchase Extension')
+    expect(ctas().filter((t) => /^Purchase/.test(t))).toEqual(['Purchase Extension'])
   })
 
-  it('wears the tier\u2019s own colour, not the brand\u2019s', () => {
-    /* ⚠ `cre-compass-secondary` WOULD PAINT IT CRIMSON. That class carries
-       XCEL's #9a1b1e with `!important` on the border, so an amber warning
-       would get the brand outline and a red one something close enough to
-       look like a rendering fault. The outline is built from the tier. */
+  it('keeps the brand’s outline on the amber ground, not the tier’s colour', () => {
+    /* ⚠ INVERTED from "wears the tier's own colour, not the brand's". The
+       head's button was built from `warning-700`; the band's is the Home's
+       own secondary, because an amber outline on an amber ground stops
+       reading as something to press. */
     renderHome('?demo=1&ff=dashboard-course-expiry:7')
-    const extend = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Purchase Extension')!
-    expect(extend.className).not.toMatch(/cre-compass-secondary/)
-    expect(extend.style.color).toContain('warning-700')
-    expect(extend.style.borderColor).toContain('warning-700')
+    expect(offer().className).toMatch(/cre-compass-secondary/)
+    expect(offer().style.color).toBe('')
   })
 
-  it('turns red with the urgent tier', () => {
+  it('stays amber through the urgent tier', () => {
+    /* ⚠ INVERTED from "turns red with the urgent tier". The band has one
+       warning ground for the whole last week; red is kept for the row's own
+       words and for nothing at all until access has gone. */
     renderHome('?demo=1&ff=dashboard-course-expiry:1')
-    const extend = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Purchase Extension')!
-    expect(extend.style.color).toContain('error-600')
+    expect(band().getAttribute('data-tier')).toBe('urgent')
+    expect(band().getAttribute('data-style')).toBe('amber')
+    expect(offer().className).toMatch(/cre-compass-secondary/)
   })
 
   it('is the ONLY cta once access has ended, and it is the primary', () => {
@@ -266,19 +273,17 @@ describe('Purchase Extension', () => {
        cta will not be visible on the card", then "course overview will also
        not be available bc they will not have access any longer"). Extend is
        primary BECAUSE nothing else is left: there is no course to begin and
-       no overview to open. */
+       no overview to open. In the band since 2026-12-11, and above the head. */
     renderHome('?demo=1&ff=dashboard-course-expiry:-3')
-    const order = buttons()
-    expect(order).toEqual(['Purchase Extension'])
-    const extend = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Purchase Extension')!
-    expect(extend.className).toMatch(/cre-compass-primary/)
-    // …and it is NOT still wearing the charcoal of the expired meta line.
-    expect(extend.style.color).toBe('')
+    expect(ctas()).toEqual(['Purchase Extension'])
+    expect(headButtons()).toEqual([])
+    expect(offer().className).toMatch(/cre-compass-primary/)
+    expect(offer().style.color).toBe('')
   })
 
   it('drops the count entirely past the date', () => {
     renderHome('?demo=1&ff=dashboard-course-expiry:-3')
-    expect(metaRow()).toMatch(/Course Access Ended:/)
+    expect(metaRow()).toMatch(/Your course access ended on: \d{2}\/\d{2}\/\d{4}/)
     expect(metaRow()).not.toMatch(/to complete/)
   })
 })
@@ -352,13 +357,10 @@ describe('the expired card loses the brand blue', () => {
      `--color-atlas-tan-100`: the LEFT COLUMN is drawn on that token in every
      state, so the search found the column and reported the ordinary card as
      grey. The course card is the panel the access line sits inside. */
-  const courseCard = () => {
-    let n: HTMLElement | null = screen.getByText(/Course Access End/) as HTMLElement
-    // The radius is `var(--atlas-card-radius, 20px)` since 2026-11-03; the
-    // 40 padding is what tells the card apart.
-    while (n && !(n.style.borderRadius.includes('20px') && n.style.padding === '40px')) n = n.parentElement
-    return n!
-  }
+  /* `atlas-course-head` IS the card — the padded, radiused panel. It was
+     found by walking up from the access line until 2026-12-11, when that
+     line left the head for the band. */
+  const courseCard = () => courseHead()
 
   it('grounds the card in the Course Progress card’s own material', () => {
     /* 2026-10-20, Jillienne: "lets change the background color of that
@@ -372,16 +374,16 @@ describe('the expired card loses the brand blue', () => {
     expect(courseCard().style.background).toContain('atlas-tan-100')
   })
 
-  it('keeps the access line under the title, where it has always been', () => {
-    /* ⚠ A GREY HEADER STRIP CARRIED THIS LINE FOR ABOUT TEN MINUTES on
-       2026-10-20 and was reverted on sight ("i hate the header. revert that
-       and move the expiration line back where it was"). What this pins is
-       that the line sits inside the META ROW — the ruled line under the
-       course title — and appears exactly once. */
+  it('says when access ended once, in the band, ahead of the card', () => {
+    /* ⚠ INVERTED from "keeps the access line under the title, where it has
+       always been" — which pinned the head's ruled meta row after a grey
+       header strip was tried and reverted (2026-10-20). The band carries the
+       line now, and once access has gone it leads the page (2026-12-08:
+       "when expired, move this to the top of the page"). Still exactly once. */
     renderHome('?demo=1&ff=dashboard-course-expiry:-3')
-    expect(screen.getAllByText(/Course Access End/).length).toBe(1)
-    const row = screen.getByText(/Course Access Ended:/).closest('div')!
-    expect(row.style.borderTop, 'the meta row keeps its rules').toContain('1px solid')
+    expect(screen.getAllByText(/Course Access End|access ended on/i).length).toBe(1)
+    expect(band().textContent).toMatch(/^Your course access ended on: /)
+    expect(band().compareDocumentPosition(courseHead()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('renames the eyebrow to Expired', () => {
@@ -404,7 +406,8 @@ describe('the expired card loses the brand blue', () => {
   it('leaves the ordinary card blue', () => {
     renderHome('?demo=1')
     expect(courseCard().style.background).toContain('primary-100')
-    expect(screen.getByText(/Course Access Ends:/).closest('div')!.textContent).toMatch(/29 days/)
+    expect(metaRow()).toMatch(/29 days to complete/)
+    expect(band().compareDocumentPosition(courseHead()) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
     expect(screen.getByText('Current course')).toBeTruthy()
   })
 })
@@ -452,90 +455,62 @@ describe('an expired course has been studied', () => {
   })
 })
 
-describe('the column stops at the dial once access has ended', () => {
-  const sections = () =>
-    [...document.querySelectorAll('section[aria-label]')].map((s) => s.getAttribute('aria-label'))
+describe('the column goes once access has ended, and the dial stays', () => {
+  /* ⚠ REWRITTEN 2026-12-11, when `atlas-home-pacing` was decided ON. This
+     was "the column stops at the dial once access has ended": on the ring
+     card the dial lived IN the column, so expiry cut the column off under it
+     and rearranged what was left — the eyebrow became "Progress paused", a
+     "You completed 36% of this course before your access ended…" message
+     went above the dial, and the hairline under it went. The pacing Home
+     keeps the dial in the course head, so the column has nothing left to
+     show and goes whole. Four cases about that arrangement went with it
+     (the message above the dial, its wording, the eyebrow rename, the
+     hairline while access remains); the greyed arc and the dropped plan are
+     still pinned, where they are now drawn. */
+  const visibleSections = () =>
+    [...document.querySelectorAll('section[aria-label]')]
+      .filter((s) => !s.closest('[style*="display: none"]'))
+      .map((s) => s.getAttribute('aria-label'))
+  const arc = () =>
+    screen.getByRole('img', { name: /^Course progress/ }).querySelectorAll('circle')[1] as SVGCircleElement
 
-  it('drops the plan — pace, completion date, exam row, readiness', () => {
+  it('drops the plan — pace, projected finish, goal date, performance', () => {
     /* 2026-10-20, Jillienne: "when expired, all of the other things below
-       the Course progress will not show". Everything under the dial
-       describes a PLAN, and there is none once the window has closed — the
-       model already knew, and was printing three lines of "no pace fits"
-       saying what the course card above now says in one. */
+       the Course progress will not show". Everything in the column describes
+       a PLAN, and there is none once the window has closed. */
     renderHome('?demo=1&ff=dashboard-course-expiry:-3,atlas-readiness-section:on')
-    expect(sections()).toContain('Course progress')
-    expect(sections()).not.toContain('Study pace')
-    expect(screen.queryByText('Estimated completion')).toBeNull()
+    expect(visibleSections()).not.toContain('Study pace')
+    expect(visibleSections().some((n) => /Performance score/.test(n ?? ''))).toBe(false)
     expect(screen.queryByText(/Not enough access left/)).toBeNull()
     expect(screen.queryByText(/Exam readiness/i)).toBeNull()
   })
 
   it('keeps the dial, which is the argument for the extension', () => {
     renderHome('?demo=1&ff=dashboard-course-expiry:-3')
-    expect(screen.getByLabelText(/Course progress 36% complete/)).toBeTruthy()
+    const dial = screen.getByLabelText(/Course progress 36% complete/)
+    expect(courseHead().contains(dial)).toBe(true)
   })
 
-  it('puts the message ABOVE the dial, with no hairline under it', () => {
-    /* 2026-10-20, Jillienne: "when expired, move this above the graph and
-       remove the divider line". Under the dial it was the last thing on a
-       truncated card and read as a footnote; over it, the figure evidences
-       the sentence. And with nothing below the section there is nothing
-       for a rule to divide. */
+  it('greys the arc, and does not rename anything', () => {
+    /* 2026-10-20, Jillienne: "change the progress color to a dark gray color
+       instead of the blue". The blue is the brand's live-and-moving colour;
+       the figure has stopped. The "Progress paused" eyebrow that came with
+       it was the ring card's and is not drawn. */
     renderHome('?demo=1&ff=dashboard-course-expiry:-3')
-    const section = document.querySelector('section[aria-label="Course progress"]')!
-    const order = [...section.children].map((c) => (c.textContent ?? '').trim())
-    expect(order[0]).toBe('Progress paused')
-    expect(order[1]).toMatch(/^You completed/)
-    expect(order[2]).toMatch(/36%/)
-    // The panel's hairlines are bare spans; expired leaves none.
-    expect([...section.parentElement!.children].filter((c) => c.tagName === 'SPAN')).toHaveLength(0)
+    expect(arc().style.stroke).toContain('neutral-800')
+    expect(screen.queryByText('Progress paused')).toBeNull()
+    expect(screen.queryByText(/before your access ended/)).toBeNull()
   })
 
-  it('renames the eyebrow to Progress paused, and greys the arc', () => {
-    /* 2026-10-20, Jillienne: "change to 'Progress Paused', and change the
-       progress color to a dark gray color instead of the blue". The blue is
-       the brand's live-and-moving colour; the figure has stopped. */
-    renderHome('?demo=1&ff=dashboard-course-expiry:-3')
-    const section = document.querySelector('section[aria-label="Course progress"]')!
-    expect(section.children[0].textContent).toBe('Progress paused')
-    const arc = section.querySelectorAll('circle')[1] as SVGCircleElement
-    expect(arc.style.stroke).toContain('neutral-800')
-    /* ⚠ THE SECTION'S `aria-label` AND THE DIAL'S STAY "Course progress" —
-       they name the region and the figure, not the state, and a landmark
-       that renames itself mid-session moves the page under a screen-reader
-       user. */
-    expect(screen.getByLabelText('Course progress 36% complete')).toBeTruthy()
-  })
-
-  it('leaves the eyebrow and the brand arc alone while access remains', () => {
+  it('leaves the brand arc alone while access remains', () => {
     renderHome('?demo=1')
-    const section = document.querySelector('section[aria-label="Course progress"]')!
-    expect(section.children[0].textContent).toBe('Course progress')
-    const arc = section.querySelectorAll('circle')[1] as SVGCircleElement
-    expect(arc.style.stroke).toContain('compass-page-button')
-  })
-
-  it('keeps the hairline under Course progress while access remains', () => {
-    renderHome('?demo=1')
-    const section = document.querySelector('section[aria-label="Course progress"]')!
-    expect([...section.parentElement!.children].filter((c) => c.tagName === 'SPAN').length).toBeGreaterThan(0)
-  })
-
-  it('names the dial’s own figure in the message', () => {
-    /* ⚠ READ FROM `percent`, NOT TYPED. The sentence and the ring are the
-       same fact; a literal here is how they come to disagree the first time
-       the rung moves. */
-    renderHome('?demo=1&ff=dashboard-course-expiry:-3')
-    const msg = screen.getByText(/of this course before your access ended/)
-    expect(msg.textContent?.replace(/\s+/g, ' ')).toBe(
-      'You completed 36% of this course before your access ended. Purchase an extension within the next 30 days to pick up where you left off.',
-    )
+    expect(arc().style.stroke).toContain('compass-page-button')
   })
 
   it('leaves the whole plan standing while access remains', () => {
     renderHome('?demo=1&ff=atlas-readiness-section:on')
-    expect(sections()).toContain('Study pace')
-    expect(screen.getByText('Estimated completion')).toBeTruthy()
-    expect(screen.queryByText(/before your access ended/)).toBeNull()
+    expect(visibleSections()).toContain('Study pace')
+    expect(screen.getByText('Projected finish')).toBeTruthy()
+    expect(screen.getByText('Your goal date')).toBeTruthy()
   })
 })

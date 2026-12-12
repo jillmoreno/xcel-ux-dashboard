@@ -13,13 +13,14 @@ import { FeatureFlagPanelProvider } from '@/components/account/FeatureFlagPanelC
 import { PACE_SCENARIOS } from '@/components/compass/paceDateStatus'
 
 /**
- * THE PACING HOME — 2026-12-11, `atlas-home-pacing`, from the design canvas
- * "Atlas Home — Pacing".
+ * THE PACING HOME — 2026-12-11, from the design canvas "Atlas Home — Pacing".
+ * It arrived behind `atlas-home-pacing` and that flag was decided ON and
+ * retired the same day, so this is simply the Home now.
  *
  * ⚠ WHAT IS PINNED IS WHAT MOVED, not the pixels: the ring is in the course
  * head and nowhere else, the column reports a status that FALLS OUT of the
- * dates rather than being picked, and the flag's off side is the Home as it
- * was. The rule itself — precedence, thresholds, sentences — is
+ * dates rather than being picked, and there is no flag left to turn it
+ * off with. The rule itself — precedence, thresholds, sentences — is
  * `PaceDateStatus.test.ts`'s.
  */
 const HOME = '?demo=1&version=jill-atlas-main'
@@ -53,10 +54,10 @@ const pace = () => within(screen.getByRole('region', { name: 'Study pace' }))
 const status = () => screen.getByTestId('atlas-pace-status')
 
 describe('the pacing Home', () => {
-  it('is a design-bar control on the Home, on for its branch', () => {
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-home-pacing')
-    expect(flag?.surface).toBe('design')
-    expect(flag?.surfaces).toEqual(['atlas:home'])
+  it('is not a flag any more — decided on, 2026-12-11', () => {
+    /* INVERTED from "is a design-bar control on the Home". Restoring the flag
+       means inverting this back; the `atlas-home-pacing` Archive row says so. */
+    expect(FEATURE_FLAGS.find((f) => f.key === 'atlas-home-pacing')).toBeUndefined()
   })
 
   it('draws the ring in the course head, and only there', () => {
@@ -119,12 +120,14 @@ describe('the pacing Home', () => {
     expect(pace().queryByText(/Off Track/i)).not.toBeInTheDocument()
   })
 
-  it('goes back to the ring card when the flag is off', () => {
+  it('does not go back to the ring card for a stale `?ff=atlas-home-pacing:off`', () => {
+    /* INVERTED from "goes back to the ring card when the flag is off". A
+       saved link or a stored value from before the retirement must not be
+       able to reach an arm that is no longer drawn. */
     renderHome(`${IN_PROGRESS},atlas-home-pacing:off`)
-    expect(screen.queryByTestId('atlas-pace-status')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('atlas-head-dial')).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /^Course progress \d+% complete$/ })).toBeInTheDocument()
-    expect(within(screen.getByTestId('atlas-course-head')).queryByRole('img', { name: /^Course progress/ })).not.toBeInTheDocument()
+    expect(screen.getByTestId('atlas-pace-status')).toBeInTheDocument()
+    expect(within(screen.getByTestId('atlas-course-head')).getByRole('img', { name: /^Course progress \d+% complete$/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('img', { name: /^Course progress/ })).toHaveLength(1)
   })
 })
 
@@ -176,7 +179,7 @@ describe('the demo bar’s Pace status', () => {
 
   /* The bar is mounted by `AppLayout`, not by the shell this file renders,
      so it gets its own harness — `DemoControlsBar.test.tsx`'s providers. */
-  it('is on the bar only while the pacing Home is on, and writes the flag', () => {
+  it('is on the bar, and writes the flag', () => {
     const bar = (ff: string) => {
       window.history.replaceState({}, '', `/dashboard-rebrand${HOME}&ff=${ff}`)
       return render(
@@ -193,10 +196,9 @@ describe('the demo bar’s Pace status', () => {
         </MemoryRouter>,
       )
     }
-    bar('atlas-home-pacing:off')
-    expect(screen.queryByRole('button', { name: /Pace status/i })).not.toBeInTheDocument()
-    cleanup()
-    bar('atlas-home-pacing:on')
+    /* It was hidden while `atlas-home-pacing` was off; with that flag retired
+       ON there is no state of the bar without it. */
+    bar('atlas-pace-scenario:auto')
     fireEvent.click(screen.getByRole('button', { name: 'Pace status: Auto' }))
     const rows = within(screen.getByRole('radiogroup', { name: 'How the learner is doing against their dates' })).getAllByRole('radio')
     expect(rows.map((r) => r.textContent)).toEqual(PACE_SCENARIOS.map((s) => s.label))
@@ -204,9 +206,5 @@ describe('the demo bar’s Pace status', () => {
     expect(screen.getByRole('button', { name: 'Pace status: Cutting It Close' })).toBeInTheDocument()
   })
 
-  it('does nothing to the ring card when the pacing Home is off', () => {
-    renderHome(`${IN_PROGRESS},atlas-home-pacing:off,atlas-pace-scenario:exam`)
-    expect(screen.getByText('When is your exam?')).toBeInTheDocument()
-  })
 })
 

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { ArrowUpRightFromSquare, Blog, BookOpen, Megaphone, Facebook, Podcast } from '@/icons'
 import { useAccount } from '@/context/AccountContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { resourcesFor, type ResourceIcon } from '@/data/membership/resourcesFixtures'
 
 /**
@@ -30,7 +29,8 @@ import { resourcesFor, type ResourceIcon } from '@/data/membership/resourcesFixt
  */
 export function FreeContentBands() {
   const { brand } = useAccount()
-  const flag = useFeatureFlag('dashboard-free-content-bands')
+  /* RETIRED 2026-12-11 — `dashboard-free-content-bands` frozen at OFF; Archive row `overview-widget-flags`. */
+  const flag = { enabled: false as boolean }
   const resources = resourcesFor(brand)
   if (!flag.enabled || resources.length === 0) return null
 

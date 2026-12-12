@@ -121,24 +121,12 @@ export function useBeginOpensCompassSession(): boolean {
   return on && isFullJourney(params)
 }
 
-/**
- * THE STUDY PACE "HERE" LINK OPENS COMPASS'S STUDY PLANNER — the walk only
- * (2026-10-16, Jillienne: "have the 'here' be a link to the study planner of
- * the compass application").
- *
- * The seam's THIRD door, and the last to get a key — 2026-12-10, when
- * Jillienne asked for the handed-out link to be "ALL Atlas only" and the
- * other two flags turned out not to cover this one. It was wired straight
- * through, so there was no way to turn it off without editing the Home.
- *
- * Scoped like its two siblings: `?journey=full` AND the flag, so nothing
- * outside the End-to-End row's walk is touched either way.
- */
-export function usePaceHereOpensCompass(): boolean {
-  const [params] = useSearchParams()
-  const on = useFeatureFlag('e2e-pace-here-opens-compass').enabled
-  return on && isFullJourney(params)
-}
+/* ⚠ `usePaceHereOpensCompass` WAS HERE — retired 2026-12-11 with its flag,
+   `e2e-pace-here-opens-compass`. It was the seam's third door (the Study pace
+   card's "here" → Compass's study planner), scoped like the two above:
+   `?journey=full` AND the flag. Its one caller left with the ring card. A new
+   link from the pacing Home into Compass needs this shape back — see the
+   Archive row of the same name. */
 
 /**
  * THE COMPASS SESSION KEEPS THE ATLAS HEADER ON THE WALK (2026-10-16,

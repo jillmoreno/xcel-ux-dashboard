@@ -1,7 +1,5 @@
 import { useAccount } from '@/context/AccountContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import {
-  defaultEducationType,
   goalOptionsFor,
   type EducationType,
 } from '@/data/onboarding/onboardingContent'
@@ -50,28 +48,29 @@ export type SetupFlow = {
  *  (1–4) rather than a specific goal id — turning flag N off hides the Nth goal
  *  tile for whatever brand/type is active. (Keys kept stable; the labels are
  *  brand-agnostic in the flag panel.) */
-const GOAL_OPTION_FLAG_KEYS = [
-  'setup-goal-renew',
-  'setup-goal-certification',
-  'setup-goal-ce',
-  'setup-goal-explore',
-] as const
-
 export function useSetupFlow(): SetupFlow {
   const { brand } = useAccount()
-  const variant = useFeatureFlag('dashboard-setup-variant').variant ?? 'default'
-  const educationType = (useFeatureFlag('onboarding-education-type').variant ??
-    defaultEducationType(brand)) as EducationType
-  const multiLicense = useFeatureFlag('onboarding-license-count').variant === 'multiple'
-  const multiState = useFeatureFlag('onboarding-state-count').variant === 'multiple'
+  /* RETIRED 2026-12-11 — the four journey flags, each frozen at its default;
+     Archive row `onboarding-journey-flags`. The wizard walks ONE scenario now:
+     ask the goal, course tiles, Continuing Education, one licence, one state.
+     Every other arm is still in the code below and in the wizard.
+     ⚠ `ce` is the CATALOG default, not `defaultEducationType(brand)` — that
+     returns `qe` and was only ever the fallback for a flag with no value. */
+  const variant = 'default' as 'default' | 'interest-pills' | 'renew-known'
+  const educationType = 'ce' as EducationType
+  const multiLicense = false as boolean
+  const multiState = false as boolean
 
   // One on/off flag per goal-tile SLOT (1–4), applied to whatever the active
   // brand + education type presents. Hooks are called unconditionally in a
   // fixed order (Rules of Hooks).
-  const slot1On = useFeatureFlag(GOAL_OPTION_FLAG_KEYS[0]).enabled
-  const slot2On = useFeatureFlag(GOAL_OPTION_FLAG_KEYS[1]).enabled
-  const slot3On = useFeatureFlag(GOAL_OPTION_FLAG_KEYS[2]).enabled
-  const slot4On = useFeatureFlag(GOAL_OPTION_FLAG_KEYS[3]).enabled
+  /* RETIRED 2026-12-11 — the four `setup-goal-*` slot flags, each frozen ON;
+     Archive row `setup-goal-step-flags`. The slot filter below is kept and
+     now passes every tile. */
+  const slot1On = true as boolean
+  const slot2On = true as boolean
+  const slot3On = true as boolean
+  const slot4On = true as boolean
 
   // Base goal ids for the active brand + education type, then drop any slot
   // whose flag is off. Positional, so it works for every brand (a slot with no

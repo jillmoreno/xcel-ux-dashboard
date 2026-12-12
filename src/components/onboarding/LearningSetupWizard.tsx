@@ -52,7 +52,6 @@ import {
   type GoalIconTreatment,
 } from './setupShared'
 import { useSetupFlow } from './setupFlow'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 
 /**
  * The right-panel wizard for the learning-setup hero — 5 quick-select steps
@@ -213,9 +212,9 @@ function GoalStep({
   // (secondary). Variant-only (ignore `enabled`). The count axis forces how
   // many goal tiles show for the layout exploration; `auto` keeps the brand's
   // real count.
-  const layout = useFeatureFlag('setup-goal-layout')
-  const treatment = (layout.variant ?? 'size') as GoalIconTreatment
-  const countMode = layout.secondaryVariant ?? 'auto'
+  /* RETIRED 2026-12-11 — `setup-goal-layout` frozen at `size` · `auto`; Archive row `setup-goal-step-flags`. */
+  const treatment = 'size' as GoalIconTreatment
+  const countMode = 'auto' as 'auto' | 'four' | 'three' | 'two'
   const forcedCount =
     countMode === 'four' ? 4 : countMode === 'three' ? 3 : countMode === 'two' ? 2 : null
   const goals = forcedCount == null ? allGoals : allGoals.slice(0, forcedCount)

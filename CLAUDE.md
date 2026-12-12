@@ -252,25 +252,32 @@ experience side. This link needs to be ALL Atlas only. So when a user clicks
 on Course Overview, or Begin Course, nothing happens. When user clicks on the
 'here' link in the study pace section, nothing happens."*
 
-**Nothing was deleted.** The Atlas↔Compass seam is three flags, and all three
-are now OFF on `main`:
+**Nothing was deleted.** The Atlas↔Compass seam was three flags, all OFF on
+`main`. It is **two** since 2026-12-11 — the third door no longer exists:
 
 | Flag | The door it opens |
 |---|---|
 | `e2e-course-overview-opens-compass` | Course Overview → Anjani's Compass dashboard |
 | `e2e-begin-opens-compass-session` | Begin Course → the Compass LESSON |
-| `e2e-pace-here-opens-compass` | Study pace's "here" → Compass's study planner |
+| ~~`e2e-pace-here-opens-compass`~~ | Study pace's "here" → Compass's study planner — **retired 2026-12-11**, see below |
 
-The third one is **new**: it had been wired straight through since 2026-10-16,
-so turning the other two off left a way into Compass. It exists so that cannot
-happen again — a fourth door gets a flag in the same breath.
+The third one was added that day: it had been wired straight through since
+2026-10-16, so turning the other two off left a way into Compass. **It was
+retired on 2026-12-11** (Jillienne: "retire it too"): making Home: pacing
+permanent archived the old Study pace card, the "here" link went with it, and
+the flag was left with no reader. Its Archive row says how the door comes
+back. The rule it stood for still holds — a new door into Compass gets a flag
+in the same breath, and that includes any link the pacing layout grows.
 
-⚠ **Off means INERT, not absent.** All three controls are still drawn and still
-look like controls; they do nothing. The pace card draws PLAIN TEXT when it is
-handed no `onCustomize`, so that one is a no-op handler rather than an absent
-prop — otherwise the sentence quietly loses a word that looks like a link.
-`AtlasCompassSeam.test.tsx` reads the role, not just the address, for exactly
-that reason, and walks the whole seam with `?ff=…:on` so it still has to work.
+⚠ **Three other Homes still draw the old card, and its "here" opens Compass
+with no flag:** `AtlasHomeJillMain` (journey off), `AtlasHomeEricE2E` and
+`AtlasHomeAffidavitJourneySurvey`. The retired flag never covered them and the
+handed-out link draws none of them — but they are doors, and they are open.
+
+⚠ **Off means INERT, not absent.** The two remaining controls are still drawn and still
+look like controls; they do nothing. `AtlasCompassSeam.test.tsx` reads the
+role, not just the address, and walks the seam with `?ff=…:on` so it still
+has to work.
 
 **The landing page moved on 2026-12-10**, in a second pass that day:
 `DEFAULT_SECTION` is `prototypes` ("default the user on the Prototypes page

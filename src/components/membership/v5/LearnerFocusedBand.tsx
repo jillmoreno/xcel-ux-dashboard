@@ -439,7 +439,9 @@ export function LearnerFocusedBand({
    * panel is brand-agnostic. `supportsStudyPlan` is the same one predicate the
    * rail item and the old tab read.
    */
-  const jbiVariant = useFeatureFlag('clp-jump-back-in').variant ?? 'up-next'
+  /* RETIRED 2026-12-11 — `clp-jump-back-in` frozen at `todays-tasks`; Archive row `overview-widget-flags`. Up Next is still
+     drawn — it is the fallback below, for a path with no plan. */
+  const jbiVariant = 'todays-tasks' as 'todays-tasks' | 'up-next'
   /*
    * THE PATH MUST ACTUALLY HAVE A PLAN, not just the brand.
    *

@@ -7,8 +7,9 @@ import type { PaceDateStatus, PaceDateTone, PaceName, shortOnTime } from './pace
  * THE ATLAS HOME'S PACE COLUMN, WHEN THE VERDICT IS A DATE — 2026-12-11, from
  * the design canvas "Atlas Home — Pacing" ("Home — pacing prototype").
  *
- * ⚠ A SIBLING OF `AtlasPaceRingCardFigma`, chosen at the Home's call site by
- * `atlas-home-pacing`. The ring card is untouched. Two things it carried are
+ * ⚠ A SIBLING OF `AtlasPaceRingCardFigma`. It was chosen at the Home's call
+ * site by `atlas-home-pacing` until that flag was decided ON and retired
+ * (2026-12-11); the ring card is untouched and still drawn by the other Homes. Two things it carried are
  * NOT here, on purpose:
  *   - THE DIAL — it moved up into the course head (`AtlasCourseProgressDial`),
  *     so progress stops being something you scroll past the head to find.

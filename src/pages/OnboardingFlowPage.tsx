@@ -1,11 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAccount } from '@/context/AccountContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useLearningSetup } from '@/context/LearningSetupContext'
 import { LearningSetupHero } from '@/components/onboarding/LearningSetupHero'
-import { OnboardingDemoBar } from '@/components/onboarding/OnboardingDemoBar'
-import { useDemoControlsVisibility } from '@/components/prototype/demoControlsVisibility'
 
 /**
  * Standalone "Onboarding Flow" experience (`/onboarding-flow`) — the new-user
@@ -25,21 +22,17 @@ export function OnboardingFlowPage() {
   const { brand } = useAccount()
   const navigate = useNavigate()
   const { restart, completed } = useLearningSetup()
-  // Show/hide the demo bar via the shared PrototypeBar "Demo" toggle.
-  const { open: demoOpen } = useDemoControlsVisibility()
-
-  // The demo axes — restart the wizard when any of them changes so a brand /
-  // education-type / flow switch always begins from step 1 with fresh content.
-  const eduType = useFeatureFlag('onboarding-education-type').variant
-  const flow = useFeatureFlag('dashboard-setup-variant').variant
-  const licenseCount = useFeatureFlag('onboarding-license-count').variant
-  const stateCount = useFeatureFlag('onboarding-state-count').variant
-
+  /* RETIRED 2026-12-11 — the four journey flags (`dashboard-setup-variant`,
+     `onboarding-education-type`, `onboarding-license-count`,
+     `onboarding-state-count`) and, with them, the `OnboardingDemoBar` this
+     page mounted above the wizard: all four of its controls wrote those
+     flags. The bar's file is kept, unmounted. Archive row
+     `onboarding-journey-flags` has the re-wire. */
   useEffect(() => {
     restart()
-    // Restart on entry + whenever a demo axis changes.
+    // Restart on entry + whenever the brand changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brand, eduType, flow, licenseCount, stateCount])
+  }, [brand])
 
   // Hand off to the populated dashboard once the wizard finishes. The shared
   // provider carries `setup.completed` + `setup.data` across the navigation, so
@@ -72,7 +65,6 @@ export function OnboardingFlowPage() {
 
   return (
     <div style={PAGE}>
-      <OnboardingDemoBar open={demoOpen} />
       <div style={BODY}>
         <div style={{ width: '100%', maxWidth: 820 }}>
           <LearningSetupHero standalone />

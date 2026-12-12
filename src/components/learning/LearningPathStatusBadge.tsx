@@ -1,5 +1,4 @@
 import type { LearningPathSummary } from '@/data/learningFixtures'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import {
   HOME_STATUS_META,
   homeStatusFor,
@@ -26,8 +25,8 @@ export function LearningPathStatusBadge({
   path?: LearningPathSummary
   status?: HomeStatus
 }) {
-  const taxonomy = (useFeatureFlag('learning-paths-status-taxonomy').variant ??
-    'compliance') as StatusTaxonomy
+  /* RETIRED 2026-12-11 — `learning-paths-status-taxonomy` frozen at `compliance`; Archive row `learning-paths-flags`. */
+  const taxonomy = 'compliance' as StatusTaxonomy
   const status = statusProp ?? (path ? homeStatusFor(path) : 'not-started')
   const meta = HOME_STATUS_META[status]
   const label = statusLabel(status, taxonomy)

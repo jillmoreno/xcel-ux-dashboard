@@ -49,16 +49,14 @@ beforeEach(() => localStorage.clear())
  * has always been (Colorado's two affidavits) and leaves `the journey
  * follows the state` below free to say the rest.
  */
-/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
-   branch (the flag rule), and it swaps the column this file reads for
-   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
-   still exists behind the flag's off side and is still what main draws, so
-   the pin says "this file is about the ring card", not "ignore the default".
-   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
-const PACING_OFF = 'atlas-home-pacing:off'
+/* ⚠ NO PACING PIN ANY MORE — 2026-12-11. This file pinned
+   `atlas-home-pacing:off` for a few hours so it could go on reading the ring
+   card; the flag was decided ON and retired the same day, so the column this
+   Home draws is `AtlasPaceDatesColumn` and the cases below read that. What
+   each ring-card case became is noted at the case. */
 function renderHome(ff = '') {
   const statePins = ff.includes('affidavit-v2-state:') ? ff : ['affidavit-v2-state:CO', ff].filter(Boolean).join(',')
-  const pins = ff.includes('atlas-home-pacing') ? statePins : `${PACING_OFF},${statePins}`
+  const pins = statePins
   const query = `?demo=1&version=jill-atlas-main${pins ? `&ff=${pins}` : ''}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(
@@ -275,7 +273,18 @@ describe('where the study advice stops', () => {
    * "Expires:" and "Days to complete:" and takes the same two booleans; it
    * is not reachable from `jill-atlas-main`, which is why it is not pinned.
    */
+  /* ⚠ THE SECTION STAYS AND THE ADVICE GOES — 2026-12-11. On the ring card
+     the whole Study pace section vanished at the exam door, and these cases
+     read `toBeNull()`. The pacing column (decided the same day) keeps its
+     section and says Finished in it instead, so what is pinned now is the
+     thing the fix was always about: no hours-a-week advice once the lessons
+     are behind her. `studyAdvice()` is null when that is true. */
   const studyPace = () => screen.queryByRole('region', { name: 'Study pace' })
+  const studyAdvice = () => {
+    const text = studyPace()?.textContent ?? ''
+    return /hours? a week|Projected finish|Your goal date/.test(text) ? text : null
+  }
+  const finished = () => expect(studyPace()?.textContent).toMatch(/^Finished/)
   /** The count's trailing label — the only part of the row that goes. */
   const daysToComplete = () => screen.queryByText(/^(left )?to complete$/)
   /* ⚠ TWO LABELS, ONE FACT (2026-12-09). The head says "Course Access Ends:"
@@ -291,7 +300,7 @@ describe('where the study advice stops', () => {
 
   it('is there while there are lessons left', () => {
     atStage('in-progress')
-    expect(studyPace()).toBeTruthy()
+    expect(studyAdvice()).toBeTruthy()
     expect(daysToComplete()).toBeTruthy()
   })
 
@@ -300,7 +309,8 @@ describe('where the study advice stops', () => {
     /* 36 of 36. The pace card is a plan to finish studying by a date; here it
        would be advising her toward a goal she has already met. */
     expect(rows('Study journey')[0]).toContain('36 of 36')
-    expect(studyPace()).toBeNull()
+    expect(studyAdvice()).toBeNull()
+    finished()
     expect(daysToComplete()).toBeNull()
     /* ⚠ AND THE DATE STAYS. Access still ends when it ends. */
     expect(accessEnds()).toBeTruthy()
@@ -308,7 +318,8 @@ describe('where the study advice stops', () => {
 
   it('stays gone in the exam', () => {
     atStage('in-exam')
-    expect(studyPace()).toBeNull()
+    expect(studyAdvice()).toBeNull()
+    finished()
     expect(daysToComplete()).toBeNull()
     expect(accessEnds()).toBeTruthy()
   })
@@ -319,14 +330,16 @@ describe('where the study advice stops', () => {
        so every line under it returned. */
     atStage('awaiting-affidavit')
     expect(ring()).toBe('Course progress 99% complete')
-    expect(studyPace()).toBeNull()
+    expect(studyAdvice()).toBeNull()
+    finished()
     expect(daysToComplete()).toBeNull()
     expect(accessEnds()).toBeTruthy()
   })
 
   it('is gone at Complete, as it always was', () => {
     atStage('complete')
-    expect(studyPace()).toBeNull()
+    expect(studyAdvice()).toBeNull()
+    finished()
     expect(daysToComplete()).toBeNull()
   })
 })

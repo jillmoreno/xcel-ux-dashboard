@@ -6,7 +6,6 @@ import { useAccount } from '@/context/AccountContext'
 import { useCourseLauncher } from '@/components/layout/CourseLauncherContext'
 import { useDeviceFrame } from '@/components/layout/DeviceFrameContext'
 import { useTheme } from '@/context/ThemeContext'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import {
   statusTreatment,
   timeRemaining,
@@ -182,8 +181,8 @@ export function MarketingFocusedBand({
     useTheme().theme === 'dark' ? 'var(--color-cta-300)' : 'var(--color-cta-500)'
   // Status label taxonomy (compliance ⇄ status), shared with the Learning Path
   // surfaces via the `learning-paths-status-taxonomy` flag.
-  const statusTaxonomy = (useFeatureFlag('learning-paths-status-taxonomy').variant ??
-    'compliance') as StatusTaxonomy
+  /* RETIRED 2026-12-11 — `learning-paths-status-taxonomy` frozen at `compliance`; Archive row `learning-paths-flags`. */
+  const statusTaxonomy = 'compliance' as StatusTaxonomy
   // `separate` splits the joined card into two standalone widget cards with a
   // gap. Only on desktop — stacked (phone/tablet) frames keep the joined card.
   const separate = layout === 'separate' && !stack

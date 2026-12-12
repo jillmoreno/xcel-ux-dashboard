@@ -64,12 +64,11 @@ const feature: PrototypeFeature = {
     },
   ],
   featureFlags: [
-    { id: 'atlas-home-pacing', label: 'Home: pacing', note: 'On: this column, with the progress ring in the course head. Off: the earlier Course Progress ring and Study Pace card. On the design bar.' },
     { id: 'atlas-pace-scenario', label: 'Pace status', note: 'A reviewer’s way to each status — it rigs the weekly rate and the exam date so the chosen state appears. Auto reads the page’s own dates. On the demo bar.' },
   ],
   devHandoff: {
     flagsNote:
-      'Home: pacing is the feature. Pace status is not part of it — it exists so a reviewer can see every state without waiting for a learner to fall behind.',
+      'The feature has no flag: Home: pacing was decided on and retired on 2026-12-11. Pace status is not part of it — it exists so a reviewer can see every state without waiting for a learner to fall behind.',
     intro:
       'The column answers one question — will I finish in time? — and shows what the answer was measured from. A single status chip leads. Under it, in order: the projected finish, the current pace by name, the goal date, and the performance score. The verdict comes from four inputs: the work left, the weekly rate the learner is keeping, the day access ends, and the exam date if one is booked. The column has no controls of its own.',
     components: [],
@@ -195,7 +194,7 @@ const feature: PrototypeFeature = {
             'The rate wraps under the pace name when the column is too narrow for both on one line.',
           ],
           sources: [
-            'The final prototype: Atlas Home at /dashboard-rebrand?demo=1&journey=full, with Home: pacing on.',
+            'The final prototype: Atlas Home at /dashboard-rebrand?demo=1&journey=full.',
             'Implemented in src/components/compass/AtlasPaceDatesColumn.tsx (the column) and src/components/compass/paceDateStatus.ts (the rule and every string).',
             'Every state drawn at once: /demos/atlas-home-pacing.html.',
           ],
@@ -214,7 +213,7 @@ const feature: PrototypeFeature = {
         ],
         ctas: [],
         statesMatrix: [],
-        edgeCases: ['With Home: pacing on, the course cover is 180px wide and the title drops a size so the dial fits on the same row.'],
+        edgeCases: ['The course cover is 180px wide and the title drops a size so the dial fits on the same row.'],
         designSpec: {
           tokens: [
             { role: 'Ring track', token: '--color-atlas-nav-rule' },
@@ -222,7 +221,7 @@ const feature: PrototypeFeature = {
           ],
           responsive: ['The dial sits at the end of the course head row and does not shrink; 8px between its eyebrow and the ring.'],
           sources: [
-            'The final prototype: Atlas Home at /dashboard-rebrand?demo=1&journey=full, with Home: pacing on.',
+            'The final prototype: Atlas Home at /dashboard-rebrand?demo=1&journey=full.',
             'Implemented as AtlasCourseProgressDial in src/components/compass/AtlasPaceDatesColumn.tsx, placed by AtlasCourseHeadRow in AtlasHomeEricE2E.tsx.',
           ],
         },

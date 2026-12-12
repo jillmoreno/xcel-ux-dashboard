@@ -23,7 +23,9 @@ function DemoModeSeed() {
 }
 
 // A flag with a simple on/off shape + a catalog default of OFF.
-const KEY = 'dashboard-career-tools'
+/* Was `dashboard-career-tools` until that flag retired on 2026-12-11; any
+   flag whose catalog default is OFF does the job; only `enabled` is read. */
+const KEY = 'nav-gray-scale'
 const STORAGE_KEY = 'cgp.featureFlags'
 
 function persistedEnabled(): boolean | undefined {

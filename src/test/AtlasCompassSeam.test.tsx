@@ -31,46 +31,32 @@ function Probe() {
   return <span data-testid="search">{search}</span>
 }
 
-/* ⚠ V1, PINNED — 2026-12-08, when `atlas-extension-offer` took V3 as its
-   default ("set this as the default when the course access is more then 7
-   days"). V3 moves the access row and the Purchase Extension button OUT of
-   the course head and into the standing band, which is most of what this
-   file reads. Pinning the arm here keeps these cases about the HEAD's own
-   arrangement — which still exists, behind V1, and is still what main
-   draws. The band has its own file.
-
-   ⚠ NOT A WORKAROUND FOR A BROKEN DEFAULT. If the head stops being drawn
-   at all, these cases should be rewritten or retired, not re-pinned — the
-   pin says "this file is about V1", not "ignore the default". */
-const OFFER_V1 = 'atlas-extension-offer:v1'
-const withV1 = (search: string) =>
-  search.includes('atlas-extension-offer')
-    ? search
-    : search.includes('ff=')
-      ? search.replace('ff=', `ff=${OFFER_V1},`)
-      : `${search}${search.includes('?') ? '&' : '?'}ff=${OFFER_V1}`
+/* ⚠ NO V1 PIN ANY MORE — 2026-12-11. `atlas-extension-offer` was decided
+   (V3) and retired, so the access row is in the standing band on every case
+   here and `readMeta` below reads it there. The pin this replaces kept the
+   file about the HEAD's own arrangement, and said: "if the head stops being
+   drawn at all, these cases should be rewritten or retired, not re-pinned."
+   That is what happened. */
+const withV1 = (search: string) => search
 
 /* ⚠ THE SEAM IS OFF ON MAIN SINCE 2026-12-10, so every case that is ABOUT
    the seam has to ask for it. Jillienne, on the Prototypes card's link:
    "literally rip out the compass course experience side. This link needs to
-   be ALL Atlas only." The behaviour did not go anywhere — the three flags
+   be ALL Atlas only." The behaviour did not go anywhere — its flags
    did, to off — so these cases turn them back on rather than being deleted.
    That is the point of keeping them: the seam still has to WORK, it just no
    longer happens by default on the one link that gets handed out. */
 const SEAM_ON =
-  'e2e-course-overview-opens-compass:on,e2e-begin-opens-compass-session:on,e2e-pace-here-opens-compass:on'
+  /* Two since 2026-12-11; the third, `e2e-pace-here-opens-compass`, was retired with the door it guarded. */
+  'e2e-course-overview-opens-compass:on,e2e-begin-opens-compass-session:on'
 const withSeam = (search: string) =>
   search.includes('ff=') ? search.replace('ff=', `ff=${SEAM_ON},`) : `${search}&ff=${SEAM_ON}`
 
-/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
-   branch (the flag rule), and it swaps the column this file reads for
-   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
-   still exists behind the flag's off side and is still what main draws, so
-   the pin says "this file is about the ring card", not "ignore the default".
-   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
-const PACING_OFF = 'atlas-home-pacing:off'
+/* ⚠ NO PACING PIN EITHER — `atlas-home-pacing` was decided ON and retired
+   the same day. The ring card is not on this Home, which is what took the
+   seam's third door with it; see the “here” describe below. */
 function renderDashboard(rawSearch: string) {
-  const search = withV1(rawSearch).replace('ff=', `ff=${PACING_OFF},`)
+  const search = withV1(rawSearch)
   window.history.replaceState({}, '', `${DASH}${search}`)
   return render(
     <MemoryRouter initialEntries={[`${DASH}${search}`]}>
@@ -459,7 +445,10 @@ describe('the walk’s Study Journey steps', () => {
  */
 describe('the course meta states one access window', () => {
   const readMeta = () => {
-    const line = screen.getByText(/Course Access End/).closest('div')!.textContent ?? ''
+    /* The band's copy of the row since 2026-12-11 — "Ends on: 06/10/2026, 29
+       days to complete" under a Course access eyebrow. Same component, same
+       props; it was the head's "Course Access Ends:" line. */
+    const line = screen.getByTestId('atlas-extension-band').textContent ?? ''
     const date = line.match(/(\d{2})\/(\d{2})\/(\d{4})/)
     // The spans concatenate with no space — "29 daysto complete".
     const days = line.match(/(\d+)\s*days?\s*(?:left )?to complete/i)
@@ -530,44 +519,43 @@ describe('the course meta states one access window', () => {
 })
 
 /**
- * THE SEAM'S THIRD DOOR — the Study pace card's "here" (2026-12-10).
+ * THE SEAM IS TWO DOORS — Course Overview and Begin Course (2026-12-11).
  *
- * It opened Compass's study planner from the day the seam was built, and it
- * was the only one of the three with no flag — so when Jillienne asked for
- * the handed-out link to be "ALL Atlas only", turning the other two off left
- * a way through. The key exists so that cannot happen again.
+ * There was a third: the Study pace card's "here", which opened Compass's
+ * study planner and got its own flag on 2026-12-10 because the other two did
+ * not cover it. The ring card that drew it left this Home when
+ * `atlas-home-pacing` was decided ON, and the flag was retired the same day
+ * (Jillienne: "retire it too").
  *
- * ⚠ THE SHAPE OF "OFF" IS THE THING THESE CASES PIN. The pace card draws
- * PLAIN TEXT when it is handed no `onCustomize`, so off had to be a no-op
- * rather than an absent prop — otherwise the sentence silently loses a word
- * that looks like a link. A test that only checked "it does not navigate"
- * would pass either way, which is why the first case reads the ROLE.
+ * ⚠ WHAT THIS PINS IS THAT THE DOOR IS SHUT, NOT THAT IT IS FLAGGED. The
+ * handed-out link is "ALL Atlas only"; a link from the pacing column into
+ * Compass would be a way through with no switch on it, which is exactly the
+ * hole the retired key was made to close. If one is added, it arrives with a
+ * flag and the two cases this replaced — the Archive row
+ * `e2e-pace-here-opens-compass` has them.
  */
-describe('the Study pace “here” link on the End-to-End row’s walk', () => {
-  it('the flag is OFF in the committed baseline', () => {
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'e2e-pace-here-opens-compass')
-    expect(flag).toBeDefined()
-    expect(flag?.defaultEnabled).toBe(false)
+describe('the Study pace “here” door is gone from the End-to-End row’s walk', () => {
+  it('has no flag any more', () => {
+    /* INVERTED from "the flag is OFF in the committed baseline". */
+    expect(FEATURE_FLAGS.find((f) => f.key === 'e2e-pace-here-opens-compass')).toBeUndefined()
+    const seam = FEATURE_FLAGS.filter((f) => /^e2e-.*-opens-compass/.test(f.key)).map((f) => f.key).sort()
+    expect(seam).toEqual(['e2e-begin-opens-compass-session', 'e2e-course-overview-opens-compass'])
+    for (const key of seam) expect(FEATURE_FLAGS.find((f) => f.key === key)?.defaultEnabled, key).toBe(false)
   })
 
-  it('is still a link, and still does nothing', async () => {
-    renderDashboard(`?demo=1&version=${END_TO_END_VERSION}&journey=full`)
-    const here = within(screen.getByTestId('page')).getByRole('button', { name: 'here' })
-    const before = sectionNow()
-    await act(async () => {
-      fireEvent.click(here)
-    })
-    expect(sectionNow(), 'the default walk stays on Atlas').toBe(before)
+  it('draws no “here”, with the seam off, on, or a stale flag value', () => {
+    const walk = `?demo=1&version=${END_TO_END_VERSION}&journey=full`
+    for (const search of [walk, withSeam(walk), `${walk}&ff=e2e-pace-here-opens-compass:on`]) {
+      renderDashboard(search)
+      expect(within(screen.getByTestId('page')).queryByRole('button', { name: 'here' }), search).toBeNull()
+      expect(screen.queryByText(/customize your pace/i), search).toBeNull()
+      cleanup()
+    }
   })
 
-  it('opens Compass’s study planner with the flag on', async () => {
+  it('and nothing in the pace column leaves for Compass', () => {
     renderDashboard(withSeam(`?demo=1&version=${END_TO_END_VERSION}&journey=full`))
-    const here = within(screen.getByTestId('page')).getByRole('button', { name: 'here' })
-    await act(async () => {
-      fireEvent.click(here)
-    })
-    const params = new URLSearchParams(screen.getByTestId('search').textContent ?? '')
-    expect(params.get('section')).toBe('compass')
-    expect(params.get('compassPage'), 'the planner, not Compass’s dashboard').toBe('study-planner')
+    const column = screen.getByRole('region', { name: 'Study pace' })
+    expect(column.querySelectorAll('a, button')).toHaveLength(0)
   })
 })

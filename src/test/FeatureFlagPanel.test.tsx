@@ -160,10 +160,13 @@ describe('FeatureFlagPanel — page selector', () => {
        Catalog, Learning Path, Resource Library and Purchases. They named
        STANDALONE LMS pages this platform does not have; the flags that survived
        were re-filed to Dashboard Rebrand, which is where the components that
-       read them actually draw. My Courses stays — its page is real here. */
-    expect(
-      screen.getByRole('button', { name: /my courses.*2 flags/i }),
-    ).toBeInTheDocument()
+       read them actually draw. My Courses stayed then — its page is real here.
+
+       ⚠ IT WENT ON 2026-12-11, and for a different reason: its two flags
+       (`courses-hide-filters`, `courses-table-view`) were retired at OFF, and
+       a page with no flags draws no card. INVERTED from "My Courses · 2
+       flags"; the `courses-page-flags` Archive row says to turn it back. */
+    expect(screen.queryByRole('button', { name: /my courses.*\d+ flags?/i })).toBeNull()
     for (const gone of [/recommended for you/i, /course catalog/i, /resource library/i, /purchases/i]) {
       expect(screen.queryByRole('button', { name: gone })).toBeNull()
     }
@@ -192,10 +195,9 @@ describe('FeatureFlagPanel — page selector', () => {
     expect(
       screen.queryByRole('switch', { name: /^Toggle Recommended for You section$/i }),
     ).not.toBeInTheDocument()
-    // Page selector is back — a page card (My Courses) is shown again.
-    expect(
-      screen.getByRole('button', { name: /my courses.*2 flags/i }),
-    ).toBeInTheDocument()
+    // Page selector is back — the page card is shown again. (It was My
+    // Courses' card until 2026-12-11, when that page's last flags retired.)
+    expect(screen.getByRole('button', { name: rebrandScoped })).toBeInTheDocument()
   })
 })
 
@@ -216,8 +218,9 @@ describe('FeatureFlagPanel — per-feature scope', () => {
     // Library Hero + Card Style → 3; Course Catalog: the entitled-savings pricing
     // toggle + the included-course tier accent → 2).
     expect(screen.getByRole('button', { name: rebrandScoped })).toBeInTheDocument()
-    /* ⚠ ONE PAGE CARD BESIDE THE REBRAND'S NOW, not five — see the note above. */
-    expect(screen.getByRole('button', { name: /my courses.*2 flags/i })).toBeInTheDocument()
+    /* ⚠ NO PAGE CARD BESIDE THE REBRAND'S NOW — five went on 2026-10-05, and
+       My Courses on 2026-12-11 with its last two flags. */
+    expect(screen.queryByRole('button', { name: /my courses.*\d+ flags?/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /learning path/i })).toBeNull()
     // The big Dashboard flag list isn't reachable here.
     expect(screen.queryByRole('switch', { name: /Toggle Rubi Tutor Widget/i })).toBeNull()
@@ -231,7 +234,7 @@ describe('FeatureFlagPanel — per-feature scope', () => {
       fireEvent.click(screen.getByRole('button', { name: 'open-panel' }))
     })
     expect(screen.getByRole('button', { name: rebrandScoped })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /my courses.*2 flags/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /my courses.*\d+ flags?/i })).toBeNull()
   })
 
   it('does not offer the removed / KPI-band flags in the Dashboard Rebrand scope', () => {

@@ -8,7 +8,7 @@ import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelC
 import { PlatformShell } from '@/components/layout/PlatformShell'
 import { clearExamDate, readExamDate, writeExamDate } from '@/data/examDateStore'
 import { FIXTURE_TODAY } from '@/data/myCoursesFixtures'
-import { formatPaceDateLong, isoPlusDays } from '@/lib/studyPace'
+import { isoPlusDays } from '@/lib/studyPace'
 
 /**
  * ADD DATE, WIRED — 2026-10-20, Jillienne: "now wire the add date button on the
@@ -27,15 +27,13 @@ afterEach(() => {
 })
 beforeEach(clearExamDate)
 
-/* ⚠ THE RING CARD IS PINNED — 2026-12-11. `atlas-home-pacing` is ON on its
-   branch (the flag rule), and it swaps the column this file reads for
-   `AtlasPaceDatesColumn` and moves the ring into the head. The ring card
-   still exists behind the flag's off side and is still what main draws, so
-   the pin says "this file is about the ring card", not "ignore the default".
-   The pacing column has its own file, `AtlasHomePacing.test.tsx`. */
-const PACING_OFF = 'atlas-home-pacing:off'
+/* ⚠ NO PACING PIN ANY MORE — 2026-12-11. This file pinned
+   `atlas-home-pacing:off` for a few hours so it could go on reading the ring
+   card; the flag was decided ON and retired the same day, so the column this
+   Home draws is `AtlasPaceDatesColumn` and the cases below read that. What
+   each ring-card case became is noted at the case. */
 function renderHome(version = 'jill-atlas-main', ff = '') {
-  const pins = ff ? ff.replace('ff=', `ff=${PACING_OFF},`) : `&ff=${PACING_OFF}`
+  const pins = ff
   window.history.replaceState({}, '', `/dashboard-rebrand?demo=1&version=${version}${pins}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&version=${version}`]}>
@@ -119,63 +117,25 @@ describe('the Add Date prompt on Jill/Atlas-Main', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
   })
 
-  /* ⚠ ONE SUBTRACTION, PRINTED TWICE — the defect visible inside the mock,
-     where one date read "29 Days" in Step 2 and "18 days" on the pace card
-     because the two were counted off different clocks. */
-  it('counts the days once, for both places that print them', () => {
+  /* ⚠ ONE PLACE PRINTS IT NOW — 2026-12-11. This was "counts the days once,
+     for both places that print them": Step 2's stop and the ring card's exam
+     row, which had once read 29 and 18 for one date. The ring card left this
+     Home with `atlas-home-pacing`'s off path and the pacing column prints no
+     exam row, so there is no second place to disagree. Three cases about that
+     row's wording — "(in N days)" under Estimated completion, "(today)", and
+     the singular — went with it; the wording lived in `inDaysNote`, which is
+     gone from the Home too. */
+  it('counts the days on the Scheduled stop', () => {
     writeExamDate(isoPlusDays(FIXTURE_TODAY, 18))
     renderHome()
     expect(screen.getByText(/\|\s+18 Days/)).toBeTruthy()
-    expect(screen.getByText(/FLORIDA STATE EXAM/)).toBeTruthy()
-    /* ⚠ TWO LINES NOW, NOT A ` · ` PAIR — 2026-10-20, when the figure rows
-       were split to the two edges and the note moved under the figure
-       ("the (days remaining) small text underneath the date"). This read the
-       joined string, which the separator is what made readable; the SUBJECT
-       is unchanged — one subtraction reaching both places — so it matches
-       the figure block that holds the pair instead. */
-    const date = formatPaceDateLong(isoPlusDays(FIXTURE_TODAY, 18))
-    const figure = screen.getByText(date).parentElement!
-    /* ⚠ "(in 18 days)" SINCE 2026-10-20 ("change them both to (in ## days)"),
-       which is also when Estimated completion gained a count of its own. The
-       parentheses are the point: the line is a gloss on the date above it,
-       not a second figure. The SUBJECT is still one subtraction reaching
-       both places — Step 2's stop and this row. */
-    expect(figure.textContent).toBe(`${date}(in 18 days)`)
+    expect(screen.queryByText(/FLORIDA STATE EXAM/)).toBeNull()
   })
 
-  /**
-   * BOTH FIGURES COUNT, AND IN ONE VOICE (2026-10-20, Jillienne: "add the
-   * days underneath this section too. change them both to (in ## days)").
-   *
-   * ⚠ THE PHRASING IS THE SUBJECT, not the arithmetic — the case above
-   * already pins that the exam's count is the page's one subtraction. What
-   * can drift here is the two rows falling back into two voices, which is
-   * the state this replaces: a bare "18 days" under the exam and nothing at
-   * all under the completion date.
-   */
-  it('counts under the completion date too, in the same parenthesised form', () => {
+  it('counts the days to the projected finish in the pace column', () => {
     renderHome()
-    const completion = screen.getByText('Estimated completion').parentElement!
-    expect(completion.textContent).toMatch(/\(in \d+ days?\)$/)
-  })
-
-  it('says "(today)" rather than "(in 0 days)" on the day itself', () => {
-    /* Reachable only on the exam row — a reviewer can type today's date, and
-       `paceFit.days` never lands on zero. */
-    /* ⚠ `isoPlusDays(FIXTURE_TODAY, 0)`, NOT `FIXTURE_TODAY` — the fixture
-       is a Date and the store takes `YYYY-MM-DD`, so writing it directly
-       fails the regex, stores nothing, and the case passes or fails on a
-       page with no exam date at all. */
-    writeExamDate(isoPlusDays(FIXTURE_TODAY, 0))
-    renderHome()
-    expect(screen.getByText('(today)')).toBeTruthy()
-    expect(screen.queryByText('(in 0 days)')).toBeNull()
-  })
-
-  it('keeps the singular at one day out', () => {
-    writeExamDate(isoPlusDays(FIXTURE_TODAY, 1))
-    renderHome()
-    expect(screen.getByText('(in 1 day)')).toBeTruthy()
+    const column = screen.getByRole('region', { name: 'Study pace' })
+    expect(column.textContent).toMatch(/Projected finish\d+ days?/)
   })
 
   /* ⚠ THE CASE THAT ENTITLES THE PAGE TO READ THE DATE AT ALL. Without Remove
@@ -208,19 +168,18 @@ describe('the Add Date prompt on Jill/Atlas-Main', () => {
      inside the review buffer means no pace fits, and this page may say so
      because Remove is sitting beside the date that caused it. The same input on
      `eric-atlas-e2e` is refused — see `AtlasHomeExamDate.test.tsx`. */
-  it('lets a too-close exam bind the pace card — with a way out two clicks off', () => {
+  it('lets a too-close exam bind the pace column — with a way out two clicks off', () => {
     writeExamDate(isoPlusDays(FIXTURE_TODAY, 8))
     renderHome()
-    expect(screen.getByText(/complete the coursework in the time remaining/)).toBeTruthy()
-    /* ⚠ THE WAY OUT IS WALKED, NOT ASSERTED PRESENT. Since Remove moved into
-       the calendar's footer, "a dead end" and "a way out" differ only by
-       whether Edit opens the calendar — so the case clicks it. If Edit ever
-       stops opening the calendar, the pace card becomes the dead end `main`'s
-       copy was fixed for and this is what says so. */
+    /* ⚠ THE STATUS, NOT THE RING CARD'S SENTENCE (2026-12-11). The card said
+       "…complete the coursework in the time remaining"; the pacing column
+       computes a status from the same date and says it in the chip. */
+    const bound = screen.getByTestId('atlas-pace-status').textContent
+    expect(bound).toBe('You Will Miss Your Exam')
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
     expect(readExamDate()).toBeNull()
-    expect(screen.queryByText(/complete the coursework in the time remaining/)).toBeNull()
+    expect(screen.getByTestId('atlas-pace-status').textContent).not.toBe(bound)
   })
 
   it('…while the End-to-End Demo still refuses the same date', () => {

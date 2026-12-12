@@ -49,11 +49,23 @@ beforeEach(() => {
 })
 
 describe('Jump Back In — Up Next (the shipped card)', () => {
+  /* `clp-jump-back-in` was retired at `todays-tasks` on 2026-12-11. Up Next is
+     still drawn — for a path with no plan — so these reach it that way
+     rather than by picking the variant. */
   it('lists courses under "Up next", and no study-plan tasks', () => {
-    seed('up-next')
-    renderBand()
+    seed('todays-tasks', false)
+    renderBand(UNPLANNED)
     expect(screen.getByText(/up next/i)).toBeInTheDocument()
     expect(screen.queryByText(/today's tasks/i)).toBeNull()
+  })
+
+  it('cannot be picked for a path that has a plan — a stale `up-next` changes nothing', () => {
+    /* INVERTED from the case above as it stood: seeding `up-next` on the
+       planned path used to draw this card. */
+    seed('up-next')
+    renderBand()
+    expect(screen.queryByText(/up next/i)).toBeNull()
+    expect(screen.getAllByText(/today's tasks/i).length).toBeGreaterThan(0)
   })
 })
 
@@ -114,8 +126,8 @@ describe("Jump Back In — Today's Tasks", () => {
   it('leaves the shipped Up Next layout untitled', () => {
     // The title is part of the VARIANT. Adding it to the default would be a
     // change to what ships, which is not what was asked for.
-    seed('up-next')
-    renderBand()
+    seed('todays-tasks', false)
+    renderBand(UNPLANNED)
     expect(screen.queryByText(/^jump back in$/i)).toBeNull()
   })
 
