@@ -58,11 +58,12 @@ describe('every page carries its own controls', () => {
     expect(home).not.toContain('transcripts-row-sheet')
   })
 
-  it('My Courses carries the affidavit-stage card control and nothing from the other pages', () => {
+  it('My Courses carries the affidavit-stage and access-ended card controls and nothing from the other pages', () => {
     /* The Old card / New card control was retired on 2026-12-02 with the new card decided; the same day the card gained
-       its one remaining control — whether Home's course's card follows the demo bar's Affidavit stage. */
+       a control — whether Home's course's card follows the demo bar's Affidavit stage. 2026-12-14 added the
+       access-ended states (Chi's review). */
     const courses = onBar('jill-atlas-main', 'jill', 'atlas:courses')
-    expect(courses).toEqual(['atlas-courses-card-affidavit'])
+    expect(courses).toEqual(['atlas-courses-card-affidavit', 'atlas-courses-access-ended'])
   })
 
   it('Certificates & Transcript carries its empty-state toggle and nothing else', () => {

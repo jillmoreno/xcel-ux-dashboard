@@ -230,6 +230,54 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
   },
 ]
 
+/**
+ * THE TWO COMPLETED STATES (2026-12-14, Chi's My Courses review and her rule in the thread — courseAccessEnded.ts):
+ *
+ *   · Title agent — completed, access ended 04/25/2026 (after the free 30 days), certificate good: Certificate +
+ *     Purchase extension, amber. The missing state.
+ *   · Adjuster — completed, certificate expired 05/03/2026: Purchase course, grey. The grey card is about the
+ *     CERTIFICATE now; an unfinished course is never grey, since it can always be extended.
+ *
+ * ⚠ A LIST OF ITS OWN, not two more rows in `ATLAS_MY_COURSES`. The grid draws them only behind
+ * `atlas-courses-access-ended`, and a dozen tests count that array — so the flag decides, not the array's length.
+ * Everything invented, as the other demo cards are; images are stock photos no other card uses.
+ */
+export const ATLAS_MY_COURSES_ACCESS_ENDED: readonly AtlasCourseCardData[] = [
+  {
+    id: 'demo-fl-title-agent-completed-access-ended',
+    title: 'Florida Title Insurance Agent Pre-licensing',
+    imageUrl: '/courses/8.webp',
+    completed: true,
+    ...designDates({ myStatus: 'completed', enrolledAt: '2025-10-25', completedOn: '2026-02-12', expiresAt: '2026-04-25', score: 90 }),
+    description: 'Title search, closings and escrow for the Florida title agent exam, with practice questions throughout.',
+    certificateHref: CERTIFICATES_PAGE,
+    actionLabel: 'Completed',
+    state: 'Florida',
+    category: 'Licensing',
+    lineOfAuthority: 'Title',
+    packageSummary:
+      'Our standard package covers every topic on the Florida title agent exam in self-paced lessons, with a practice quiz after each one.',
+    progress: 100,
+  },
+  {
+    id: 'demo-fl-adjuster-certificate-expired',
+    title: 'Florida All-Lines Adjuster Pre-licensing',
+    imageUrl: '/courses/9.webp',
+    completed: true,
+    ...designDates({ myStatus: 'completed', enrolledAt: '2025-07-15', completedOn: '2025-11-03', expiresAt: '2026-01-15', score: 85 }),
+    certificateExpiresAt: '2026-05-03', // eight days before FIXTURE_TODAY: the certificate, not the access, is the story
+    description: 'Property and casualty claims, policy interpretation and Florida law for the 6-20 adjuster exam.',
+    certificateHref: CERTIFICATES_PAGE,
+    actionLabel: 'Completed',
+    state: 'Florida',
+    category: 'Licensing',
+    lineOfAuthority: 'All-Lines Adjuster',
+    packageSummary:
+      'Our standard package covers every topic on the Florida 6-20 adjuster exam in self-paced lessons, with a practice quiz after each one.',
+    progress: 100,
+  },
+]
+
 /* THE CE PACKAGE CARD, OFF THE PAGE (2026-11-24, Jillienne, with it selected: "remove this version"). It was the fifth design
    card from 2026-11-12 (Eric) and was out of scope for the Jan 12 release — left untouched while the PRD card took shape
    around it — until she took it off the page. KEPT HERE, READ BY NOTHING, so putting it back is one line in the array
@@ -480,5 +528,10 @@ function nearestExpiryRow(days: number): number {
  *  the learner's library; null when the param is absent or unknown. */
 export function atlasHomeCourseFor(id: string | null, brand: Brand): AtlasCourseCardData | null {
   if (!id) return null
-  return ATLAS_MY_COURSES.find((c) => c.id === id) ?? atlasCoursesFor(brand).find((c) => c.id === id) ?? null
+  return (
+    ATLAS_MY_COURSES.find((c) => c.id === id) ??
+    ATLAS_MY_COURSES_ACCESS_ENDED.find((c) => c.id === id) ??
+    atlasCoursesFor(brand).find((c) => c.id === id) ??
+    null
+  )
 }

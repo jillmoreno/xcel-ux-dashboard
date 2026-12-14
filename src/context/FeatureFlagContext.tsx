@@ -5257,6 +5257,22 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-courses-access-ended',
+    surfaces: ['atlas:courses'],
+    /* THE ACCESS-ENDED STATES (2026-12-14, Jillienne and Chi, My Courses review). On, My Courses draws
+       `AtlasCourseCardFigmaV3` and Chi's rule (courseAccessEnded.ts): a course can always be extended unless its
+       certificate has expired. Unfinished and ended → amber "Access Ended", Purchase extension; completed and ended →
+       amber "Completed - Access Ended", Certificate + Purchase extension; certificate expired → grey "Certificate
+       Expired", Purchase course. Two completed cards join the grid for the last two. Off: V2 and the grid as it was. */
+    group: 'Widgets',
+    label: 'My Courses: access-ended states',
+    description:
+      'On: an unfinished course whose access has ended is amber "Access Ended" with Purchase extension; a completed one is amber "Completed - Access Ended" with Certificate and Purchase extension; a completed course whose certificate has expired is grey "Certificate Expired" with Purchase course. Off: the Expired and Expired - Purchase Extension cards as they were.',
+    defaultEnabled: true,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'transcripts-empty-state',
     surfaces: ['atlas:transcripts'],
     /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.

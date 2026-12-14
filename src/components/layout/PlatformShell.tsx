@@ -22,9 +22,11 @@ import { MyCoursesPage } from '@/pages/MyCoursesPage'
 import { AtlasAccountLinksCard, AtlasJourneyLinksCard, QUICK_LINKS_W } from '@/components/compass/AtlasJourneyLinksCard'
 import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
 import { AtlasCourseCardFigmaV2 } from '@/components/compass/AtlasCourseCardFigmaV2'
+import { AtlasCourseCardFigmaV3 } from '@/components/compass/AtlasCourseCardFigmaV3'
 import {
   ATLAS_COURSE_CARD_W,
   ATLAS_MY_COURSES,
+  ATLAS_MY_COURSES_ACCESS_ENDED,
   ATLAS_MY_COURSES_ASIDE_W,
   ATLAS_MY_COURSES_WIDTH,
   ATLAS_HOME_COURSE_PARAM,
@@ -2844,7 +2846,12 @@ function MyCoursesSection() {
   const cardFollowsAffidavit = useFeatureFlag('atlas-courses-card-affidavit').enabled
   const journeyCourseId = params.get(ATLAS_HOME_COURSE_PARAM) ?? ATLAS_MY_COURSES[0]?.id
   const followAffidavit = baseline && affidavitJourneyOn && cardFollowsAffidavit
-  const baseCards = fromLibrary ? atlasCoursesFor(brand) : ATLAS_MY_COURSES
+  /* THE ACCESS-ENDED STATES (2026-12-14, Chi's review) — `atlas-courses-access-ended`: V3's card, and the two completed
+     courses whose access has ended placed right after the two expired ones, so the four access-ended cards sit together.
+     ⚠ READ UNCONDITIONALLY, THEN ANDed — the hook-count rule. */
+  const accessEndedOn = useFeatureFlag('atlas-courses-access-ended').enabled
+  const designCards = accessEndedOn ? withAccessEndedCards(ATLAS_MY_COURSES) : ATLAS_MY_COURSES
+  const baseCards = fromLibrary ? atlasCoursesFor(brand) : designCards
   const cards = followAffidavit ? baseCards.map((c) => (c.id === journeyCourseId ? affidavitCourseCardFor(c, affidavitStage) : c)) : baseCards
   /* THE CARD OPENS HOME IN ITS OWN STATE (2026-11-04, Eric's request) — see
      `atlasHomeStateFor`. The demo bar's Progress and Expires are set as if
@@ -2954,6 +2961,15 @@ function MyCoursesSection() {
                  decided; `AtlasCourseCardFigma`, the 2026-11-18 card, is kept unreferenced — Archive row
                  `atlas-courses-card-2026-11-18`. */
               (
+                accessEndedOn ? (
+                  <AtlasCourseCardFigmaV3
+                    key={c.id}
+                    data={c}
+                    onAction={actionFor(i)}
+                    onOpen={() => openHomeFor(c)}
+                    certificateTo={c.completed ? certificateTo(c) : undefined}
+                  />
+                ) : (
                 <AtlasCourseCardFigmaV2
                   key={c.id}
                   data={c}
@@ -2962,6 +2978,7 @@ function MyCoursesSection() {
                   onOpen={() => openHomeFor(c)}
                   certificateTo={c.completed ? certificateTo(c) : undefined}
                 />
+                )
               ),
             )}
           </div>
@@ -3464,4 +3481,11 @@ function renderBody(
     return <SectionContent active={MEMBERSHIP_MAP[active]} isMember={isMember} embedded />
   }
   return null
+}
+
+/** The design cards with the two completed-but-ended courses after the last expired one (2026-12-14). */
+function withAccessEndedCards(cards: readonly AtlasCourseCardData[]): readonly AtlasCourseCardData[] {
+  const lastExpired = cards.reduce((at, c, i) => (c.badge === 'Expired' ? i : at), -1)
+  const at = lastExpired < 0 ? cards.length : lastExpired + 1
+  return [...cards.slice(0, at), ...ATLAS_MY_COURSES_ACCESS_ENDED, ...cards.slice(at)]
 }

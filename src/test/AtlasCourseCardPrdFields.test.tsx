@@ -34,7 +34,7 @@ const BASELINE = 'jill-atlas-main'
 /* …and the Home course's card on its own record, not the Affidavit journey's stage (2026-12-02) — that is its own test. */
 /* No `atlas-extension-offer:v1` pin since 2026-12-11 — the flag was decided (V3) and retired, so the one case here that
    reads Home's access row reads it in the standing band. */
-const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas,atlas-courses-card-affidavit:off'
+const PINS = 'atlas-pages-quick-links:hidden,atlas-courses-card-style:atlas,atlas-courses-card-affidavit:off,atlas-courses-access-ended:off' // V2 — the access-ended V3 has its own file (2026-12-14)
 
 function renderShell(rawQuery: string) {
   const query = rawQuery.includes('ff=') ? rawQuery.replace('ff=', `ff=${PINS},`) : `${rawQuery}&ff=${PINS}`
