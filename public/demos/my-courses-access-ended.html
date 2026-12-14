@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="notes:title" content="My Courses: when access ends">
+<meta name="notes:branch" content="feat/my-courses-access-ended">
+<meta name="notes:author" content="Jill">
+<meta name="notes:date" content="2026-12-14">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>My Courses: when access ends — branch notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS. The page's own chrome — warm paper, the product's San Juan as
+   the one accent. The SPECIMENS below do not use these: they carry the XCEL
+   brand's real values, pinned, so a card on this page is the card in the
+   build. See .xc.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--faint); margin:0;
+}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted)}
+
+/* --- masthead ----------------------------------------------------------- */
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:17ch}
+.meta{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:26px;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint);
+}
+.meta b{color:var(--muted); font-weight:500}
+
+/* --- nav ---------------------------------------------------------------- */
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule); margin-bottom:0;
+}
+.jump a{
+  font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none;
+  color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent;
+}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+
+/* --- the specimen canvas ------------------------------------------------ */
+.canvas{
+  background:var(--panel-2); border:1px solid var(--rule); border-radius:3px;
+  padding:34px; overflow-x:auto;
+}
+.canvas-label{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:22px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+.twoup{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:34px}
+.spec{display:flex; flex-direction:column; gap:14px}
+.spec-head{display:flex; align-items:center; gap:10px}
+.tag{
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 8px; border-radius:2px;
+}
+.tag.was{background:var(--was-soft); color:var(--was)}
+.tag.now{background:var(--now-soft); color:var(--now)}
+.spec-head .name{font-size:13px; font-weight:700}
+.spec-sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5}
+
+/* ===========================================================================
+   .xc — THE PRODUCT'S OWN TOKENS, pinned to the XCEL brand's light values.
+   Read out of src/styles/tokens.css at [data-brand='xcel']. The cards inside
+   .xc are drawn from these and from nothing in the page's palette, so a
+   specimen cannot drift with the page's theme.
+   ======================================================================== */
+.xc{
+  --primary-100:#e9eef2; --primary-200:#c7d4dd; --primary-400:#6b8ca3; --primary-500:#2d5872;
+  --secondary-100:#fff8e3;
+  --neutral-50:#ffffff; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-400:#b4b4b4; --neutral-800:#404040;
+  --success-200:#99cfaf; --success-400:#33a05f;
+  --error-100:#f4cccc; --error-200:#ea9999; --error-400:#d53333; --error-600:#a20000;
+  --warning-100:#fdf0d4; --warning-300:#fbd27e; --warning-400:#fac353; --warning-700:#956c18;
+  --info-200:#a5e4ed; --info-400:#4bcadb;
+  --text-primary:#3a3a3a; --text-secondary:#666666; --text-tertiary:#737373;
+  --border-subtle:#d9d9d9;
+  --font-body:'Open Sans',system-ui,sans-serif;
+  --font-serif:'DM Serif Display',Georgia,serif;
+  color:var(--text-primary);
+}
+
+/* ---- the new card (AtlasCourseCardFigmaV2) ----------------------------- */
+.card2{
+  width:265px; flex:none;
+  display:flex; flex-direction:column; gap:8px; padding:24px;
+  border-radius:12px;
+  background:color-mix(in srgb, var(--secondary-100) 50%, var(--neutral-50));
+  box-shadow:inset 0 0 0 1px var(--primary-100);
+  cursor:pointer;
+  transition:box-shadow 120ms ease, transform 120ms ease;
+}
+.card2:hover{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--primary-500) 40%, var(--neutral-50)),
+             0 4px 14px rgb(0 0 0 / .10);
+  transform:translateY(-1px);
+}
+.card2:hover .c2-title,
+.card2:hover .c2-labels,
+.card2:hover .c2-date,
+.card2:hover .c2-prow,
+.card2:hover .c2-pending{color:var(--text-primary)}
+.card2:focus-visible{outline:2px solid var(--primary-500); outline-offset:2px}
+.c2-img{position:relative}
+.c2-img img{display:block; width:100%; height:120px; object-fit:cover; border-radius:6px}
+.c2-pillpos{position:absolute; top:-10.5px; left:-10px; display:inline-flex;
+  box-shadow:0 1px 2px rgb(0 0 0 / .12); border-radius:14px}
+.c2-titleblock{
+  display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+  padding-top:4px; padding-bottom:8px; border-bottom:1px solid var(--primary-100);
+}
+.c2-titlebox{align-self:stretch; height:60px; display:flex; align-items:center}
+.c2-title{
+  margin:0; font-family:var(--font-serif); font-weight:700;
+  font-size:18px; line-height:20px; color:var(--neutral-800);
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+}
+.c2-labels{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; row-gap:4px;
+  padding-top:4px; padding-bottom:12px;
+  color:var(--text-secondary); font-family:var(--font-body);
+  font-size:11px; font-weight:400; line-height:18px;
+}
+.hair{width:1px; height:12px; background:var(--border-subtle); flex:none}
+.c2-dates{display:flex; flex-direction:column; gap:4px; padding-bottom:12px}
+.c2-date{
+  margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+  font-family:var(--font-body); font-size:11px; line-height:18px; color:var(--text-secondary);
+}
+.c2-date .lab{font-weight:400}
+.c2-date .val{font-weight:700}
+.c2-prog{display:flex; flex-direction:column; gap:10px; margin-top:auto; padding-top:8px}
+.c2-prow{
+  display:flex; align-items:center; gap:2px;
+  font-family:var(--font-body); font-size:11px; line-height:18px; color:var(--text-secondary);
+}
+.c2-prow span:first-child{flex:1; min-width:0}
+.c2-prow strong{font-weight:700}
+.c2-track{position:relative; height:5px; border-radius:2.5px; background:var(--neutral-200); overflow:hidden}
+.c2-fill{position:absolute; inset:0 auto 0 0; border-radius:2.5px}
+.c2-marker{position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--neutral-800)}
+.c2-foot{display:flex; justify-content:space-between; align-items:center; padding-top:4px}
+.c2-link{
+  display:inline-flex; align-items:center; gap:4px; padding:3px 0; margin:-3px 0;
+  border:none; background:none; text-decoration:none;
+  font-family:var(--font-body); font-weight:600; font-size:11px; line-height:18px;
+  color:var(--primary-500); white-space:nowrap; cursor:pointer;
+}
+.c2-link:hover{text-decoration:underline}
+.c2-pending{
+  display:inline-flex; align-items:center; gap:4px;
+  font-family:var(--font-body); font-size:11px; line-height:18px;
+  color:var(--text-secondary); white-space:nowrap;
+}
+
+/* ---- the pill (AtlasStatusPill) ---------------------------------------- */
+.pill{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  padding:4px 12px; border-radius:14px;
+  color:var(--neutral-800); font-family:var(--font-body); font-weight:700;
+  font-size:11px; line-height:14px; white-space:nowrap;
+}
+.pill svg{width:11px; height:11px; flex:none}
+.pill.s10{font-size:10px; line-height:13px}
+.pill.s10 svg{width:10px; height:10px; position:relative; top:1px}
+
+/* ---- the old card (AtlasCourseCardFigma, 706:2416) ---------------------- */
+.card1{
+  width:265px; flex:none;
+  display:flex; flex-direction:column; gap:8px; padding:24px;
+  border-radius:12px; background:var(--primary-100); cursor:pointer;
+}
+.card1.done{background:var(--secondary-100); box-shadow:inset 0 0 0 1px var(--primary-100)}
+.card1 img{display:block; width:100%; height:120px; object-fit:cover; border-radius:6px}
+.c1-titleblock{display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:4px 0}
+.c1-head{align-self:stretch; display:flex; flex-direction:column; align-items:flex-start; gap:6px}
+.c1-title{
+  margin:0; font-family:var(--font-serif); font-weight:700;
+  font-size:22px; line-height:24px; color:var(--text-primary);
+}
+.c1-link{
+  display:inline-flex; align-items:center; gap:4px; padding:0;
+  border:none; background:none; font-family:var(--font-body); font-weight:700;
+  font-size:11px; line-height:16px; color:var(--primary-500); white-space:nowrap; cursor:pointer;
+}
+.c1-pillrow{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  align-self:stretch; margin-top:auto; padding-top:4px;
+}
+.c1-prog{display:flex; flex-direction:column; gap:10px; padding-bottom:16px}
+.c1-track{
+  position:relative; height:5px;
+  background-image:linear-gradient(var(--primary-400),var(--primary-400));
+  background-size:100% 1px; background-position:center; background-repeat:no-repeat;
+}
+.c1-fill{position:absolute; inset:0 auto 0 0; border-radius:2.5px; background:var(--primary-500)}
+.c1-actions{display:flex; gap:6px; align-items:flex-end}
+.btn{
+  flex:1; min-width:0; height:35px; padding:0 8px;
+  border:1px solid transparent; border-radius:9px;
+  background:var(--primary-500); color:#fff;
+  font-family:var(--font-body); font-weight:700; font-size:13.5px; line-height:20.25px;
+  white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.btn.outline{background:#fff; border-color:var(--primary-500); color:var(--primary-500)}
+.btn.done{background:var(--neutral-100); border-color:var(--neutral-200); color:var(--text-secondary); cursor:default}
+
+/* --- tables ------------------------------------------------------------- */
+.tablewrap{overflow-x:auto; border:1px solid var(--rule); border-radius:3px; background:var(--panel)}
+table{border-collapse:collapse; width:100%; min-width:620px; font-size:13.5px}
+th,td{text-align:left; padding:13px 16px; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{
+  font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--faint); background:var(--panel-2); white-space:nowrap;
+  position:sticky; top:0;
+}
+tbody tr:last-child td{border-bottom:none}
+td b{font-weight:700}
+td .mono{font-size:12px}
+.col-k{width:22%; font-weight:700}
+.verdict{font-weight:700; color:var(--ink)}
+
+/* --- the change ledger -------------------------------------------------- */
+.ledger{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden}
+.lrow{
+  display:grid; grid-template-columns:1.1fr 1.1fr 1.4fr; gap:1px;
+  background:var(--rule);
+}
+.lrow>div{background:var(--panel); padding:18px 20px}
+.lrow.h>div{background:var(--panel-2); padding:11px 20px}
+.lrow.h span{font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--faint)}
+.lrow .was-c{color:var(--muted)}
+.lrow .why{font-size:13.5px; line-height:1.6}
+.lrow .why em{font-style:normal; font-weight:700; color:var(--ink)}
+.heur{
+  display:inline-block; margin-top:9px;
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.04em;
+  color:var(--accent-ink); background:var(--accent-soft); padding:3px 7px; border-radius:2px;
+}
+@media (max-width:860px){ .lrow{grid-template-columns:1fr} }
+
+/* --- quotes ------------------------------------------------------------- */
+blockquote{
+  margin:0; padding:2px 0 2px 20px; border-left:2px solid var(--accent);
+  font-size:15px; line-height:1.6; color:var(--muted);
+}
+blockquote cite{
+  display:block; margin-top:7px; font-style:normal;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+
+/* --- callout / hazard --------------------------------------------------- */
+.hazard{
+  display:flex; gap:14px; padding:18px 20px; border-radius:3px;
+  background:var(--was-soft); border:1px solid color-mix(in srgb, var(--was) 28%, transparent);
+  font-size:13.5px; line-height:1.6;
+}
+.hazard .mark{font-weight:700; color:var(--was); flex:none; font-size:15px}
+.hazard b{color:var(--ink)}
+
+/* --- click map ---------------------------------------------------------- */
+.clickmap{display:grid; grid-template-columns:265px 1fr; gap:40px; align-items:start}
+@media (max-width:760px){ .clickmap{grid-template-columns:1fr} }
+.zones{display:flex; flex-direction:column; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden}
+.zone{display:grid; grid-template-columns:30px 1fr; gap:14px; padding:16px 18px; background:var(--panel)}
+.zone .n{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:500;
+  width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:var(--accent); color:var(--paper);
+}
+.zone .n.off{background:var(--panel-2); color:var(--faint); border:1px solid var(--rule-strong)}
+.zone h4{margin:0 0 3px; font-size:13.5px; font-weight:700; font-family:'Open Sans',sans-serif}
+.zone p{font-size:13px; line-height:1.58; color:var(--muted)}
+.zone .mono{font-size:11.5px; color:var(--faint)}
+.pin{
+  position:absolute; z-index:3;
+  font-family:'IBM Plex Mono',monospace; font-size:11px;
+  width:21px; height:21px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--primary-500); color:#fff; box-shadow:0 0 0 2px #fffcf1;
+}
+
+/* --- status grid -------------------------------------------------------- */
+.statusgrid{display:flex; flex-wrap:wrap; gap:28px}
+.statusgrid figure{margin:0; display:flex; flex-direction:column; gap:10px; width:265px}
+.statusgrid figcaption{
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5;
+}
+.statusgrid figcaption b{display:block; font-family:'Open Sans',sans-serif; font-size:12.5px; color:var(--ink)}
+
+/* --- sheet specimens ---------------------------------------------------- */
+.sheets{display:flex; flex-wrap:wrap; gap:28px}
+.sheet{
+  width:390px; flex:none; background:#fff; border-radius:16px 0 0 16px;
+  box-shadow:-4px 0 16px rgb(0 0 0 / .18); overflow:hidden;
+  font-family:var(--font-body); color:var(--text-primary);
+}
+.sheet-in{padding:18px 22px 20px}
+.sh-close{
+  display:inline-flex; align-items:center; gap:6px; background:none; border:none; padding:0;
+  font-family:var(--font-body); font-size:13px; font-weight:700; color:var(--primary-500); cursor:pointer;
+}
+.sh-eyebrow{
+  margin:14px 0 0; font-size:10px; font-weight:600; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--text-tertiary);
+}
+.sh-title{
+  margin:6px 0 0; font-family:var(--font-serif); font-weight:700;
+  font-size:21px; line-height:27px; color:var(--text-primary);
+}
+.sh-labels{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; row-gap:4px; margin-top:8px;
+  color:var(--text-secondary); font-size:11px; font-weight:400; line-height:18px;
+}
+.sh-prog{display:flex; flex-direction:column; gap:10px; margin-top:16px}
+.sh-notice{margin-top:24px}
+.sh-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:24px}
+.sh-divider{height:1px; margin-top:20px; background:var(--primary-100)}
+.sh-body{padding:18px 22px 24px}
+.sh-sub{margin:0; font-size:12px; line-height:18px; font-weight:700; color:var(--text-secondary)}
+.sh-p{margin:4px 0 0; font-size:14px; line-height:22px; color:var(--text-primary)}
+.sbtn{
+  height:35px; padding:0 14px; border:1px solid transparent; border-radius:9px;
+  background:var(--primary-500); color:#fff; font-family:var(--font-body);
+  font-weight:700; font-size:13.5px; line-height:20.25px; white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+}
+.sbtn.outline{background:#fff; border-color:var(--primary-500); color:var(--primary-500)}
+.box{
+  display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+  padding:14px 16px; border-radius:9px; border:1px solid;
+}
+.box h5{
+  margin:0; display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-body); font-size:14px; line-height:20px; font-weight:700;
+}
+.box p{margin:0 0 6px; font-size:13px; line-height:20px; color:var(--text-primary)}
+.box.soon{background:var(--warning-100); border-color:var(--warning-300)}
+.box.soon h5{color:var(--warning-700)}
+.box.urgent{background:var(--error-100); border-color:var(--error-200)}
+.box.urgent h5{color:var(--error-600)}
+.box.ended{background:var(--neutral-100); border-color:var(--neutral-200)}
+.box.ended h5{color:var(--neutral-800)}
+.box .sbtn.tone-soon{background:transparent; border-color:var(--warning-700); color:var(--warning-700)}
+.box .sbtn.tone-urgent{background:transparent; border-color:var(--error-600); color:var(--error-600)}
+.outline-list{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:10px}
+.outline-list li{display:flex; align-items:center; gap:10px; font-size:13px; line-height:18px; color:var(--text-secondary)}
+.omark{width:14px; height:14px; flex:none; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box}
+.omark.done{color:var(--success-400)}
+.omark.current{border:2px solid var(--primary-500)}
+.omark.later{width:12px; height:12px; border:1.5px solid var(--border-subtle)}
+.outline-list li.cur{font-weight:600; color:var(--text-primary)}
+
+hr.div{border:none; border-top:1px solid var(--rule); margin:0}
+.stack{display:flex; flex-direction:column; gap:22px}
+.stack-sm{display:flex; flex-direction:column; gap:12px}
+.grid-2{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:26px}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important}
+  .card2:hover{transform:none}
+}
+</style>
+<style>
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.mbtn{display:inline-flex; align-items:center; gap:9px; font-family:'Open Sans',sans-serif; font-size:14px; font-weight:600;
+  text-decoration:none; padding:11px 20px; border-radius:3px; border:1px solid var(--accent); color:var(--accent-ink); background:transparent}
+.mbtn.primary{background:var(--accent); color:var(--paper)}
+.mbtn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+button.mbtn{cursor:pointer; line-height:normal}
+.mbtn.done{border-color:var(--now); color:var(--now)}
+.grid4{display:flex; flex-wrap:wrap; gap:34px; align-items:flex-start}
+.statecol{display:flex; flex-direction:column; gap:12px; width:265px}
+.statecol .cap{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5}
+.statecol .cap b{color:var(--ink); font-family:'Open Sans',sans-serif; font-size:13px; display:block; margin-bottom:2px}
+.c2-cta{display:inline-flex; align-items:center; gap:4px; align-self:flex-start; text-decoration:none; white-space:nowrap;
+  font-family:var(--font-body); font-weight:600; font-size:11px; line-height:18px; color:var(--primary-500)}
+.c2-cta svg,.c2-link svg{width:12px; height:12px}
+.lrow .d b{font-weight:700}
+.ledger.qs .lrow{grid-template-columns:1.2fr 1.6fr .6fr .8fr}
+.ledger.qs .owner{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted)}
+.prevents{display:block; margin-top:8px; font-size:13px; color:var(--muted)}
+.prevents b{color:var(--ink)}
+.box{display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:14px 16px; border-radius:9px; border:1px solid; width:340px}
+.box .h{display:inline-flex; align-items:center; gap:8px; font-family:var(--font-body); font-size:14px; line-height:20px; font-weight:700}
+.box .h svg{width:15px; height:15px}
+.box .l{font-family:var(--font-body); font-size:13px; line-height:20px; color:var(--text-primary); margin-bottom:6px}
+.box .b{height:35px; padding:0 16px; border-radius:9px; display:inline-flex; align-items:center; font-family:var(--font-body); font-weight:700; font-size:13.5px;
+  background:var(--primary-500); color:#fff; border:1px solid var(--primary-500)}
+.box .b.o{background:#fff; color:var(--primary-500)}
+@media (max-width:760px){ .ledger.qs .lrow{grid-template-columns:1fr} }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL · Atlas My Courses, the course card and its Details sheet · three states, one rule</p>
+  <h1>My Courses: when access ends</h1>
+  <p class="lede">A course can always be extended, unless its certificate has expired. The cards now say exactly that: amber when an extension will get the learner back in, grey when the certificate has expired and only the course itself can be bought again. “Expired” is kept for certificates; course access ends.</p>
+
+  <div class="actions">
+    <a class="mbtn primary" href="/dashboard-rebrand?demo=1&amp;version=jill-atlas-main&amp;section=courses">Open the build&nbsp;&rarr;</a>
+    <button class="mbtn" type="button" id="share" aria-live="polite">Copy link to these notes</button>
+  </div>
+
+  <p class="meta">
+    <span><b>Branch</b> feat/my-courses-access-ended</span>
+    <span><b>Flag</b> atlas-courses-access-ended · on by default on this branch, DESIGN bar (“My Courses: access-ended states”)</span>
+    <span><b>Built from</b> AtlasCourseCardFigmaV3.tsx · courseAccessEnded.ts · atlasCourseCards.ts</span>
+    <span><b>Updated</b> 2026-12-14</span>
+    <span><b>Jill</b></span>
+  </p>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#changed">What changed</a>
+  <a href="#why">Why</a>
+  <a href="#clicks">Where to click</a>
+  <a href="#states">Every state</a>
+  <a href="#care">Handle with care</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<section id="changed">
+  <div class="sechead">
+    <p class="eyebrow">01 · The card</p>
+    <h2>What changed</h2>
+    <p class="note">Only the cards whose access has ended, and the Details sheet behind them. Live courses, completed courses with access left, and the rest of My Courses are untouched. With the flag off, the grid is exactly what is on main.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>The learner</th><th>Was</th><th>Now</th><th>The one thing to buy</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">Not finished, access ended recently</td><td><div class="xc"><span class="pill" style="background:color-mix(in srgb, var(--warning-300) 50%, var(--neutral-50))">Expired - Purchase Extension</span></div></td><td><div class="xc"><span class="pill" style="background:color-mix(in srgb, var(--warning-300) 50%, var(--neutral-50))"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access Ended</span></div></td><td>Purchase extension</td></tr>
+        <tr><td class="col-k">Not finished, access ended long ago</td><td><div class="xc"><span class="pill" style="background:var(--neutral-100)">Expired</span></div> <span class="note">Purchase Course</span></td><td><div class="xc"><span class="pill" style="background:color-mix(in srgb, var(--warning-300) 50%, var(--neutral-50))"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access Ended</span></div></td><td>Purchase extension</td></tr>
+        <tr><td class="col-k">Finished, access ended, certificate valid</td><td><div class="xc"><span class="pill" style="background:color-mix(in srgb, var(--success-200) 50%, var(--neutral-50))">Completed - Score: 90%</span></div> <span class="note">with “Access Ends … (0 days)”</span></td><td><div class="xc"><span class="pill" style="background:color-mix(in srgb, var(--warning-300) 50%, var(--neutral-50))"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg>Completed - Access Ended</span></div></td><td>Purchase extension, with Certificate kept</td></tr>
+        <tr><td class="col-k">Finished, certificate expired</td><td><span class="note">not drawn</span></td><td><div class="xc"><span class="pill" style="background:var(--neutral-100)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M252.6-24c-17.6-10.7-39.7-10.7-57.3 0-10.7 6.5-18.4 10.1-26 12.1s-16.1 2.8-28.6 2.5c-20.6-.5-39.7 10.6-49.6 28.6-6 10.9-10.9 17.9-16.5 23.5S62.2 53.2 51.3 59.2c-18.1 9.9-29.1 29-28.6 49.6 .3 12.5-.5 20.9-2.5 28.6s-5.6 15.3-12.1 26c-10.7 17.6-10.7 39.7 0 57.3 6.5 10.7 10.1 18.4 12.1 26s2.8 16.1 2.5 28.6c-.5 20.6 10.6 39.7 28.6 49.6 10.9 6 17.9 10.9 23.5 16.5s10.5 12.5 16.5 23.5l.1 .1-49.9 93.6c-8.3 15.5-2.5 34.9 13.1 43.2l75.8 40.8c15.6 8.4 35.1 2.5 43.5-13.2l50.3-95 50.3 95c8.3 15.7 27.8 21.6 43.5 13.2l75.8-40.8c15.5-8.4 21.4-27.7 13.1-43.2l-49.9-93.6c0 0 0-.1 .1-.1 6-10.9 10.9-17.9 16.5-23.5s12.5-10.5 23.5-16.5c18.1-9.9 29.1-29 28.6-49.6-.3-12.5 .5-20.9 2.5-28.6s5.6-15.3 12.1-26c10.7-17.6 10.7-39.7 0-57.3-6.5-10.7-10.1-18.4-12.1-26s-2.8-16.1-2.5-28.6c.5-20.6-10.6-39.7-28.6-49.6-10.9-6-17.9-10.9-23.5-16.5s-10.5-12.5-16.5-23.5c-9.9-18.1-29-29.1-49.6-28.6-12.5 .3-20.9-.5-28.6-2.5s-15.3-5.6-26-12.1zm80 411.7l45.7 85.7-75.8 40.8-54.9-103.6c1.7-.8 3.3-1.7 4.9-2.7 10.7-6.5 18.4-10.1 26-12.1s16.1-2.8 28.6-2.5c9 .2 17.7-1.8 25.5-5.6zM69.6 473.5l45.7-85.7c7.8 3.8 16.5 5.8 25.5 5.6 12.5-.3 20.9 .5 28.6 2.5s15.3 5.6 26 12.1c1.6 1 3.2 1.9 4.9 2.7l-54.9 103.7-75.8-40.8zM212 3.4c7.4-4.5 16.6-4.5 24 0 12 7.3 22.7 12.5 34.4 15.7s23.5 3.9 37.6 3.6c8.6-.2 16.6 4.4 20.8 12 6.7 12.4 13.4 22.2 21.9 30.8S369 80.6 381.4 87.3c7.6 4.1 12.2 12.1 12 20.8-.3 14.1 .5 25.9 3.6 37.6s8.4 22.3 15.7 34.4c4.5 7.4 4.5 16.6 0 24-7.3 12-12.5 22.7-15.7 34.4s-3.9 23.5-3.6 37.6c.2 8.6-4.4 16.6-12 20.8-12.3 6.7-22.2 13.4-30.8 21.9s-15.2 18.4-21.9 30.8c-4.1 7.6-12.1 12.2-20.8 12-14.1-.3-25.9 .5-37.6 3.6S248 373.3 236 380.6c-7.4 4.5-16.6 4.5-24 0-12-7.3-22.7-12.5-34.4-15.7s-23.5-3.9-37.6-3.6c-8.6 .2-16.6-4.4-20.8-12-6.7-12.3-13.4-22.2-21.9-30.8S79 303.4 66.6 296.7c-7.6-4.1-12.2-12.1-12-20.8 .3-14.1-.5-25.9-3.6-37.6S42.7 216 35.4 204c-4.5-7.4-4.5-16.6 0-24 7.3-12 12.5-22.7 15.7-34.4s3.9-23.5 3.6-37.6c-.2-8.6 4.4-16.6 12-20.8 12.4-6.7 22.2-13.4 30.8-21.9S112.6 47 119.3 34.6c4.1-7.6 12.1-12.2 20.8-12 14.1 .3 25.9-.5 37.6-3.6S200 10.7 212 3.4zM304 192a80 80 0 1 1 -160 0 80 80 0 1 1 160 0zM224 80a112 112 0 1 0 0 224 112 112 0 1 0 0-224z"/></svg>Certificate Expired</span></div></td><td>Purchase course</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin-top:14px">The status row under the title says the same thing in words: “Access Ended - 04/20/2026” where it said “Expired - 04/20/2026”. A finished card adds the date that ended it above the purchase link: “Access Ended: 04/25/2026”, or “Certificate Expired: 05/03/2026”.</p>
+</section>
+
+<section id="why">
+  <div class="sechead">
+    <p class="eyebrow">02 · The reasoning</p>
+    <h2>Why</h2>
+    <p class="note">The rule underneath: there is no time limit on buying an extension. The only thing that ends it is the certificate expiring, because then the learner has moved on to CE or needs a new certificate, and that means taking the course again.</p>
+  </div>
+  <div class="ledger">
+    <div class="lrow h"><div><span>The change</span></div><div><span>Detail</span></div><div><span>Prevents</span></div></div>
+    <div class="lrow"><div class="d"><b>“Expired” is the certificate’s word only.</b></div><div class="why">Course access <em>ends</em>; a certificate <em>expires</em>. The grey card is about the certificate now, so it says “Certificate Expired”.</div><div class="why">A learner reading “Expired” on a course card as “I lost my certificate”, and one word meaning two different things on one page.</div></div>
+    <div class="lrow"><div class="d"><b>Any unfinished course whose access has ended is amber, however long ago.</b></div><div class="why">No window, no countdown to extend by. The old grey “Expired · Purchase Course” card becomes amber “Access Ended · Purchase extension”.</div><div class="why">Telling a learner who can still extend that they have to buy the whole course again.</div></div>
+    <div class="lrow"><div class="d"><b>Grey only when the certificate has expired, and it sells the course.</b></div><div class="why">An award icon, “Certificate Expired”, Purchase course. No Certificate link and no extension.</div><div class="why">Selling an extension that cannot help: more time in the course does not renew a certificate.</div></div>
+    <div class="lrow"><div class="d"><b>Finished, access ended, is its own card.</b></div><div class="why">Amber with the check, “Completed - Access Ended”. Keeps Certificate and adds Purchase extension. It appears after the free 30 days a learner is given when access ends.</div><div class="why">The learner who passed but booked their state exam late seeing a live course with “0 days” and no way back in to study.</div></div>
+    <div class="lrow"><div class="d"><b>One purchase per card, one verb.</b></div><div class="why">“Purchase extension” or “Purchase course”, never both, on the card and in the sheet.</div><div class="why">A learner having to work out which of two purchases applies to them.</div></div>
+    <div class="lrow"><div class="d"><b>The purchase is a text link, not a button.</b></div><div class="why">The cart icon and the verb, in the Certificate and Details link style, where a live card shows its dates.</div><div class="why">Bringing buttons back onto a card that has none.</div></div>
+  </div>
+</section>
+
+<section id="clicks">
+  <div class="sechead">
+    <p class="eyebrow">03 · Interaction</p>
+    <h2>Where you can click</h2>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Control</th><th>Where</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">Purchase extension / Purchase course</td><td>card, above the progress bar</td><td>Opens xcelsolutions.com in a new tab. <b>The store’s home page, not the product</b> — there are no product links yet.</td></tr>
+        <tr><td class="col-k">Certificate</td><td>card foot, finished with access ended</td><td>The certificates page, as on any completed card.</td></tr>
+        <tr><td class="col-k">Details</td><td>card foot</td><td>The Course Details sheet. Its box takes the card’s colour and verb (section 04).</td></tr>
+        <tr><td class="col-k">The card itself</td><td>anywhere else on it</td><td>Opens the course on Home, as before.</td></tr>
+        <tr><td class="col-k">Sheet: the box’s button</td><td>Details sheet</td><td>The same store link as the card.</td></tr>
+        <tr><td class="col-k">Sheet: View Certificate</td><td>Details sheet, finished with access ended</td><td>The certificates page. Review Course and Course Overview are gone from these sheets: there is no course access to open.</td></tr>
+        <tr><td class="col-k">“My Courses: access-ended states”</td><td>design bar</td><td>On: everything on this page. Off: the cards on main. Or add <code>&amp;ff=atlas-courses-access-ended:off</code> to the build’s address.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="states">
+  <div class="sechead">
+    <p class="eyebrow">04 · State coverage</p>
+    <h2>Every state</h2>
+    <p class="note">The four cards on My Courses with the flag on, at real size, dated as the build is (it pretends today is 05/11/2026). Two unfinished cards show that how long ago access ended changes nothing.</p>
+  </div>
+  <div class="canvas">
+    <div class="canvas-label"><span>AtlasCourseCardFigmaV3</span><span>· ATLAS_MY_COURSES + ATLAS_MY_COURSES_ACCESS_ENDED</span></div>
+    <div class="xc grid4">
+      <div class="statecol"><article class="card2" aria-label="Florida Personal Lines Pre-licensing">
+  <div class="c2-img"><span class="c2-pillpos"><span class="pill" style="background:color-mix(in srgb, var(--warning-300) 50%, var(--neutral-50))"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access Ended</span></span><img src="/courses/0.webp" alt=""></div>
+  <div class="c2-titleblock"><div class="c2-titlebox"><h3 class="c2-title">Florida Personal Lines Pre-licensing</h3></div><div class="c2-labels"><span>Florida</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Personal Lines</span></div></div>
+  <div class="c2-dates"><a class="c2-cta" href="https://www.xcelsolutions.com/" target="_blank" rel="noopener"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path fill="currentColor" d="M16 0C7.2 0 0 7.2 0 16S7.2 32 16 32l45.3 0C69 32 75.7 37.5 77 45.1l50.9 279.7c6.2 34.2 36 59.1 70.8 59.1L464 384c8.8 0 16-7.2 16-16s-7.2-16-16-16l-265.3 0c-19.3 0-35.9-13.8-39.4-32.8l-5.7-31.2 313 0c33.9 0 63.3-23.7 70.4-56.9L569.4 80.4C574.8 55.5 555.8 32 530.3 32L106.6 32C99.9 13.1 81.9 0 61.3 0L16 0zm97 64l417.3 0c5.1 0 8.9 4.7 7.8 9.7L505.8 224.4c-4 18.4-20.2 31.6-39.1 31.6L147.9 256 113 64zm75 396a20 20 0 1 1 40 0 20 20 0 1 1 -40 0zm72 0a52 52 0 1 0 -104 0 52 52 0 1 0 104 0zm172-20a20 20 0 1 1 0 40 20 20 0 1 1 0-40zm0 72a52 52 0 1 0 0-104 52 52 0 1 0 0 104z"/></svg>Purchase extension</a></div>
+  <div class="c2-prog"><div class="c2-prow"><span>Access Ended - 04/20/2026</span><strong>62%</strong></div><div class="c2-track"><span class="c2-marker" style="left:62%"></span></div></div>
+  <div class="c2-foot"><span></span><button class="c2-link" type="button">Details <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M507.3 267.3c6.2-6.2 6.2-16.4 0-22.6l-176-176c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L457.4 240 16 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l441.4 0-148.7 148.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l176-176z"/></svg></button></div>
+</article><p class="cap"><b>Not finished, access ended</b>21 days ago · amber · hourglass</p></div>
+      <div class="statecol"><article class="card2" aria-label="Florida Surplus Lines Pre-licensing">
+  <div class="c2-img"><span class="c2-pillpos"><span class="pill" style="background:color-mix(in srgb, var(--warning-300) 50%, var(--neutral-50))"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access Ended</span></span><img src="/courses/7.webp" alt=""></div>
+  <div class="c2-titleblock"><div class="c2-titlebox"><h3 class="c2-title">Florida Surplus Lines Pre-licensing</h3></div><div class="c2-labels"><span>Florida</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Surplus Lines</span></div></div>
+  <div class="c2-dates"><a class="c2-cta" href="https://www.xcelsolutions.com/" target="_blank" rel="noopener"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path fill="currentColor" d="M16 0C7.2 0 0 7.2 0 16S7.2 32 16 32l45.3 0C69 32 75.7 37.5 77 45.1l50.9 279.7c6.2 34.2 36 59.1 70.8 59.1L464 384c8.8 0 16-7.2 16-16s-7.2-16-16-16l-265.3 0c-19.3 0-35.9-13.8-39.4-32.8l-5.7-31.2 313 0c33.9 0 63.3-23.7 70.4-56.9L569.4 80.4C574.8 55.5 555.8 32 530.3 32L106.6 32C99.9 13.1 81.9 0 61.3 0L16 0zm97 64l417.3 0c5.1 0 8.9 4.7 7.8 9.7L505.8 224.4c-4 18.4-20.2 31.6-39.1 31.6L147.9 256 113 64zm75 396a20 20 0 1 1 40 0 20 20 0 1 1 -40 0zm72 0a52 52 0 1 0 -104 0 52 52 0 1 0 104 0zm172-20a20 20 0 1 1 0 40 20 20 0 1 1 0-40zm0 72a52 52 0 1 0 0-104 52 52 0 1 0 0 104z"/></svg>Purchase extension</a></div>
+  <div class="c2-prog"><div class="c2-prow"><span>Access Ended - 11/30/2025</span><strong>38%</strong></div><div class="c2-track"><span class="c2-marker" style="left:38%"></span></div></div>
+  <div class="c2-foot"><span></span><button class="c2-link" type="button">Details <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M507.3 267.3c6.2-6.2 6.2-16.4 0-22.6l-176-176c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L457.4 240 16 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l441.4 0-148.7 148.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l176-176z"/></svg></button></div>
+</article><p class="cap"><b>Not finished, access ended</b>162 days ago · still amber</p></div>
+      <div class="statecol"><article class="card2" aria-label="Florida Title Insurance Agent Pre-licensing">
+  <div class="c2-img"><span class="c2-pillpos"><span class="pill" style="background:color-mix(in srgb, var(--warning-300) 50%, var(--neutral-50))"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg>Completed - Access Ended</span></span><img src="/courses/8.webp" alt=""></div>
+  <div class="c2-titleblock"><div class="c2-titlebox"><h3 class="c2-title">Florida Title Insurance Agent Pre-licensing</h3></div><div class="c2-labels"><span>Florida</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Title</span></div></div>
+  <div class="c2-dates"><p class="c2-date"><span class="lab">Access Ended:</span><span class="val">04/25/2026</span></p><a class="c2-cta" href="https://www.xcelsolutions.com/" target="_blank" rel="noopener"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path fill="currentColor" d="M16 0C7.2 0 0 7.2 0 16S7.2 32 16 32l45.3 0C69 32 75.7 37.5 77 45.1l50.9 279.7c6.2 34.2 36 59.1 70.8 59.1L464 384c8.8 0 16-7.2 16-16s-7.2-16-16-16l-265.3 0c-19.3 0-35.9-13.8-39.4-32.8l-5.7-31.2 313 0c33.9 0 63.3-23.7 70.4-56.9L569.4 80.4C574.8 55.5 555.8 32 530.3 32L106.6 32C99.9 13.1 81.9 0 61.3 0L16 0zm97 64l417.3 0c5.1 0 8.9 4.7 7.8 9.7L505.8 224.4c-4 18.4-20.2 31.6-39.1 31.6L147.9 256 113 64zm75 396a20 20 0 1 1 40 0 20 20 0 1 1 -40 0zm72 0a52 52 0 1 0 -104 0 52 52 0 1 0 104 0zm172-20a20 20 0 1 1 0 40 20 20 0 1 1 0-40zm0 72a52 52 0 1 0 0-104 52 52 0 1 0 0 104z"/></svg>Purchase extension</a></div>
+  <div class="c2-prog"><div class="c2-prow"><span>Completed - 02/12/2026</span><strong>100%</strong></div><div class="c2-track"><span class="c2-fill" style="width:100%; background:var(--success-400)"></span></div></div>
+  <div class="c2-foot"><a class="c2-link" href="#">Certificate <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M507.3 267.3c6.2-6.2 6.2-16.4 0-22.6l-176-176c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L457.4 240 16 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l441.4 0-148.7 148.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l176-176z"/></svg></a><button class="c2-link" type="button">Details <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M507.3 267.3c6.2-6.2 6.2-16.4 0-22.6l-176-176c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L457.4 240 16 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l441.4 0-148.7 148.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l176-176z"/></svg></button></div>
+</article><p class="cap"><b>Finished, access ended</b>certificate valid · amber · check</p></div>
+      <div class="statecol"><article class="card2" aria-label="Florida All-Lines Adjuster Pre-licensing">
+  <div class="c2-img"><span class="c2-pillpos"><span class="pill" style="background:var(--neutral-100)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M252.6-24c-17.6-10.7-39.7-10.7-57.3 0-10.7 6.5-18.4 10.1-26 12.1s-16.1 2.8-28.6 2.5c-20.6-.5-39.7 10.6-49.6 28.6-6 10.9-10.9 17.9-16.5 23.5S62.2 53.2 51.3 59.2c-18.1 9.9-29.1 29-28.6 49.6 .3 12.5-.5 20.9-2.5 28.6s-5.6 15.3-12.1 26c-10.7 17.6-10.7 39.7 0 57.3 6.5 10.7 10.1 18.4 12.1 26s2.8 16.1 2.5 28.6c-.5 20.6 10.6 39.7 28.6 49.6 10.9 6 17.9 10.9 23.5 16.5s10.5 12.5 16.5 23.5l.1 .1-49.9 93.6c-8.3 15.5-2.5 34.9 13.1 43.2l75.8 40.8c15.6 8.4 35.1 2.5 43.5-13.2l50.3-95 50.3 95c8.3 15.7 27.8 21.6 43.5 13.2l75.8-40.8c15.5-8.4 21.4-27.7 13.1-43.2l-49.9-93.6c0 0 0-.1 .1-.1 6-10.9 10.9-17.9 16.5-23.5s12.5-10.5 23.5-16.5c18.1-9.9 29.1-29 28.6-49.6-.3-12.5 .5-20.9 2.5-28.6s5.6-15.3 12.1-26c10.7-17.6 10.7-39.7 0-57.3-6.5-10.7-10.1-18.4-12.1-26s-2.8-16.1-2.5-28.6c.5-20.6-10.6-39.7-28.6-49.6-10.9-6-17.9-10.9-23.5-16.5s-10.5-12.5-16.5-23.5c-9.9-18.1-29-29.1-49.6-28.6-12.5 .3-20.9-.5-28.6-2.5s-15.3-5.6-26-12.1zm80 411.7l45.7 85.7-75.8 40.8-54.9-103.6c1.7-.8 3.3-1.7 4.9-2.7 10.7-6.5 18.4-10.1 26-12.1s16.1-2.8 28.6-2.5c9 .2 17.7-1.8 25.5-5.6zM69.6 473.5l45.7-85.7c7.8 3.8 16.5 5.8 25.5 5.6 12.5-.3 20.9 .5 28.6 2.5s15.3 5.6 26 12.1c1.6 1 3.2 1.9 4.9 2.7l-54.9 103.7-75.8-40.8zM212 3.4c7.4-4.5 16.6-4.5 24 0 12 7.3 22.7 12.5 34.4 15.7s23.5 3.9 37.6 3.6c8.6-.2 16.6 4.4 20.8 12 6.7 12.4 13.4 22.2 21.9 30.8S369 80.6 381.4 87.3c7.6 4.1 12.2 12.1 12 20.8-.3 14.1 .5 25.9 3.6 37.6s8.4 22.3 15.7 34.4c4.5 7.4 4.5 16.6 0 24-7.3 12-12.5 22.7-15.7 34.4s-3.9 23.5-3.6 37.6c.2 8.6-4.4 16.6-12 20.8-12.3 6.7-22.2 13.4-30.8 21.9s-15.2 18.4-21.9 30.8c-4.1 7.6-12.1 12.2-20.8 12-14.1-.3-25.9 .5-37.6 3.6S248 373.3 236 380.6c-7.4 4.5-16.6 4.5-24 0-12-7.3-22.7-12.5-34.4-15.7s-23.5-3.9-37.6-3.6c-8.6 .2-16.6-4.4-20.8-12-6.7-12.3-13.4-22.2-21.9-30.8S79 303.4 66.6 296.7c-7.6-4.1-12.2-12.1-12-20.8 .3-14.1-.5-25.9-3.6-37.6S42.7 216 35.4 204c-4.5-7.4-4.5-16.6 0-24 7.3-12 12.5-22.7 15.7-34.4s3.9-23.5 3.6-37.6c-.2-8.6 4.4-16.6 12-20.8 12.4-6.7 22.2-13.4 30.8-21.9S112.6 47 119.3 34.6c4.1-7.6 12.1-12.2 20.8-12 14.1 .3 25.9-.5 37.6-3.6S200 10.7 212 3.4zM304 192a80 80 0 1 1 -160 0 80 80 0 1 1 160 0zM224 80a112 112 0 1 0 0 224 112 112 0 1 0 0-224z"/></svg>Certificate Expired</span></span><img src="/courses/9.webp" alt=""></div>
+  <div class="c2-titleblock"><div class="c2-titlebox"><h3 class="c2-title">Florida All-Lines Adjuster Pre-licensing</h3></div><div class="c2-labels"><span>Florida</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>All-Lines Adjuster</span></div></div>
+  <div class="c2-dates"><p class="c2-date"><span class="lab">Certificate Expired:</span><span class="val">05/03/2026</span></p><a class="c2-cta" href="https://www.xcelsolutions.com/" target="_blank" rel="noopener"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path fill="currentColor" d="M16 0C7.2 0 0 7.2 0 16S7.2 32 16 32l45.3 0C69 32 75.7 37.5 77 45.1l50.9 279.7c6.2 34.2 36 59.1 70.8 59.1L464 384c8.8 0 16-7.2 16-16s-7.2-16-16-16l-265.3 0c-19.3 0-35.9-13.8-39.4-32.8l-5.7-31.2 313 0c33.9 0 63.3-23.7 70.4-56.9L569.4 80.4C574.8 55.5 555.8 32 530.3 32L106.6 32C99.9 13.1 81.9 0 61.3 0L16 0zm97 64l417.3 0c5.1 0 8.9 4.7 7.8 9.7L505.8 224.4c-4 18.4-20.2 31.6-39.1 31.6L147.9 256 113 64zm75 396a20 20 0 1 1 40 0 20 20 0 1 1 -40 0zm72 0a52 52 0 1 0 -104 0 52 52 0 1 0 104 0zm172-20a20 20 0 1 1 0 40 20 20 0 1 1 0-40zm0 72a52 52 0 1 0 0-104 52 52 0 1 0 0 104z"/></svg>Purchase course</a></div>
+  <div class="c2-prog"><div class="c2-prow"><span>Completed - 11/03/2025</span><strong>100%</strong></div><div class="c2-track"><span class="c2-fill" style="width:100%; background:var(--success-400)"></span></div></div>
+  <div class="c2-foot"><span></span><button class="c2-link" type="button">Details <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M507.3 267.3c6.2-6.2 6.2-16.4 0-22.6l-176-176c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L457.4 240 16 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l441.4 0-148.7 148.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l176-176z"/></svg></button></div>
+</article><p class="cap"><b>Finished, certificate expired</b>grey · award</p></div>
+    </div>
+  </div>
+  <div class="canvas" style="margin-top:24px">
+    <div class="canvas-label"><span>SheetExtensionBox · SheetActions</span><span>· the Details sheet, for the same states</span></div>
+    <div class="xc grid4"><div class="box" style="background:var(--warning-100); border-color:var(--warning-300)">
+  <span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access ended 04/20/2026</span>
+  <span class="l">Purchase an extension to get back into the course and finish it.</span>
+  <span class="b">Purchase extension</span></div>
+<div class="box" style="background:var(--warning-100); border-color:var(--warning-300)">
+  <span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access ended 04/25/2026</span>
+  <span class="l">Your certificate is still valid. Purchase an extension to get back into the course.</span>
+  <span class="b o">Purchase extension</span><span class="b">View Certificate</span></div>
+<div class="box" style="background:var(--neutral-100); border-color:var(--neutral-200)">
+  <span class="h" style="color:var(--neutral-800)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M252.6-24c-17.6-10.7-39.7-10.7-57.3 0-10.7 6.5-18.4 10.1-26 12.1s-16.1 2.8-28.6 2.5c-20.6-.5-39.7 10.6-49.6 28.6-6 10.9-10.9 17.9-16.5 23.5S62.2 53.2 51.3 59.2c-18.1 9.9-29.1 29-28.6 49.6 .3 12.5-.5 20.9-2.5 28.6s-5.6 15.3-12.1 26c-10.7 17.6-10.7 39.7 0 57.3 6.5 10.7 10.1 18.4 12.1 26s2.8 16.1 2.5 28.6c-.5 20.6 10.6 39.7 28.6 49.6 10.9 6 17.9 10.9 23.5 16.5s10.5 12.5 16.5 23.5l.1 .1-49.9 93.6c-8.3 15.5-2.5 34.9 13.1 43.2l75.8 40.8c15.6 8.4 35.1 2.5 43.5-13.2l50.3-95 50.3 95c8.3 15.7 27.8 21.6 43.5 13.2l75.8-40.8c15.5-8.4 21.4-27.7 13.1-43.2l-49.9-93.6c0 0 0-.1 .1-.1 6-10.9 10.9-17.9 16.5-23.5s12.5-10.5 23.5-16.5c18.1-9.9 29.1-29 28.6-49.6-.3-12.5 .5-20.9 2.5-28.6s5.6-15.3 12.1-26c10.7-17.6 10.7-39.7 0-57.3-6.5-10.7-10.1-18.4-12.1-26s-2.8-16.1-2.5-28.6c.5-20.6-10.6-39.7-28.6-49.6-10.9-6-17.9-10.9-23.5-16.5s-10.5-12.5-16.5-23.5c-9.9-18.1-29-29.1-49.6-28.6-12.5 .3-20.9-.5-28.6-2.5s-15.3-5.6-26-12.1zm80 411.7l45.7 85.7-75.8 40.8-54.9-103.6c1.7-.8 3.3-1.7 4.9-2.7 10.7-6.5 18.4-10.1 26-12.1s16.1-2.8 28.6-2.5c9 .2 17.7-1.8 25.5-5.6zM69.6 473.5l45.7-85.7c7.8 3.8 16.5 5.8 25.5 5.6 12.5-.3 20.9 .5 28.6 2.5s15.3 5.6 26 12.1c1.6 1 3.2 1.9 4.9 2.7l-54.9 103.7-75.8-40.8zM212 3.4c7.4-4.5 16.6-4.5 24 0 12 7.3 22.7 12.5 34.4 15.7s23.5 3.9 37.6 3.6c8.6-.2 16.6 4.4 20.8 12 6.7 12.4 13.4 22.2 21.9 30.8S369 80.6 381.4 87.3c7.6 4.1 12.2 12.1 12 20.8-.3 14.1 .5 25.9 3.6 37.6s8.4 22.3 15.7 34.4c4.5 7.4 4.5 16.6 0 24-7.3 12-12.5 22.7-15.7 34.4s-3.9 23.5-3.6 37.6c.2 8.6-4.4 16.6-12 20.8-12.3 6.7-22.2 13.4-30.8 21.9s-15.2 18.4-21.9 30.8c-4.1 7.6-12.1 12.2-20.8 12-14.1-.3-25.9 .5-37.6 3.6S248 373.3 236 380.6c-7.4 4.5-16.6 4.5-24 0-12-7.3-22.7-12.5-34.4-15.7s-23.5-3.9-37.6-3.6c-8.6 .2-16.6-4.4-20.8-12-6.7-12.3-13.4-22.2-21.9-30.8S79 303.4 66.6 296.7c-7.6-4.1-12.2-12.1-12-20.8 .3-14.1-.5-25.9-3.6-37.6S42.7 216 35.4 204c-4.5-7.4-4.5-16.6 0-24 7.3-12 12.5-22.7 15.7-34.4s3.9-23.5 3.6-37.6c-.2-8.6 4.4-16.6 12-20.8 12.4-6.7 22.2-13.4 30.8-21.9S112.6 47 119.3 34.6c4.1-7.6 12.1-12.2 20.8-12 14.1 .3 25.9-.5 37.6-3.6S200 10.7 212 3.4zM304 192a80 80 0 1 1 -160 0 80 80 0 1 1 160 0zM224 80a112 112 0 1 0 0 224 112 112 0 1 0 0-224z"/></svg>Certificate expired 05/03/2026</span>
+  <span class="l">An extension will not renew a certificate. To earn a new one, purchase the course again.</span>
+  <span class="b">Purchase course</span></div></div>
+  </div>
+</section>
+
+<section id="care">
+  <div class="sechead">
+    <p class="eyebrow">05 · Before you build</p>
+    <h2>Handle with care</h2>
+  </div>
+  <div style="display:grid; gap:12px">
+    <div class="hazard"><span class="mark">!</span><div><b>The access end date is assumed to include the free 30 days.</b> The prototype reads one date, <code>expiresAt</code>, as the day access really ends. If the platform stores the original end date, add the 30 days before asking whether access has ended.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>The certificate’s expiry is a new field.</b> <code>certificateExpiresAt</code> on the card data. It has to come from the state’s certificate rules — some states’ certificates never expire, and those courses never go grey.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>The state is read from dates, not from the button’s label.</b> The old cards chose their pill from <code>actionLabel</code>. These ask <code>accessEndedFor()</code> in <code>courseAccessEnded.ts</code>, which holds the rule and the words in one place.</div></div>
+  </div>
+</section>
+
+<section id="open">
+  <div class="sechead">
+    <p class="eyebrow">06 · Still open</p>
+    <h2>Still open</h2>
+    <p class="note">None of these blocks review.</p>
+  </div>
+  <div class="ledger qs">
+    <div class="lrow h"><div><span>The question</span></div><div><span>Where it bites</span></div><div><span>Today</span></div><div><span>Decides</span></div></div>
+    <div class="lrow"><div class="d"><b>Does the stored access end date already include the free 30 days?</b></div><div class="why">When the amber card first appears.</div><div class="why">Assumed yes.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Do unfinished courses get the free 30 days too, or only completed ones?</b></div><div class="why">The same date, for unfinished cards.</div><div class="why">Treated the same.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Does an extension keep the learner’s progress?</b></div><div class="why">The sheet says “finish it”, which assumes yes.</div><div class="why">Assumed yes.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Which store pages do the two purchases open?</b></div><div class="why">Both links.</div><div class="why">The store’s home page.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Should the grey card still link to the expired certificate?</b></div><div class="why">The card foot and the sheet.</div><div class="why">No link.</div><div class="owner">Jill</div></div>
+    <div class="lrow"><div class="d"><b>Should the finished card keep its score?</b></div><div class="why">The pill, which used to read “Completed - Score: 90%”.</div><div class="why">Dropped.</div><div class="owner">Jill</div></div>
+  </div>
+</section>
+
+<footer style="margin-top:72px; padding-top:20px; border-top:1px solid var(--rule)">
+  <p class="meta" style="margin:0">
+    <span>Branch notes · feat/my-courses-access-ended</span>
+    <span>Written 2026-12-14, from AtlasCourseCardFigmaV3.tsx · courseAccessEnded.ts · atlasCourseCards.ts, with the XCEL brand’s real token values pinned into the specimens</span>
+    <span>The build is the real thing. This page is a drawing of it on that date — if the two disagree, believe the build.</span>
+  </p>
+</footer>
+
+</div>
+<script>
+(function () {
+  var b = document.getElementById('share'); if (!b) return;
+  var label = b.textContent, url = location.href.split('#')[0], t;
+  function said(text, ok) { b.textContent = text; b.classList.toggle('done', !!ok); clearTimeout(t); t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 2000); }
+  b.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { said('Link copied', true); }, function () { fallback(); });
+    } else { fallback(); }
+  });
+  function fallback() {
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    window.prompt('Copy this link', url);
+  }
+})();
+</script>
+</body>
+</html>
