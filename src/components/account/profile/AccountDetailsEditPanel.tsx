@@ -120,7 +120,7 @@ export function AccountDetailsEditPanel({
         </header>
         <div aria-hidden style={{ height: 1, background: 'var(--color-border-subtle)' }} />
 
-        {step === 'choose' && <ChooserStep onPick={setStep} />}
+        {step === 'choose' && <ChooserStep onPick={setStep} showEmail={!keycloakPassword} />}
         {step === 'password' && keycloakPassword && (
           <KeycloakChangePassword
             email={currentEmail}
@@ -169,7 +169,14 @@ export function AccountDetailsEditPanel({
  * comfortable tap target or stack into two big squares. A full-width row with
  * a detail line stacks natively and has room to say what each option does.
  */
-function ChooserStep({ onPick }: { onPick: (s: Step) => void }) {
+/*
+ * ⚠ NO UPDATE EMAIL ADDRESS WITH KEYCLOAK ON (2026-12-14, Afsana: "in account
+ * details, remove the 'update email address' option"). The row leaves the
+ * chooser on `account-keycloak-change-password`'s on arm, so Update Password is
+ * the one row. `EmailStep` below is kept and still reachable as a step —
+ * `/account-panels` opens on it — and flag off is the chooser as it stood.
+ */
+function ChooserStep({ onPick, showEmail }: { onPick: (s: Step) => void; showEmail: boolean }) {
   return (
     <div style={panelBodyStyle}>
       <p style={introTextStyle}>What would you like to do?</p>
@@ -179,14 +186,17 @@ function ChooserStep({ onPick }: { onPick: (s: Step) => void }) {
           label="Update Password"
           detail="Change the password you sign in with"
           onClick={() => onPick('password')}
+          last={!showEmail}
         />
-        <ActionRow
-          Icon={Envelope}
-          label="Update Email Address"
-          detail="Update the email on your account"
-          onClick={() => onPick('email')}
-          last
-        />
+        {showEmail && (
+          <ActionRow
+            Icon={Envelope}
+            label="Update Email Address"
+            detail="Update the email on your account"
+            onClick={() => onPick('email')}
+            last
+          />
+        )}
       </ActionRowGroup>
     </div>
   )
