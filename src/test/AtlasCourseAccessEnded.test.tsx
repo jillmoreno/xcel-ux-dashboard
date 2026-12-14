@@ -65,16 +65,14 @@ const STATES = [
 ] as const
 
 describe('each access-ended card says what the learner can do', () => {
-  it.each(STATES)('%s', (id, pill, cta, certificate, kind) => {
+  it.each(STATES)('%s', (id, pill, _cta, certificate, kind) => {
     renderCard(byId(id))
     const card = screen.getByRole('article')
     expect(within(card).getByTestId('access-pill')).toHaveTextContent(pill)
     expect(within(card).getByTestId('access-pill')).toHaveAttribute('data-kind', kind)
-    // ONE purchase link, the right verb, to the store in a new tab — and never the other verb.
-    const link = within(card).getByTestId('access-cta')
-    expect(link).toHaveTextContent(cta)
-    expect(link).toHaveAttribute('target', '_blank')
-    expect(within(card).queryByText(cta === 'Purchase extension' ? 'Purchase course' : 'Purchase extension')).toBeNull()
+    // NO purchase on the card — the card has no CTAs; Details opens the sheet that holds it.
+    expect(within(card).queryByTestId('access-cta')).toBeNull()
+    expect(within(card).queryByText(/Purchase/)).toBeNull()
     // A completed course keeps its certificate.
     expect(!!within(card).queryByTestId('card-certificate-link')).toBe(certificate)
     // "Expired" is the certificate's word only.
@@ -91,6 +89,11 @@ describe('each access-ended card says what the learner can do', () => {
     expect(screen.getByTestId('access-block').textContent).toContain('Certificate Expired:05/03/2026')
   })
 
+  it('an unfinished card has no access block — its status row says it', () => {
+    renderCard(byId('demo-ny-personal-lines'))
+    expect(screen.queryByTestId('access-block')).toBeNull()
+  })
+
   it('a live course has no access block', () => {
     renderCard(ATLAS_MY_COURSES.find((c) => c.badge === 'Due Soon')!)
     expect(screen.queryByTestId('access-block')).toBeNull()
@@ -99,6 +102,14 @@ describe('each access-ended card says what the learner can do', () => {
 })
 
 describe('the Course Details sheet follows the card', () => {
+  it.each(STATES)('%s: the sheet holds the one purchase', (id, _pill, cta) => {
+    renderCard(byId(id))
+    fireEvent.click(screen.getByRole('button', { name: /Details/ }))
+    const link = screen.getByTestId('sheet-extension')
+    expect(link).toHaveTextContent(cta)
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(screen.queryByText(cta === 'Purchase extension' ? 'Purchase course' : 'Purchase extension')).toBeNull()
+  })
   it('a completed, ended course offers its certificate and the purchase — not Review Course', () => {
     renderCard(byId('demo-fl-title-agent-completed-access-ended'))
     fireEvent.click(screen.getByRole('button', { name: /Details/ }))

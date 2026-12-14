@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { AngleRightSolid, ArrowRight, Award, CalendarExclamation, CircleCheckRegular, EllipsisVerticalSolid, HourglassClock, ShoppingCart, TriangleExclamation } from '@/icons'
+import { AngleRightSolid, ArrowRight, Award, CalendarExclamation, CircleCheckRegular, EllipsisVerticalSolid, HourglassClock, TriangleExclamation } from '@/icons'
 import { ACCESS_ENDED_COPY, accessEndedFor, type AccessEnded, type AccessEndedKind } from '@/data/courseAccessEnded'
 import { STORE_URL } from './AtlasCourseCardFigmaV2'
 import { accessCountLabel } from './atlasCourseAccess'
@@ -31,8 +31,8 @@ import { AtlasCourseDetailsSheetV2 } from './AtlasCourseDetailsSheetV2'
  *     as the certificate — and the grey card IS the certificate now, so it says so.
  *   · A COMPLETED course whose access has ended keeps its certificate and adds the purchase link. V2 drew it as a
  *     live completed course with "Access Ends: … (0 days)".
- *   · The purchase is a TEXT LINK in the card's own link style (the Certificate and Details links), in the slot the
- *     date line uses on a live course. The card still has no buttons (2026-11-25, "ctas will be hidden").
+ *   · NO PURCHASE ON THE CARD — it still has no CTAs (2026-11-25, "ctas will be hidden"). The purchase is in the Course
+ *     Details sheet's box, which the card's Details link opens.
  *   · The Course Details sheet's box takes the same tone, words and verb.
  *
  * V2's notes follow, unchanged.
@@ -794,10 +794,12 @@ const ACCESS_PILL: CSSProperties = {
 }
 
 /**
- * THE ACCESS BLOCK (2026-12-14) — in the date line's slot, in its style: the date that ended it (access on a completed
- * card — an unfinished one says it in the status row — or the certificate's expiry), then the ONE purchase link. A text
- * link like Certificate and Details, to the store in a new tab, since the card has no buttons. No "extend by" date:
- * there is no deadline to extend (Chi: "There is no hard time limit").
+ * THE ACCESS BLOCK (2026-12-14) — in the date line's slot, in its style: the date that ended it, on a completed card
+ * (access, or the certificate's expiry). An unfinished card says it in the status row, so it draws nothing here.
+ *
+ * ⚠ NO PURCHASE ON THE CARD. The card has no CTAs (2026-11-25, "ctas will be hidden"); the purchase lives in the
+ * Course Details sheet's box, which Details opens. A text link here was tried the same day and taken off: "that CTA is
+ * what should be in the sheet view". No "extend by" date either: there is no deadline to extend.
  */
 function AccessBlock({ kind, access, completed }: { kind: AccessEndedKind; access: AccessEnded | null; completed: boolean }) {
   const line =
@@ -806,26 +808,13 @@ function AccessBlock({ kind, access, completed }: { kind: AccessEndedKind; acces
       : completed && access?.endedOn
         ? { label: 'Access Ended:', value: access.endedOn }
         : null
+  if (!line) return null
   return (
     <div className="cre-atlas-card-v2__dates" style={DATES} data-testid="access-block" data-kind={kind}>
-      {line ? (
-        <p style={DATE_ROW}>
-          <span style={DATE_LABEL}>{line.label}</span>
-          <span style={DATE_VALUE}>{line.value}</span>
-        </p>
-      ) : null}
-      <a
-        href={STORE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="cre-atlas-card-review"
-        onClick={(e) => e.stopPropagation()}
-        style={{ ...REVIEW_LINK, alignSelf: 'flex-start', textDecoration: 'none' }}
-        data-testid="access-cta"
-      >
-        <ShoppingCart size={12} aria-hidden />
-        {ACCESS_ENDED_COPY.cta[kind]}
-      </a>
+      <p style={DATE_ROW}>
+        <span style={DATE_LABEL}>{line.label}</span>
+        <span style={DATE_VALUE}>{line.value}</span>
+      </p>
     </div>
   )
 }

@@ -16,7 +16,8 @@ import { daysUntilIso, formatMilestoneDate } from './courseExpiry'
  *     grey = no, the certificate is gone and only the course itself can be bought again.
  *   · THE ICON names what the card is about: the hourglass (time ran out), the check (finished, time ran out), the award
  *     (the certificate).
- *   · THE CTA is the verb, one per card: "Purchase extension" or "Purchase course".
+ *   · THE CTA is the verb, one per course: "Purchase extension" or "Purchase course" — in the Details sheet, never on
+ *     the card, which has no CTAs.
  *   · "Expired" is said of the CERTIFICATE only. Course access ENDS. One word per thing, so Chi's first question ("is this
  *     an expired certificate?") has one answer on every card.
  *
