@@ -506,8 +506,11 @@ describe('?test=1 — the moderated session view', () => {
     /* ⚠ SCOPED TO THE DEMO BAR since 2026-10-14: End-to-End Demo is the default
        and its Design bar carries Eric's own "Progress" control, so an unscoped
        query finds two. The claim is about the demo bar's controls. */
+    /* The demo controls are the Scene panel since 2026-12-14, closed on
+       load: open it to find them. */
+    fireEvent.click(screen.getByRole('button', { name: 'Scene: the demo controls' }))
     const demoBar = screen.getByRole('region', { name: 'Demo controls' })
-    for (const there of [/Progress/i, /Lo-fi/i, /^Reset$/]) {
+    for (const there of [/Progress/i, /^Reset$/]) {
       expect(
         /* Reset is in the top rail since 2026-12-14 (the Compass rail's
            port), so it is found on the page, not on the bar. */
@@ -517,6 +520,9 @@ describe('?test=1 — the moderated session view', () => {
         String(there),
       ).toBeTruthy()
     }
+    /* Lo-fi is in the design panel's footer, also closed on load. */
+    fireEvent.click(screen.getByRole('button', { name: 'Show design controls' }))
+    expect(screen.getByRole('button', { name: /Lo-fi/i })).toBeTruthy()
   })
 
   it('whitelists rather than hide-lists', () => {

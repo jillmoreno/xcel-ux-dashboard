@@ -69,6 +69,18 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
       '1. In src/components/layout/PrototypeChrome.tsx import AdminToolsMenu from src/components/layout/AdminToolsMenu.tsx and pass adminTools={<AdminToolsMenu stakeholder={stakeholderView} />} where it now passes <HubExitRobot />; a comment marks the spot. 2. That takes the double-click exit away: either give the exit another trigger or keep src/components/layout/HubExitRobot.tsx beside the menu as a second icon. 3. In the stakeholder view the splat was withheld before (designToggle was stakeholderView ? undefined : ...), so the menu row was the only way in; restoring the menu without withholding it gives two doors to one panel. Tests to change back: in src/test/OneSite.test.tsx the two admin robot cases expect a button named Robot and no Settings or Admin tools button; before this they expected Settings on the one site and Admin tools on the testing build. NOT checked: whether the menu\u2019s dropdown positions correctly inside the hidden-corner wrapper added to src/components/layout/PrototypeBar.tsx the same day.',
   },
   {
+    id: 'demo-pill',
+    name: 'The Demo pill, and the demo and design bars at the top',
+    what: 'The "Demo" pill on the dark prototype bar that showed and hid the amber demo controls bar under it, and the two bars themselves drawn across the top of every version: the amber demo bar and the cyan design strip, each opening by default from its own persisted store.',
+    location:
+      'DemoControlsToggle is still in src/components/layout/PrototypeChrome.tsx, exported and rendered by nothing. The two stores are in src/components/prototype/demoControlsVisibility.ts, read now only by the unwired AdminToolsMenu. DemoControlsBar and DesignControlsBar still draw the strips when no panel or onClose is passed.',
+    dateRemoved: '2026-12-14',
+    reason:
+      'Jillienne, the second pass of the review rail: "the Demo and Design controls should not show at the top on default, they should be in the slide out panel now." Both are slide-out panels on every version, closed on load: Scene and the splat.',
+    restoreNote:
+      '1. In src/components/layout/PrototypeChrome.tsx read useDemoControlsVisibility and useDesignControlsVisibility from src/components/prototype/demoControlsVisibility.ts again in place of the two useState calls (sceneOpen, designOpen). 2. Pass demoToggle={<DemoControlsToggle active={demoOpen} onToggle={toggleDemo} />} to PrototypeBar where it is not the demo link, give DemoControlsBar open={atlasDemo ? sceneOpen : demoOpen} and panel only on the demo link, and DesignControlsBar onClose only on the demo link. 3. Shift+D toggled both stores (in git at commit ef63c205, same file). 4. src/test/ReviewRail.test.tsx "every other version" and the normal-load case in src/test/CtaTest.test.tsx assert the panels; change them back to the bar and the pill.',
+  },
+  {
     id: 'prototype-bar-quote',
     name: 'The guiding quote in the top rail',
     what: 'One line of italic text at the right-hand end of the dark prototype bar, a different quote on each page load, cycling through a fixed list.',

@@ -17,10 +17,6 @@ import { DesignControlsBar } from '@/components/prototype/DesignControlsBar'
 import { Flag, Splat } from '@/icons'
 import { useFeatureFlagPanel } from '@/components/account/FeatureFlagPanelContext'
 import { DemoShareProvider } from '@/components/prototype/demoShareActions'
-import {
-  useDemoControlsVisibility,
-  useDesignControlsVisibility,
-} from '@/components/prototype/demoControlsVisibility'
 
 /**
  * The prototype "chrome" — the dark PrototypeBar + the navy stakeholder Demo
@@ -55,8 +51,6 @@ const TEST_VIEW_CONTROLS = ['progress'] as const
 
 export function PrototypeChrome() {
   const { pathname, search } = useLocation()
-  const { open: demoOpen, toggle: toggleDemo } = useDemoControlsVisibility()
-  const { open: designOpen, toggle: toggleDesign } = useDesignControlsVisibility()
   /* ⚠ THE ATLAS DEMO LINK — the product at `?journey=full`, the address the
      Prototypes card hands out — draws the review rail ALONE since
      2026-12-14, ported from Compass's Final MVP: no amber demo bar and no
@@ -67,6 +61,18 @@ export function PrototypeChrome() {
   /* The Scene panel's open state. Not persisted: it opens on a click and a
      reload closes it, as Compass's does. */
   const [sceneOpen, setSceneOpen] = useState(false)
+  /* ⚠ BOTH CONTROL SETS ARE SLIDE-OUT PANELS ON EVERY VERSION, CLOSED ON
+     LOAD (2026-12-14, the second pass). Jillienne: "the Demo and Design
+     controls should not show at the top on default, they should be in the
+     slide out panel now." The first pass did this on the demo link only and
+     left the amber bar and the cyan strip on every other version, and the
+     design controls kept their persisted open-by-default store
+     (`cgp.designControlsOpen`), so they opened on load. Neither panel is
+     persisted now: a click opens it and a reload closes it, as Compass's
+     Scene does. `demoControlsVisibility.ts` stays for the unwired
+     `AdminToolsMenu`. */
+  const [designOpen, setDesignOpen] = useState(false)
+  const toggleDesign = () => setDesignOpen((o) => !o)
   // In the Demo frame the bars run edge-to-edge (full screen width) instead of
   // the rebrand's 1440-capped, left-anchored strip.
   const framed = useDeviceFrame().device === 'desktop-framed'
@@ -91,24 +97,21 @@ export function PrototypeChrome() {
    * onboarding flow) — not the gateway at `/`. Harmless on a route where
    * neither bar is shown: the effect just flips a store nothing is reading.
    */
+  /* Since the panels (2026-12-14) Shift+D only CLOSES: with both bars
+     gone there is nothing at the top to bring back, and a key that slid a
+     panel over the page would be the opposite of "clear the screen". */
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!e.shiftKey || (e.key !== 'D' && e.key !== 'd')) return
       const target = e.target as HTMLElement | null
       if (target?.isContentEditable) return
       if (target && /input|textarea|select/i.test(target.tagName)) return
-      const anyOpen = demoOpen || designOpen
-      if (anyOpen) {
-        if (demoOpen) toggleDemo()
-        if (designOpen) toggleDesign()
-      } else {
-        toggleDemo()
-        toggleDesign()
-      }
+      setSceneOpen(false)
+      setDesignOpen(false)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [demoOpen, designOpen, toggleDemo, toggleDesign])
+  }, [])
   // A share link can hide ALL prototype chrome — the dark `PrototypeBar` AND the
   // navy stakeholder `DemoControlsBar` — with `?chrome=off`, so a URL pasted to a
   // stakeholder (e.g. the Recommended Card A/B links) reads as a real web session:
@@ -263,7 +266,7 @@ export function PrototypeChrome() {
            ported yet: it needs Atlas walks of its own. */
         leadTools={atlasDemo && showDemoToggle ? <StageStepper /> : undefined}
         sceneTrigger={
-          atlasDemo && showDemoToggle ? (
+          showDemoToggle ? (
             <SceneControl
               open={sceneOpen}
               onToggle={() => {
@@ -285,9 +288,9 @@ export function PrototypeChrome() {
             </>
           ) : undefined
         }
-        demoToggle={
-          showDemoToggle && !atlasDemo ? <DemoControlsToggle active={demoOpen} onToggle={toggleDemo} /> : undefined
-        }
+        /* No Demo pill on any version since 2026-12-14: the demo controls
+           are the Scene panel. `DemoControlsToggle` is kept below, unwired
+           (Archive row `demo-pill`). */
         designToggle={
           /* ⚠ THE PILL IS DESIGN-SITE-ONLY AND THE BAR IS NOT (2026-10-06),
              which looks inconsistent and IS the ask. The controls are available
@@ -305,7 +308,7 @@ export function PrototypeChrome() {
           <DesignControlsToggle
             active={designOpen}
             onToggle={() => {
-              if (atlasDemo && !designOpen) setSceneOpen(false)
+              if (!designOpen) setSceneOpen(false)
               toggleDesign()
             }}
           />
@@ -319,8 +322,8 @@ export function PrototypeChrome() {
       <DemoControlsBar
         /* Still mounted on the demo link, as the Scene panel or closed: it
            owns the share links, Reset and the deep-link init. */
-        open={atlasDemo ? sceneOpen : demoOpen}
-        panel={atlasDemo ? { onClose: () => setSceneOpen(false) } : undefined}
+        open={sceneOpen}
+        panel={{ onClose: () => setSceneOpen(false) }}
         fullBleed={framed}
         resetInRail={showDemoToggle}
       />
@@ -359,7 +362,7 @@ export function PrototypeChrome() {
         <DesignControlsBar
           fullBleed={framed}
           stakeholder={stakeholderView}
-          onClose={atlasDemo ? toggleDesign : undefined}
+          onClose={toggleDesign}
         />
       ) : null}
     </DemoShareProvider>
@@ -431,7 +434,9 @@ function FlagSheetTrigger() {
   )
 }
 
-function DemoControlsToggle({ active, onToggle }: { active: boolean; onToggle: () => void }) {
+/** ⚠ UNWIRED 2026-12-14 — the demo controls are the Scene panel on every
+ *  version. Exported only so the file keeps it; Archive row `demo-pill`. */
+export function DemoControlsToggle({ active, onToggle }: { active: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"

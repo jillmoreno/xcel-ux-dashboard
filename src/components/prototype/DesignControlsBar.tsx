@@ -126,13 +126,15 @@ export function DesignControlsBar({
      page can be set up before it is opened.
      ⚠ NO SCRIM. A design control is judged by watching the page change, so
      the page stays in view and in use.
-     ⚠ ONLY THE DEMO LINK. Every other version keeps the strip; `onClose` is
-     what opts a caller in, and `PrototypeChrome` passes it there alone.
+     ⚠ EVERY VERSION SINCE THE SECOND PASS (2026-12-14): `PrototypeChrome`
+     passes `onClose` everywhere, and the strip below is drawn only by a
+     caller that does not. Off Atlas the title is the version's name and
+     there is no stage line: the stage is Atlas's Student Progress.
      ⚠ THE CONTROLS ARE THE BAR'S OWN (`DesignControl`), on the bar's own
      dark ground, so a control looks and behaves the same in either place. */
   if (onClose) {
-    const pageLabel = surface ? DESIGN_SURFACE_LABELS[surface] : 'This page'
-    const stageLabel = atlasStageLabel(flags)
+    const pageLabel = surface ? DESIGN_SURFACE_LABELS[surface] : dashboardVersionLabel(versionId)
+    const stageLabel = surface?.startsWith('atlas:') ? atlasStageLabel(flags) : null
     const here = new Set(controls.map((d) => d.key))
     const groups = new Map<string, FeatureFlagDefinition[]>()
     for (const other of ATLAS_PANEL_SURFACES) {

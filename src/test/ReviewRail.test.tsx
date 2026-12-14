@@ -75,16 +75,38 @@ describe('the review rail on the Atlas demo link', () => {
 describe('every other version', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('keeps the amber bar and the Demo pill, with no stage stepper or Scene', () => {
+  /* The second pass, the same day — Jillienne: "the Demo and Design
+     controls should not show at the top on default, they should be in the
+     slide out panel now." Every version, not only the demo link. */
+  it('draws no bar at the top: Scene and the design panel, both closed on load', () => {
     draw('?demo=1')
-    expect(screen.getByRole('region', { name: 'Demo controls' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^(Show|Hide) demo controls$/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Scene: the demo controls' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Demo controls' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Design controls' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^(Show|Hide) demo controls$/ })).toBeNull()
+    /* The stage stepper and the Atlas name stay the demo link's. */
     expect(screen.queryByRole('group', { name: 'Learner stage' })).toBeNull()
     expect(screen.queryByText(ATLAS_RAIL_NAME)).toBeNull()
-    /* Reset is in the rail here too, and off the bar. */
-    const bar = screen.getByRole('region', { name: 'Demo controls' })
+    fireEvent.click(screen.getByRole('button', { name: 'Scene: the demo controls' }))
+    const scene = screen.getByRole('region', { name: 'Scene' })
+    const bar = within(scene).getByRole('region', { name: 'Demo controls' })
+    /* Reset is in the rail, not in the panel. */
     expect(within(bar).queryByRole('button', { name: /^Reset$/ })).toBeNull()
     expect(screen.getByRole('button', { name: /^Reset$/ })).toBeInTheDocument()
+  })
+
+  it('opens one panel at a time', () => {
+    draw('?demo=1')
+    fireEvent.click(screen.getByRole('button', { name: 'Scene: the demo controls' }))
+    fireEvent.click(screen.getByRole('button', { name: /design controls/i }))
+    expect(screen.getByRole('region', { name: 'Design controls' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Scene' })).toBeNull()
+  })
+
+  it('starts closed even when the old strip was left open in this browser', () => {
+    window.localStorage.setItem('cgp.designControlsOpen', '1')
+    window.localStorage.setItem('cgp.demoControlsOpen', '1')
+    draw('?demo=1')
+    expect(screen.queryByRole('region', { name: 'Design controls' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Demo controls' })).toBeNull()
   })
 })

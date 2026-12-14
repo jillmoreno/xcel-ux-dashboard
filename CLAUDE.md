@@ -338,8 +338,18 @@ decisions made that day: the rail alone **on the Atlas demo link only**,
 
 **On the demo link** (`/dashboard-rebrand?…&journey=full`, the address the
 Prototypes card hands out) the review chrome is the 40px rail and nothing
-else: no amber demo bar, no cyan design strip. Every other version keeps
-both bars, the Demo pill and "Design Hub".
+else: no amber demo bar, no cyan design strip.
+
+⚠ **Every version, since the second pass the same day.** Jillienne: *"the
+Demo and Design controls should not show at the top on default, they should
+be in the slide out panel now."* The first pass kept both bars on every other
+version, and the design controls opened on load from their persisted store.
+Now Scene and the design panel are on every version, both **closed on load
+and not persisted** (a reload closes them; a stored `cgp.designControlsOpen`
+no longer opens anything), one at a time. There is no Demo pill anywhere
+(Archive row `demo-pill`), and Shift+D only closes. What stays the demo
+link's own: the "Atlas Prototype" name and the stage stepper; other versions
+read "Design Hub".
 
 | Where | What | Opens |
 |---|---|---|
