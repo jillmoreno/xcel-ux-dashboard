@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -14,7 +15,8 @@ import {
 import { useLocation } from 'react-router-dom'
 import { isAtlasCompassNavVersion, resolveDashboardVersion } from '@/data/dashboardVersions'
 import { useAccount } from '@/context/AccountContext'
-import { BrowserWindow, MobileScreen, Monitor, TabletScreen } from '@/icons'
+import { RailTip } from '@/components/prototype/RailTip'
+import { BrowserWindow, Check, MobileScreen, Monitor, TabletScreen } from '@/icons'
 import { isTestSession } from '@/data/gatewayMode'
 import { useFeatureFlag, useFeatureFlags } from '@/context/FeatureFlagContext'
 import { homeBreakpointFor } from '@/data/homeBreakpoints'
@@ -189,41 +191,94 @@ export function DeviceFrame({ chrome, children }: { chrome?: ReactNode; children
 }
 
 /** Three-way device segmented toggle for the (dark) PrototypeBar. */
+/**
+ * The view picker in the (dark) PrototypeBar: ONE icon, the view you are in,
+ * which opens a menu of the views.
+ *
+ * ⚠ IT WAS AN ICON PER VIEW until 2026-12-14, ported from Compass, where
+ * Jillienne asked on 2026-12-13: "have this be a single icon in the right,
+ * selecting it will give the user the options available." The trigger draws
+ * the CURRENT view's icon, so the bar still says which view is on without
+ * the menu open. A view with no layout yet is listed, disabled, with the
+ * reason, as its icon was before.
+ */
 export function DeviceFrameToggle() {
   const { device, setDevice } = useDeviceFrame()
-  /* THE MOBILE ICON IS THE 402 BREAKPOINT (2026-11-24, Jillienne: "when the mobile icon is selected in the top, lets show
+  /* THE MOBILE ROW IS THE 402 BREAKPOINT (2026-11-24, Jillienne: "when the mobile icon is selected in the top, lets show
      the responsiveness"). It sets Eric's Breakpoint control (`home-breakpoint`) to Mobile Portrait, which is what draws the
      phone frame and scopes the phone stylesheets — one system, not a second 390-wide frame beside it. Desktop and the Demo
      frame put the control back to Live. Tablet stays off for now. */
   const { setVariant } = useFeatureFlags()
   const phone = useFeatureFlag('home-breakpoint').variant === 'mobile'
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const isOn = (id: DeviceSize) => (id === 'mobile' ? phone : device === id && !phone)
+  const current = DEVICE_OPTIONS.find((o) => isOn(o.id)) ?? DEVICE_OPTIONS[0]
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      trigger.current?.focus()
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
   return (
-    <div role="group" aria-label="Preview device size" className="cre-device-toggle">
-      {DEVICE_OPTIONS.map(({ id, label, Icon, disabled }) => {
-        const pressed = id === 'mobile' ? phone : device === id && !phone
-        return (
-          <button
-            key={id}
-            type="button"
-            className="cre-device-toggle-btn"
-            aria-pressed={pressed}
-            aria-label={disabled ? `${label} view (not yet available)` : `${label} view`}
-            title={disabled ? `${label} view — not yet responsive` : `${label} view`}
-            disabled={disabled}
-            onClick={() => {
-              if (disabled) return
-              if (id === 'mobile') setVariant('home-breakpoint', 'mobile')
-              else {
-                setVariant('home-breakpoint', 'live')
-                setDevice(id)
-              }
-            }}
-            style={disabled ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
-          >
-            <Icon size={15} aria-hidden />
-          </button>
-        )
-      })}
+    <div ref={root} className="cre-device-toggle">
+      <RailTip tip={`Preview size: ${current.label}`}>
+        <button
+          ref={trigger}
+          type="button"
+          className="cre-device-toggle-btn"
+          aria-label={`Preview size: ${current.label}`}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <current.Icon size={15} aria-hidden />
+        </button>
+      </RailTip>
+      {open ? (
+        <div role="menu" aria-label="Preview device size" className="cre-device-menu">
+          {DEVICE_OPTIONS.map(({ id, label, Icon, disabled }) => (
+            <button
+              key={id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={isOn(id)}
+              className="cre-device-menu__item"
+              aria-label={disabled ? `${label} view (not yet available)` : `${label} view`}
+              disabled={disabled}
+              onClick={() => {
+                if (disabled) return
+                if (id === 'mobile') setVariant('home-breakpoint', 'mobile')
+                else {
+                  setVariant('home-breakpoint', 'live')
+                  setDevice(id)
+                }
+                setOpen(false)
+                trigger.current?.focus()
+              }}
+            >
+              <Icon size={15} aria-hidden />
+              <span>{label}</span>
+              {disabled ? <span className="cre-device-menu__note">Not yet responsive</span> : null}
+              {isOn(id) ? <Check size={14} aria-hidden /> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

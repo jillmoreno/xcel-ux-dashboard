@@ -509,7 +509,9 @@ describe('?test=1 — the moderated session view', () => {
     const demoBar = screen.getByRole('region', { name: 'Demo controls' })
     for (const there of [/Progress/i, /Lo-fi/i, /^Reset$/]) {
       expect(
-        there.source === '^Reset$' || /Progress/.test(there.source)
+        /* Reset is in the top rail since 2026-12-14 (the Compass rail's
+           port), so it is found on the page, not on the bar. */
+        /Progress/.test(there.source)
           ? within(demoBar).getByRole('button', { name: there })
           : screen.getByRole('button', { name: there }),
         String(there),

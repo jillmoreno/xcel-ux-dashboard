@@ -3,6 +3,7 @@ import { ArrowUpRightFromSquare, NotebookRegular } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
 import { SheetHeader, SHEET_BODY } from '@/components/ui/SheetHeader'
 import { DEMO_HOVER_FILL } from './demoBarUtil'
+import { RailTip } from './RailTip'
 import {
   BRANCH_NOTES,
   BRANCH_NOTES_HUB_HREF,
@@ -37,15 +38,33 @@ import {
 export function BranchNotesButton({
   notes = BRANCH_NOTES,
   branch = BUILD_BRANCH,
+  rail = false,
 }: {
   notes?: BranchNote[]
   branch?: string
+  /** Drawn in the review rail beside Reset (2026-12-14), in the rail's
+   *  icon shape with a hover tip, rather than on the demo bar. */
+  rail?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   const { mine, rest } = notesForBuild(notes, branch)
   return (
     <>
+      {rail ? (
+        <RailTip tip="Branch notes">
+          <button
+            type="button"
+            className="cre-demo-reset cre-demo-reset--rail"
+            aria-label="Branch notes"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
+            <NotebookRegular size={15} aria-hidden />
+          </button>
+        </RailTip>
+      ) : (
       <button
         type="button"
         className="cre-demo-controls-btn"
@@ -66,6 +85,7 @@ export function BranchNotesButton({
       >
         <NotebookRegular size={16} aria-hidden />
       </button>
+      )}
       <Sheet open={open} onClose={close} title="Branch notes" width={420}>
         <SheetHeader title="Branch notes" onClose={close} />
         <div style={SHEET_BODY}>

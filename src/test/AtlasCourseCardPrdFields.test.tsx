@@ -406,17 +406,24 @@ describe('the phone', () => {
         </AccountProvider>
       </MemoryRouter>,
     )
-    const mobile = screen.getByRole('button', { name: 'Mobile view' })
-    expect(mobile.hasAttribute('disabled')).toBe(false)
-    fireEvent.click(mobile)
+    /* One icon and a menu since 2026-12-14 (the Compass rail's port); it was
+       an icon per view. */
+    const pick = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: /^Preview size:/ }))
+      fireEvent.click(screen.getByRole('menuitemradio', { name }))
+    }
+    fireEvent.click(screen.getByRole('button', { name: /^Preview size:/ }))
+    expect(screen.getByRole('menuitemradio', { name: 'Mobile view' }).hasAttribute('disabled')).toBe(false)
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Mobile view' }))
     const frame = document.querySelector('[data-home-bp="mobile"]') as HTMLElement
     expect(frame).toBeTruthy()
     expect(frame.style.width).toBe('402px')
     expect(frame.querySelector('[data-testid="inside"]')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Mobile view' }).getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(screen.getByRole('button', { name: 'Desktop view' }))
+    expect(screen.getByRole('button', { name: 'Preview size: Mobile' })).toBeInTheDocument()
+    pick('Desktop view')
     expect(document.querySelector('[data-home-bp="mobile"]')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Mobile view' }).getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: /^Preview size:/ }))
+    expect(screen.getByRole('menuitemradio', { name: 'Mobile view' }).getAttribute('aria-checked')).toBe('false')
   })
 })
 

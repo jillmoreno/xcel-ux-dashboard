@@ -45,6 +45,10 @@ type Props = {
   /** Optional aria label for the tooltip itself — defaults to the
    *  textual content when `content` is a string. */
   label?: string
+  /** Hide the tip when the trigger is clicked, until the next hover or
+   *  focus. For a trigger that opens a menu or sheet of its own, where the
+   *  tip would sit on top of what it just opened (2026-12-14, `RailTip`). */
+  closeOnClick?: boolean
 }
 
 // Use module-level refs to avoid SSR mismatches — we only touch document
@@ -56,6 +60,7 @@ export function Tooltip({
   placement = 'top',
   delay = 150,
   label,
+  closeOnClick = false,
 }: Props) {
   const tooltipId = useId()
   const [open, setOpen] = useState(false)
@@ -156,6 +161,7 @@ export function Tooltip({
     onMouseLeave?: (e: React.MouseEvent<HTMLElement>) => void
     onFocus?: (e: React.FocusEvent<HTMLElement>) => void
     onBlur?: (e: React.FocusEvent<HTMLElement>) => void
+    onClick?: (e: React.MouseEvent<HTMLElement>) => void
     'aria-describedby'?: string
   }
   const trigger = cloneElement(children, {
@@ -184,6 +190,10 @@ export function Tooltip({
     onBlur: (e: React.FocusEvent<HTMLElement>) => {
       childProps.onBlur?.(e)
       requestClose()
+    },
+    onClick: (e: React.MouseEvent<HTMLElement>) => {
+      childProps.onClick?.(e)
+      if (closeOnClick) requestClose()
     },
     'aria-describedby': open
       ? [childProps['aria-describedby'], tooltipId].filter(Boolean).join(' ')

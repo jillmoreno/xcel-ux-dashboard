@@ -53,9 +53,13 @@ type Props = {
    * thing this exists to stop.
    */
   triggerHover?: { background?: string; borderColor?: string }
+  /** The trigger's icon, in place of the kebab. For a menu whose rows are
+   *  all one kind of thing, where the icon can say what kind (2026-12-14:
+   *  the prototype bar's share menu). */
+  triggerIcon?: ReactNode
 }
 
-export function ActionMenu({ label, items, triggerLabel, triggerStyle, triggerHover }: Props) {
+export function ActionMenu({ label, items, triggerLabel, triggerStyle, triggerHover, triggerIcon }: Props) {
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState<number>(-1)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
@@ -181,7 +185,7 @@ export function ActionMenu({ label, items, triggerLabel, triggerStyle, triggerHo
             : undefined
         }
       >
-        <MoreVertical size={16} aria-hidden />
+        {triggerIcon ?? <MoreVertical size={16} aria-hidden />}
         {triggerLabel}
       </button>
       {open && (

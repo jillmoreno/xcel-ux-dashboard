@@ -55,6 +55,31 @@ export type ArchivedItem = {
 }
 
 export const ARCHIVED_ITEMS: ArchivedItem[] = [
+  /* ── 2026-12-14, the review rail ported from Compass ── */
+  {
+    id: 'admin-tools-menu',
+    name: 'The robot\u2019s menu (UI/UX Demo Tools)',
+    what: 'The hidden robot at the far right of the top rail opened things: on the one site one click opened the Feature Flag sheet (named Settings), and on the testing build it opened a dropdown (Admin tools) whose one row showed or hid the design controls.',
+    location:
+      'src/components/layout/AdminToolsMenu.tsx, whole and unedited. Nothing in the app renders it; src/test/DemoMode.test.tsx still renders it directly.',
+    dateRemoved: '2026-12-14',
+    reason:
+      'Ported with the review rail from Compass, where Jillienne made the robot the hidden way back to the Hub by double-click: "the robot icon does just this one thing". A menu on one click cannot share a button with an exit on two. Both things the menu opened have another door now: the flag sheet opens from a hidden flag icon beside the robot (FlagSheetTrigger in src/components/layout/PrototypeChrome.tsx) and from the design controls, and the design controls have their own splat icon in the rail, in every view.',
+    restoreNote:
+      '1. In src/components/layout/PrototypeChrome.tsx import AdminToolsMenu from src/components/layout/AdminToolsMenu.tsx and pass adminTools={<AdminToolsMenu stakeholder={stakeholderView} />} where it now passes <HubExitRobot />; a comment marks the spot. 2. That takes the double-click exit away: either give the exit another trigger or keep src/components/layout/HubExitRobot.tsx beside the menu as a second icon. 3. In the stakeholder view the splat was withheld before (designToggle was stakeholderView ? undefined : ...), so the menu row was the only way in; restoring the menu without withholding it gives two doors to one panel. Tests to change back: in src/test/OneSite.test.tsx the two admin robot cases expect a button named Robot and no Settings or Admin tools button; before this they expected Settings on the one site and Admin tools on the testing build. NOT checked: whether the menu\u2019s dropdown positions correctly inside the hidden-corner wrapper added to src/components/layout/PrototypeBar.tsx the same day.',
+  },
+  {
+    id: 'prototype-bar-quote',
+    name: 'The guiding quote in the top rail',
+    what: 'One line of italic text at the right-hand end of the dark prototype bar, a different quote on each page load, cycling through a fixed list.',
+    location:
+      'src/data/prototypeQuotes.ts holds the list, exported and imported by nothing. The line that drew it and the rotation that picked it are gone from src/components/layout/PrototypeBar.tsx; a comment at the tools span marks the spot.',
+    dateRemoved: '2026-12-14',
+    reason:
+      'Ported with the review rail from Compass, where Jillienne said on 2026-12-13: "i want to remove the quote in the top header". The right-hand end of the rail holds the tools now: the view menu, light and dark, Scene, the design controls, Branch Notes, Reset and Share.',
+    restoreNote:
+      '1. In src/components/layout/PrototypeBar.tsx import PROTOTYPE_QUOTES from src/data/prototypeQuotes.ts. 2. Bring back the rotation: a module-level ACTIVE_QUOTE that reads localStorage key cgp.prototypeQuoteIndex, adds one modulo the list length, writes it back and returns that quote (in git at commit e63220dc, same file). 3. Draw it as a span with marginLeft auto BEFORE the tools span at the right-hand end, and take marginLeft auto off that tools span, or the two will fight for the free space. No test pinned the quote, so none has to change back.',
+  },
   /* ── 2026-12-11, twenty-six pre-Atlas flags retired at their standing defaults (“Yes, retire all 26”). Twenty-one changed nothing a person can see; the first two rows here are the five that do, retired on a second yes (“Retire all five”) ── */
   {
     id: 'onboarding-journey-flags',

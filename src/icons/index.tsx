@@ -18,6 +18,7 @@ import CircleXmarkThinSvg from './circle-xmark-thin.svg?react'
 import BarsSvg from './bars.svg?react'
 import ArrowRightSvg from './arrow-right.svg?react'
 import ArrowsRotateSvg from './arrows-rotate.svg?react'
+import SplatSvg from './splat.svg?react'
 import ArrowUpRightFromSquareSvg from './arrow-up-right-from-square.svg?react'
 import ArrowRightFromBracketSvg from './arrow-right-from-bracket.svg?react'
 import AwardSvg from './award.svg?react'
@@ -305,6 +306,7 @@ export const CircleXmarkThin = makeIcon(CircleXmarkThinSvg) // FA: circle-xmark 
 export const Bars = makeIcon(BarsSvg) // FA: bars (hamburger)
 export const ArrowRight = makeIcon(ArrowRightSvg)
 export const ArrowsRotate = makeIcon(ArrowsRotateSvg) // FA: arrows-rotate (renewal)
+export const Splat = makeIcon(SplatSvg) // drawn here 2026-12-14, Light weight; not FA's own file
 export const ArrowUpRightFromSquare = makeIcon(ArrowUpRightFromSquareSvg)
 export const Award = makeIcon(AwardSvg)
 export const AwardSolid = makeIcon(AwardSolidSvg) // FA Free solid award

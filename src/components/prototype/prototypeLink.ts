@@ -9,6 +9,14 @@
  * See `PrototypePanel.tsx` for why this page is a file rather than a board.
  */
 
+/**
+ * What the review rail calls the product while you are in it on the demo
+ * link (`?journey=full`), in place of "Design Hub" — 2026-12-14, the Compass
+ * rail's port; Compass's reads "Compass Prototype". A stakeholder on the
+ * handed-out link is not on the Design Hub.
+ */
+export const ATLAS_RAIL_NAME = 'Atlas Prototype'
+
 /** The product on `main`. `journey=full` opens the end-to-end door rather than
  *  dropping a reviewer on a dashboard with no path through it — the same query
  *  the quiet Demo build link at the foot of the rail carries, deliberately, so

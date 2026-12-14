@@ -725,11 +725,16 @@ export function FeatureFlagPanel() {
       }}
       style={{
         position: 'fixed',
-        inset: 0,
-        zIndex: 100,
+        /* ⚠ UNDER THE 40px RAIL AND WITH NO DIMMING since 2026-12-14, like
+           the Scene, Rubi and design panels it now matches. Jillienne, of
+           this sheet: "would be great if we could update that style of the
+           flags". A click outside still closes it; the overlay is only the
+           thing that catches that click. */
+        inset: '40px 0 0 0',
+        zIndex: 200,
         display: 'flex',
         justifyContent: 'flex-end',
-        background: 'rgb(0 0 0 / 0.45)',
+        background: 'transparent',
       }}
     >
       <div
@@ -738,13 +743,15 @@ export function FeatureFlagPanel() {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="cre-sheet-panel--right"
+        className="cre-sheet-panel--right cre-flag-panel"
         style={{
           width: '100%',
+          /* 460, not the other panels' 420: the widest row is five version
+             pills, and at 420 the body scrolled sideways. */
           maxWidth: 460,
           height: '100%',
-          background: 'var(--color-surface-card)',
-          boxShadow: '-4px 0 16px rgb(0 0 0 / 0.18)',
+          background: 'var(--color-fixed-dark)',
+          boxShadow: '-8px 0 24px rgb(0 0 0 / 0.35)',
           outline: 'none',
           display: 'flex',
           flexDirection: 'column',
@@ -754,18 +761,25 @@ export function FeatureFlagPanel() {
         <header
           style={{
             display: 'flex',
-            alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '20px 20px 12px',
+            alignItems: 'flex-start',
+            gap: 16,
+            padding: '22px 24px 16px',
             borderBottom: '1px solid var(--color-border-subtle)',
           }}
         >
+         <div style={{ minWidth: 0 }}>
+          <p className="cre-design-panel__eyebrow">
+            <span className="cre-design-panel__dot cre-flag-panel__dot" aria-hidden />
+            Designer tools
+          </p>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 10,
               minWidth: 0,
+              marginTop: 6,
             }}
           >
             {selectedPage ? (
@@ -788,11 +802,12 @@ export function FeatureFlagPanel() {
               {selectedPage ? selectedPage.label : 'Feature Flags'}
             </h2>
           </div>
+         </div>
           <button
             type="button"
             aria-label="Close Feature Flag panel"
             onClick={closePanel}
-            style={closeButtonStyle}
+            className="cre-design-panel__x"
           >
             <X size={18} aria-hidden />
           </button>
@@ -1557,10 +1572,10 @@ function variantPillStyle(active: boolean): CSSProperties {
     minHeight: 28,
     borderRadius: 'var(--radius-pill)',
     border: 'none',
-    background: active ? 'var(--color-surface-card)' : 'transparent',
+    background: active ? 'var(--flag-pill-on, var(--color-surface-card))' : 'transparent',
     boxShadow: active ? 'var(--shadow-sm)' : 'none',
     color: active
-      ? 'var(--color-text-primary)'
+      ? 'var(--flag-pill-on-ink, var(--color-text-primary))'
       : 'var(--color-text-secondary)',
     fontFamily: 'var(--font-body)',
     fontSize: 12,
@@ -1612,7 +1627,7 @@ function ToggleSwitch({
           width: 18,
           height: 18,
           borderRadius: '50%',
-          background: 'var(--color-surface-card)',
+          background: 'var(--color-fixed-light)',
           boxShadow: '0 1px 2px rgb(0 0 0 / 0.25)',
           transition: 'left 160ms ease',
         }}
@@ -1651,28 +1666,18 @@ const backArrowButtonStyle: CSSProperties = {
 const headerTitleStyle: CSSProperties = {
   margin: 0,
   fontFamily: 'var(--font-heading)',
-  fontSize: 'var(--text-h3-semibold)',
-  lineHeight: 'var(--text-h3-semibold--line-height)',
-  fontWeight: 600,
+  fontSize: 24,
+  lineHeight: 1.2,
+  fontWeight: 500,
   color: 'var(--color-text-primary)',
 }
 
-const closeButtonStyle: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 36,
-  height: 36,
-  borderRadius: 'var(--radius-pill)',
-  background: 'transparent',
-  border: 'none',
-  color: 'var(--color-text-secondary)',
-  cursor: 'pointer',
-}
-
 const bodyStyle: CSSProperties = {
-  padding: '16px 20px 24px',
+  padding: '16px 24px 24px',
   overflowY: 'auto',
+  /* The five-pill version row is a few pixels wider than the body; without
+     this the whole sheet grew a sideways scrollbar. */
+  overflowX: 'hidden',
   display: 'flex',
   flexDirection: 'column',
   gap: 16,

@@ -52,8 +52,17 @@ export const DEMO_FAINT_FILL = 'rgb(255 255 255 / 0.06)'
 export const DEMO_HOVER_FILL = 'rgb(255 255 255 / 0.14)'
 const DEMO_BORDER = '1px solid rgb(255 255 255 / 0.24)'
 
+/* ⚠ THE CANVAS BAR'S LOOK — 2026-12-14, ported from Compass (2026-12-13,
+   Jillienne there: "how can we make this styling better match the other
+   prototype that we added from claude design"). A flat charcoal ground, not
+   navy; sentence-case names beside controls at a readable size; a control
+   row 30 tall.
+   ⚠ THAT REVERSES 2026-10-16's "reduce font sizes", ON PURPOSE: right for a
+   bar with five controls, not for one with twenty.
+   ⚠ THE COLOURED RULE AND DOT STAY. They are the only tell between the
+   stakeholder's bar and the designer's. */
 export const DEMO_BAR: CSSProperties = {
-  background: 'var(--color-primary-800)',
+  background: 'var(--color-fixed-dark)',
   borderBottom: '3px solid var(--color-secondary-600)',
   color: DEMO_WHITE,
   fontFamily: 'var(--font-body)',
@@ -100,11 +109,13 @@ export const DEMO_DOT: CSSProperties = {
    rows. Shared, so both bars shrink together — they are a pair and one of
    them left larger would read as the louder bar. */
 export const DEMO_TAG_LABEL: CSSProperties = {
-  fontSize: 9.5,
-  fontWeight: 700,
-  letterSpacing: '0.06em',
+  /* The canvas bar's "PROTOTYPE": small caps, tracked, and quieter than the
+     controls it names. */
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: '0.12em',
   textTransform: 'uppercase',
-  color: DEMO_WHITE,
+  color: 'rgb(255 255 255 / 0.62)',
   marginRight: 4,
 }
 
@@ -200,21 +211,23 @@ export const SR_ONLY: CSSProperties = {
    match the UI updates we made for Design tools"). Kept here rather than in
    either bar so the two cannot drift. */
 
-/** A square trigger — her 7px radius at her type size, not the 999px pill. */
+/** The height of one control on the bar, and so of one row of them. */
+export const CONTROL_ROW = 30
+
+/** A square trigger: the one shape every dropdown and switch on the bar has. */
 export const SQUARE_TRIGGER: CSSProperties = {
-  borderRadius: 7,
-  fontSize: 10.5,
-  padding: '5px 8px',
-  gap: 5,
+  borderRadius: 8,
+  fontSize: 12.5,
+  minHeight: CONTROL_ROW,
+  padding: '0 10px',
+  gap: 6,
 }
 
 /** The control's NAME, outside the control — her `.lbl`. */
 export const SQUARE_LABEL: CSSProperties = {
-  fontSize: 8.5,
-  fontWeight: 700,
-  letterSpacing: '0.1em',
-  textTransform: 'uppercase',
-  color: 'rgb(255 255 255 / 0.48)',
+  fontSize: 12.5,
+  fontWeight: 600,
+  color: 'rgb(255 255 255 / 0.86)',
   marginRight: 2,
   whiteSpace: 'nowrap',
   flex: 'none',
@@ -224,7 +237,7 @@ export const SQUARE_LABEL: CSSProperties = {
 export const SQUARE_GROUP: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 6,
+  gap: 8,
 }
 
 /**

@@ -1,13 +1,21 @@
-import { useEffect } from 'react'
+import { RailTip } from '@/components/prototype/RailTip'
+import { HubExitRobot } from './HubExitRobot'
+import { StageGroundToggle } from './StageGroundToggle'
+import { ATLAS_RAIL_NAME } from '@/components/prototype/prototypeLink'
+import { DemoResetButton } from '@/components/prototype/DemoResetButton'
+import { BranchNotesButton } from '@/components/prototype/BranchNotesSheet'
+import { SceneControl, StageStepper } from '@/components/prototype/SceneControl'
+import { isFullJourney } from '@/pages/endToEndDemo'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isPublicGateway, isTestSession } from '@/data/gatewayMode'
 import { PrototypeBar } from './PrototypeBar'
-import { AdminToolsMenu } from './AdminToolsMenu'
 import { DeviceFrameToggle, useDeviceFrame } from './DeviceFrameContext'
 import { DemoControlsBar } from '@/components/prototype/DemoControlsBar'
 import { isDemoControlsEnabled } from '@/components/prototype/demoControlsUtil'
 import { DesignControlsBar } from '@/components/prototype/DesignControlsBar'
-import { DESIGN_ACCENT } from '@/components/prototype/demoBarUtil'
+import { Flag, Splat } from '@/icons'
+import { useFeatureFlagPanel } from '@/components/account/FeatureFlagPanelContext'
 import { DemoShareProvider } from '@/components/prototype/demoShareActions'
 import {
   useDemoControlsVisibility,
@@ -49,6 +57,16 @@ export function PrototypeChrome() {
   const { pathname, search } = useLocation()
   const { open: demoOpen, toggle: toggleDemo } = useDemoControlsVisibility()
   const { open: designOpen, toggle: toggleDesign } = useDesignControlsVisibility()
+  /* ⚠ THE ATLAS DEMO LINK — the product at `?journey=full`, the address the
+     Prototypes card hands out — draws the review rail ALONE since
+     2026-12-14, ported from Compass's Final MVP: no amber demo bar and no
+     cyan design strip; their controls open as panels from the rail. Every
+     other version keeps both bars. Up here with the other hooks: the
+     returns below are conditional. */
+  const atlasDemo = pathname === '/dashboard-rebrand' && isFullJourney(new URLSearchParams(search))
+  /* The Scene panel's open state. Not persisted: it opens on a click and a
+     reload closes it, as Compass's does. */
+  const [sceneOpen, setSceneOpen] = useState(false)
   // In the Demo frame the bars run edge-to-edge (full screen width) instead of
   // the rebrand's 1440-capped, left-anchored strip.
   const framed = useDeviceFrame().device === 'desktop-framed'
@@ -228,10 +246,47 @@ export function PrototypeChrome() {
            sheet, so it routes straight around the maturity gate"; `stakeholder`
            shuts that door and opens one row onto the design bar. See
            `AdminToolsMenu`, where the subtraction is spelled out row by row. */
-        adminTools={<AdminToolsMenu stakeholder={stakeholderView} />}
+        /* ⚠ THE ROBOT IS THE EXIT, NOT THE MENU, IN EVERY VIEW (2026-12-14).
+           `AdminToolsMenu` is unwired: its two rows were the flag sheet,
+           which the design controls open, and the stakeholder's way to the
+           design controls, which is the splat beside the robot now. The
+           Archive row `admin-tools-menu` has the re-wire. */
+        adminTools={<HubExitRobot />}
+        flagTrigger={stakeholderView ? undefined : <FlagSheetTrigger />}
         deviceToggle={<DeviceFrameToggle />}
+        groundToggle={<StageGroundToggle />}
+        siteLabel={atlasDemo ? ATLAS_RAIL_NAME : undefined}
+        /* ⚠ THE DEMO LINK HAS NO AMBER BAR. The stage stepper is the one
+           demo control left on the rail's face; the rest are in the Scene
+           panel. So there is no Demo pill there either: it would show and
+           hide nothing. Impersonate, which leads Compass's rail, is not
+           ported yet: it needs Atlas walks of its own. */
+        leadTools={atlasDemo && showDemoToggle ? <StageStepper /> : undefined}
+        sceneTrigger={
+          atlasDemo && showDemoToggle ? (
+            <SceneControl
+              open={sceneOpen}
+              onToggle={() => {
+                /* One panel at a time: both are fixed to the same edge. */
+                if (!sceneOpen && designOpen) toggleDesign()
+                setSceneOpen((o) => !o)
+              }}
+            />
+          ) : undefined
+        }
+        /* Reset and Branch Notes, up from the demo bar (2026-12-14, as
+           Compass did on 2026-12-13). Wherever the Demo pill is offered, and
+           they stay when the pill hides the bar. */
+        resetControl={
+          showDemoToggle ? (
+            <>
+              <BranchNotesButton rail />
+              <DemoResetButton />
+            </>
+          ) : undefined
+        }
         demoToggle={
-          showDemoToggle ? <DemoControlsToggle active={demoOpen} onToggle={toggleDemo} /> : undefined
+          showDemoToggle && !atlasDemo ? <DemoControlsToggle active={demoOpen} onToggle={toggleDemo} /> : undefined
         }
         designToggle={
           /* ⚠ THE PILL IS DESIGN-SITE-ONLY AND THE BAR IS NOT (2026-10-06),
@@ -240,9 +295,20 @@ export function PrototypeChrome() {
              prototype bar is display; the robot's dropdown, invisible until
              hovered, is not. So the two surfaces own the same toggle on their
              own sites, and the state behind both is one store either way. */
-          stakeholderView ? undefined : (
-            <DesignControlsToggle active={designOpen} onToggle={toggleDesign} />
-          )
+          /* ⚠ AND FOR THE STAKEHOLDER VIEW TOO since 2026-12-14. Jillienne:
+             "wait, there already is an icon", and then "the design controls
+             do not need to be hidden, put those by the demo controls". So
+             the splat is on display beside the Scene icon in every view.
+             What stays out of a stakeholder's reach is the flag sheet: the
+             panel withholds its link there (`stakeholder`) and the hidden
+             flag icon is not drawn. */
+          <DesignControlsToggle
+            active={designOpen}
+            onToggle={() => {
+              if (atlasDemo && !designOpen) setSceneOpen(false)
+              toggleDesign()
+            }}
+          />
         }
         fullBleed={framed}
       />
@@ -251,8 +317,12 @@ export function PrototypeChrome() {
           which is every control, with the unfinished ones marked. `?as=demo`
           borrows the demo site's answer without being the demo site. */}
       <DemoControlsBar
-        open={demoOpen}
+        /* Still mounted on the demo link, as the Scene panel or closed: it
+           owns the share links, Reset and the deep-link init. */
+        open={atlasDemo ? sceneOpen : demoOpen}
+        panel={atlasDemo ? { onClose: () => setSceneOpen(false) } : undefined}
         fullBleed={framed}
+        resetInRail={showDemoToggle}
       />
       {/* THE DESIGN BAR, under the demo one — 2026-10-05.
 
@@ -284,7 +354,13 @@ export function PrototypeChrome() {
           persists per browser, so a designer previewing sees their own stored
           choice. Reachability is what the lens answers for. */}
       {designOpen ? (
-        <DesignControlsBar fullBleed={framed} stakeholder={stakeholderView} />
+        /* `onClose`: on the demo link the controls are a panel that slides
+           out from the right, and the splat is its trigger (2026-12-14). */
+        <DesignControlsBar
+          fullBleed={framed}
+          stakeholder={stakeholderView}
+          onClose={atlasDemo ? toggleDesign : undefined}
+        />
       ) : null}
     </DemoShareProvider>
   )
@@ -312,43 +388,46 @@ export function PrototypeChrome() {
  * in `PrototypeChrome`. A toggle that reveals an empty strip reads as broken.
  */
 function DesignControlsToggle({ active, onToggle }: { active: boolean; onToggle: () => void }) {
+  /* ⚠ AN ICON SINCE 2026-12-14, with the other tools at the rail's
+     right-hand end. Jillienne: "lets introduce an icon for the design flags
+     that replaces the pill, is there a 'splat' icon". It was a labelled
+     "Design" pill beside the Demo one. The splat is paint, which is what the
+     design controls are; it takes the design accent while they are open. */
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-pressed={active}
-      aria-label={active ? 'Hide design controls' : 'Show design controls'}
-      title={active ? 'Hide design controls' : 'Show design controls'}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 7,
-        height: 26,
-        padding: '0 12px',
-        borderRadius: 'var(--radius-pill)',
-        border: '1px solid rgb(255 255 255 / 0.28)',
-        background: active ? 'rgb(255 255 255 / 0.16)' : 'transparent',
-        color: 'var(--color-neutral-50)',
-        fontFamily: 'var(--font-body)',
-        fontSize: 12,
-        fontWeight: 700,
-        letterSpacing: '0.04em',
-        cursor: 'pointer',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <span
-        aria-hidden
-        style={{
-          width: 7,
-          height: 7,
-          borderRadius: '50%',
-          background: active ? DESIGN_ACCENT : 'rgb(255 255 255 / 0.4)',
-          boxShadow: active ? '0 0 0 3px rgb(255 255 255 / 0.14)' : 'none',
-        }}
-      />
-      Design
-    </button>
+    <RailTip tip={active ? 'Hide design controls' : 'Design controls'}>
+      <button
+        type="button"
+        className="cre-rubi-trigger cre-design-trigger"
+        onClick={onToggle}
+        aria-pressed={active}
+        aria-label={active ? 'Hide design controls' : 'Show design controls'}
+      >
+        <Splat size={16} aria-hidden />
+      </button>
+    </RailTip>
+  )
+}
+
+/**
+ * THE HIDDEN FLAG ICON — 2026-12-14. Jillienne: "its the 'flag' icon that
+ * should be hidden, that triggers the old sheet style". Beside the robot,
+ * invisible until that corner is hovered, it opens the Feature Flag sheet,
+ * which was the robot's own single click until the robot became the exit.
+ */
+function FlagSheetTrigger() {
+  const { openPanel } = useFeatureFlagPanel()
+  return (
+    <RailTip tip="All feature flags">
+      <button
+        type="button"
+        className="cre-admin-tools-trigger cre-flag-trigger"
+        onClick={openPanel}
+        aria-haspopup="dialog"
+        aria-label="All feature flags"
+      >
+        <Flag size={15} aria-hidden />
+      </button>
+    </RailTip>
   )
 }
 

@@ -291,23 +291,29 @@ describe('the admin robot', () => {
     )
   }
 
-  it('opens the flag sheet directly on the one site, under either env value', { timeout: 20_000 }, async () => {
-    // "Settings" is the label it takes when it opens the sheet directly.
+  /* 2026-12-14, ported from Compass: on the one site the robot is the
+     hidden way back to the Hub and nothing else (`HubExitRobot`). It opened
+     the flag sheet directly until then, under the name "Settings"; the
+     sheet's own door is the hidden flag icon beside it now. */
+  it('is the Hub exit on the one site, under either env value, and opens no sheet', { timeout: 20_000 }, async () => {
     for (const mode of ['full', 'public']) {
       const { unmount } = await bar(mode)
-      expect(screen.getByRole('button', { name: /^Settings$/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^Robot$/ })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: /^(Settings|Admin tools)$/i })).toBeNull()
+      expect(screen.getByRole('button', { name: 'All feature flags' })).toBeTruthy()
       unmount()
     }
   })
 
-  it('is a dropdown without the sheet on the testing build — the one trimmed build left', { timeout: 20_000 }, async () => {
-    // `?test=0` is the moderator's opt-out: a bare page view on the testing
-    // build is a participant session and draws no chrome at all, robot
-    // included. With the bar up, the robot is the dropdown — the flag sheet
-    // stays out of a participant's reach, exactly as it did on the demo site.
+  /* The robot is the exit on every build, the testing one included; it was
+     a dropdown there. What that dropdown guarded still holds: with the bar
+     up (`?test=0`, the moderator's opt-out) nothing in the rail opens the
+     flag sheet. */
+  it('is the exit on the testing build too, with the design icon beside it and no sheet', { timeout: 20_000 }, async () => {
     await bar('testing', '/dashboard-rebrand?test=0')
-    expect(screen.getByRole('button', { name: /^Admin tools$/i })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /^Settings$/i })).toBeNull()
+    expect(screen.getByRole('button', { name: /^Robot$/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /design controls$/i })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^(Settings|Admin tools)$/i })).toBeNull()
   })
 
   it('draws no chrome at all for a participant on the testing build', { timeout: 20_000 }, async () => {

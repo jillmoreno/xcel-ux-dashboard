@@ -327,3 +327,47 @@ no, i want it in the demo bar header." No flag — the bar is the switch.
 so nobody builds a notebook into the LMS. Separately, the
 explorations in that folder (`terms-modal.html`, `terms-address.html`) list
 beside the branch notes — the folder is the unit, not the routine.
+
+## 2026-12-14 — the review rail, from Compass
+
+Jillienne: *"We just completely revamped the Demo controls for the Compass
+Project, I want these same controls to be updated in the Xcel project."*
+Ported from `../compass-ux-hub` (commits `3218bd1`…`28fbaf1`), with three
+decisions made that day: the rail alone **on the Atlas demo link only**,
+**Impersonate later**, and the stepper drives **Student Progress**.
+
+**On the demo link** (`/dashboard-rebrand?…&journey=full`, the address the
+Prototypes card hands out) the review chrome is the 40px rail and nothing
+else: no amber demo bar, no cyan design strip. Every other version keeps
+both bars, the Demo pill and "Design Hub".
+
+| Where | What | Opens |
+|---|---|---|
+| left | **Atlas Prototype** (`ATLAS_RAIL_NAME`), on the demo link | nothing |
+| left, demo link | the learner stage with Previous / Next (`StageStepper`) | steps Progress in place: the ten Atlas rungs, or the affidavit stages with the Affidavit journey on |
+| right | view size (`DeviceFrameToggle`), one icon | a menu of the sizes; Mobile is still the 402 breakpoint |
+| right | sun / moon (`StageGroundToggle`) | the stage and the rail light or dark, per browser |
+| right, demo link | Scene, the sliders (`SceneControl`) | the demo bar's own controls, stacked in a panel |
+| right | the splat | the design controls: a panel on the demo link (this page first, other Atlas pages folded), the strip elsewhere |
+| right | Branch Notes, Reset, Share | up from the demo bar, on every version with the Demo pill. Share lost "Go to Design Hub" |
+| far right, **hidden until hovered** | the flag | the Feature Flag sheet; not drawn in the stakeholder view |
+| far right, **hidden until hovered** | the robot (`HubExitRobot`) | nothing on one click; **a double-click goes back to the Hub** |
+
+⚠ **The Scene panel IS the demo bar**, not a copy: `DemoControlsBar` with
+`panel` draws its controls stacked (`DemoBar`'s `stacked`). Compass rebuilt
+its handful as radio lists; Xcel's bar has twenty controls and a copy would
+drift. Likewise the rail's **Reset presses the bar's own** (`reset`,
+published beside the share links), because Xcel's Reset also puts back the
+tier, professions, memberships, skin and the invite walk. So the bar stays
+mounted, closed, on the demo link.
+
+⚠ **There is no house icon on `/dashboard-rebrand`**, on any version: the
+way back is the robot's double-click. `AdminToolsMenu` is unwired (Archive
+row `admin-tools-menu`); so is the rail's quote (`prototype-bar-quote`).
+The bars are charcoal (`--color-fixed-dark`), not navy, with sentence-case
+labels and 30px controls, everywhere.
+
+**Not ported:** Impersonate (needs Atlas walks of its own; its CSS came over
+and is unused) and the Rubi nudges (Xcel has no Rubi). The Atlas pages the
+design panel groups by are `ATLAS_PANEL_SURFACES` in
+`src/data/atlasDemoControlPages.ts`.

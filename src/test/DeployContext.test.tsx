@@ -86,9 +86,12 @@ describe('netlify.toml sets the var for both non-production contexts', () => {
 })
 
 describe('the prototype bar on a branch deploy', () => {
-  it('shows the house icon on the production build', () => {
+  /* 2026-12-14, the Compass rail's port: the product door has no house on
+     ANY build. The way back is a double-click on the robot
+     (`HubSecretExit.test.tsx`). It was shown here until then. */
+  it('has no house icon on the product door, production build included', () => {
     renderBar()
-    expect(screen.getByLabelText('Hub home')).toBeTruthy()
+    expect(screen.queryByLabelText('Hub home')).toBeNull()
   })
 
   // `prototype-bar-branch-home` is OFF by default, so every visitor who has

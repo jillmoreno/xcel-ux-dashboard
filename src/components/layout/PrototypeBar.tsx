@@ -1,3 +1,4 @@
+import { RailTip } from '@/components/prototype/RailTip'
 import { type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, House } from '@/icons'
@@ -8,86 +9,15 @@ import {
 import { prototypeFeatureById } from '@/data/prototypeFeatures'
 import { ActionMenu } from '@/components/ui/ActionMenu'
 import { useDemoShareActions } from '@/components/prototype/demoShareActionsUtil'
-import { Share2, BrowserWindow, ArrowUpRightFromSquare } from '@/icons'
+import { Share2, BrowserWindow } from '@/icons'
 import { isBranchDeploy } from '@/data/deployContext'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 
-// Guiding quotes shown on the right of the prototype bar. Kept as JS
-// strings (not inline JSX text) so the apostrophes / smart quotes don't
-// trip react/no-unescaped-entities.
-const PROTOTYPE_QUOTES: { text: string; author?: string }[] = [
-  {
-    text: 'Design isn’t just what it looks like and feels like — design is how it works.',
-    author: 'Steve Jobs',
-  },
-  {
-    text: 'A user interface is like a joke. If you have to explain it, it’s not that good.',
-    author: 'Martin LeBlanc',
-  },
-  {
-    text: 'UX Designer (noun): a person always brainstorming to humanize technology. See also: wizard, magician.',
-  },
-  {
-    text: 'Arachibutyrophobia: the fear of peanut butter sticking to the roof of your mouth.',
-  },
-  {
-    text: 'Koumpounophobia: an intense aversion to or fear of clothing buttons.',
-  },
-  {
-    text: 'Anatidaephobia: the lingering, irrational suspicion that a duck is watching you.',
-  },
-  {
-    text: 'Hippopotomonstrosesquippedaliophobia: the wonderfully ironic — and real — fear of long words.',
-  },
-  {
-    text: 'Triskaidekaphobia: the fear of the number 13, which can lead to avoiding floors in buildings or traveling on that specific day.',
-  },
-  {
-    text: 'Globophobia: the fear of balloons, often triggered by the startling sound of them popping.',
-  },
-  {
-    text: 'Nomophobia: the fear of being without your mobile phone or losing signal.',
-  },
-  {
-    text: 'Pogonophobia: the fear of beards.',
-  },
-  {
-    text: 'Phobophobia: the fear of developing a phobia — essentially, the fear of fear itself.',
-  },
-  {
-    text: 'Turophobia: the fear of cheese.',
-  },
-  {
-    text: 'Xanthophobia: the fear of the color yellow.',
-  },
-  {
-    text: 'Alektorophobia: the fear of chickens.',
-  },
-  {
-    text: 'Ablutophobia: the fear of bathing or washing.',
-  },
-  {
-    text: 'Ommetaphobia: the fear of eyes.',
-  },
-]
-
-// Rotate to the next quote on every full page reload. The index is
-// computed once at module-evaluation time (which runs once per reload,
-// and — unlike effects — is not double-invoked by StrictMode) and
-// persisted so each reload advances by one, cycling through the set.
-const ACTIVE_QUOTE = (() => {
-  const KEY = 'cgp.prototypeQuoteIndex'
-  try {
-    const raw = window.localStorage.getItem(KEY)
-    const next =
-      raw === null ? 0 : (parseInt(raw, 10) + 1) % PROTOTYPE_QUOTES.length
-    window.localStorage.setItem(KEY, String(next))
-    return PROTOTYPE_QUOTES[next] ?? PROTOTYPE_QUOTES[0]
-  } catch {
-    return PROTOTYPE_QUOTES[0]
-  }
-})()
-
+/* ⚠ THE QUOTE WENT ON 2026-12-13 — "i want to remove the quote in the top
+   header, and shift the ellipsis over". The strip's right-hand end now holds
+   tools: the Rubi nudge trigger (a slot, Final MVP only), the ellipsis, and
+   the robot. The quotes are in `src/data/prototypeQuotes.ts`, unwired; the
+   Archive row `prototype-bar-quote` says how to bring the line back. */
 
 /**
  * Dark (neutral-800) ~40px utility bar pinned to the very top of the
@@ -121,10 +51,37 @@ export function PrototypeBar({
   adminTools,
   demoToggle,
   designToggle,
+  flagTrigger,
   deviceToggle,
+  rubiTrigger,
+  walkTrigger,
+  leadTools,
+  siteLabel,
+  groundToggle,
+  sceneTrigger,
+  resetControl,
   back,
   fullBleed = false,
 }: {
+  /** A tool at the right-hand end, left of the ellipsis: the Final MVP's
+   *  Rubi nudge trigger. The bar draws whatever it is given. */
+  rubiTrigger?: ReactNode
+  /** The Final MVP's Impersonate trigger, a Play icon (2026-12-14). */
+  walkTrigger?: ReactNode
+  /** In place of the Demo pill at the left: the Final MVP's labelled
+   *  Impersonate button and its learner-stage stepper (2026-12-14). */
+  leadTools?: ReactNode
+  /** The Final MVP's Scene sheet trigger, a sliders icon (2026-12-14). */
+  sceneTrigger?: ReactNode
+  /** The wordmark at the left, in place of "Design Hub". On the Final MVP
+   *  it is "Compass Prototype" (`CODED_PROTOTYPE_RAIL_NAME`, 2026-12-14),
+   *  so a stakeholder is not told they are on the Design Hub. */
+  siteLabel?: string
+  /** Light or dark behind the product window (2026-12-14). */
+  groundToggle?: ReactNode
+  /** The demo's Reset, in the rail since 2026-12-13; it was at the demo
+   *  bar's right-hand end. Passed only where the demo controls exist. */
+  resetControl?: ReactNode
   showHomeLink?: boolean
   adminTools?: ReactNode
   /** Stakeholder "Demo" show/hide toggle, positioned to the left of the
@@ -137,6 +94,8 @@ export function PrototypeBar({
    *  dashboard version actually has design controls; a toggle that reveals an
    *  empty bar is worse than no toggle. See `PrototypeChrome`. */
   designToggle?: ReactNode
+  /** The hidden icon beside the robot that opens the Feature Flag sheet. */
+  flagTrigger?: ReactNode
   /** Device-size preview toggle, sitting left of the "UI/UX Prototype" label
    *  (just after the Demo toggle). The in-app Header injects
    *  `<DeviceFrameToggle />` here; the gateway bar passes nothing (no
@@ -219,7 +178,14 @@ export function PrototypeBar({
       >
         {gatewayLinks && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            <PrototypeHomeIcon />
+            {/* ⚠ NO HOUSE ON THE PRODUCT DOOR since 2026-12-14. Jillienne:
+                "normal stakeholders should not be going back to the design
+                hub". On `/dashboard-rebrand` the way back is a double-click on the
+                robot at the far right (`HubExitRobot`). Hub pages and
+                feature gateways keep the house, and so does a designer who
+                has switched `prototype-bar-branch-home` on in their own
+                browser: that flag already meant "give me the house". */}
+            {(!platformNav || branchHome) && <PrototypeHomeIcon />}
             {/* WHICH HUB YOU ARE ON — 2026-10-05, the direct ask, replacing the
                 per-route section chip that sat by the "UI/UX Prototype" label.
 
@@ -229,7 +195,7 @@ export function PrototypeBar({
                 opening a shared link actually has — which of the two builds am I
                 looking at. Beside the home icon because that is the control that
                 takes you back to the hub it names. */}
-            <span style={hubLabelStyle}>Design Hub</span>
+            <span style={hubLabelStyle}>{siteLabel ?? 'Design Hub'}</span>
           </span>
         )}
         {/* The "← Back" pill — from an explicit `back` prop (shows regardless of
@@ -245,6 +211,7 @@ export function PrototypeBar({
         {(gatewayLinks || backTarget) && (
           <span
             aria-hidden
+            className="cre-prototype-bar__rule"
             style={{
               width: 1,
               height: 16,
@@ -256,17 +223,12 @@ export function PrototypeBar({
         {/* "Demo" show/hide toggle (Discoverability shell only) + the
             device-size preview toggle — kept as ONE flex child with a tight
             inner gap, positioned to the LEFT of the "UI/UX Prototype" label. */}
-        {(demoToggle || designToggle || deviceToggle) && (
+        {(demoToggle || leadTools || designToggle || deviceToggle) && (
           <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             {demoToggle}
-            {/* ⚠ NEXT TO DEMO, NOT BESIDE THE DEVICE TOGGLE. The two bar
-                toggles are the same KIND of control — each hides a bar — and
-                the device toggle changes the viewport. Grouping by what they do
-                is what lets a reader see there are two bars at all. */}
-            {designToggle}
-            {deviceToggle}
-            {/* RIGHT OF THE VIEWS — 2026-10-05, the direct ask. */}
-            <PrototypeActionsMenu />
+            {leadTools}
+            {/* The Design toggle was here, as a pill, until 2026-12-14. It is an
+                icon at the right-hand end now, with the other tools. */}
           </span>
         )}
         {/* ⚠ THE "UI/UX PROTOTYPE" LABEL WAS HERE AND WENT — 2026-10-05, the
@@ -290,31 +252,30 @@ export function PrototypeBar({
             shared link wants to know which BUILD they are on, and the chip
             answered a question about navigation they had just performed
             themselves. */}
-        {/* Quote — pushed to the right so it sits just left of the far-right
-            admin-tools (robot) menu; truncates first when space is tight. */}
-        <span
-          style={{
-            marginLeft: 'auto',
-            minWidth: 0,
-            fontFamily: 'var(--font-body)',
-            fontSize: 12,
-            fontStyle: 'italic',
-            color: 'rgba(255, 255, 255, 0.72)',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {'“' + ACTIVE_QUOTE.text + '”'}
-          {ACTIVE_QUOTE.author && (
-            <span style={{ fontStyle: 'normal', opacity: 0.85, marginLeft: 6 }}>
-              {'— ' + ACTIVE_QUOTE.author}
-            </span>
-          )}
+        {/* The right-hand end: tools. `marginLeft: auto` is what the quote
+            used to carry (the quote went on 2026-12-14, with the Compass
+            rail; Archive row `prototype-bar-quote`). */}
+        <span style={{ marginLeft: 'auto', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          {/* The view picker: one icon and a menu, at this end with the
+              other tools. */}
+          {deviceToggle}
+          {groundToggle}
+          {sceneTrigger}
+          {designToggle}
+          {rubiTrigger}
+          {walkTrigger}
+          {resetControl}
+          {(demoToggle || leadTools || designToggle || deviceToggle) && <PrototypeActionsMenu />}
         </span>
-        {/* Hidden admin-tools (robot) menu — pinned to the far-right edge of
-            the bar, just right of the quote. */}
-        {adminTools}
+        {/* THE HIDDEN CORNER. The flag sheet's icon and the robot, both
+            invisible until the corner is hovered or one is focused. The
+            wrapper carries `cre-admin-tools` so one hover reveals both. */}
+        {flagTrigger || adminTools ? (
+          <span className="cre-admin-tools cre-hidden-corner">
+            {flagTrigger}
+            {adminTools}
+          </span>
+        ) : null}
       </div>
     </div>
   )
@@ -326,26 +287,6 @@ export function PrototypeBar({
  * strip with a subtle hover tint. Clears any active walkthrough so the
  * reviewer lands home with a clean slate.
  */
-/**
- * THE HUB — the gateway at the top of the one site, 2026-10-01, re-pointed
- * 2026-10-15.
- *
- * It builds `main` ONLY, which matters to anyone pressing this from a branch
- * build: the Hub will not show the work they are standing in until it merges.
- *
- * ⚠ IT USED TO BE `ux-demo-xceldashboard.netlify.app` — the second Netlify
- * project, trimmed for stakeholders. That project was DELETED on 2026-10-15
- * when the Hub became the one site, and a deleted Netlify project does not
- * redirect — it answers Netlify's own "Site not found" page, which is what
- * this item opened. There is one host now, and `docs/gateway.md` is the
- * source for it.
- *
- * Hard-coded rather than derived from `window.location`, because the whole
- * point is to leave THIS origin — a branch build's own address is a branch
- * build, and on localhost there is nothing to derive from.
- */
-const HUB_URL = 'https://ux-design-xceldashboard.netlify.app/'
-
 /**
  * The prototype's own actions — moved here from the demo bar on 2026-10-05 and
  * sat to the RIGHT OF THE DEVICE TOGGLE, which is the ask and also the right
@@ -361,41 +302,43 @@ function PrototypeActionsMenu() {
   const actions = useDemoShareActions()
   if (!actions) return null
   return (
-    <ActionMenu
-      label="Prototype actions"
-      triggerStyle={barIconBtnStyle}
-      triggerHover={{ background: 'rgba(255, 255, 255, 0.12)' }}
-      items={[
-        {
-          id: 'share',
-          label: 'Share Link',
-          icon: <Share2 size={15} aria-hidden />,
-          /* ⚠ THE TWO SHARE ROWS DIFFER BY ONE WORD AND BY A WHOLE AUDIENCE,
-             which is why they now carry descriptions. This one keeps the
-             prototype chrome: the recipient lands on the same view with the
-             bars still there and can keep changing things. */
-          description: 'This exact view, with the review bars. They can keep exploring.',
-          onSelect: actions.copyLink,
-        },
-        {
-          id: 'share-demo',
-          label: 'Share Demo',
-          icon: <BrowserWindow size={15} aria-hidden />,
-          /* `?present=1` — the frame, no bars. Written as what the RECIPIENT
-             sees rather than as the param, because the person choosing between
-             these two rows is choosing an audience, not a URL. */
-          description: 'The same view full-screen, no bars. For showing, not exploring.',
-          onSelect: actions.copyDemoLink,
-        },
-        {
-          id: 'demo-hub',
-          label: 'Go to Design Hub',
-          icon: <ArrowUpRightFromSquare size={15} aria-hidden />,
-          description: 'The Hub\u2019s project list, in a new tab. Your settings don\u2019t carry over.',
-          onSelect: () => window.open(HUB_URL, '_blank', 'noopener,noreferrer'),
-        },
-      ]}
-    />
+    <RailTip tip="Share this view">
+      <ActionMenu
+        label="Share"
+        triggerIcon={<Share2 size={15} aria-hidden />}
+        triggerStyle={barIconBtnStyle}
+        triggerHover={{ background: 'rgb(128 128 128 / 0.24)' }}
+        items={[
+          {
+            id: 'share',
+            label: 'Share Link',
+            icon: <Share2 size={15} aria-hidden />,
+            /* ⚠ THE TWO SHARE ROWS DIFFER BY ONE WORD AND BY A WHOLE AUDIENCE,
+               which is why they now carry descriptions. This one keeps the
+               prototype chrome: the recipient lands on the same view with the
+               bars still there and can keep changing things. */
+            description: 'This exact view, with the review bars. They can keep exploring.',
+            onSelect: actions.copyLink,
+          },
+          {
+            id: 'share-demo',
+            label: 'Share Demo',
+            icon: <BrowserWindow size={15} aria-hidden />,
+            /* `?present=1` — the frame, no bars. Written as what the RECIPIENT
+               sees rather than as the param, because the person choosing between
+               these two rows is choosing an audience, not a URL. */
+            description: 'The same view full-screen, no bars. For showing, not exploring.',
+            onSelect: actions.copyDemoLink,
+          },
+          /* ⚠ "GO TO DESIGN HUB" WAS THE THIRD ROW AND WENT ON 2026-12-14.
+             Jillienne: "remove the Go to Design Hub link, no longer needed."
+             It opened the production Hub in a new tab. The way back to the
+             Hub from the product is the robot's double-click (`HubExitRobot`),
+             and a stakeholder is not offered one. With it gone every row is a
+             share link, so the trigger is the Share icon and not a kebab. */
+        ]}
+      />
+    </RailTip>
   )
 }
 
@@ -449,7 +392,7 @@ function PrototypeHomeIcon() {
         transition: 'background 120ms ease',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)'
+        e.currentTarget.style.background = 'rgb(128 128 128 / 0.24)'
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.background = 'transparent'

@@ -2823,6 +2823,597 @@ html,
    <PrototypeChrome />, outside the window) — full screen width. `fullBleed`
    drops their 1440 cap; this stretch guards against the flex cross-axis
    centering. */
+/* The brick the design bar's switch turns when ON, for the Rubi trigger too:
+   it sits in the prototype bar, outside `.cre-demo-controls`. */
+.cre-rubi-trigger {
+  --color-design-bar-on: #c4122e;
+}
+
+/* THE DESIGN CONTROLS PANEL — 2026-12-13, the Final MVP. The canvas export's
+   Board notes panel, on the bars' own dark ground: fixed to the right edge,
+   an eyebrow, a serif title, then sections. See `DesignControlsBar`. */
+.cre-demo-stage > .cre-demo-controls.cre-design-panel,
+.cre-demo-controls.cre-design-panel {
+  position: fixed;
+  /* Under the 40px rail (`PROTOTYPE_BAR_HEIGHT`), not over it — since
+     2026-12-14 the icons that open these panels live at the rail's
+     right-hand end, and a panel from the top hid its own trigger. */
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-self: auto;
+  background: var(--color-fixed-dark);
+  color: var(--color-fixed-light);
+  font-family: var(--font-body);
+  border-left: 3px solid var(--color-info-500);
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.35);
+}
+.cre-design-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+}
+.cre-design-panel__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.62);
+}
+.cre-design-panel__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-info-400);
+}
+.cre-design-panel__title {
+  margin: 6px 0 0;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-fixed-light);
+}
+.cre-design-panel__stage {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.62);
+}
+.cre-design-panel__x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.cre-design-panel__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px 24px 24px;
+}
+.cre-design-panel__h,
+.cre-design-panel__more > summary {
+  margin: 16px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.62);
+}
+.cre-design-panel__more {
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  margin-top: 16px;
+}
+.cre-design-panel__more > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.cre-design-panel__more > summary > span {
+  letter-spacing: 0;
+}
+.cre-design-panel__row {
+  padding: 8px 0;
+}
+/* The bar's own group is an inline row; here the name sits left and the
+   control right, one control to a line. Inline styles set the row, hence
+   the `!important`. */
+.cre-design-panel__row > .cre-bar-group {
+  display: flex !important;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px !important;
+  width: 100%;
+}
+.cre-design-panel__none {
+  margin: 8px 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.62);
+}
+.cre-design-panel__foot {
+  display: flex;
+  gap: 8px;
+  padding: 14px 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.cre-design-panel__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cre-design-panel__tool[aria-pressed='true'] {
+  background: var(--color-info-400);
+  border-color: var(--color-info-400);
+  color: var(--color-fixed-dark);
+}
+
+/* The Rubi nudge panel is the demo's, so it wears the demo bar's amber. */
+.cre-demo-controls.cre-design-panel--demo {
+  border-left-color: var(--color-secondary-600);
+  z-index: 210;
+}
+.cre-design-panel--demo .cre-design-panel__dot {
+  background: var(--color-secondary-500);
+}
+.cre-design-panel__pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  margin: 2px 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.86);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.cre-design-panel__pick:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.cre-design-panel__pick[aria-checked='true'] {
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-fixed-dark);
+  font-weight: 600;
+}
+/* THE STAGE'S GROUND, LIGHT — 2026-12-14, `StageGroundToggle`. The ground the
+   framed product window sits on, in a light grey; dark is the default and
+   needs no rule. After both dark rules so it wins in either theme. The
+   window gets a hairline, since its shadow alone is faint on grey. */
+html[data-stage-ground='light'] .cre-demo-stage,
+html[data-stage-ground='light'] .cre-device-stage {
+  background: var(--color-neutral-200);
+}
+html[data-stage-ground='light'] .cre-demo-stage-window,
+html[data-stage-ground='light'] .cre-device-box {
+  outline: 1px solid var(--color-neutral-300);
+}
+
+/* THE RAIL FOLLOWS THE GROUND — 2026-12-14. Jillienne, on the sun/moon icon:
+   "have this control the dark header at the top as well". With the light
+   ground the rail is light with dark ink.
+
+   ⚠ THIS IS THE ONE EXCEPTION to "the PrototypeBar is theme-stable". That
+   rule is about the product's `data-theme`, which still does not move the
+   rail; this is the viewer's own switch for the review chrome.
+
+   HOW: the rail and its tools are written against `--color-neutral-800`
+   (ground) and `--color-neutral-50` (ink), inline and in the rules above.
+   Re-pointing those two tokens INSIDE the rail turns all of it at once. The
+   values are resolved on <html> first (`--rail-*`), because swapping two
+   tokens for each other on one element is a cycle. What is left below is
+   the white-on-dark tints, which have no token to re-point. */
+html[data-stage-ground='light'] {
+  --rail-ground: var(--color-neutral-75);
+  --rail-ink: var(--color-neutral-800);
+  --rail-ink-soft: var(--color-neutral-700);
+}
+html[data-stage-ground='light'] .cre-prototype-bar {
+  --color-neutral-800: var(--rail-ground);
+  --color-neutral-50: var(--rail-ink);
+  box-shadow: inset 0 -1px 0 var(--color-neutral-300);
+}
+html[data-stage-ground='light'] .cre-prototype-bar__rule {
+  background: var(--color-neutral-300) !important;
+}
+html[data-stage-ground='light'] .cre-prototype-bar .cre-rubi-trigger:not([data-live]) {
+  color: var(--rail-ink);
+}
+html[data-stage-ground='light'] .cre-prototype-bar .cre-stage-stepper {
+  color: var(--rail-ink-soft);
+}
+html[data-stage-ground='light'] .cre-prototype-bar .cre-rubi-trigger[aria-expanded='true']:not([data-live]),
+html[data-stage-ground='light'] .cre-prototype-bar .cre-device-toggle-btn[aria-expanded='true'],
+html[data-stage-ground='light'] .cre-prototype-bar .cre-stage-stepper__btn:hover:not(:disabled),
+html[data-stage-ground='light'] .cre-prototype-bar .cre-rubi-trigger:hover:not([data-live]),
+html[data-stage-ground='light'] .cre-prototype-bar .cre-device-toggle-btn:hover {
+  background: rgb(0 0 0 / 0.08);
+}
+/* The view-size menu stays dark in both modes; its ticked row is written
+   against the rail's ink, so it is pinned back to light here. */
+html[data-stage-ground='light'] .cre-prototype-bar .cre-device-menu__item[aria-checked='true'] {
+  color: var(--color-fixed-light);
+}
+html[data-stage-ground='light'] .cre-prototype-bar .cre-design-trigger[aria-pressed='true'] {
+  background: rgb(0 0 0 / 0.08);
+  color: var(--color-info-700);
+}
+
+/* THE SECRET EXIT — double-click the robot on the product door (2026-12-14,
+   `exitToHub` in PrototypeBar). A shake, then the page switches off like an
+   old television: squeezed to a bright line, then to a dot, then black. The
+   Hub comes up out of the black. 1150ms and 500ms, held equal to the two
+   constants beside `exitToHub`. */
+/* The robot itself: a 32px button, and a shake of the head on one click. */
+.cre-hub-robot {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+.cre-hub-robot--no {
+  animation: cre-hub-robot-no 360ms ease;
+}
+@keyframes cre-hub-robot-no {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  55% { transform: rotate(12deg); }
+  80% { transform: rotate(-6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cre-hub-robot--no {
+    animation: none;
+  }
+}
+html.cre-hub-exit,
+html.cre-hub-enter,
+html.cre-hub-exit body,
+html.cre-hub-enter body {
+  /* The body too: it paints the page's own ground over <html>'s. */
+  background: var(--color-fixed-dark);
+  overflow: hidden;
+}
+html.cre-hub-exit body {
+  pointer-events: none;
+}
+html.cre-hub-exit #root {
+  transform-origin: 50% 50vh;
+  animation:
+    cre-hub-shake 380ms linear,
+    cre-hub-off 770ms cubic-bezier(0.6, 0, 0.9, 0.4) 380ms forwards;
+}
+html.cre-hub-enter #root {
+  animation: cre-hub-on 500ms ease-out;
+}
+@keyframes cre-hub-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15% { transform: translate(-7px, 3px) rotate(-0.4deg); }
+  30% { transform: translate(6px, -4px) rotate(0.5deg); }
+  45% { transform: translate(-8px, -2px) rotate(-0.5deg); }
+  60% { transform: translate(7px, 4px) rotate(0.4deg); }
+  80% { transform: translate(-4px, 2px) rotate(-0.2deg); }
+}
+@keyframes cre-hub-off {
+  0% { transform: scale(1, 1); filter: brightness(1); }
+  45% { transform: scale(1, 0.006); filter: brightness(6); }
+  80% { transform: scale(0.004, 0.006); filter: brightness(12); }
+  100% { transform: scale(0, 0); filter: brightness(12); opacity: 0; }
+}
+@keyframes cre-hub-on {
+  0% { opacity: 0; transform: scale(0.985); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* The rail's left on the Final MVP (2026-12-14): Impersonate as the one
+   labelled tool, then the learner stage with an arrow either side. */
+.cre-walk-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 12px;
+  /* ⚠ SQUARE, ON THE RAIL'S OWN GROUND since 2026-12-14. Jillienne: "make
+     this a square style button, background matchs the header background."
+     It was a white pill. The outline is the rail's ink at part strength, so
+     it reads as a button on the dark rail and on the light one. */
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-neutral-50);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cre-walk-button:hover:not([data-live]) {
+  background: rgb(128 128 128 / 0.24);
+}
+.cre-walk-button[data-live] {
+  border-color: transparent;
+  background: var(--color-design-bar-on);
+  color: var(--color-fixed-light);
+}
+.cre-walk-button {
+  --color-design-bar-on: #c4122e;
+}
+.cre-walk-button:focus-visible,
+.cre-stage-stepper__btn:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline-offset: 1px;
+}
+.cre-stage-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  color: rgb(255 255 255 / 0.72);
+  font-family: var(--font-body);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cre-stage-stepper__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-neutral-50);
+  cursor: pointer;
+}
+.cre-stage-stepper__btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.16);
+}
+.cre-stage-stepper__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* The Scene sheet's own pieces. */
+.cre-design-panel__pick--tall > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cre-design-panel__pick--tall small {
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.cre-scene-search {
+  width: 100%;
+  height: 34px;
+  margin: 0 0 8px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-fixed-light);
+  font: inherit;
+  font-size: 13px;
+}
+.cre-scene-group {
+  margin: 12px 0 4px;
+  padding: 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+/* A person on the Impersonate sheet (2026-12-14). */
+.cre-persona-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.86);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cre-persona-card:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.cre-persona-card[aria-checked='true'] {
+  border-color: var(--color-secondary-500);
+  background: rgb(255 255 255 / 0.08);
+}
+.cre-persona-card__initials {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.14);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cre-persona-card__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cre-persona-card__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-neutral-50);
+}
+.cre-persona-card__what {
+  font-size: 12.5px;
+}
+.cre-persona-card__meta {
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* THE FEATURE FLAG SHEET, DARK — 2026-12-14. It was the one white sheet left
+   among the review panels. Its 1,600 lines are written against the semantic
+   tokens, inline, so the sheet is turned by re-pointing those tokens INSIDE
+   it (the way the rail follows the ground) and not by restyling each row.
+   The values are the design panel's: white ink at part strength on
+   `--color-fixed-dark`, the info accent where the light sheet used primary. */
+.cre-flag-panel {
+  --color-surface-card: rgb(255 255 255 / 0.06);
+  --color-text-primary: var(--color-fixed-light);
+  --color-text-secondary: rgb(255 255 255 / 0.72);
+  --color-text-tertiary: rgb(255 255 255 / 0.62);
+  --color-border-subtle: rgb(255 255 255 / 0.14);
+  --color-neutral-100: rgb(255 255 255 / 0.1);
+  --color-neutral-300: rgb(255 255 255 / 0.28);
+  --color-primary-100: color-mix(in srgb, var(--color-info-400) 22%, transparent);
+  --color-primary-600: var(--color-info-500);
+  --color-primary-700: var(--color-info-300);
+  --flag-pill-on: var(--color-fixed-light);
+  --flag-pill-on-ink: var(--color-fixed-dark);
+  color: var(--color-fixed-light);
+  font-family: var(--font-body);
+  border-left: 3px solid var(--color-neutral-400);
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
+}
+.cre-flag-panel__dot {
+  background: var(--color-neutral-400);
+}
+
+/* THE HIDDEN CORNER (2026-12-14): the flag sheet's icon beside the robot,
+   invisible at rest like it. */
+.cre-hidden-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.cre-flag-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 200ms ease, background 120ms ease;
+}
+/* The design controls' splat, with the visible tools: in the design accent
+   while the controls are open. */
+.cre-prototype-bar .cre-design-trigger[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.16);
+  color: var(--color-info-400);
+}
+
+/* Reset. On the demo bar it is a 38px square; in the top rail it is a plain
+   icon the size of the tools beside it (2026-12-13). */
+.cre-demo-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.cre-demo-reset:hover {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.3);
+}
+.cre-demo-reset--rail {
+  width: 30px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--color-neutral-50);
+}
+.cre-demo-reset--rail:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+.cre-demo-reset--rail:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline-offset: 1px;
+}
+
+/* The Rubi mark in the top rail. Brand red when a nudge is showing. */
+.cre-rubi-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fixed-light);
+  cursor: pointer;
+}
+.cre-rubi-trigger:hover,
+.cre-rubi-trigger[aria-expanded='true'] {
+  background: rgb(255 255 255 / 0.16);
+}
+.cre-rubi-trigger[data-live] {
+  background: var(--color-design-bar-on);
+}
+
 .cre-demo-stage > .cre-prototype-bar,
 .cre-demo-stage > .cre-demo-controls {
   align-self: stretch;
@@ -4580,37 +5171,81 @@ a.cre-library-card-title::after {
    A small segmented control on the dark prototype bar. White-on-dark; the
    active segment fills with a translucent-white pill. */
 .cre-device-toggle {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.08);
 }
 .cre-device-toggle-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 30px;
-  height: 24px;
+  height: 26px;
+  padding: 0;
   border: none;
   background: transparent;
-  color: rgb(255 255 255 / 0.55);
+  color: var(--color-neutral-50);
   border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
+  transition: background 120ms ease;
 }
-.cre-device-toggle-btn:hover {
-  color: rgb(255 255 255 / 0.9);
-  background: rgb(255 255 255 / 0.08);
+.cre-device-toggle-btn:hover,
+.cre-device-toggle-btn[aria-expanded='true'] {
+  background: rgb(255 255 255 / 0.16);
 }
-.cre-device-toggle-btn:focus-visible {
+.cre-device-toggle-btn:focus-visible,
+.cre-device-menu__item:focus-visible {
   outline: 2px solid rgb(255 255 255 / 0.7);
   outline-offset: 1px;
 }
-.cre-device-toggle-btn[aria-pressed='true'] {
+/* The menu the one icon opens (2026-12-13). On the bar's own dark ground. */
+.cre-device-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 230px;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 10px;
+  background: var(--color-fixed-dark);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.4);
+}
+.cre-device-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.86);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cre-device-menu__item > svg:last-child {
+  margin-left: auto;
+}
+.cre-device-menu__item:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+}
+.cre-device-menu__item[aria-checked='true'] {
   color: var(--color-neutral-50);
-  background: rgb(255 255 255 / 0.2);
+  font-weight: 600;
+}
+.cre-device-menu__item:disabled {
+  color: rgb(255 255 255 / 0.45);
+  cursor: not-allowed;
+}
+.cre-device-menu__note {
+  margin-left: auto;
+  font-size: 11.5px;
 }
 
 /* ─── Learning-experience setup (Dashboard Rebrand new-user hero) ────────── */
@@ -8391,4 +9026,39 @@ button.cre-admin-side-row {
 .cre-atlas-band-link:hover, .cre-atlas-band-link:focus-visible {
   color: var(--cre-link-hover-ink, var(--color-primary-700)) !important;
   text-decoration: underline !important;
+}
+
+/* THE DEMO BAR, STACKED IN THE SCENE PANEL — 2026-12-14, the Atlas demo
+   link. The same controls as the amber bar (`DemoBar`'s `stacked`), one to a
+   row, on the panel's ground. Inline styles set each group's row, hence the
+   `!important`, as on `.cre-design-panel__row`. */
+.cre-demo-controls--stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0 0;
+}
+.cre-demo-controls__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.cre-demo-controls__stack > .cre-bar-group {
+  display: flex !important;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px !important;
+  width: 100%;
+}
+.cre-demo-controls__stack-tools {
+  display: flex;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+/* The bar's divider between groups is for a row; in a column each group is
+   its own line already, and the divider would take a slot in it. */
+.cre-demo-controls__stack > .cre-bar-group + .cre-bar-group::before {
+  display: none;
 }

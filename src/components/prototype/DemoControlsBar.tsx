@@ -1,5 +1,7 @@
 import { PACE_SCENARIOS, PACE_SCENARIO_FLAG_KEY, resolvePaceScenario } from '@/components/compass/paceDateStatus'
 import { BranchNotesButton } from './BranchNotesSheet'
+import { createPortal } from 'react-dom'
+import { X } from '@/icons'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
@@ -284,8 +286,23 @@ export function DemoControlsBar({
   fullBleed = false,
   only,
   controls,
+  resetInRail = false,
+  panel,
 }: {
   open?: boolean
+  /**
+   * THE SCENE PANEL — 2026-12-14, the Atlas demo link only (`?journey=full`,
+   * see `PrototypeChrome`). Given, the bar draws its controls stacked in a
+   * dark panel fixed to the right, under the rail, in place of the amber
+   * strip, and `onClose` closes it. Same controls, same state, one mount:
+   * the closed bar is still the thing that publishes the share links and
+   * Reset to the rail. See `SceneControl.tsx`.
+   */
+  panel?: { onClose: () => void }
+  /** Reset and Branch Notes are drawn in the review rail instead
+   *  (`PrototypeChrome`, 2026-12-14, ported from Compass); the bar leaves
+   *  them out. The user-test view has no rail and keeps both here. */
+  resetInRail?: boolean
   /**
    * Override the branch trim above, per control.
    *
@@ -918,21 +935,132 @@ export function DemoControlsBar({
   // a render-time `ref.current =`: the React Compiler lint refuses a mutation
   // of a value returned from a hook, and a click can only happen after the
   // effect has run, so nothing is lost by waiting. (Common LMS hub, 2026-10-26.)
+  /* RESET, AS A FUNCTION — 2026-12-14, so the review rail can press it. The
+     rail's Reset (`DemoResetButton`) is the bar's own, published below with
+     the share links: the bar holds the tier, profession and walk state that a
+     reset has to put back, and a second copy of this list in the rail would
+     drift from it the first time a control was added. */
+  const resetDemo = () => {
+    // Full reset in ONE URL write (avoids a second setSearchParams
+    // clobbering the first from stale state): tier → the brand's default
+    // member tier (the Demo's baseline — Elite · Passport Lite; NOT
+    // non-member, which would strand the member-only Progress /
+    // Education / persona controls in a silent no-op state — a non-member can
+    // still be reached via the "New non-member" Quick view), clear
+    // professions/memberships + prog/edu, restore the flag defaults.
+    const resetTier = defaultMemberTier(brand)
+    setTier(resetTier)
+    setProfs([])
+    setMems([])
+    setEnabled('profession-count', true)
+    setVariant('profession-count', 'single')
+    setVariant('dashboard-progress-state', DEFAULT_PROGRESS)
+    /* …and the Atlas learner stage — 2026-12-14, with the rail's stage
+       stepper. Reset put the generic Progress back and left Eric's ladder
+       and the affidavit stages where the last demo had them, so the next one
+       opened on somebody else's learner (Compass fixed the same gap on
+       2026-12-13). From the catalog, so the defaults have one home. */
+    for (const key of ['atlas-v3-progress', 'atlas-affidavit-stage']) {
+      const def = definitions.find((d) => d.key === key)
+      if (def?.defaultVariant) setVariant(key, def.defaultVariant)
+    }
+    setVariant('dashboard-education-type', DEFAULT_EDUCATION)
+    /* The Course axis back to Florida / Unregulated — the committed
+    defaults. Both halves, because Reset means "what a plain load
+    of this build shows" and a bar that restored the course while
+    leaving the lessons locked would be the worse half of each. */
+    setVariant(COURSE_FLAG_KEY, DEFAULT_SELECTION)
+    setSecondaryVariant(COURSE_FLAG_KEY, DEFAULT_SEQUENCING)
+    // …and the access window back to each state's own.
+    setVariant(EXPIRY_FLAG_KEY, String(DEFAULT_EXPIRY))
+    // …and the pace status back to following the learner.
+    setVariant(PACE_SCENARIO_FLAG_KEY, 'auto')
+    // (dashboard-clp-layout removed 2026-08-17 — V1 is baked in.)
+    // What's New back to Off (the combined band restored).
+    setEnabled('dashboard-clp-fullwidth', true)
+    setVariant('dashboard-clp-fullwidth', 'variant-d')
+    setSecondaryVariant('dashboard-clp-fullwidth', 'always')
+    const next = new URLSearchParams(searchParams)
+    next.set('tier', resetTier)
+    next.delete('prof')
+    next.delete('mem')
+    next.delete('prog')
+    next.delete('edu')
+    next.delete('wn')
+    next.delete('version')
+    next.delete(ATLAS_SKIN_PARAM)
+    next.delete(ATLAS_FONT_PARAM)
+    next.delete(ATLAS_NAV_PARAM)
+    // Clear the read-only `?ff=` flag override too — otherwise a shared
+    // link's pinned flags (e.g. membership-count:five) keep winning over
+    // the flags Reset just restored, so Reset would appear to do nothing.
+    // Both halves are needed: remove it from the URL AND drop the
+    // already-seeded override in the flag store (it was read once at page
+    // load, so a URL edit alone wouldn't take effect until a reload).
+    next.delete('ff')
+    clearUrlOverrides()
+    /* ⚠ AND THE INVITE WALK GOES BACK TO ITS FIRST SCREEN — 2026-10-23,
+    Jillienne: "this button should refresh the current Start, and
+    invite flow at the beginning screen, it doesnt seem to be
+    working?" It wasn't: Reset restored the DASHBOARD's scenario and
+    left the walk standing on whatever screen it had reached, still
+    holding the state, line of authority, package, partner answer and
+    email validation it had collected. Pressing it mid-walk changed one
+    query parameter nobody was looking at.
+
+    ⚠ THE START AND THE FLOW SURVIVE — "the CURRENT Start, and invite
+    flow". Reset restarts the walk you are ON; choosing a different one
+    is the Invite flow control's job, and it already lands you on that
+    flow's own first screen.
+
+    ⚠ THE ONE PLACE THIS BAR NAVIGATES, and the exception is worth
+    naming because the Start control immediately below deliberately
+    does NOT — it sets the flag and lets `EndToEndPageSync` jump, so
+    one jump has one owner. That sync fires on a CHANGE of start, and
+    Reset changes nothing it watches: there is no flag edit that means
+    "the same walk, from the top". Restarting is the action here, so
+    this does it rather than inventing a signal for the sync to
+    decode. */
+    const walk = clearInviteWalk(next)
+    if (isInviteFlowPath(pathname)) {
+      /* ⚠ THE FLOW IS RE-ASSERTED BEFORE THE PIN IS DROPPED, and
+      missing this made Reset do something stranger than nothing.
+      `flags` already has the `?ff=` override merged in, so this reads
+      the flow that is ACTUALLY on screen; writing it back as the
+      stored variant is what carries it through the `clearUrlOverrides`
+      above. Without it, Reset on a guest walk reached by a pinned link
+      dropped the pin, the flow fell back to whatever that browser had
+      stored, `InviteFlowEntrySync` saw a flow CHANGE and bounced the
+      reviewer to a different flow's first screen — Reset silently
+      switching journeys, which is the one thing it must not do. */
+      const flow = resolveInviteFlow(flags[INVITE_FLOW_FLAG]?.variant)
+      setVariant(INVITE_FLOW_FLAG, flow)
+      navigate(
+        { pathname: inviteWalkStart(flow), search: walk.toString() },
+        { replace: true },
+      )
+    } else {
+      setSearchParams(walk, { replace: true })
+    }
+    close()
+  }
+
   useEffect(() => {
-    shareRegistry?.publish(onRebrand ? { copyLink, copyDemoLink } : null)
+    shareRegistry?.publish(onRebrand ? { copyLink, copyDemoLink, reset: resetDemo } : null)
   })
 
   // Off-state: render nothing on any other route, or when the PrototypeBar's
   // "Demo" toggle has hidden the banner (all hooks above have run).
   if (!onRebrand || !open) return null
 
-  return (
+  const bar = (
     <>
       <DemoBar
         barRef={barRef}
         ariaLabel="Demo controls"
         align="left"
         fullBleed={fullBleed}
+        stacked={!!panel}
         /* ⚠ `trailing`, NOT A CHILD, SINCE 2026-10-16 — as a child of a
            WRAPPING row with `margin-left: auto` these landed on whichever
            row wrapped last. The slot pins them to the top, as on the
@@ -956,7 +1084,7 @@ export function DemoControlsBar({
           header." Opens a sheet of every notes page on this build; it draws
           its own trigger in Reset's shape. First of the tools, so the
           destructive one keeps its place. See `BranchNotesSheet.tsx`. */}
-          <BranchNotesButton />
+          {resetInRail ? null : <BranchNotesButton />}
           {/* RESET — an icon since 2026-10-05, the direct ask ("circle arrow
           style"), matching the two icon buttons beside it.
 
@@ -972,107 +1100,14 @@ export function DemoControlsBar({
           a worse mis-click than an icon-only one that opens a sheet — worth
           watching, and the reason the tooltip says what it does rather than
           just naming it. */}
+          {resetInRail ? null : (
           <button
           type="button"
           className="cre-demo-controls-btn"
           aria-label="Reset"
           title="Reset the demo to its defaults"
           style={resetIconStyle}
-          onClick={() => {
-          // Full reset in ONE URL write (avoids a second setSearchParams
-          // clobbering the first from stale state): tier → the brand's default
-          // member tier (the Demo's baseline — Elite · Passport Lite; NOT
-          // non-member, which would strand the member-only Progress /
-          // Education / persona controls in a silent no-op state — a non-member can
-          // still be reached via the "New non-member" Quick view), clear
-          // professions/memberships + prog/edu, restore the flag defaults.
-          const resetTier = defaultMemberTier(brand)
-          setTier(resetTier)
-          setProfs([])
-          setMems([])
-          setEnabled('profession-count', true)
-          setVariant('profession-count', 'single')
-          setVariant('dashboard-progress-state', DEFAULT_PROGRESS)
-          setVariant('dashboard-education-type', DEFAULT_EDUCATION)
-          /* The Course axis back to Florida / Unregulated — the committed
-          defaults. Both halves, because Reset means "what a plain load
-          of this build shows" and a bar that restored the course while
-          leaving the lessons locked would be the worse half of each. */
-          setVariant(COURSE_FLAG_KEY, DEFAULT_SELECTION)
-          setSecondaryVariant(COURSE_FLAG_KEY, DEFAULT_SEQUENCING)
-          // …and the access window back to each state's own.
-          setVariant(EXPIRY_FLAG_KEY, String(DEFAULT_EXPIRY))
-          // …and the pace status back to following the learner.
-          setVariant(PACE_SCENARIO_FLAG_KEY, 'auto')
-          // (dashboard-clp-layout removed 2026-08-17 — V1 is baked in.)
-          // What's New back to Off (the combined band restored).
-          setEnabled('dashboard-clp-fullwidth', true)
-          setVariant('dashboard-clp-fullwidth', 'variant-d')
-          setSecondaryVariant('dashboard-clp-fullwidth', 'always')
-          const next = new URLSearchParams(searchParams)
-          next.set('tier', resetTier)
-          next.delete('prof')
-          next.delete('mem')
-          next.delete('prog')
-          next.delete('edu')
-          next.delete('wn')
-          next.delete('version')
-          next.delete(ATLAS_SKIN_PARAM)
-          next.delete(ATLAS_FONT_PARAM)
-          next.delete(ATLAS_NAV_PARAM)
-          // Clear the read-only `?ff=` flag override too — otherwise a shared
-          // link's pinned flags (e.g. membership-count:five) keep winning over
-          // the flags Reset just restored, so Reset would appear to do nothing.
-          // Both halves are needed: remove it from the URL AND drop the
-          // already-seeded override in the flag store (it was read once at page
-          // load, so a URL edit alone wouldn't take effect until a reload).
-          next.delete('ff')
-          clearUrlOverrides()
-          /* ⚠ AND THE INVITE WALK GOES BACK TO ITS FIRST SCREEN — 2026-10-23,
-          Jillienne: "this button should refresh the current Start, and
-          invite flow at the beginning screen, it doesnt seem to be
-          working?" It wasn't: Reset restored the DASHBOARD's scenario and
-          left the walk standing on whatever screen it had reached, still
-          holding the state, line of authority, package, partner answer and
-          email validation it had collected. Pressing it mid-walk changed one
-          query parameter nobody was looking at.
-
-          ⚠ THE START AND THE FLOW SURVIVE — "the CURRENT Start, and invite
-          flow". Reset restarts the walk you are ON; choosing a different one
-          is the Invite flow control's job, and it already lands you on that
-          flow's own first screen.
-
-          ⚠ THE ONE PLACE THIS BAR NAVIGATES, and the exception is worth
-          naming because the Start control immediately below deliberately
-          does NOT — it sets the flag and lets `EndToEndPageSync` jump, so
-          one jump has one owner. That sync fires on a CHANGE of start, and
-          Reset changes nothing it watches: there is no flag edit that means
-          "the same walk, from the top". Restarting is the action here, so
-          this does it rather than inventing a signal for the sync to
-          decode. */
-          const walk = clearInviteWalk(next)
-          if (isInviteFlowPath(pathname)) {
-            /* ⚠ THE FLOW IS RE-ASSERTED BEFORE THE PIN IS DROPPED, and
-            missing this made Reset do something stranger than nothing.
-            `flags` already has the `?ff=` override merged in, so this reads
-            the flow that is ACTUALLY on screen; writing it back as the
-            stored variant is what carries it through the `clearUrlOverrides`
-            above. Without it, Reset on a guest walk reached by a pinned link
-            dropped the pin, the flow fell back to whatever that browser had
-            stored, `InviteFlowEntrySync` saw a flow CHANGE and bounced the
-            reviewer to a different flow's first screen — Reset silently
-            switching journeys, which is the one thing it must not do. */
-            const flow = resolveInviteFlow(flags[INVITE_FLOW_FLAG]?.variant)
-            setVariant(INVITE_FLOW_FLAG, flow)
-            navigate(
-              { pathname: inviteWalkStart(flow), search: walk.toString() },
-              { replace: true },
-            )
-          } else {
-            setSearchParams(walk, { replace: true })
-          }
-          close()
-          }}
+          onClick={resetDemo}
           onMouseEnter={(e) => {
           e.currentTarget.style.background = DEMO_HOVER_FILL
           e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)'
@@ -1084,6 +1119,7 @@ export function DemoControlsBar({
           >
           <ArrowsRotate size={16} aria-hidden />
           </button>
+          )}
           {/* DASHBOARD VERSION — an icon button, right of Reset, opening the
           versions sheet (2026-10-05, the direct ask).
 
@@ -2092,6 +2128,42 @@ export function DemoControlsBar({
           is one bar up and still visible, so a toast rendered here would
           silently not appear in exactly the case the move created. */}
     </>
+  )
+  if (!panel) return bar
+  /* The panel: the design panel's shape (`cre-design-panel`), the demo
+     bar's amber dot (`--demo`). No scrim, so the page changes in view as a
+     control is picked. Esc closes it unless a dropdown is open. */
+  return createPortal(
+    <aside
+      className="cre-demo-controls cre-design-panel cre-design-panel--demo"
+      role="region"
+      aria-label="Scene"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !openId) panel.onClose()
+      }}
+    >
+      <header className="cre-design-panel__head">
+        <div>
+          <p className="cre-design-panel__eyebrow">
+            <span aria-hidden className="cre-design-panel__dot" />
+            Demo controls
+          </p>
+          <h2 className="cre-design-panel__title">Scene</h2>
+          <p className="cre-design-panel__stage">Who the learner is, and where they are.</p>
+        </div>
+        <button
+          type="button"
+          className="cre-demo-controls-btn cre-design-panel__x"
+          aria-label="Close demo controls"
+          title="Close demo controls"
+          onClick={panel.onClose}
+        >
+          <X size={18} aria-hidden />
+        </button>
+      </header>
+      <div className="cre-design-panel__body">{bar}</div>
+    </aside>,
+    document.body,
   )
 }
 

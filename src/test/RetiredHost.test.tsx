@@ -138,11 +138,15 @@ describe('on the way out — the rows already in Blobs', () => {
 describe('the sources that handed the dead host out', () => {
   // The branch strip's fallback (`netlify/functions/branches.ts`) was the
   // other one; it went with the advanced Hub on 2026-11-21.
-  it('the prototype bar’s hub item opens the Hub', () => {
+  /* The prototype bar's "Go to Design Hub" item, and its HUB_URL, went on
+     2026-12-14 with the review rail ported from Compass ("remove the Go to
+     Design Hub link, no longer needed"); the way back to the Hub is the
+     robot's double-click, which navigates within the site. So the bar hands
+     out no Hub address at all, dead or live. */
+  it('the prototype bar hands out no Hub address any more', () => {
     const src = readFileSync(resolve(root, 'src/components/layout/PrototypeBar.tsx'), 'utf8')
-    const declared = /const HUB_URL = '([^']+)'/.exec(src)?.[1]
-    expect(declared, 'PrototypeBar.tsx must declare HUB_URL').toBeTruthy()
-    expect(declared).toBe(`https://${LIVE}/`)
+    expect(/const HUB_URL = /.test(src), 'PrototypeBar.tsx declares no HUB_URL').toBe(false)
+    expect(src).not.toContain(`https://${LIVE}`)
   })
 
   it('no shipped source writes the dead host inside a string', () => {

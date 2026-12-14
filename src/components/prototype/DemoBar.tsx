@@ -17,6 +17,7 @@ import {
   SQUARE_GROUP_CLASS,
   SQUARE_LABEL,
   SQUARE_TRIGGER,
+  CONTROL_ROW,
 } from './demoBarUtil'
 
 /**
@@ -37,10 +38,10 @@ import {
 
 /** The banner shell — navy bar + centered inner row + status dot + label. Attach
  *  `barRef` (from `useDemoMenus`) so outside-click dismiss ignores in-bar clicks. */
-/* The height of ONE row of controls — a 10.5px/13px pill at 5–7px padding
-   lands at 24 either way. The bar's name, its dot and its tools centre
-   against this rather than against the full height of a wrapped box. */
-const TOOLS_ROW = 24
+/* The height of ONE row of controls. The bar's name, its dot and its tools
+   centre against this rather than against the full height of a wrapped box.
+   It was 24 until the controls grew to the canvas bar's size on 2026-12-13. */
+const TOOLS_ROW = CONTROL_ROW
 /* `DEMO_DOT`'s own width, so the dot centres on the same line. */
 const DOT_SIZE = 8
 
@@ -54,8 +55,16 @@ export function DemoBar({
   align = 'center',
   fullBleed = false,
   design = false,
+  stacked = false,
 }: {
   barRef: RefObject<HTMLDivElement | null>
+  /**
+   * THE BAR'S CONTROLS AS A COLUMN, INSIDE A PANEL — 2026-12-14, for the
+   * Atlas demo link's Scene panel (`DemoControlsBar`'s `panel`). No ground,
+   * no rule, no name: the panel's header says what it is. The controls stack
+   * one to a row and the tools follow them.
+   */
+  stacked?: boolean
   className?: string
   label?: string
   ariaLabel: string
@@ -102,6 +111,19 @@ export function DemoBar({
    */
   design?: boolean
 }) {
+  if (stacked) {
+    return (
+      <div
+        className={`cre-demo-controls cre-demo-controls--stacked${className ? ` ${className}` : ''}`}
+        role="region"
+        aria-label={ariaLabel}
+        ref={barRef}
+      >
+        <div className="cre-demo-controls__stack">{children}</div>
+        {trailing ? <div className="cre-demo-controls__stack-tools">{trailing}</div> : null}
+      </div>
+    )
+  }
   return (
     <div
       className={`cre-demo-controls${className ? ` ${className}` : ''}`}

@@ -1,5 +1,6 @@
 import { Fragment, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { ATLAS_PANEL_SURFACES, atlasStageLabel } from '@/data/atlasDemoControlPages'
 import { Check, ChevronDown, Flag, Sliders, X } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
 import { useAccount } from '@/context/AccountContext'
@@ -17,7 +18,7 @@ import {
 import { useFeatureFlagPanel } from '@/components/account/FeatureFlagPanelContext'
 import { useLoFi } from '@/context/LoFiContext'
 import { Tooltip } from '@/components/ui/Tooltip'
-import { DESIGN_SURFACE_LABELS, useDesignSurface } from '@/context/designSurface'
+import { DESIGN_SURFACE_LABELS, useDesignSurface, type DesignSurfaceId } from '@/context/designSurface'
 import { DemoBar, DemoDropdown } from './DemoBar'
 import {
   useDemoMenus,
@@ -83,7 +84,14 @@ import {
 export function DesignControlsBar({
   fullBleed = false,
   stakeholder = false,
+  onClose,
 }: {
+  /**
+   * Given — on the Atlas demo link only (`?journey=full`, see
+   * `PrototypeChrome`) — the controls draw as a PANEL that slides out from
+   * the right edge and this closes it. See the panel branch below.
+   */
+  onClose?: () => void
   fullBleed?: boolean
   /** The stakeholder's copy — the Demo Hub, and `?as=demo` previewing it. */
   stakeholder?: boolean
@@ -104,6 +112,118 @@ export function DesignControlsBar({
      is null. A control that names `surfaces` shows only on those. */
   const surface = useDesignSurface()
   const controls = designControlsFor(versionId, flagOwner(version ?? {}), surface)
+  const pick = (def: FeatureFlagDefinition) => (variant: string | null) => {
+    if (variant === null) setEnabled(def.key, !flags[def.key]?.enabled)
+    else setVariant(def.key, variant)
+    close()
+  }
+
+  /* ⚠ A PANEL, NOT A STRIP, ON THE ATLAS DEMO LINK — 2026-12-14, ported
+     from Compass's Final MVP (2026-12-13, Jillienne: "anything that is a
+     design control should be hidden in a panel that pops out"). An eyebrow,
+     the page as the title, the learner's Student Progress stage under it,
+     then THIS PAGE's controls, then every other Atlas page's, folded, so a
+     page can be set up before it is opened.
+     ⚠ NO SCRIM. A design control is judged by watching the page change, so
+     the page stays in view and in use.
+     ⚠ ONLY THE DEMO LINK. Every other version keeps the strip; `onClose` is
+     what opts a caller in, and `PrototypeChrome` passes it there alone.
+     ⚠ THE CONTROLS ARE THE BAR'S OWN (`DesignControl`), on the bar's own
+     dark ground, so a control looks and behaves the same in either place. */
+  if (onClose) {
+    const pageLabel = surface ? DESIGN_SURFACE_LABELS[surface] : 'This page'
+    const stageLabel = atlasStageLabel(flags)
+    const here = new Set(controls.map((d) => d.key))
+    const groups = new Map<string, FeatureFlagDefinition[]>()
+    for (const other of ATLAS_PANEL_SURFACES) {
+      if (other === surface) continue
+      const defs = designControlsFor(versionId, flagOwner(version ?? {}), other as DesignSurfaceId).filter(
+        (d) => !here.has(d.key),
+      )
+      if (defs.length) groups.set(DESIGN_SURFACE_LABELS[other], defs)
+    }
+    const row = (def: FeatureFlagDefinition) => (
+      <div key={def.key} className="cre-design-panel__row">
+        <DesignControl def={def} state={flags[def.key]} openId={openId} onToggle={toggle} onPick={pick(def)} />
+      </div>
+    )
+    return (
+      <aside
+        ref={barRef}
+        className="cre-demo-controls cre-design-panel"
+        role="region"
+        aria-label="Design controls"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && !openId) onClose()
+        }}
+      >
+        <header className="cre-design-panel__head">
+          <div>
+            <p className="cre-design-panel__eyebrow">
+              <span aria-hidden className="cre-design-panel__dot" />
+              Design controls
+            </p>
+            <h2 className="cre-design-panel__title">{pageLabel}</h2>
+            {stageLabel ? <p className="cre-design-panel__stage">{stageLabel}</p> : null}
+          </div>
+          <button
+            type="button"
+            className="cre-demo-controls-btn cre-design-panel__x"
+            aria-label="Close design controls"
+            title="Close design controls"
+            onClick={onClose}
+          >
+            <X size={18} aria-hidden />
+          </button>
+        </header>
+        <div className="cre-design-panel__body">
+          <section aria-labelledby="cre-design-panel-here">
+            <h3 id="cre-design-panel-here" className="cre-design-panel__h">
+              This page
+            </h3>
+            {controls.length ? (
+              controls.map(row)
+            ) : (
+              <p className="cre-design-panel__none">This page has no design controls of its own.</p>
+            )}
+          </section>
+          {[...groups.entries()].map(([name, defs]) => (
+            <details key={name} className="cre-design-panel__more">
+              <summary>
+                {name}
+                <span>{defs.length}</span>
+              </summary>
+              {defs.map(row)}
+            </details>
+          ))}
+        </div>
+        <footer className="cre-design-panel__foot">
+          <button
+            type="button"
+            className="cre-demo-controls-btn cre-design-panel__tool"
+            aria-pressed={loFi}
+            onClick={() => setLoFi(!loFi)}
+          >
+            <Sliders size={15} aria-hidden />
+            {loFi ? 'Lo-fi on' : 'Lo-fi off'}
+          </button>
+          {stakeholder ? null : (
+            <button
+              type="button"
+              className="cre-demo-controls-btn cre-design-panel__tool"
+              onClick={() => {
+                openFeatureFlagPanel()
+                close()
+              }}
+            >
+              <Flag size={15} aria-hidden />
+              All feature flags
+            </button>
+          )}
+        </footer>
+      </aside>
+    )
+  }
 
   /* ⚠ STILL NO NULL RETURN, on either site. It went on 2026-10-05 when Lo-fi
      moved here and made the bar impossible to empty, and Lo-fi crossing to the
@@ -233,11 +353,7 @@ export function DesignControlsBar({
           state={flags[def.key]}
           openId={openId}
           onToggle={toggle}
-          onPick={(variant) => {
-            if (variant === null) setEnabled(def.key, !flags[def.key]?.enabled)
-            else setVariant(def.key, variant)
-            close()
-          }}
+          onPick={pick(def)}
         />
       ))}
     </DemoBar>
@@ -879,9 +995,8 @@ const versionTagStyle = {
   /* Matches the bar's own title beside it (2026-10-16) — left at 11 it would
      have been the LARGER of the two, which reads as the scope shouting over
      the bar it belongs to. */
-  fontSize: 9.5,
+  fontSize: 12.5,
   fontWeight: 600,
-  letterSpacing: '0.04em',
   color: 'rgba(255,255,255,0.55)',
 } as const
 

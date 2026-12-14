@@ -9,6 +9,8 @@ import { createContext, useContext, type MutableRefObject } from 'react'
 export type DemoShareActions = {
   copyLink: () => void
   copyDemoLink: () => void
+  /** The bar's own Reset, for the review rail's button (2026-12-14). */
+  reset?: () => void
 }
 
 export type DemoShareCtx = {
