@@ -82,8 +82,14 @@ describe('Keycloak change password', () => {
     expect(screen.queryByRole('button', { name: 'Change Password' })).toBeNull()
   })
 
-  it('Update Email Address puts Cancel first and Save Email second', () => {
+  it('has no Update Email Address on the chooser — Update Password is the one row', () => {
     renderPanel()
+    expect(screen.getByText('Update Password')).toBeTruthy()
+    expect(screen.queryByText('Update Email Address')).toBeNull()
+  })
+
+  it('Update Email Address puts Cancel first and Save Email second (Keycloak off, where the row still is)', () => {
+    renderPanel({ 'account-keycloak-change-password': { enabled: false } })
     fireEvent.click(screen.getByText('Update Email Address'))
     const footer = screen.getByRole('button', { name: 'Save Email' }).closest('footer') as HTMLElement
     const labels = Array.from(footer.querySelectorAll('button')).map((b) => b.textContent)

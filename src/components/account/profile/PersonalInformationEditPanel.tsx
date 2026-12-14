@@ -3,7 +3,7 @@ import { X } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
 import { Checkbox } from '@/components/ui/Checkbox'
-import type { AccountProfile } from '@/data/accountProfileFixtures'
+import type { AccountProfile, PostalAddress } from '@/data/accountProfileFixtures'
 import { Field, PanelFooter, TextInput } from './profileFormBits'
 import { panelBodyStyle } from './profileFormStyles'
 
@@ -33,9 +33,28 @@ type Props = {
   onSaved: (next: Personal) => void
 }
 
+/*
+ * ⚠ THE FORM HAS MORE FIELDS THAN THE PROFILE (2026-12-14, Afsana: legal first,
+ * middle and last name; City and State apart). The saved shape is unchanged —
+ * `name` is one string and an address carries `cityState` — because Purchases'
+ * receipts and the Profile card read those. So the form splits on open and
+ * joins on save: `toForm` and `fromForm`, at the bottom of this file. A middle
+ * name rides inside `name`, between the first word and the last.
+ */
+type Address = { line1: string; city: string; state: string; postal: string }
+type Form = {
+  first: string
+  middle: string
+  last: string
+  dateOfBirth: string
+  phone: string
+  billing: Address
+  shipping: Address
+}
+
 export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: Props) {
   const id = useId()
-  const [form, setForm] = useState<Personal>(data)
+  const [form, setForm] = useState<Form>(() => toForm(data))
   const [sameAsBilling, setSameAsBilling] = useState(false)
   const [toastOpen, setToastOpen] = useState(false)
 
@@ -47,7 +66,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
-      setForm(data)
+      setForm(toForm(data))
       /* Re-derive rather than reset to false: reopening on a profile whose two
          addresses already match should show the box ticked, or the learner has
          to notice the duplication themselves. */
@@ -59,29 +78,82 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     }
   }
 
-  const setField = <K extends keyof Personal>(key: K, value: Personal[K]) =>
+  const setField = <K extends 'first' | 'middle' | 'last' | 'dateOfBirth' | 'phone'>(key: K, value: string) =>
     setForm((f) => ({ ...f, [key]: value }))
 
-  const setAddress = (which: 'billing' | 'shipping', key: keyof Personal['billing'], value: string) =>
+  const setAddress = (which: 'billing' | 'shipping', key: keyof Address, value: string) =>
     setForm((f) => ({ ...f, [which]: { ...f[which], [key]: value } }))
 
-  /* Deliberately shallow: name, DOB, phone and the two billing fields a parcel
-     cannot arrive without. No format checks on the address — this is a
-     prototype, and a postal-code regex here would reject half the world. */
+  /* What Save would write — the shipping address follows billing when the box
+     is ticked. */
+  const next: Personal = fromForm(sameAsBilling ? { ...form, shipping: { ...form.billing } } : form)
+
+  /* ⚠ OFF UNTIL SOMETHING CHANGES (2026-12-14, Afsana: "disable it until
+     something changes"). The sheet opens filled with the saved details, so the
+     required-field check alone passed on open and Save Changes was live with
+     nothing to save. Compared against what Save would write, so editing a field
+     back to what it was turns Save off again, and ticking the shipping box
+     counts as a change only when it moves the shipping address. */
+  const changed = JSON.stringify(next) !== JSON.stringify(data)
+
+  /* Deliberately shallow: every field but the middle name must be filled, and
+     the shipping address too when it is not billing's. No format checks on the
+     address — this is a prototype, and a postal-code regex here would reject
+     half the world. */
+  const filled = (v: string) => v.trim().length > 0
+  const addressFilled = (a: Address) => filled(a.line1) && filled(a.city) && filled(a.state) && filled(a.postal)
   const canSave =
-    form.name.trim().length > 0 &&
-    form.dateOfBirth.trim().length > 0 &&
-    form.phone.trim().length > 0 &&
-    form.billing.line1.trim().length > 0 &&
-    form.billing.postal.trim().length > 0
+    changed &&
+    filled(form.first) &&
+    filled(form.last) &&
+    filled(form.dateOfBirth) &&
+    filled(form.phone) &&
+    addressFilled(form.billing) &&
+    (sameAsBilling || addressFilled(form.shipping))
 
   const save = () => {
-    const next: Personal = sameAsBilling ? { ...form, shipping: { ...form.billing } } : form
     console.info('account:update-personal-information')
     onSaved(next)
     onClose()
     setToastOpen(true)
   }
+
+  const addressFields = (which: 'billing' | 'shipping', prefix: string) => (
+    <div style={groupFieldsStyle}>
+      <Field label="Street Address" htmlFor={`${id}-${prefix}-line1`}>
+        <TextInput
+          id={`${id}-${prefix}-line1`}
+          value={form[which].line1}
+          onChange={(v) => setAddress(which, 'line1', v)}
+          placeholder="Street address"
+        />
+      </Field>
+      <Field label="City" htmlFor={`${id}-${prefix}-city`}>
+        <TextInput
+          id={`${id}-${prefix}-city`}
+          value={form[which].city}
+          onChange={(v) => setAddress(which, 'city', v)}
+          placeholder="City"
+        />
+      </Field>
+      <Field label="State" htmlFor={`${id}-${prefix}-state`}>
+        <TextInput
+          id={`${id}-${prefix}-state`}
+          value={form[which].state}
+          onChange={(v) => setAddress(which, 'state', v)}
+          placeholder="State"
+        />
+      </Field>
+      <Field label="Postal Code" htmlFor={`${id}-${prefix}-postal`}>
+        <TextInput
+          id={`${id}-${prefix}-postal`}
+          value={form[which].postal}
+          onChange={(v) => setAddress(which, 'postal', v)}
+          placeholder="Postal code"
+        />
+      </Field>
+    </div>
+  )
 
   return (
     <>
@@ -108,13 +180,16 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
         <div aria-hidden style={{ height: 1, background: 'var(--color-border-subtle)' }} />
 
         <div style={panelBodyStyle}>
-          <Field label="Name" htmlFor={`${id}-name`}>
-            <TextInput
-              id={`${id}-name`}
-              value={form.name}
-              onChange={(v) => setField('name', v)}
-              placeholder="Full name"
-            />
+          <Field label="Legal First Name" htmlFor={`${id}-first`}>
+            <TextInput id={`${id}-first`} value={form.first} onChange={(v) => setField('first', v)} placeholder="Legal first name" />
+          </Field>
+
+          <Field label="Legal Middle Name" htmlFor={`${id}-middle`}>
+            <TextInput id={`${id}-middle`} value={form.middle} onChange={(v) => setField('middle', v)} placeholder="Legal middle name" />
+          </Field>
+
+          <Field label="Legal Last Name" htmlFor={`${id}-last`}>
+            <TextInput id={`${id}-last`} value={form.last} onChange={(v) => setField('last', v)} placeholder="Legal last name" />
           </Field>
 
           <Field label="Date of Birth" htmlFor={`${id}-dob`}>
@@ -138,32 +213,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
 
           <fieldset style={groupStyle}>
             <legend style={legendStyle}>Billing Address</legend>
-            <div style={groupFieldsStyle}>
-              <Field label="Street Address" htmlFor={`${id}-b-line1`}>
-                <TextInput
-                  id={`${id}-b-line1`}
-                  value={form.billing.line1}
-                  onChange={(v) => setAddress('billing', 'line1', v)}
-                  placeholder="Street address"
-                />
-              </Field>
-              <Field label="City, State" htmlFor={`${id}-b-city`}>
-                <TextInput
-                  id={`${id}-b-city`}
-                  value={form.billing.cityState}
-                  onChange={(v) => setAddress('billing', 'cityState', v)}
-                  placeholder="City, State"
-                />
-              </Field>
-              <Field label="Postal Code" htmlFor={`${id}-b-postal`}>
-                <TextInput
-                  id={`${id}-b-postal`}
-                  value={form.billing.postal}
-                  onChange={(v) => setAddress('billing', 'postal', v)}
-                  placeholder="Postal code"
-                />
-              </Field>
-            </div>
+            {addressFields('billing', 'b')}
           </fieldset>
 
           <fieldset style={groupStyle}>
@@ -174,42 +224,17 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               onChange={(e) => setSameAsBilling(e.target.checked)}
               label="Same as billing address"
             />
-            {/* Hidden, not disabled: a disabled copy of three fields the learner
-                is not using is three more things to read past. The values are
+            {/* Hidden, not disabled: a disabled copy of four fields the learner
+                is not using is four more things to read past. The values are
                 taken from billing at save time, so nothing typed here is lost —
                 unticking reveals whatever was in the fields before. */}
-            {!sameAsBilling && (
-              <div style={groupFieldsStyle}>
-                <Field label="Street Address" htmlFor={`${id}-s-line1`}>
-                  <TextInput
-                    id={`${id}-s-line1`}
-                    value={form.shipping.line1}
-                    onChange={(v) => setAddress('shipping', 'line1', v)}
-                    placeholder="Street address"
-                  />
-                </Field>
-                <Field label="City, State" htmlFor={`${id}-s-city`}>
-                  <TextInput
-                    id={`${id}-s-city`}
-                    value={form.shipping.cityState}
-                    onChange={(v) => setAddress('shipping', 'cityState', v)}
-                    placeholder="City, State"
-                  />
-                </Field>
-                <Field label="Postal Code" htmlFor={`${id}-s-postal`}>
-                  <TextInput
-                    id={`${id}-s-postal`}
-                    value={form.shipping.postal}
-                    onChange={(v) => setAddress('shipping', 'postal', v)}
-                    placeholder="Postal code"
-                  />
-                </Field>
-              </div>
-            )}
+            {!sameAsBilling && addressFields('shipping', 's')}
           </fieldset>
         </div>
 
-        <PanelFooter saveDisabled={!canSave} onSave={save} onCancel={onClose} />
+        {/* Cancel first, Save Changes on the right (2026-12-14, Afsana: "swap the
+            orders of the button (where primary needs to be on the right)"). */}
+        <PanelFooter saveDisabled={!canSave} onSave={save} onCancel={onClose} cancelFirst />
         </div>
       </Sheet>
 
@@ -224,6 +249,53 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
       </Toast>
     </>
   )
+}
+
+/* ─── splitting and joining ────────────────────────────────────────────── */
+
+/** "Jordan Lee Navarro" → first "Jordan", middle "Lee", last "Navarro". One
+ *  word is a first name alone; everything between the first and last words is
+ *  the middle name. */
+function splitName(name: string): Pick<Form, 'first' | 'middle' | 'last'> {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return { first: '', middle: '', last: '' }
+  if (words.length === 1) return { first: words[0], middle: '', last: '' }
+  return { first: words[0], middle: words.slice(1, -1).join(' '), last: words[words.length - 1] }
+}
+
+/** "Mars Hill, NC" → city "Mars Hill", state "NC" — split on the LAST comma,
+ *  so a city with a comma of its own keeps it. No comma is a city alone. */
+function splitAddress(a: PostalAddress): Address {
+  const at = a.cityState.lastIndexOf(',')
+  const city = at < 0 ? a.cityState.trim() : a.cityState.slice(0, at).trim()
+  const state = at < 0 ? '' : a.cityState.slice(at + 1).trim()
+  return { line1: a.line1, city, state, postal: a.postal }
+}
+
+function joinAddress(a: Address): PostalAddress {
+  const city = a.city.trim()
+  const state = a.state.trim()
+  return { line1: a.line1, cityState: city && state ? `${city}, ${state}` : city || state, postal: a.postal }
+}
+
+function toForm(p: Personal): Form {
+  return {
+    ...splitName(p.name),
+    dateOfBirth: p.dateOfBirth,
+    phone: p.phone,
+    billing: splitAddress(p.billing),
+    shipping: splitAddress(p.shipping),
+  }
+}
+
+function fromForm(f: Form): Personal {
+  return {
+    name: [f.first, f.middle, f.last].map((w) => w.trim()).filter(Boolean).join(' '),
+    dateOfBirth: f.dateOfBirth,
+    phone: f.phone,
+    billing: joinAddress(f.billing),
+    shipping: joinAddress(f.shipping),
+  }
 }
 
 /* ─── date plumbing ────────────────────────────────────────────────────── */
