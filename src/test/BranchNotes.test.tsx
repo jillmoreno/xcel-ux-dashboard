@@ -49,6 +49,7 @@ const note = (over: Partial<BranchNote>): BranchNote => ({
   branch: null,
   author: 'Jill',
   date: '2026-12-01',
+  components: [],
   ...over,
 })
 
@@ -93,6 +94,7 @@ describe('reading one notes page', () => {
       branch: 'feat/transcripts',
       author: 'Anjani',
       date: '2026-12-03',
+      components: [],
     })
   })
 

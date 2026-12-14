@@ -35,6 +35,32 @@ export type BranchNote = {
   author: string | null
   /** `YYYY-MM-DD`, the day the page was last updated. */
   date: string | null
+  /** The components the branch changed, by component page id
+   *  (`public/components/<id>.html`) — from `notes:components`, comma
+   *  separated. Empty for a page that does not say. (2026-12-14) */
+  components: string[]
+}
+
+/**
+ * A COMPONENT PAGE (2026-12-14, the pilot) — one living document per
+ * component, in `public/components/<id>.html`, describing it as it is on
+ * `main`. Its history is NOT written on it: it is every branch notes page
+ * whose `notes:components` names the id, joined at build time.
+ *
+ *   <meta name="component:title"   content="The pacing card">
+ *   <meta name="component:summary" content="One line: what it answers.">
+ *   <meta name="component:date"    content="2026-12-14">
+ */
+export type ComponentPage = {
+  /** The file name without `.html` — the id branch notes tag with. */
+  id: string
+  file: string
+  /** Where it is served: `/components/<file>`. */
+  href: string
+  title: string
+  summary: string | null
+  /** `YYYY-MM-DD` — the day "How it works now" was last folded, at Ship. */
+  date: string | null
 }
 
 const ENTITIES: Record<string, string> = {
@@ -60,8 +86,8 @@ function decode(text: string): string {
     .trim()
 }
 
-function meta(html: string, name: string): string | null {
-  const tag = html.match(new RegExp(`<meta\\s+name=["']notes:${name}["']\\s+content=(["'])(.*?)\\1`, 'i'))
+function meta(html: string, name: string, prefix = 'notes'): string | null {
+  const tag = html.match(new RegExp(`<meta\\s+name=["']${prefix}:${name}["']\\s+content=(["'])(.*?)\\1`, 'i'))
   const value = tag ? decode(tag[2]) : ''
   return value || null
 }
@@ -88,6 +114,24 @@ export function parseNotesPage(
     branch: meta(html, 'branch'),
     author: meta(html, 'author') ?? (fallback.author?.trim().split(/\s+/)[0] || null),
     date: day(meta(html, 'date')) ?? day(updated?.[1]) ?? day(fallback.date),
+    components: (meta(html, 'components') ?? '')
+      .split(',')
+      .map((c) => c.trim().toLowerCase())
+      .filter(Boolean),
+  }
+}
+
+export function parseComponentPage(file: string, html: string): ComponentPage {
+  const id = file.replace(/\.html$/, '')
+  const titleTag = html.match(/<title>([\s\S]*?)<\/title>/i)
+  const fromTitle = titleTag ? decode(titleTag[1]).replace(/\s+[—–-]\s+component$/i, '') : ''
+  return {
+    id,
+    file,
+    href: `/components/${file}`,
+    title: meta(html, 'title', 'component') ?? (fromTitle || id),
+    summary: meta(html, 'summary', 'component'),
+    date: day(meta(html, 'date', 'component')),
   }
 }
 

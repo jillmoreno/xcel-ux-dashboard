@@ -381,3 +381,40 @@ labels and 30px controls, everywhere.
 and is unused) and the Rubi nudges (Xcel has no Rubi). The Atlas pages the
 design panel groups by are `ATLAS_PANEL_SURFACES` in
 `src/data/atlasDemoControlPages.ts`.
+
+## 2026-12-14 — component pages, beside the branch notes (pilot)
+
+Jillienne: *"I want notes made for each branch, yes. But perhaps the notes
+shown in the prototype can also include a centralized document based on one
+component, even if multiple branches have touched it."* Piloted on the
+pacing card.
+
+**Two kinds of page.** A branch notes page (`public/demos/`) records one
+branch on one date and is never rewritten. A **component page**
+(`public/components/<id>.html`) says how one component works on `main` now.
+They are linked by one tag on the branch notes page:
+`<meta name="notes:components" content="pacing-card">`. A component's
+**History** is every notes page that names it. It is derived (the folder read
+at build time, `__COMPONENT_PAGES__`, plus `/notes-index.json` for the static
+page to fetch) and never kept by hand.
+
+⚠ **Only Ship edits a component page.** A branch's notes are its proposed
+change. On that branch's build the component page shows "This branch
+proposes", pointing at them. At Ship the notes are merged into "How it works
+now" on `main` (a step in the `ship` routine). Otherwise two designers would
+be editing one document on two branches, which is the collision the
+sibling-file rule exists to prevent.
+
+The Branch notes sheet and the Hub's Branch Notes page both get a **By
+branch · By component** switch (`PillTabs`). It only appears when the build
+has a component page, and it opens on By branch. `ComponentNotes.test.tsx`
+checks that the list matches the folder and that every `notes:components` id
+has a page.
+
+**The pilot:** `pacing-card`. Its history is `feat/atlas-home-pacing` and
+`feat/atlas-affidavit-stages`. `feat/atlas-pacing-finished-trim` edited the
+home-pacing notes page in place, which is the habit this replaces: the
+component page now carries that change, and its masthead says so.
+**Open:** whether component pages should eventually replace dev handoffs for
+design and product readers, and which components get a page (the ones a
+reviewer names out loud, not every file).

@@ -2,16 +2,23 @@ import { useState, type CSSProperties } from 'react'
 import { ArrowUpRightFromSquare, NotebookRegular } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
 import { SheetHeader, SHEET_BODY } from '@/components/ui/SheetHeader'
+import { PillTabs } from '@/components/ui/PillTabs'
 import { DEMO_HOVER_FILL } from './demoBarUtil'
 import { RailTip } from './RailTip'
 import {
   BRANCH_NOTES,
   BRANCH_NOTES_HUB_HREF,
   BUILD_BRANCH,
+  COMPONENT_PAGES,
   notesByline,
   notesForBuild,
+  notesForComponent,
+  NOTES_VIEWS,
   type BranchNote,
+  type NotesView,
+  type ComponentPage,
 } from '@/data/branchNotes'
+
 
 /**
  * BRANCH NOTES, FROM INSIDE THE DEMO (2026-12-11).
@@ -34,19 +41,28 @@ import {
  * looking for. On main nothing matches and the heading is not drawn.
  *
  * Every link opens in a new tab: the reviewer keeps their place in the demo.
+ *
+ * BY COMPONENT (2026-12-14, the pilot). A second view lists the component
+ * pages — one living page per component — each with the branches that changed
+ * it under it. Drawn only when the build has a component page. It opens on
+ * By branch: the pilot has one component, and "This branch" is what a
+ * reviewer sent to a branch build is looking for.
  */
 export function BranchNotesButton({
   notes = BRANCH_NOTES,
   branch = BUILD_BRANCH,
+  components = COMPONENT_PAGES,
   rail = false,
 }: {
   notes?: BranchNote[]
   branch?: string
+  components?: ComponentPage[]
   /** Drawn in the review rail beside Reset (2026-12-14), in the rail's
    *  icon shape with a hover tip, rather than on the demo bar. */
   rail?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const [view, setView] = useState<NotesView>('branch')
   const close = () => setOpen(false)
   const { mine, rest } = notesForBuild(notes, branch)
   return (
@@ -89,7 +105,14 @@ export function BranchNotesButton({
       <Sheet open={open} onClose={close} title="Branch notes" width={420}>
         <SheetHeader title="Branch notes" onClose={close} />
         <div style={SHEET_BODY}>
-          {notes.length === 0 ? (
+          {components.length > 0 && (
+            <div style={{ marginBottom: 16 }}>
+              <PillTabs items={NOTES_VIEWS} active={view} onChange={setView} label="Show notes" size="compact" />
+            </div>
+          )}
+          {view === 'component' && components.length > 0 ? (
+            <ComponentsList components={components} notes={notes} branch={branch} />
+          ) : notes.length === 0 ? (
             <p style={EMPTY}>No branch notes on this build yet.</p>
           ) : (
             <>
@@ -104,6 +127,49 @@ export function BranchNotesButton({
         </div>
       </Sheet>
     </>
+  )
+}
+
+function ComponentsList({
+  components,
+  notes,
+  branch,
+}: {
+  components: ComponentPage[]
+  notes: BranchNote[]
+  branch: string
+}) {
+  return (
+    <ul style={{ ...LIST, gap: 12, marginBottom: 18 }} aria-label="Components">
+      {components.map((c) => {
+        const history = notesForComponent(c.id, notes)
+        return (
+          <li key={c.id} style={{ listStyle: 'none', ...COMPONENT_CARD }}>
+            <a href={c.href} target="_blank" rel="noopener noreferrer" style={{ ...ROW, border: 'none', padding: 0 }}>
+              <span style={ROW_TITLE}>
+                {c.title}
+                <ArrowUpRightFromSquare size={11} aria-hidden style={{ flex: 'none', color: 'var(--color-text-tertiary)' }} />
+                <span style={SR_ONLY}> — opens in a new tab</span>
+              </span>
+              {c.summary && <span style={ROW_BYLINE}>{c.summary}</span>}
+            </a>
+            {history.length > 0 && (
+              <ul style={HISTORY} aria-label={`Branches that changed ${c.title}`}>
+                {history.map((n) => (
+                  <li key={n.file} style={{ listStyle: 'none' }}>
+                    <a href={n.href} target="_blank" rel="noopener noreferrer" style={HISTORY_LINK}>
+                      {n.title}
+                      {n.branch === branch && <strong style={{ fontWeight: 700 }}> · this branch</strong>}
+                    </a>
+                    <span style={ROW_BYLINE}> {notesByline(n)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -186,6 +252,27 @@ const ROW_TITLE: CSSProperties = {
 const ROW_BYLINE: CSSProperties = {
   fontSize: 12,
   color: 'var(--color-text-secondary)',
+}
+
+const COMPONENT_CARD: CSSProperties = {
+  padding: '12px 14px',
+  border: '1px solid var(--color-border-subtle)',
+  borderRadius: 12,
+  background: 'var(--color-surface-card)',
+}
+
+const HISTORY: CSSProperties = {
+  margin: '10px 0 0',
+  padding: '10px 0 0',
+  borderTop: '1px solid var(--color-border-subtle)',
+  display: 'grid',
+  gap: 6,
+  fontSize: 13,
+}
+
+const HISTORY_LINK: CSSProperties = {
+  color: 'var(--color-text-primary)',
+  fontWeight: 600,
 }
 
 const EMPTY: CSSProperties = {

@@ -163,6 +163,22 @@ demo controls bar read (`src/data/branchNotes.ts`, built from this folder by
 whenever you re-stamp the masthead** — `BranchNotes.test.tsx` fails a page
 with no author or date.
 
+**A fifth tag, when the branch changes a component that has a page
+(2026-12-14, the pilot):**
+
+```html
+<meta name="notes:components" content="pacing-card">
+```
+
+Comma-separated ids, each the file name of a page in `public/components/`
+(`pacing-card` → `public/components/pacing-card.html`). It puts this page in
+that component's History, and on this branch's build the component page
+shows "This branch proposes" pointing back here. Name only components that
+HAVE a page — `ComponentNotes.test.tsx` fails a tag with no page behind it.
+Do not edit the component page on the branch: Ship updates it. And a later
+branch that changes the same component writes its own notes page; it does
+not rewrite this one.
+
 ### The cost, stated plainly
 
 **A SPECIMEN IS A DRAWING, AND A DRAWING GOES STALE.** The dev handoff's whole

@@ -126,6 +126,17 @@ For each flag that ships and is not retired: set `defaultEnabled` /
 `defaultVariant` on the branch. For each that does not ship: set the main
 default back on the branch, so the merge does not carry it. Commit.
 
+### Fold the branch notes into the component pages (2026-12-14, the pilot)
+
+If the branch's notes page (`public/demos/*.html`) has a
+`notes:components` tag, each id names a living page in
+`public/components/<id>.html`. Rewrite that page's **How it works now**
+(and **By stage**, **Still open**) so it describes the component as it will
+be on `main` after this merge, set `component:date` and the masthead's
+**Current as of** to today and this branch, and commit. Leave **History**
+alone: the page draws it from the notes. Only Ship edits a component page.
+Branches never do, so two designers never edit the same document.
+
 ## 2. Verify, on the tree you are about to merge
 
 ```bash

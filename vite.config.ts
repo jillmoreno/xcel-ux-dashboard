@@ -1,12 +1,18 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import svgr from 'vite-plugin-svgr'
 import path from 'node:path'
 import fs from 'node:fs'
 import { execSync } from 'node:child_process'
-import { parseNotesPage, sortNotes, type BranchNote } from './src/data/branchNotesParse.ts'
+import {
+  parseComponentPage,
+  parseNotesPage,
+  sortNotes,
+  type BranchNote,
+  type ComponentPage,
+} from './src/data/branchNotesParse.ts'
 
 /**
  * WHEN THIS BUILD WAS CUT — read once, at build time, and baked in.
@@ -64,6 +70,49 @@ function branchNotes(): BranchNote[] {
   return sortNotes(notes)
 }
 
+/**
+ * THE COMPONENT PAGES ON THIS BUILD (2026-12-14, the pilot) — every
+ * `public/components/*.html`. One living page per component, describing it as
+ * it is on `main`; see `ComponentPage` in `src/data/branchNotesParse.ts`.
+ */
+function componentPages(): ComponentPage[] {
+  const dir = path.resolve(__dirname, 'public/components')
+  if (!fs.existsSync(dir)) return []
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.html'))
+    .map((file) => parseComponentPage(file, fs.readFileSync(path.join(dir, file), 'utf8')))
+    .sort((a, b) => a.title.localeCompare(b.title))
+}
+
+/**
+ * `/notes-index.json` — the same lists, for the HTML pages to read.
+ *
+ * A component page is a static file, so it cannot see `__BRANCH_NOTES__`. Its
+ * History and "This branch proposes" are drawn by a few lines of script on the
+ * page that fetch this. Emitted into the build, and served by the dev server
+ * from the folder as it is NOW (unlike the `define`s, which a dev server reads
+ * once, at start).
+ */
+const NOTES_INDEX = 'notes-index.json'
+function notesIndex() {
+  return JSON.stringify({ branch: buildBranch(), notes: branchNotes(), components: componentPages() })
+}
+function notesIndexPlugin(): Plugin {
+  return {
+    name: 'xcel-notes-index',
+    configureServer(server) {
+      server.middlewares.use(`/${NOTES_INDEX}`, (_req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.end(notesIndex())
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: NOTES_INDEX, source: notesIndex() })
+    },
+  }
+}
+
 /** Netlify names the branch in `BRANCH`; locally, ask git. */
 function buildBranch(): string {
   return process.env.BRANCH || git('rev-parse --abbrev-ref HEAD') || 'main'
@@ -74,6 +123,7 @@ export default defineConfig({
     svgr({ include: '**/*.svg?react', svgrOptions: { icon: true, svgo: true } }),
     react(),
     tailwindcss(),
+    notesIndexPlugin(),
   ],
   // Bind to the port the launcher assigns via the PORT env var (autoPort),
   // falling back to 5200 for a plain `npm run dev`. `strictPort` fails fast
@@ -100,6 +150,7 @@ export default defineConfig({
     __SHIPPED_AT__: JSON.stringify(headCommittedAt()),
     __BRANCH_NOTES__: JSON.stringify(branchNotes()),
     __BUILD_BRANCH__: JSON.stringify(buildBranch()),
+    __COMPONENT_PAGES__: JSON.stringify(componentPages()),
   },
   resolve: {
     alias: {

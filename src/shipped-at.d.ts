@@ -16,3 +16,9 @@ declare const __BRANCH_NOTES__: import('./data/branchNotesParse').BranchNote[]
 
 /** The branch this build was cut from (`main` on production). */
 declare const __BUILD_BRANCH__: string
+
+/**
+ * The component pages on this build — every `public/components/*.html`
+ * (2026-12-14, the pilot). Read through `src/data/branchNotes.ts`.
+ */
+declare const __COMPONENT_PAGES__: import('./data/branchNotesParse').ComponentPage[]
