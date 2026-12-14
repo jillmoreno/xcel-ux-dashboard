@@ -284,7 +284,16 @@ describe('where the study advice stops', () => {
     const text = studyPace()?.textContent ?? ''
     return /hours? a week|Projected finish|Your goal date/.test(text) ? text : null
   }
-  const finished = () => expect(studyPace()?.textContent).toMatch(/^Finished/)
+  /* ⚠ FINISHED HAS NO CHIP AND NO PROJECTED FINISH — 2026-12-14 (Jillienne:
+     "when the users coursework is at 100%, hide this Projected Finish section
+     in the card (and the badge)"). The section opens on What's next; the
+     green Finished chip and the "Done" figure under it are gone. */
+  const finished = () => {
+    const text = studyPace()?.textContent ?? ''
+    expect(text).toMatch(/^What’s next/)
+    expect(text).not.toMatch(/Finished|Done/)
+    expect(screen.queryByTestId('atlas-pace-status')).toBeNull()
+  }
   /** The count's trailing label — the only part of the row that goes. */
   const daysToComplete = () => screen.queryByText(/^(left )?to complete$/)
   /* ⚠ TWO LABELS, ONE FACT (2026-12-09). The head says "Course Access Ends:"
@@ -302,6 +311,9 @@ describe('where the study advice stops', () => {
     atStage('in-progress')
     expect(studyAdvice()).toBeTruthy()
     expect(daysToComplete()).toBeTruthy()
+    /* The chip and Projected finish go only at 100%; here they stay. */
+    expect(screen.getByTestId('atlas-pace-status')).toBeTruthy()
+    expect(studyPace()?.textContent).toMatch(/Projected finish/i)
   })
 
   it('— THE BOUNDARY — is gone at the exam door, where the lessons are all behind her', () => {

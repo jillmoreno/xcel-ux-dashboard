@@ -86,7 +86,7 @@ const feature: PrototypeFeature = {
             name: 'Finished',
             when: 'Checked first. The course work is done.',
             detail:
-              'Chip “Finished” (green). Projected finish reads “Finished / Done”. The pace row becomes “What’s next”, with “Practice” and “Your course work is done — keep your scores up in Practice.” There is no goal date row.',
+              'No chip and no Projected finish row (2026-12-14): the card opens on “What’s next”, with “Practice” and “Your course work is done — keep your scores up in Practice.”, then the Performance score. There is no goal date row.',
             why: 'Nothing records the day the learner actually finished, so a line saying how early they finished would state a date nobody measured.',
           },
           {

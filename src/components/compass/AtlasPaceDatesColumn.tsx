@@ -44,19 +44,30 @@ export function AtlasPaceDatesColumn({
       <section aria-label="Study pace" style={PACE}>
         {status ? (
           <>
-            <span data-testid="atlas-pace-status" data-status={status.key} style={{ ...CHIP, ...CHIP_TONE[status.tone] }}>
-              {status.tag}
-            </span>
+            {/* ⚠ NO CHIP AND NO PROJECTED FINISH ONCE COURSEWORK IS AT 100%
+                (2026-12-14, Jillienne: "when the users coursework is at 100%,
+                hide this Projected Finish section in the card (and the
+                badge)"). A finished course has no finish to project, and the
+                green Finished chip over a "Done" figure said it twice. The
+                column opens on What's next. `status.tag` and `status.finish`
+                are still computed for 'finished'; nothing draws them. */}
+            {status.key === 'finished' ? null : (
+              <>
+                <span data-testid="atlas-pace-status" data-status={status.key} style={{ ...CHIP, ...CHIP_TONE[status.tone] }}>
+                  {status.tag}
+                </span>
 
-            {/* The board's rows, in the board's order — the countdown, the
-                pace, then the two dates the verdict is measured against. */}
-            <Row
-              eyebrow={status.finish.eyebrow}
-              icon={<CalendarThin size={34} aria-hidden />}
-              figure={<span style={FIGURE_LARGE}>{status.finish.big}</span>}
-              note={status.finish.note ? <span style={NOTE}>{status.finish.note}</span> : null}
-            />
-            <span aria-hidden style={RULE} />
+                {/* The board's rows, in the board's order — the countdown, the
+                    pace, then the two dates the verdict is measured against. */}
+                <Row
+                  eyebrow={status.finish.eyebrow}
+                  icon={<CalendarThin size={34} aria-hidden />}
+                  figure={<span style={FIGURE_LARGE}>{status.finish.big}</span>}
+                  note={status.finish.note ? <span style={NOTE}>{status.finish.note}</span> : null}
+                />
+                <span aria-hidden style={RULE} />
+              </>
+            )}
 
             <Row
               eyebrow={status.key === 'finished' ? 'What’s next' : 'Your current pace'}
