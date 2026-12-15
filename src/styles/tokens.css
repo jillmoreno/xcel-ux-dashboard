@@ -5770,6 +5770,11 @@ a.cre-library-card-title::after {
   /* The Upsell band's ground: the course head's own fill (2026-12-10, Eric: "make the band color match the title card
      background color"), after trying #f2f3f1, #dee2db and #f8f0ed. A reference, so the two move together. */
   --color-atlas-upsell-ground: var(--color-primary-100);
+  /* The OCD Login pop-up's field rule (2026-12-15, Eric), in the Revised eCommerce / Keycloak style. Its brick reads
+     --color-xcel-brick. (The scrim, grey panel, ink and link blue of the first, xcelsolutions.com copy went with it.) */
+  --color-ocd-login-field: #c4c4c4;
+  /* …and its Forgot password? link — the Revised eCommerce file's blue (2026-12-15). */
+  --color-ocd-login-link: #2f64ad;
   --color-atlas-slate-50: var(--color-secondary-50);
   --color-atlas-slate-100: var(--color-secondary-100);
   --color-atlas-slate-200: var(--color-secondary-200);
@@ -8394,4 +8399,17 @@ button.cre-admin-side-row {
 .cre-atlas-band-link:hover, .cre-atlas-band-link:focus-visible {
   color: var(--cre-link-hover-ink, var(--color-primary-700)) !important;
   text-decoration: underline !important;
+}
+
+/* The OCD Login pop-up's card: the Keycloak designs' 8 corner, not the Modal's 16. 2026-12-15.
+   ⚠ !important because the Modal sets it inline, and an inline style beats any selector. */
+.cre-modal:has(> div > .cre-ocd-login) {
+  border-radius: var(--radius-md) !important;
+}
+
+/* The OCD Login pop-up's Forgot password? keeps its underline (2026-12-15, Eric: "the blue underline styling in the
+   revised e-commerce design file") — the one exception to the app-wide no-underline block above. Last in the file and
+   one element more specific, so it beats that block's !important. */
+.cre-ocd-login button.cre-ocd-login-link {
+  text-decoration-line: underline !important;
 }

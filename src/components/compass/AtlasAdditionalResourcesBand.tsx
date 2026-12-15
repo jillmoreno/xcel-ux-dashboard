@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { LightbulbOnThin } from '@/icons'
 import { atlasSectionEyebrow } from './atlasSectionEyebrow'
 import { Modal } from '@/components/ui/Modal'
+import { AtlasFlashcardsProductModal, LIVESTREAM_PRODUCT } from './AtlasFlashcardsProductModal'
 import { INLINE_LINK } from './compassButton'
 import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
 
@@ -24,17 +25,22 @@ import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
  * add the copy there. It is a button now, not an `href="#"` link, because it opens something on the page.
  */
 // Flashcards first since the same day (Eric: "swap the order of the recorded live stream and flashcards").
-type Product = { title: string; body: string; details: readonly string[] }
+/* `page`: Learn More opens that product's own page pop-up instead of the `details` one (Flashcards, 2026-12-15, Eric —
+   the xcelsolutions.com flashcards page in the single-product layout, AtlasFlashcardsProductModal; it opened that page
+   in a new tab for an hour before). */
+type Product = { title: string; body: string; details: readonly string[]; page?: 'flashcards' | 'livestream' }
 const PRODUCTS: readonly Product[] = [
   {
     title: 'Flashcards',
     body: '800+ flashcards for your course.',
+    page: 'flashcards',
     // PLACEHOLDER — Eric is writing this copy.
     details: ['800+ flashcards of the key concepts from your course.', 'More details coming soon.'],
   },
   {
     title: 'Recorded Livestream Exam Review',
     body: 'Revisit topics as needed before your exam.',
+    page: 'livestream',
     // PLACEHOLDER — Eric is writing this copy.
     details: ['Revisit topics as needed before your exam.', 'More details coming soon.'],
   },
@@ -78,7 +84,15 @@ export function AtlasAdditionalResourcesBand() {
           </div>
         </div>
       ))}
-      <Modal open={open !== null} onClose={() => setOpenTitle(null)} title={open?.title ?? ''} width={460} hideHeaderDivider top={180}>
+      <AtlasFlashcardsProductModal open={open?.page === 'flashcards'} onClose={() => setOpenTitle(null)} />
+      {/* The livestream review through the same pop-up, its own page's content (2026-12-15, Eric). */}
+      <AtlasFlashcardsProductModal
+        open={open?.page === 'livestream'}
+        onClose={() => setOpenTitle(null)}
+        product={LIVESTREAM_PRODUCT}
+        testId="atlas-livestream-product-modal"
+      />
+      <Modal open={open !== null && !open.page} onClose={() => setOpenTitle(null)} title={open?.title ?? ''} width={460} hideHeaderDivider top={180}>
         {/* The Modal leaves the body's padding to its caller; 20 matches its header. */}
         <div data-testid="atlas-additional-resources-modal" style={MODAL_BODY}>
           {open?.details.map((d) => (

@@ -135,7 +135,8 @@ import { COMPASS_BUTTON } from './compassButton'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
-import { CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
+import { AtlasFlashcardsProductModal, FLASHCARDS_PRODUCT, LIVESTREAM_PRODUCT } from './AtlasFlashcardsProductModal'
+import { BagShoppingPlusRegular, CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
 import { AtlasCourseProgressStates, type ProgressStage } from './AtlasCourseProgressStates'
 import type { NoPaceReason } from './noPaceMessage'
 /* ⚠ THE FORKED LADDER, not `atlasProgressLadder` — see the header. Six
@@ -287,6 +288,15 @@ const AFFIDAVIT_STATE_NAME = STATES[AFFIDAVIT_STATE]
  */
 const EXAM_PREP_ROWS = ['Prep Review', 'State Exam Simulators']
 const isExamPrepRow = (title: string) => EXAM_PREP_ROWS.some((name) => title.startsWith(name))
+/* ⚠ THE OPTIONAL PURCHASES, AT THE EXAM DOOR ONLY (2026-12-15, Eric: "Only for the progress state of at the exam door
+   80%, add two more items to the step two of exam prep after the first item of prep review … for flashcards and
+   recorded live stream exam review … use the bag-shopping-plus … Add in parentheses at the end of both of them the
+   word optional purchase"). Not the course's stops: they are drawn after Prep Review, never current, never done, and
+   leave the step's own counting — `examPrepCurrentIdx`, `examPrepDone` — to the course's rows. */
+const OPTIONAL_PURCHASE_ROWS = ['Flashcards', 'Recorded Livestream Exam Review'] as const
+type OptionalPurchase = (typeof OPTIONAL_PURCHASE_ROWS)[number]
+/* Each row opens its product's pop-up — the Upsell band's Learn More pop-ups (2026-12-15, Eric). */
+const OPTIONAL_PURCHASE_PRODUCT = { Flashcards: FLASHCARDS_PRODUCT, 'Recorded Livestream Exam Review': LIVESTREAM_PRODUCT }
 
 /** Step 1's two rows that now HAVE a destination — the exam cover page, and
  *  the post-exam affidavit. The rest of the journey is inert, as it is on the
@@ -684,6 +694,8 @@ export function AtlasHomeAffidavitJourneySurvey({
      CERTIFICATE is hers, which affidavit is owed and where the exam is.
      Read here rather than beside the journey, because the course head row
      above needs it too. */
+  // Which optional purchase's pop-up is open, from Step 2's rows at the exam door.
+  const [purchaseOpen, setPurchaseOpen] = useState<OptionalPurchase | null>(null)
   const rung = atlasAffidavitRungFor(stagePick)
   /* HOW HARD THIS LEARNER STUDIES — the Demo Controls' Pacing axis
      (2026-10-20). `STYLE_FACTORS` has been a `studyPace` input since the
@@ -2049,7 +2061,10 @@ export function AtlasHomeAffidavitJourneySurvey({
                 </p>
                 <p className="cre-atlas-step-title" style={STEP_TITLE}>Complete Coursework</p>
               </div>
-              <ol style={{ listStyle: 'none', margin: 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <ol style={{ listStyle: 'none', margin: 0, marginTop: currentRowIdx === 0 ? -5 : 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {/* ⚠ A CURRENT FIRST ROW GIVES BACK ITS EXTRA 5 ABOVE (2026-12-15, Eric: "the space below the text exam prep
+                matches the space below complete coursework"). The current row sits 5 lower than a plain one, so a step
+                whose first row was current stood 21 under its title and one whose first row was not stood 16. */}
                 {journeyStops.map((stop, i) => (
                   <Fragment key={stop.id}>
                   <JourneyRow
@@ -2153,19 +2168,40 @@ export function AtlasHomeAffidavitJourneySurvey({
                   <p style={STEP_EYEBROW}>Step 2</p>
                   <p style={STEP_TITLE}>Exam Prep</p>
                 </div>
-                <ol style={{ listStyle: 'none', margin: 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {examPrepStops.map((stop, i) => (
-                    <JourneyRow
-                      key={stop.id}
-                      stop={stop}
-                      current={i === examPrepCurrentIdx}
-                      done={i < examPrepDone}
-                      expired={expiryTier === 'expired'}
-                      last={i === examPrepStops.length - 1}
-                      onOpen={onOpenStop && !LINKS_OFF ? () => onOpenStop(stop.id) : undefined}
-                    />
-                  ))}
+                <ol style={{ listStyle: 'none', margin: 0, marginTop: examPrepCurrentIdx === 0 ? -5 : 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  {examPrepStops.map((stop, i) => {
+                    // The optional purchases follow the first row, Prep Review, at the exam door only.
+                    const purchases: readonly OptionalPurchase[] = i === 0 && rung.key === 'exam-door' ? OPTIONAL_PURCHASE_ROWS : []
+                    return (
+                      <Fragment key={stop.id}>
+                        <JourneyRow
+                          stop={stop}
+                          current={i === examPrepCurrentIdx}
+                          done={i < examPrepDone}
+                          expired={expiryTier === 'expired'}
+                          last={i === examPrepStops.length - 1 && !purchases.length}
+                          onOpen={onOpenStop && !LINKS_OFF ? () => onOpenStop(stop.id) : undefined}
+                        />
+                        {purchases.map((name, j) => (
+                          <JourneyRow
+                            key={name}
+                            stop={{ ...stop, id: `optional-${name}`, title: `${name} (Optional Purchase)`, status: 'not-started', locked: false }}
+                            current={false}
+                            purchase
+                            onOpen={() => setPurchaseOpen(name)}
+                            last={examPrepStops.length === 1 && j === purchases.length - 1}
+                          />
+                        ))}
+                      </Fragment>
+                    )
+                  })}
                 </ol>
+                <AtlasFlashcardsProductModal
+                  open={purchaseOpen !== null}
+                  onClose={() => setPurchaseOpen(null)}
+                  product={purchaseOpen ? OPTIONAL_PURCHASE_PRODUCT[purchaseOpen] : FLASHCARDS_PRODUCT}
+                  testId="atlas-optional-purchase-modal"
+                />
               </section>
             ) : null}
             <span aria-hidden style={RULE} />
@@ -2297,6 +2333,7 @@ function JourneyRow({
   last,
   onOpen,
   progressDetail,
+  purchase = false,
 }: {
   stop: JourneyStop
   current: boolean
@@ -2323,7 +2360,30 @@ function JourneyRow({
   last: boolean
   onOpen?: () => void
   progressDetail?: { done?: number; total?: number; nextLabel: string; nextName: string }
+  /** An optional purchase: the bag-shopping-plus where the ring would be. */
+  purchase?: boolean
 }) {
+  /* ⚠ A ROW THAT WRAPS GETS 4 MORE BELOW IT (2026-12-15, Eric: "when a step item has to go onto lines like recorded
+     livestream exam review optional purchase, add four additional pixels of padding below it and increase the left
+     line to match"). A margin on the TITLE, not padding on the row: the row's padding sits outside the box the spine
+     stretches to, so the line would not have grown. Measured, because whether a title wraps depends on the column's width; the spine stretches
+     with the row, so the line lengthens by the same 4. No ResizeObserver (jsdom) → never wrapped. */
+  const labelRef = useRef<HTMLElement | null>(null)
+  const [wrapped, setWrapped] = useState(false)
+  useLayoutEffect(() => {
+    const el = labelRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const check = () => {
+      const cs = getComputedStyle(el)
+      const lineHeight = parseFloat(cs.lineHeight) || 18
+      const textHeight = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      setWrapped(textHeight > lineHeight * 1.5)
+    }
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [stop.title, current, purchase])
   if (current && progressDetail) {
     // "Pre-Licensing Lessons (42)" → the name, and 42 as the total.
     // With no `done`, the title stays whole ("Pre-Licensing Lessons (42)").
@@ -2385,7 +2445,9 @@ function JourneyRow({
             because a row is in exactly one of those states. */}
         {/* ⚠ DONE OUTRANKS LOCKED. A finished course has nothing still shut,
             and a padlock beside a completed stop reads as a bug. */}
-        {done ? (
+        {purchase ? (
+          <BagShoppingPlusRegular size={13} aria-hidden style={PURCHASE_MARK} />
+        ) : done ? (
           <CircleCheckSolid size={14} aria-hidden style={DONE_MARK} />
         ) : expired ? (
           /* ⚠ ABOVE `current` AND `locked` BOTH. Expiry is the strongest
@@ -2430,19 +2492,26 @@ function JourneyRow({
           no `onOpen` — every other row, every other stage — this is the span
           it has always been. `cre-atlas-journey-label` rides on both, so the
           phone's own type scale reaches the button too. */}
-      {current && onOpen && !expired ? (
+      {/* An optional purchase's title is a link to its product pop-up — never current, so it needs its own way in. */}
+      {(current || purchase) && onOpen && !expired ? (
         <button
+          ref={(el) => {
+            labelRef.current = el
+          }}
           type="button"
           className="cre-atlas-journey-label cre-atlas-journey-link"
           onClick={onOpen}
-          style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON }}
+          style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON, marginBottom: wrapped ? 4 : 0 }}
         >
           {stop.title}
         </button>
       ) : (
         <span
+          ref={(el) => {
+            labelRef.current = el
+          }}
           className={current && !expired ? 'cre-atlas-journey-label cre-atlas-journey-link' : 'cre-atlas-journey-label'}
-          style={TITLE_TEXT(current, expired)}
+          style={{ ...TITLE_TEXT(current, expired), marginBottom: wrapped ? 4 : 0 }}
         >
           {stop.title}
         </span>
@@ -3533,6 +3602,14 @@ const MARK_CURRENT: CSSProperties = {
    fourteen problems; the state is "closed", and the card's own line above
    is where the news is delivered once. */
 const EXPIRED_MARK: CSSProperties = { flex: 'none', color: 'var(--color-neutral-800)' }
+/* The optional-purchase rows' bag, in the Home's icon colour (2026-12-15). */
+const PURCHASE_MARK: CSSProperties = {
+  width: 13,
+  height: 13,
+  flex: 'none',
+  color: 'var(--color-atlas-home-icon, var(--color-compass-page-button))',
+}
+
 const LOCK_MARK: CSSProperties = {
   width: 12,
   height: 12,
