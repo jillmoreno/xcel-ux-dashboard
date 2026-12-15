@@ -20,7 +20,7 @@ export function AtlasMyCoursesExtensionBand() {
   const [loginOpen, setLoginOpen] = useState(false)
   return (
     <div data-testid="atlas-my-courses-extension-band" style={BAND}>
-      <p style={TEXT}>Looking for previous purchases on OCD?</p>
+      <p style={TEXT}>Looking for certificates or courses previously purchased on OCD?</p>
       <button
         type="button"
         className="cre-compass-secondary cre-atlas-home-secondary"

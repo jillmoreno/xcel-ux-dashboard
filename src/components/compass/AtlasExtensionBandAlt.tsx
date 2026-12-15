@@ -273,12 +273,13 @@ export function AtlasExtensionBandAlt({
             {/* The full stop sits OUTSIDE the link — the pace card's
                 "customize your pace here." does the same, and a period
                 inside the link reads as part of what you are clicking. */}
+            {/* ⚠ STYLED AS A LINK, GOING NOWHERE FOR NOW (2026-12-15, Eric: "keep the link styling but remove the actual
+                link for now"). It opened STORE_URL in a new tab; restoring it is putting back href={STORE_URL},
+                target="_blank" and rel="noopener noreferrer". */}
             <a
-              href={STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
               className="cre-atlas-band-link"
-              style={{ ...INLINE_LINK, ...BAND_LINK, ...tone.link }}
+              // 2 more before it than the word space (2026-12-15, Eric: "add 2 px padding before this").
+              style={{ ...INLINE_LINK, ...BAND_LINK, ...tone.link, marginLeft: 2 }}
               data-testid="atlas-extension-band-alt-cta"
             >
               Purchase an extension

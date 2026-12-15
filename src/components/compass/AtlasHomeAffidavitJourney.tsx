@@ -1736,92 +1736,23 @@ export function AtlasHomeAffidavitJourney({
     )
   }
 
-  return (
-    // 40 between Quick Links and the course card on White, 8 more than WIP's
-    // 32 (2026-10-14, Eric's request) — White's card has no padding of its own.
-    /* The rail grew 46 for its longer labels (QUICK_LINKS_W, 2026-11-18, Eric). This row is centred, so 46 more on its
-       left keeps Quick Links on the x it shares with My Courses, Certificates and the account pages, instead of
-       the whole row sliding 23 left. Desktop only — the tablet and phone frames lay Home out themselves. */
-    <div
-      style={{
-        ...(onWhite ? WHITE_PAGE : PAGE),
-        ...(!quickLinksRight && homeBreakpointDesktop ? { paddingLeft: QUICK_LINKS_W - QUICK_LINKS_W_BEFORE } : null),
-      }}
-    >
-      {/* ── The course card ── */}
-      {/* NO COURSE TABS on V3 (2026-10-08, Eric's request: "remove from v3"),
-          so the card takes its full 48 on top. The tabs' data stays — the
-          title and cover still read the first course — so to bring the strip
-          back, set SHOW_COURSE_TABS. */}
-      {/* No drop shadow, a white fill and no padding on Eric/Atlas White, which
-          shows this Home on its white page (2026-10-14, Eric's request); WIP
-          keeps all three. */}
-      <section
-        aria-label="Current course"
-        style={{
-          ...(SHOW_COURSE_TABS && tabs.length > 1 ? CARD : { ...CARD, paddingTop: 40 }),
-          // …and a white fill, the page's own, and no padding — 800 wide
-          // (2026-10-14, Eric's request; 750 earlier that day).
-          ...(onWhite
-            ? {
-                boxShadow: 'none',
-                background: 'var(--color-fixed-light)',
-                flex: '0 1 800px',
-                paddingTop: 0,
-                paddingRight: 0,
-                paddingBottom: 0,
-                paddingLeft: 0,
-              }
-            : null),
-        }}
-      >
-        {/* THE COURSE HEAD — tabs, cover, title, Expires row and buttons. On
-            Eric/Atlas White it sits on a Primary 100 panel (40 all round, the
-            tabs hidden), with no
-            rule under it (2026-10-14, Eric's request). On WIP the wrapper is
-            `display: contents`, so nothing about WIP's layout moves. */}
-        {/* ⚠ THE PANEL GOES GREY WHEN ACCESS HAS ENDED (2026-10-20,
-            Jillienne: "lets change the background color of that container
-            when expired to be a lighter gray style"). Primary 100 is the
-            brand's "this is your live course" ground; a closed window should
-            not wear it.
-            ⚠ A GREY HEADER STRIP CARRIED THE ACCESS LINE HERE FOR ABOUT TEN
-            MINUTES THE SAME EVENING, and was reverted on sight ("i hate the
-            header. revert that and move the expiration line back where it
-            was"). The line is under the title, where it has always been;
-            only the ground changed. */}
-        {/* THE COURSE BOXES — above the card (2026-11-10, Eric): the tabs' courses and pick as outlined boxes after a "Courses:"
-            label centred on them, in the tab strip's eyebrow. All on ONE line: the picked course always its whole title, in
-            SemiBold with a Regular angle-down after it; the others cut to an ellipsis as far as the line needs (same day, Eric —
-            after an hour with the picked course left out). */}
-        {SHOW_COURSE_BOXES && tabs.length > 1 ? (
-          <CourseBoxes courses={tabs} pickedId={pickedTabId} onPick={selectCourse} />
-        ) : null}
-        {/* THE EXPIRED BAND LEADS THE PAGE — see `bandAboveHead`. */}
-        {bandAboveHead ? extensionBandWithAlt : null}
-        {/* ⚠ NAMED SO THE BAND CAN BE READ AGAINST IT (2026-12-08). The
-            expired band moves above this wrapper and stays below it in every
-            other state, and "above the head" is the whole of that change —
-            the Jill Homes put a CourseBoxes picker above both, so the
-            section's first child is not the line that moved. */}
-        <div
-          data-testid="atlas-course-head"
-          style={
-            onWhite
-              ? expiryTier === 'expired'
-                ? /* ⚠ THE COURSE PROGRESS CARD'S OWN GROUND (2026-10-20,
-                     Jillienne: "have it match the same background as the
-                     course progress"). Neutral 100 for a few minutes before
-                     it — a cooler, flatter grey that read as a different
-                     surface sitting above the column rather than the same
-                     card in another state. `--color-atlas-tan-100` is what
-                     the left column is drawn on, so the expired card and the
-                     dial beside it are now one material. */
-                  { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead), background: 'var(--color-atlas-tan-100)' }
-                : { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead) }
-              : { display: 'contents' }
-          }
-        >
+  /* The course head's panel and its contents, named so the combined card below the Upsell band can draw them too. */
+  const courseHeadStyle: CSSProperties =
+      onWhite
+        ? expiryTier === 'expired'
+          ? /* ⚠ THE COURSE PROGRESS CARD'S OWN GROUND (2026-10-20,
+               Jillienne: "have it match the same background as the
+               course progress"). Neutral 100 for a few minutes before
+               it — a cooler, flatter grey that read as a different
+               surface sitting above the column rather than the same
+               card in another state. `--color-atlas-tan-100` is what
+               the left column is drawn on, so the expired card and the
+               dial beside it are now one material. */
+            { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead), background: 'var(--color-atlas-tan-100)' }
+          : { ...WHITE_COURSE_HEAD, ...headTop, ...HEAD_PAD_WHEN_BAND(showExtensionBand, bandAboveHead) }
+        : { display: 'contents' }
+  const courseHeadInner = (
+    <>
         {/* The tabs back on White's head (2026-11-10, Eric: "load the tabs in the course card top"; off since 2026-10-14). */}
         {showInCardTabs && SHOW_COURSE_TABS && tabs.length > 1 ? (
           // 8 less under the tabs than the head's 24 gap (2026-11-10, Eric) — on White, where the head is a column.
@@ -1921,7 +1852,79 @@ export function AtlasHomeAffidavitJourney({
           tier={expiryTier}
         />
         )}
+    </>
+  )
 
+  return (
+    // 40 between Quick Links and the course card on White, 8 more than WIP's
+    // 32 (2026-10-14, Eric's request) — White's card has no padding of its own.
+    /* The rail grew 46 for its longer labels (QUICK_LINKS_W, 2026-11-18, Eric). This row is centred, so 46 more on its
+       left keeps Quick Links on the x it shares with My Courses, Certificates and the account pages, instead of
+       the whole row sliding 23 left. Desktop only — the tablet and phone frames lay Home out themselves. */
+    <div
+      style={{
+        ...(onWhite ? WHITE_PAGE : PAGE),
+        ...(!quickLinksRight && homeBreakpointDesktop ? { paddingLeft: QUICK_LINKS_W - QUICK_LINKS_W_BEFORE } : null),
+      }}
+    >
+      {/* ── The course card ── */}
+      {/* NO COURSE TABS on V3 (2026-10-08, Eric's request: "remove from v3"),
+          so the card takes its full 48 on top. The tabs' data stays — the
+          title and cover still read the first course — so to bring the strip
+          back, set SHOW_COURSE_TABS. */}
+      {/* No drop shadow, a white fill and no padding on Eric/Atlas White, which
+          shows this Home on its white page (2026-10-14, Eric's request); WIP
+          keeps all three. */}
+      <section
+        aria-label="Current course"
+        style={{
+          ...(SHOW_COURSE_TABS && tabs.length > 1 ? CARD : { ...CARD, paddingTop: 40 }),
+          // …and a white fill, the page's own, and no padding — 800 wide
+          // (2026-10-14, Eric's request; 750 earlier that day).
+          ...(onWhite
+            ? {
+                boxShadow: 'none',
+                background: 'var(--color-fixed-light)',
+                flex: '0 1 800px',
+                paddingTop: 0,
+                paddingRight: 0,
+                paddingBottom: 0,
+                paddingLeft: 0,
+              }
+            : null),
+        }}
+      >
+        {/* THE COURSE HEAD — tabs, cover, title, Expires row and buttons. On
+            Eric/Atlas White it sits on a Primary 100 panel (40 all round, the
+            tabs hidden), with no
+            rule under it (2026-10-14, Eric's request). On WIP the wrapper is
+            `display: contents`, so nothing about WIP's layout moves. */}
+        {/* ⚠ THE PANEL GOES GREY WHEN ACCESS HAS ENDED (2026-10-20,
+            Jillienne: "lets change the background color of that container
+            when expired to be a lighter gray style"). Primary 100 is the
+            brand's "this is your live course" ground; a closed window should
+            not wear it.
+            ⚠ A GREY HEADER STRIP CARRIED THE ACCESS LINE HERE FOR ABOUT TEN
+            MINUTES THE SAME EVENING, and was reverted on sight ("i hate the
+            header. revert that and move the expiration line back where it
+            was"). The line is under the title, where it has always been;
+            only the ground changed. */}
+        {/* THE COURSE BOXES — above the card (2026-11-10, Eric): the tabs' courses and pick as outlined boxes after a "Courses:"
+            label centred on them, in the tab strip's eyebrow. All on ONE line: the picked course always its whole title, in
+            SemiBold with a Regular angle-down after it; the others cut to an ellipsis as far as the line needs (same day, Eric —
+            after an hour with the picked course left out). */}
+        {SHOW_COURSE_BOXES && tabs.length > 1 ? (
+          <CourseBoxes courses={tabs} pickedId={pickedTabId} onPick={selectCourse} />
+        ) : null}
+        {/* THE EXPIRED BAND LEADS THE PAGE — see `bandAboveHead`. */}
+        {bandAboveHead ? extensionBandWithAlt : null}
+        {/* ⚠ NAMED SO THE BAND CAN BE READ AGAINST IT (2026-12-08). The
+            expired band moves above this wrapper and stays below it in every
+            other state, and "above the head" is the whole of that change —
+            the Jill Homes put a CourseBoxes picker above both, so the
+            section's first child is not the line that moved. */}
+        <div data-testid="atlas-course-head" style={courseHeadStyle}>
+          {courseHeadInner}
         </div>
         {onWhite ? null : <span aria-hidden style={RULE} />}
 
@@ -1932,6 +1935,19 @@ export function AtlasHomeAffidavitJourney({
         {/* The Additional resources band stood 8 under this one for an afternoon (2026-12-10); it is the Extension
             offer's Upsell arm now, in this band's place — see `extensionBandWithAlt`. */}
         {bandAboveHead ? null : extensionBandWithAlt}
+
+        {/* THE COMBINED CARD — the course head and the Upsell band as ONE panel, drawn under the two (2026-12-15, Eric:
+            "duplicate the course card and additional resources band into one combined version right below the two
+            existing ones. Separate the additional resources content by a single pixel, horizontal rule above it right
+            below the course image and other information"). A comparison, so the pair above stays as it is; the head is
+            the same JSX, not a copy, and the band is drawn without its own ground. */}
+        {SHOW_COMBINED_CARD && upsellBandShown && !bandAboveHead && onWhite ? (
+          <div data-testid="atlas-course-head-combined" style={{ ...courseHeadStyle, marginTop: 0, marginBottom: 0, paddingBottom: 24 }}>
+            {courseHeadInner}
+            <span aria-hidden style={COMBINED_RULE} />
+            <AtlasAdditionalResourcesBand embedded />
+          </div>
+        ) : null}
 
         {/* 32 either side of the rule, White's (2026-10-13, Eric's request);
             it was 40. */}
@@ -2477,27 +2493,6 @@ function JourneyRow({
   /** An optional purchase: the bag-shopping-plus where the ring would be. */
   purchase?: boolean
 }) {
-  /* ⚠ A ROW THAT WRAPS GETS 4 MORE BELOW IT (2026-12-15, Eric: "when a step item has to go onto lines like recorded
-     livestream exam review optional purchase, add four additional pixels of padding below it and increase the left
-     line to match"). A margin on the TITLE, not padding on the row: the row's padding sits outside the box the spine
-     stretches to, so the line would not have grown. Measured, because whether a title wraps depends on the column's width; the spine stretches
-     with the row, so the line lengthens by the same 4. No ResizeObserver (jsdom) → never wrapped. */
-  const labelRef = useRef<HTMLElement | null>(null)
-  const [wrapped, setWrapped] = useState(false)
-  useLayoutEffect(() => {
-    const el = labelRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const check = () => {
-      const cs = getComputedStyle(el)
-      const lineHeight = parseFloat(cs.lineHeight) || 18
-      const textHeight = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
-      setWrapped(textHeight > lineHeight * 1.5)
-    }
-    check()
-    const ro = new ResizeObserver(check)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [stop.title, current, purchase])
   if (current && progressDetail) {
     // "Pre-Licensing Lessons (42)" → the name, and 42 as the total.
     // With no `done`, the title stays whole ("Pre-Licensing Lessons (42)").
@@ -2609,23 +2604,17 @@ function JourneyRow({
       {/* An optional purchase's title is a link to its product pop-up — never current, so it needs its own way in. */}
       {(current || purchase) && onOpen && !expired ? (
         <button
-          ref={(el) => {
-            labelRef.current = el
-          }}
           type="button"
           className="cre-atlas-journey-label cre-atlas-journey-link"
           onClick={onOpen}
-          style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON, marginBottom: wrapped ? 4 : 0 }}
+          style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON }}
         >
           {stop.title}
         </button>
       ) : (
         <span
-          ref={(el) => {
-            labelRef.current = el
-          }}
           className={current && !expired ? 'cre-atlas-journey-label cre-atlas-journey-link' : 'cre-atlas-journey-label'}
-          style={{ ...TITLE_TEXT(current, expired), marginBottom: wrapped ? 4 : 0 }}
+          style={TITLE_TEXT(current, expired)}
         >
           {stop.title}
         </span>
@@ -2675,7 +2664,11 @@ const TITLE_TEXT = (current: boolean, expired: boolean): CSSProperties => ({
 })
 /** …and what a button has to give up to look like that text. */
 const TITLE_BUTTON: CSSProperties = {
-  padding: 0,
+  /* ⚠ SIDES ONLY (2026-12-15, Eric: the Certification Exam title "should be vertically centered with the circle icon on
+     it's left and it's not"). `padding: 0` wiped TITLE_TEXT's top and bottom too, so a current row drawn as a button
+     sat 5 above its ring while the same row drawn as a span did not. */
+  paddingLeft: 0,
+  paddingRight: 0,
   border: 'none',
   background: 'none',
   cursor: 'pointer',
@@ -3752,6 +3745,14 @@ const PURCHASE_MARK: CSSProperties = {
   flex: 'none',
   color: 'var(--color-atlas-home-icon, var(--color-compass-page-button))',
 }
+
+/* ⚠ THE COMBINED CARD IS HIDDEN (2026-12-15, Eric: "Hide this version") — kept whole, drawn only when this is true. */
+const SHOW_COMBINED_CARD = false
+
+/* The combined card's 1px rule between the course and the resources — the band's own divider colour. */
+/* 16 under it rather than the panel's 24, and 24 under the resources rather than 32 (2026-12-15, Eric: 16 off each,
+   then "add 8 px back to both"). */
+const COMBINED_RULE: CSSProperties = { display: 'block', height: 1, flex: 'none', marginBottom: -8, background: 'var(--color-atlas-tan-300)' }
 
 const LOCK_MARK: CSSProperties = {
   width: 12,

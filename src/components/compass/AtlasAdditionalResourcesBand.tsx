@@ -46,11 +46,12 @@ const PRODUCTS: readonly Product[] = [
   },
 ]
 
-export function AtlasAdditionalResourcesBand() {
+/** `embedded`: inside another panel (the Home's combined course card, 2026-12-15) — no ground, radius or padding of its own. */
+export function AtlasAdditionalResourcesBand({ embedded = false }: { embedded?: boolean } = {}) {
   const [openTitle, setOpenTitle] = useState<string | null>(null)
   const open = PRODUCTS.find((p) => p.title === openTitle) ?? null
   return (
-    <div data-testid="atlas-additional-resources-band" style={BAND}>
+    <div data-testid="atlas-additional-resources-band" style={embedded ? { ...BAND, padding: 0, borderRadius: 0, background: 'none' } : BAND}>
       <div style={ICON_GROUP}>
         <span aria-hidden style={ICON}>
           <LightbulbOnThin size={41} />

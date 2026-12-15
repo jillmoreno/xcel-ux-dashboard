@@ -2363,27 +2363,6 @@ function JourneyRow({
   /** An optional purchase: the bag-shopping-plus where the ring would be. */
   purchase?: boolean
 }) {
-  /* ⚠ A ROW THAT WRAPS GETS 4 MORE BELOW IT (2026-12-15, Eric: "when a step item has to go onto lines like recorded
-     livestream exam review optional purchase, add four additional pixels of padding below it and increase the left
-     line to match"). A margin on the TITLE, not padding on the row: the row's padding sits outside the box the spine
-     stretches to, so the line would not have grown. Measured, because whether a title wraps depends on the column's width; the spine stretches
-     with the row, so the line lengthens by the same 4. No ResizeObserver (jsdom) → never wrapped. */
-  const labelRef = useRef<HTMLElement | null>(null)
-  const [wrapped, setWrapped] = useState(false)
-  useLayoutEffect(() => {
-    const el = labelRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const check = () => {
-      const cs = getComputedStyle(el)
-      const lineHeight = parseFloat(cs.lineHeight) || 18
-      const textHeight = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
-      setWrapped(textHeight > lineHeight * 1.5)
-    }
-    check()
-    const ro = new ResizeObserver(check)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [stop.title, current, purchase])
   if (current && progressDetail) {
     // "Pre-Licensing Lessons (42)" → the name, and 42 as the total.
     // With no `done`, the title stays whole ("Pre-Licensing Lessons (42)").
@@ -2495,23 +2474,17 @@ function JourneyRow({
       {/* An optional purchase's title is a link to its product pop-up — never current, so it needs its own way in. */}
       {(current || purchase) && onOpen && !expired ? (
         <button
-          ref={(el) => {
-            labelRef.current = el
-          }}
           type="button"
           className="cre-atlas-journey-label cre-atlas-journey-link"
           onClick={onOpen}
-          style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON, marginBottom: wrapped ? 4 : 0 }}
+          style={{ ...TITLE_TEXT(current, expired), ...TITLE_BUTTON }}
         >
           {stop.title}
         </button>
       ) : (
         <span
-          ref={(el) => {
-            labelRef.current = el
-          }}
           className={current && !expired ? 'cre-atlas-journey-label cre-atlas-journey-link' : 'cre-atlas-journey-label'}
-          style={{ ...TITLE_TEXT(current, expired), marginBottom: wrapped ? 4 : 0 }}
+          style={TITLE_TEXT(current, expired)}
         >
           {stop.title}
         </span>
@@ -2561,7 +2534,11 @@ const TITLE_TEXT = (current: boolean, expired: boolean): CSSProperties => ({
 })
 /** …and what a button has to give up to look like that text. */
 const TITLE_BUTTON: CSSProperties = {
-  padding: 0,
+  /* ⚠ SIDES ONLY (2026-12-15, Eric: the Certification Exam title "should be vertically centered with the circle icon on
+     it's left and it's not"). `padding: 0` wiped TITLE_TEXT's top and bottom too, so a current row drawn as a button
+     sat 5 above its ring while the same row drawn as a span did not. */
+  paddingLeft: 0,
+  paddingRight: 0,
   border: 'none',
   background: 'none',
   cursor: 'pointer',
