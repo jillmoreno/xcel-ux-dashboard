@@ -95,7 +95,7 @@ two cannot drift.
 | `src/components/prototype/DesignControlsBar.tsx` | the design controls bar — mark your flag `surface: 'design'` instead of editing it |
 | `src/components/layout/AdminToolsMenu.tsx` | the robot — the UI/UX Demo Tools menu |
 | `.claude/hooks/`, `.claude/settings.json`, `.github/` | the two guards and the CODEOWNERS file behind main's lock |
-| `.claude/skills/` | the routines — `share-my-work`, `ship`, `dev-handoff-notes`, `archive-a-feature`, `freeze-for-testing`, and the alias names. Run them; don't edit them. |
+| `.claude/skills/` | the routines — `share-my-work`, `ship`, `dev-handoff-notes`, `branch-notes`, `write-component-notes`, `archive-a-feature`, `freeze-for-testing`, and the alias names. Run them; don't edit them. |
 | `public/contributing/` | the guide (regenerate the PDF if you edit it) |
 
 ## Stack
@@ -405,9 +405,12 @@ now" on `main` (a step in the `ship` routine). Otherwise two designers would
 be editing one document on two branches, which is the collision the
 sibling-file rule exists to prevent.
 
-The Branch notes sheet and the Hub's Branch Notes page both get a **By
+The demo's notes sheet and the Hub's Branch Notes page both get a **By
 branch · By component** switch (`PillTabs`). It only appears when the build
-has a component page, and it opens on By branch. `ComponentNotes.test.tsx`
+has a component page. Since 2026-12-15 the sheet and its rail icon are
+called **Notes**, and the sheet opens on By component (Jillienne: "Change to
+Notes, and default to By Component"). The Hub page keeps its name and opens
+on By branch. `ComponentNotes.test.tsx`
 checks that the list matches the folder and that every `notes:components` id
 has a page.
 
@@ -415,6 +418,13 @@ has a page.
 `feat/atlas-affidavit-stages`. `feat/atlas-pacing-finished-trim` edited the
 home-pacing notes page in place, which is the habit this replaces: the
 component page now carries that change, and its masthead says so.
+**"Write component notes for …"** (`write-component-notes`, 2026-12-15) is
+the routine for a component's FIRST page: it writes
+`public/components/<id>.html` from the code and the branch notes, and tags
+the notes that changed the component. It stops if the page already exists,
+because after that only Ship updates it. Branch notes tag; Ship folds; this
+routine starts a page.
+
 **Open:** whether component pages should eventually replace dev handoffs for
 design and product readers, and which components get a page (the ones a
 reviewer names out loud, not every file).

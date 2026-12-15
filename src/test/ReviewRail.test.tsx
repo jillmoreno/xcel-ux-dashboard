@@ -68,7 +68,7 @@ describe('the review rail on the Atlas demo link', () => {
     expect(label()).not.toBe(start)
     fireEvent.click(screen.getByRole('button', { name: /^Reset$/ }))
     expect(label()).toBe(start)
-    expect(screen.getByRole('button', { name: 'Branch notes' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Notes' })).toBeInTheDocument()
   })
 })
 

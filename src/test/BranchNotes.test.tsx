@@ -199,14 +199,14 @@ describe('the Branch notes icon', () => {
     providers(<DemoControlsBar />)
     const bar = screen.getByLabelText('Demo controls')
     const tools = within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label'))
-    expect(tools).toContain('Branch notes')
-    expect(tools.indexOf('Branch notes')).toBe(tools.indexOf('Reset') - 1)
+    expect(tools).toContain('Notes')
+    expect(tools.indexOf('Notes')).toBe(tools.indexOf('Reset') - 1)
   })
 
   it('opens the sheet from the bar', async () => {
     providers(<DemoControlsBar />)
-    await userEvent.click(screen.getByRole('button', { name: 'Branch notes' }))
-    expect(screen.getByRole('dialog', { name: 'Branch notes' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBeInTheDocument()
   })
 
   it('is not in the product’s header, demo or no demo', () => {
@@ -218,7 +218,7 @@ describe('the Branch notes icon', () => {
       return <AtlasHeaderConnected />
     }
     providers(<Demo />)
-    expect(screen.queryByRole('button', { name: 'Branch notes' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Notes' })).toBeNull()
   })
 })
 
@@ -226,8 +226,9 @@ describe('the Branch notes sheet', () => {
   it('lists the same rows as the Hub page, each in a new tab, and links to the Hub', async () => {
     render(<BranchNotesButton />)
     expect(screen.queryByRole('dialog')).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Branch notes' }))
-    const sheet = screen.getByRole('dialog', { name: 'Branch notes' })
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
+    const sheet = screen.getByRole('dialog', { name: 'Notes' })
+    await userEvent.click(within(sheet).getByRole('tab', { name: 'By branch' }))
     const { mine, rest } = notesForBuild()
     const rows = within(sheet)
       .getAllByRole('link')
@@ -246,8 +247,8 @@ describe('the Branch notes sheet', () => {
       note({ file: 'newer.html', href: '/demos/newer.html', title: 'Newer', branch: 'feat/other', date: '2026-12-11' }),
       note({ file: 'mine.html', href: '/demos/mine.html', title: 'Mine', branch: 'feat/mine', date: '2026-12-01' }),
     ]
-    render(<BranchNotesButton notes={notes} branch="feat/mine" />)
-    await userEvent.click(screen.getByRole('button', { name: 'Branch notes' }))
+    render(<BranchNotesButton notes={notes} branch="feat/mine" components={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
     const sheet = screen.getByRole('dialog')
     expect(within(sheet).getByRole('heading', { name: 'This branch' })).toBeInTheDocument()
     expect(
@@ -258,14 +259,14 @@ describe('the Branch notes sheet', () => {
   })
 
   it('draws no "This branch" heading on main, where nothing matches', async () => {
-    render(<BranchNotesButton notes={[note({ branch: 'feat/shipped' })]} branch="main" />)
-    await userEvent.click(screen.getByRole('button', { name: 'Branch notes' }))
+    render(<BranchNotesButton notes={[note({ branch: 'feat/shipped' })]} branch="main" components={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
     expect(within(screen.getByRole('dialog')).queryByRole('heading', { name: 'This branch' })).toBeNull()
   })
 
   it('says so when the build has none, and still links to the Hub', async () => {
-    render(<BranchNotesButton notes={[]} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Branch notes' }))
+    render(<BranchNotesButton notes={[]} components={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
     const sheet = screen.getByRole('dialog')
     expect(within(sheet).getByText('No branch notes on this build yet.')).toBeInTheDocument()
     expect(within(sheet).getByRole('link', { name: /hub/i })).toBeInTheDocument()
@@ -273,7 +274,7 @@ describe('the Branch notes sheet', () => {
 
   it('closes on Escape and hands focus back to the icon', async () => {
     render(<BranchNotesButton />)
-    const icon = screen.getByRole('button', { name: 'Branch notes' })
+    const icon = screen.getByRole('button', { name: 'Notes' })
     await userEvent.click(icon)
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()

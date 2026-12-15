@@ -175,6 +175,10 @@ Comma-separated ids, each the file name of a page in `public/components/`
 that component's History, and on this branch's build the component page
 shows "This branch proposes" pointing back here. Name only components that
 HAVE a page — `ComponentNotes.test.tsx` fails a tag with no page behind it.
+If the branch changes a component that has no page and that more than one
+branch has touched, say so in one line when you hand back, and offer
+**"write component notes for <component>"** (`write-component-notes`). Don't
+write the page from here.
 Do not edit the component page on the branch: Ship updates it. And a later
 branch that changes the same component writes its own notes page; it does
 not rewrite this one.

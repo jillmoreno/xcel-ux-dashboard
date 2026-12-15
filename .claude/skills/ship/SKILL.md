@@ -134,7 +134,8 @@ If the branch's notes page (`public/demos/*.html`) has a
 (and **By stage**, **Still open**) so it describes the component as it will
 be on `main` after this merge, set `component:date` and the masthead's
 **Current as of** to today and this branch, and commit. Leave **History**
-alone: the page draws it from the notes. Only Ship edits a component page.
+alone: the page draws it from the notes. Only Ship edits a component page
+once it exists. A component's first page comes from `write-component-notes`.
 Branches never do, so two designers never edit the same document.
 
 ## 2. Verify, on the tree you are about to merge

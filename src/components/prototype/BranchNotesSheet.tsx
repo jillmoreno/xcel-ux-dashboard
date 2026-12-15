@@ -44,9 +44,13 @@ import {
  *
  * BY COMPONENT (2026-12-14, the pilot). A second view lists the component
  * pages — one living page per component — each with the branches that changed
- * it under it. Drawn only when the build has a component page. It opens on
- * By branch: the pilot has one component, and "This branch" is what a
- * reviewer sent to a branch build is looking for.
+ * it under it. Drawn only when the build has a component page.
+ *
+ * ⚠ THE SHEET IS "NOTES" AND OPENS ON BY COMPONENT (2026-12-15, Jillienne:
+ * "Change to Notes, and default to By Component"). The component page is
+ * where a reviewer should start; the branch's own notes are one tab away,
+ * and its row in a component's history is marked "this branch". The Hub page
+ * keeps its name, Branch Notes, and opens on By branch.
  */
 export function BranchNotesButton({
   notes = BRANCH_NOTES,
@@ -62,17 +66,17 @@ export function BranchNotesButton({
   rail?: boolean
 }) {
   const [open, setOpen] = useState(false)
-  const [view, setView] = useState<NotesView>('branch')
+  const [view, setView] = useState<NotesView>('component')
   const close = () => setOpen(false)
   const { mine, rest } = notesForBuild(notes, branch)
   return (
     <>
       {rail ? (
-        <RailTip tip="Branch notes">
+        <RailTip tip="Notes">
           <button
             type="button"
             className="cre-demo-reset cre-demo-reset--rail"
-            aria-label="Branch notes"
+            aria-label="Notes"
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => setOpen(true)}
@@ -84,8 +88,8 @@ export function BranchNotesButton({
       <button
         type="button"
         className="cre-demo-controls-btn"
-        aria-label="Branch notes"
-        title="Branch notes — what changed on each branch, and why"
+        aria-label="Notes"
+        title="Notes — each component as it is now, and what each branch changed"
         aria-haspopup="dialog"
         aria-expanded={open}
         style={TRIGGER}
@@ -102,8 +106,8 @@ export function BranchNotesButton({
         <NotebookRegular size={16} aria-hidden />
       </button>
       )}
-      <Sheet open={open} onClose={close} title="Branch notes" width={420}>
-        <SheetHeader title="Branch notes" onClose={close} />
+      <Sheet open={open} onClose={close} title="Notes" width={420}>
+        <SheetHeader title="Notes" onClose={close} />
         <div style={SHEET_BODY}>
           {components.length > 0 && (
             <div style={{ marginBottom: 16 }}>

@@ -110,17 +110,17 @@ describe('By component, in the sheet', () => {
 
   it('draws no switch when the build has no component page', async () => {
     render(<BranchNotesButton notes={notes} components={[]} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Branch notes' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
     expect(within(screen.getByRole('dialog')).queryByRole('tablist')).toBeNull()
   })
 
-  it('opens By branch, and By component lists the page with the branches that changed it', async () => {
+  /* Jillienne, 2026-12-15: "Change to Notes, and default to By Component". */
+  it('is called Notes and opens on By component, listing each page with the branches that changed it', async () => {
     render(<BranchNotesButton notes={notes} components={[page()]} branch="feat/two" />)
-    await userEvent.click(screen.getByRole('button', { name: 'Branch notes' }))
-    const sheet = screen.getByRole('dialog')
-    expect(within(sheet).getByRole('tab', { name: 'By branch' })).toHaveAttribute('aria-selected', 'true')
-
-    await userEvent.click(within(sheet).getByRole('tab', { name: 'By component' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
+    const sheet = screen.getByRole('dialog', { name: 'Notes' })
+    expect(within(sheet).getByRole('heading', { name: 'Notes' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('tab', { name: 'By component' })).toHaveAttribute('aria-selected', 'true')
     const components = within(sheet).getByRole('list', { name: 'Components' })
     expect(within(components).getByRole('link', { name: /The widget/ })).toHaveAttribute('href', '/components/widget.html')
     const history = within(components).getByRole('list', { name: 'Branches that changed The widget' })
@@ -131,6 +131,9 @@ describe('By component, in the sheet', () => {
       if (a.getAttribute('href')?.startsWith('/components/') || a.getAttribute('href')?.startsWith('/demos/'))
         expect(a).toHaveAttribute('target', '_blank')
     }
+
+    await userEvent.click(within(sheet).getByRole('tab', { name: 'By branch' }))
+    expect(within(sheet).getByRole('list', { name: 'This branch' })).toHaveTextContent('Two')
   })
 })
 

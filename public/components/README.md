@@ -17,8 +17,13 @@ components it changed in `<meta name="notes:components" content="pacing-card">`.
   "This branch proposes" pointing at them. At Ship, the notes are merged into
   "How it works now" on `main`. Two designers never edit one shared document
   on two branches.
-- **Listed** in the Branch notes sheet on the demo bar and on the Hub's Branch
+- **Listed** in the Notes sheet on the review rail (opens on By component) and on the Hub's Branch
   Notes page, under **By component**.
+
+**Starting a page:** say **"write component notes for <component>"**
+(`.claude/skills/write-component-notes/`). It writes the page and tags the
+branch notes that already changed the component. It is for the first version
+only; after that, Ship updates the page.
 
 Each page carries three tags: `component:title`, `component:summary` (one
 line) and `component:date` (the last time Ship updated it). Its id is the
