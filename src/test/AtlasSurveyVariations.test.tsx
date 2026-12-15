@@ -362,9 +362,16 @@ describe('E · survey moment', () => {
     expect(def?.defaultVariant).toBe('post-course')
     expect(def?.variants?.map((v) => v.label)).toEqual(['After course'])
     expect(def?.surfaces).toEqual(['atlas:home', 'atlas:notifications'])
-    const presentation = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-presentation')
-    const others = (presentation?.variants ?? []).map((v) => v.value).filter((v) => v !== 'notification')
-    expect(def?.hiddenWhen).toEqual({ flag: 'atlas-survey-presentation', variants: others })
+    /* Survey style is E only (2026-12-15), so the moment follows the demo
+       bar's Survey, as Survey style does. */
+    expect(def?.hiddenWhen).toEqual({ flag: 'atlas-survey-required', variants: ['none'] })
+  })
+
+  it('Survey style offers E alone, and E is its default', () => {
+    /* 2026-12-15, Afsana: "for survey style, only keep E". */
+    const def = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-presentation')
+    expect(def?.variants?.map((v) => v.label)).toEqual(['E · Bell notification'])
+    expect(def?.defaultVariant).toBe('notification')
   })
 })
 

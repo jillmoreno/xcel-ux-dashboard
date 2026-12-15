@@ -3769,19 +3769,22 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        carries no learner controls (`InviteFlows.test.tsx` pins that empty). */
     surfaces: ['atlas:home', 'atlas:notifications'],
     versions: ['jill-atlas-main'],
-    variants: [
-      { value: 'jill', label: 'Jill’s row (baseline)' },
-      { value: 'optional-row', label: 'A · Optional row' },
-      { value: 'home-card', label: 'B · Home card' },
-      { value: 'completion-prompt', label: 'C · Completion prompt' },
-      { value: 'journey-step', label: 'D · Journey step' },
-      { value: 'notification', label: 'E · Bell notification' },
-    ],
-    defaultVariant: 'optional-row',
+    /* ⚠ E ONLY SINCE 2026-12-15 (Afsana: "for survey style, only keep E").
+       Jill's row and A–D came off the control; their code stays — A–D in
+       `AtlasSurveyPresentations.tsx`, read by `AtlasHomeAffidavitJourneySurvey`
+       — so bringing one back is its line here. A saved or shared value that is
+       no longer listed falls back to this default. To restore:
+         { value: 'jill', label: 'Jill’s row (baseline)' },
+         { value: 'optional-row', label: 'A · Optional row' },
+         { value: 'home-card', label: 'B · Home card' },
+         { value: 'completion-prompt', label: 'C · Completion prompt' },
+         { value: 'journey-step', label: 'D · Journey step' }, */
+    variants: [{ value: 'notification', label: 'E · Bell notification' }],
+    defaultVariant: 'notification',
     group: 'Widgets',
     label: 'Survey style',
     description:
-      'Appears on the design bar only while the demo bar’s Survey is Required. How the optional end-of-course survey is shown on the affidavit journey’s Home. It opens once the Certification Exam is passed and every required affidavit is signed (the Complete stage), and the certificate never depends on it. Jill’s row: the baseline, a Survey row above Certificate Issued when Survey required is on. A · Optional row: below Step 1 past a dashed rule, tagged Optional, off the spine — visible from the start with what it is waiting on. B · Home card: nothing until the course is complete, then a card under Step 1 with Take survey and Not now. C · Completion prompt: a modal when the course turns complete; Not now leaves a quiet link under Step 1. D · Journey step: a row on Step 1’s spine between Affidavit and Certificate Issued, locked until the course is complete — and Certificate Issued ticks whether or not it is taken. E · Bell notification: nothing on Home; at the Complete stage the bell raises one unread notification, How was [course]?, in a new Course feedback category the learner can switch off, with no toast. In the demo Take survey marks it taken.',
+      'Appears on the design bar only while the demo bar’s Survey is Required. How the optional end-of-course survey is shown. E · Bell notification, the one choice since 2026-12-15 (Jill’s row and A–D came off): nothing on Home; the bell raises the survey row, in a Course feedback category the learner can switch off, with no toast — which survey, Survey moment says. Take the survey opens the survey pop-up.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -3809,10 +3812,9 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        notification — early and after course — is sent with an EMAIL at the
        same moment; the email is not drawn. "After course" is her word for
        the PRD's post course. */
-    hiddenWhen: {
-      flag: 'atlas-survey-presentation',
-      variants: ['jill', 'optional-row', 'home-card', 'completion-prompt', 'journey-step'],
-    },
+    /* With Survey style E only (2026-12-15) there is no other style to hide
+       from, so this follows the demo bar's Survey, as Survey style does. */
+    hiddenWhen: { flag: 'atlas-survey-required', variants: ['none'] },
     surface: 'design',
     surfaces: ['atlas:home', 'atlas:notifications'],
     versions: ['jill-atlas-main'],

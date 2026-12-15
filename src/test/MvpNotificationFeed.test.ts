@@ -117,11 +117,13 @@ describe('the two built-but-not-MVP lists are off by default', () => {
     expect(defaultOf('purchase-notifications').defaultEnabled).toBe(false)
   })
 
-  it('the survey in the bell: only ever one arm of the presentation flag', () => {
-    /* `surveyNotifications` returns nothing unless the presentation is
-       `notification`, so this is off by being un-chosen rather than by a
-       default of its own. Pinned here so moving the default arm cannot put a
-       sixth family in the feed by accident. */
-    expect(defaultOf('atlas-survey-presentation').defaultVariant).not.toBe('notification')
+  it('the survey in the bell: only while the course has a survey', () => {
+    /* E is Survey style's one choice since 2026-12-15 (Afsana: "for survey
+       style, only keep E"), so its default can no longer be what keeps the
+       row out. The demo bar's Survey is: `NotificationsContext` passes the
+       presentation on only while it is Required, and it defaults to Not
+       required. Pinned so moving that default cannot put a sixth family in
+       the feed by accident. */
+    expect(defaultOf('atlas-survey-required').defaultVariant).toBe('none')
   })
 })

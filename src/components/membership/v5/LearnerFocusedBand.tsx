@@ -758,7 +758,7 @@ export function LearnerFocusedBand({
   const affidavitJourney = useFeatureFlag('atlas-affidavit-journey').enabled
   /* The survey's variations — only while the demo bar says the course has a survey. */
   const surveyRequired = useFeatureFlag('atlas-survey-required').variant === 'required'
-  const surveyPresentation = useFeatureFlag('atlas-survey-presentation').variant ?? 'optional-row'
+  const surveyPresentation = useFeatureFlag('atlas-survey-presentation').variant ?? 'notification'
   /* NOT ON THE ATLAS HOME (merged 2026-10-02): its Study Pace card is part of
      the Atlas design (the brand's hover fill, the Primary 200 stroke), so the
      baseline's hiding flag does not reach it. */

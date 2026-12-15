@@ -589,7 +589,7 @@ export function AtlasHomeAffidavitJourneySurvey({
   /* SURVEY VARIATIONS — Jill's row is off in this copy; see the header. This
      Home is only chosen while the demo bar's Survey is Required. */
   const surveyRequired = false
-  const surveyPresentation = (useFeatureFlag(SURVEY_PRESENTATION_FLAG).variant ?? 'optional-row') as SurveyPresentation
+  const surveyPresentation = (useFeatureFlag(SURVEY_PRESENTATION_FLAG).variant ?? 'notification') as SurveyPresentation
   /* E's moment (`atlas-survey-moment`, 2026-12-10) — only its Feedback tab arm
      draws on Home; the notifications are the bell's. */
   const surveyMoment = resolveSurveyMoment(useFeatureFlag('atlas-survey-moment').variant)
