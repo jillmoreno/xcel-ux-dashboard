@@ -7403,6 +7403,35 @@ export function FeatureFlagProvider({ children }: { children: ReactNode }) {
  * Read all flags + setters. Use this in the Feature Flag panel; most
  * feature consumers want `useFeatureFlag(key)` instead.
  */
+/**
+ * READ A FEW FLAGS DIFFERENTLY FOR ONE SUBTREE — 2026-12-15, Afsana
+ * (`feat/atlas-survey-notification`). Re-provides the live context with the
+ * given flags' states merged over it, so a component can be shown as it looks
+ * under another setting without being edited. Writes still go to the real
+ * provider; only reads inside `children` see `overrides`.
+ *
+ * Built for one case: Survey style E puts the survey in the bell, so Jill's
+ * Home is drawn with her own Survey row read as Not required — her file
+ * untouched, and the survey never in two places at once.
+ */
+export function FeatureFlagOverride({
+  overrides,
+  children,
+}: {
+  overrides: Record<string, Partial<FeatureFlagState>>
+  children: ReactNode
+}) {
+  const ctx = useContext(FeatureFlagContext)
+  const value = useMemo<FeatureFlagContextValue | null>(() => {
+    if (!ctx) return null
+    const flags = { ...ctx.flags }
+    for (const [key, state] of Object.entries(overrides)) flags[key] = { ...flags[key], ...state }
+    return { ...ctx, flags }
+  }, [ctx, overrides])
+  if (!value) return <>{children}</>
+  return <FeatureFlagContext.Provider value={value}>{children}</FeatureFlagContext.Provider>
+}
+
 export function useFeatureFlags(): FeatureFlagContextValue {
   const ctx = useContext(FeatureFlagContext)
   if (!ctx) {

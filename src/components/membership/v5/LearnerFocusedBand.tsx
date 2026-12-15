@@ -64,8 +64,12 @@ import {
   tasksOnDate,
   type StudyTask,
 } from '@/data/studyCalendarFixtures'
-import { useCeStudyPlanEnabled, useFeatureFlag } from '@/context/FeatureFlagContext'
+import { FeatureFlagOverride, useCeStudyPlanEnabled, useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useSearchParams } from 'react-router-dom'
+
+/** Jill's Survey row, read off for Survey style E — a constant so the
+ *  override's memo holds across renders. */
+const SURVEY_IN_THE_BELL = { 'atlas-survey-required': { variant: 'none' } }
 
 /** Eric/Atlas White renders WIP's Home (`AtlasHomeEricV3`) on its white page
  *  (2026-10-14). False brings White's own Home (`AtlasHomeEricWhite`) back. */
@@ -1359,8 +1363,13 @@ export function LearnerFocusedBand({
     const Home =
       jillAtlasMain
         ? affidavitJourney
-          ? /* The optional survey's variations, 2026-12-08 — `jill` is Jill's file untouched. */
-            surveyRequired && surveyPresentation !== 'jill'
+          ? /* The optional survey's variations, 2026-12-08 — `jill` is Jill's file untouched.
+               ⚠ E IS JILL'S HOME (2026-12-15, Afsana): E puts nothing on Home,
+               so it draws Jill's current file — which keeps up with main —
+               rather than the Dec 8 copy, with her Survey row read off (see
+               `homeFlagOverrides` below). The copy stays for A–D, which a
+               `?ff=` pin can still reach. */
+            surveyRequired && surveyPresentation !== 'jill' && surveyPresentation !== 'notification'
             ? AtlasHomeAffidavitJourneySurvey
             : AtlasHomeAffidavitJourney
           : AtlasHomeJillMain
@@ -1373,7 +1382,7 @@ export function LearnerFocusedBand({
           : ericAtlasV2
             ? AtlasHomeEricV2
             : AtlasHomeV2
-    return (
+    const home = (
       <Home
         path={path}
         courseTitle={path.title}
@@ -1390,6 +1399,13 @@ export function LearnerFocusedBand({
         onOpenStep={onOpenStep}
         onOpenRequirements={onViewDetails}
       />
+    )
+    /* E's survey is the bell's, so Jill's Home reads her Survey as Not
+       required and draws no Survey row beside it (2026-12-15, Afsana). */
+    return jillAtlasMain && affidavitJourney && surveyRequired && surveyPresentation === 'notification' ? (
+      <FeatureFlagOverride overrides={SURVEY_IN_THE_BELL}>{home}</FeatureFlagOverride>
+    ) : (
+      home
     )
   }
 

@@ -235,6 +235,23 @@ describe('E · bell notification', () => {
     expect(cat?.requiredInApp).toBeUndefined()
   })
 
+  it('is Jill’s current Home, the same as with no survey — and no Survey row on it', () => {
+    /* 2026-12-15, Afsana: the branch's Home differed from main's, because E
+       drew the Dec 8 copy of Jill's journey. E puts nothing on Home, so it
+       draws her file as it now is, with her Survey row read off — the survey
+       is the bell's. */
+    const snapshot = () => ({
+      rows: rows('Study journey'),
+      pacing: screen.queryAllByText('Projected finish').length > 0,
+    })
+    at('not-started', 'notification')
+    const withE = snapshot()
+    cleanup()
+    renderHome('atlas-affidavit-stage:not-started,atlas-survey-required:none')
+    expect(withE).toEqual(snapshot())
+    expect(withE.rows).not.toContain('Survey')
+  })
+
   it('draws nothing on Home', () => {
     at('complete', 'notification')
     expect(screen.queryByText('Course Survey')).toBeNull()
