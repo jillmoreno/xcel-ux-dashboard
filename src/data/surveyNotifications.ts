@@ -39,9 +39,16 @@ export const SURVEY_COURSE_TITLE = 'Florida Life and Health Pre-licensing'
  *  which raises no row here. */
 export type SurveyMoment = 'post-course' | 'early-course' | 'early-course-tab'
 
+/* ⚠ AFTER COURSE ONLY SINCE 2026-12-15 (Afsana: "for survey moment, remove
+   'early course notification' and 'early course feedback tab'"). Both early
+   arms left the control, and a saved or shared `early-course` /
+   `early-course-tab` resolves to after course rather than reaching a design
+   no one can pick. Their code stays — the `SurveyMoment` members, the
+   early-course row in `feedbackSurveyNotifications` and `SurveyFeedbackTab` —
+   so bringing them back is two variants on the control and this line. */
 export function resolveSurveyMoment(value: string | undefined): SurveyMoment {
-  /* Early course · Notification is the control's default (2026-12-10). */
-  return value === 'post-course' || value === 'early-course-tab' ? value : 'early-course'
+  void value
+  return 'post-course'
 }
 
 /** Is it an early-course survey, however it is offered? */

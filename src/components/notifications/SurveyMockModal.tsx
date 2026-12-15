@@ -98,7 +98,7 @@ export function SurveyMockContent({
           <p style={{ ...BODY, margin: 0, fontSize: 14, lineHeight: '20px', color: 'var(--color-aff-hint)' }}>
             {early ? 'You’re partway through ' : 'Thanks for finishing '}
             <span style={{ fontWeight: 600, color: 'var(--color-aff-house-ink)' }}>{courseTitle}</span>.{' '}
-            {early ? 'This takes about 1 minute.' : 'This takes about 2 minutes.'}
+            {early ? 'This takes about 1 minute.' : 'This takes about 5 - 10 minutes.'}
           </p>
           {/* The progress bar, under the header as the affidavit's is — page
               1 of 3, or of 2 for the shorter early survey. */}

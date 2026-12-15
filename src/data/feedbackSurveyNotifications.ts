@@ -104,7 +104,7 @@ export function feedbackSurveyNotifications(
         category: 'feedback',
         tone: 'info',
         title: `How was ${SURVEY_COURSE_TITLE}?`,
-        body: 'Tell us about your experience. It’s optional and takes about 2 minutes.',
+        body: 'Tell us about your experience. It’s optional and takes about 5 - 10 minutes.',
         hoursAgo: 1,
         read: false,
         actionLabel: 'Take the survey',

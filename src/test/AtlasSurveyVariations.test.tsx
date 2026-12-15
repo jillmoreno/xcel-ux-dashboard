@@ -354,15 +354,13 @@ describe('E · survey moment', () => {
     expect(within(survey).getAllByRole('radio')).toHaveLength(5 + 5)
   })
 
-  it('is on the design bar beside Survey style, and only while Survey style is E', () => {
+  it('is on the design bar beside Survey style, and only while Survey style is E — After course its one choice', () => {
+    /* 2026-12-15, Afsana: "remove 'early course notification' and 'early
+       course feedback tab'". */
     const def = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-moment')
     expect(def?.label).toBe('Survey moment')
-    expect(def?.defaultVariant).toBe('early-course')
-    expect(def?.variants?.map((v) => v.label)).toEqual([
-      'Early course · Notification',
-      'Early course · Feedback tab',
-      'After course',
-    ])
+    expect(def?.defaultVariant).toBe('post-course')
+    expect(def?.variants?.map((v) => v.label)).toEqual(['After course'])
     expect(def?.surfaces).toEqual(['atlas:home', 'atlas:notifications'])
     const presentation = FEATURE_FLAGS.find((f) => f.key === 'atlas-survey-presentation')
     const others = (presentation?.variants ?? []).map((v) => v.value).filter((v) => v !== 'notification')
@@ -370,57 +368,10 @@ describe('E · survey moment', () => {
   })
 })
 
-describe('E · early course · Feedback tab', () => {
-  const tabAt = (stage: string) =>
+describe('E · early course · Feedback tab, taken off', () => {
+  it('no longer shows — a shared link naming it lands on After course', () => {
     renderHome(
-      `atlas-affidavit-stage:${stage},atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:early-course-tab`,
-    )
-
-  it('sits on Home while the course is under way, and slides the Qualtrics feedback survey out', () => {
-    tabAt('in-progress')
-    fireEvent.click(screen.getByRole('button', { name: 'Feedback' }))
-    const panel = screen.getByRole('dialog', { name: 'Feedback survey' })
-    expect(within(panel).getByText('What kind of feedback do you have?')).toBeTruthy()
-    /* The tab steps aside while the panel is open, and comes back on close. */
-    expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
-    fireEvent.click(within(panel).getByRole('button', { name: 'Close survey' }))
-    expect(screen.queryByRole('dialog', { name: 'Feedback survey' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Feedback' })).toBeTruthy()
-  })
-
-  it('asks the follow-up for the kind picked, naming XCEL — 2026-12-11', () => {
-    const followUps: Record<string, string> = {
-      'I like something': 'Tell us what you liked about XCEL:',
-      'I have a suggestion': 'What suggestion do you have for XCEL?',
-      'Something is not working': 'What isn\'t working with XCEL:',
-      "I don't like something": "Please describe what you don't like on XCEL:",
-    }
-    tabAt('in-progress')
-    for (const [kind, question] of Object.entries(followUps)) {
-      fireEvent.click(screen.getByRole('button', { name: 'Feedback' }))
-      const panel = screen.getByRole('dialog', { name: 'Feedback survey' })
-      const next = within(panel).getByRole('button', { name: 'Next page' }) as HTMLButtonElement
-      expect(next.disabled, 'page one waits for a kind').toBe(true)
-      fireEvent.click(within(panel).getByLabelText(kind))
-      fireEvent.click(next)
-      expect(within(panel).getByText(question)).toBeTruthy()
-      expect(within(panel).getByRole('textbox')).toBeTruthy()
-      expect(within(panel).queryByText(/Elite/)).toBeNull()
-      /* The arrow on page two ends the mock. */
-      fireEvent.click(within(panel).getByRole('button', { name: 'Submit feedback' }))
-      expect(screen.queryByRole('dialog', { name: 'Feedback survey' })).toBeNull()
-    }
-  })
-
-  it('is not there before the course starts or once it is complete, nor for the other moments', () => {
-    tabAt('not-started')
-    expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
-    cleanup()
-    tabAt('complete')
-    expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
-    cleanup()
-    renderHome(
-      'atlas-affidavit-stage:in-progress,atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:early-course',
+      'atlas-affidavit-stage:in-progress,atlas-survey-required:required,atlas-survey-presentation:notification,atlas-survey-moment:early-course-tab',
     )
     expect(screen.queryByRole('button', { name: 'Feedback' })).toBeNull()
   })

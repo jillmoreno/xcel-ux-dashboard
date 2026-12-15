@@ -3820,16 +3820,17 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        two arms, then after course — and Early course · Notification the
        default, the same day. Three buttons, not a dropdown: the bar draws a
        dropdown from four options up, and that rule is Jill's. */
-    variants: [
-      { value: 'early-course', label: 'Early course · Notification' },
-      { value: 'early-course-tab', label: 'Early course · Feedback tab' },
-      { value: 'post-course', label: 'After course' },
-    ],
-    defaultVariant: 'early-course',
+    /* ⚠ THE TWO EARLY-COURSE ARMS CAME OFF on 2026-12-15 (Afsana: "remove
+       'early course notification' and 'early course feedback tab'"). Their
+       code stays; see `resolveSurveyMoment`. To bring them back, restore:
+         { value: 'early-course', label: 'Early course · Notification' },
+         { value: 'early-course-tab', label: 'Early course · Feedback tab' }, */
+    variants: [{ value: 'post-course', label: 'After course' }],
+    defaultVariant: 'post-course',
     group: 'Widgets',
     label: 'Survey moment',
     description:
-      'Survey style E only. Which survey is asked, and how — using the bell rows of Feedback surveys in the bell. Early course · Notification (default): at the In progress stage the bell raises “How is [course] going?”, asking how it is going and how likely the learner is to finish. Early course · Feedback tab: no notification; a Feedback tab on the right edge near the bottom while the course is under way, which slides the same survey out from the right. After course (the PRD’s post course): at the Complete stage the bell raises “How was [course]?”, about the course experience. The moment picked always shows; the other bell row follows Feedback surveys in the bell. Each notification is sent with an email at the same time (not drawn). The post licensing exam survey stays an email from Qualtrics, so it is not here.',
+      'Survey style E only. Which survey is asked — using the bell rows of Feedback surveys in the bell. After course (the PRD’s post course, the one choice since 2026-12-15, when both early-course arms came off): at the Complete stage the bell raises “How was [course]?”, about the course experience, and takes about 5 - 10 minutes. The moment picked always shows; the other bell row follows Feedback surveys in the bell. Each notification is sent with an email at the same time (not drawn). The post licensing exam survey stays an email from Qualtrics, so it is not here.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
