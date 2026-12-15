@@ -87,15 +87,47 @@ for any component as it is.
 | 02 | **The rule** | only if the component has logic (a status, a priority, a threshold). The checks in order, first match wins. No logic, no section: renumber |
 | 03 | **By stage** (or **States**) | a table: the stage or state · what the component does · **Set by** (the branch that made it so). Then one note: what it does not cover, and any other place still drawing an older version |
 | 04 | **History** | the `#history-list` and the fallback line, unchanged. **Never write a row by hand.** The list is every branch notes page that tags this id |
-| 05 | **Still open** | each question, where it bites, today's answer, a name against it. "Nothing is open" is a true statement; leave the section in |
+| 05 | **Still open** | each question, where it bites, today's answer, a name against it. **Only when something is open:** with nothing open, leave the section and its nav link out, and don't list settled questions (2026-12-15, Jillienne, removing the Notifications page's "Nothing is open" table) |
 
 Then the foot line, verbatim but for the id: *"Component page · <id>. Only
 Ship rewrites "How it works now" …"*.
 
-**No specimens.** A component page is prose and tables. The drawings of
-every state live in the branch notes, dated, where going stale is honest. A
-living page that draws the component would be wrong the first time a branch
-ships without redrawing it. Link to the branch notes in History instead.
+**No specimens of demo states.** A component page is prose and tables.
+The drawings of every state, with the demo learner's figures in them, live in
+the branch notes, dated, where going stale is honest. A living page that
+draws those would be wrong the first time a branch ships without redrawing
+them. Link to the branch notes in History instead.
+
+**Template rows are the exception (2026-12-15, Jillienne, on the
+Notifications page: "expand upon the UI for the different Types of
+Notifications and the sample text template. We need to be more clear").**
+Where a component is a pattern filled in many ways (a notification, a status
+chip, an empty state), draw each type once as a **template**: its tone and
+shape, the copy with the variable parts marked `{like this}`, one real
+example under it, and what its action does. A template is the spec, not a
+screenshot, so it stays right until the pattern changes, and Ship updates it
+when it does. `public/components/notifications.html` section 05 is the
+reference.
+
+**Draw the component as it looks, in its real colours (2026-12-15,
+Jillienne: "everything around the notifications should be in one notes
+document, show how the dropdown would look etc, make the colors the correct
+colors that are in the prototype").** A component page is the one document
+for its component, so it opens with the component drawn: the closed and
+open forms (the bell and its dropdown, the full page, any sheet it opens)
+and its states (unread, all read, empty). Rules for those drawings:
+
+- **Measure, never guess.** Open the build, read the computed styles
+  (colours, sizes, radii, shadows) and the token values under the Atlas
+  palette, and pin them in one `.xc` block whose comment gives the date they
+  were read. Use the glyphs from `src/icons/` as inline SVG.
+- **Pinned, not themed.** The drawings keep the product's colours in the
+  page's dark theme too, because that is how the product looks.
+- **The default demo learner on the default day only.** One set of figures,
+  the one the handed-out link opens on. Other stages and personas still
+  belong in branch notes.
+- Ship redraws them when it folds a branch that changes how the component
+  looks.
 
 **Plain words.** The page is read by product people first. Name a file in the
 meta line and in a "not covered" note; nowhere else.
@@ -171,4 +203,7 @@ thin**. Then ask ONE yes:
   less trustworthy.
 - **Never invent a rule, a reason, a state or an owner.** An empty section is
   a true statement.
-- **Never draw specimens.** See *No specimens*.
+- **Never draw demo-state specimens beyond the default view.** Template rows
+  and the measured drawings of the component are fine. See *No specimens of
+  demo states* and *Draw the component as it looks*.
+- **Never colour a drawing by eye.** Every value comes from the running build.
