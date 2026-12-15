@@ -224,7 +224,7 @@ describe('the feed inside it', () => {
     expect(within(panel()).getByText(/Purchase Extension/)).toBeInTheDocument()
   })
 
-  it('the receipt row does NOT travel, even though My Purchases is a real page', async () => {
+  it('with the receipt door OFF, the receipt row does not travel — main’s bell until Ship decides', async () => {
     /* \u26a0 THE RULE IS TWO DOORS, NOT "a destination that exists" (2026-12-03,
        Jillienne: only View Certificate and Purchase Extension travel, the
        rest stay dead links for now). The purchase rows carry a working
@@ -240,6 +240,7 @@ describe('the feed inside it', () => {
     seed({
       'purchase-notifications': { enabled: true },
       'transcript-notifications': { enabled: false },
+      'bell-receipt-travels': { enabled: false },
     })
     renderMenu()
     await userEvent.click(bell())
@@ -250,6 +251,24 @@ describe('the feed inside it', () => {
       .getAllByRole('link')
       .filter((el) => /receipt/i.test(el.textContent ?? ''))
     expect(receipts).toHaveLength(0)
+  })
+
+  it('with the receipt door ON, View receipt opens My Purchases — the third door', async () => {
+    /* 2026-12-15, Jillienne, asked whether View receipt should travel now
+       that My Purchases is a real page: "Yes". */
+    seed({
+      'purchase-notifications': { enabled: true },
+      'transcript-notifications': { enabled: false },
+      'bell-receipt-travels': { enabled: true },
+    })
+    renderMenu()
+    await userEvent.click(bell())
+    const receipts = within(panel())
+      .getAllByRole('link')
+      .filter((el) => /receipt/i.test(el.textContent ?? ''))
+    // The order and the refund, both to the receipts.
+    expect(receipts).toHaveLength(2)
+    for (const a of receipts) expect(a).toHaveAttribute('href', '/dashboard-rebrand?section=purchases')
   })
 
   it('an inert row KEEPS its action label — drawn, not wired', async () => {

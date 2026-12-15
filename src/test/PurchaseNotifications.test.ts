@@ -166,10 +166,11 @@ describe('what the rows are, and are not', () => {
     }
   })
 
-  it('keeps its destination, which the BELL then strips', () => {
+  it('keeps its destination, which the bell follows only with bell-receipt-travels on', () => {
     /* ⚠ THE ROW CARRIES AN `href` AND THE PANEL IGNORES IT. The dead-link
        rule (2026-12-03) lets only View Certificate and Purchase Extension
-       travel out of the bell, so `AtlasNotificationsMenu` drops this one.
+       travel out of the bell, so `AtlasNotificationsMenu` drops this one —
+       unless `bell-receipt-travels` is on (2026-12-15, the third door).
        The full Notifications page is not behind that rule and uses it. The
        two live in different places on purpose; `AtlasNotificationsMenu.test`
        pins the stripping. */

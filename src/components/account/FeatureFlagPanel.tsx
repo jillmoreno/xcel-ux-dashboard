@@ -370,6 +370,8 @@ const REBRAND_FLAGS = [
   'course-expiry-notifications',
   'affidavit-notifications',
   'purchase-notifications',
+  // Whether View receipt on those rows opens My Purchases (2026-12-15).
+  'bell-receipt-travels',
   /* The certificate notifications in the bell (2026-12-03, five since
      2026-12-04) — the Certificates & Transcript page's statuses, as a feed.
      Beside its two neighbours because it is the same surface. */

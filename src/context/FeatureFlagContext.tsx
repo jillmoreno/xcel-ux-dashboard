@@ -6612,6 +6612,27 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'bell-receipt-travels',
+    /* VIEW RECEIPT GOES TO MY PURCHASES FROM THE BELL (2026-12-15, Jillienne,
+       asked whether View receipt should travel when My Purchases is a real
+       page: "Yes").
+
+       The bell lets a row's link work only when the thing it names is really
+       at the other end. Until today that was two doors, View certificate and
+       Purchase Extension; the order and refund rows carried a working `href`
+       that the bell dropped. On, they are the third door. Off is main's bell.
+
+       ⚠ ONLY VISIBLE WITH `purchase-notifications` ON, which is off on main:
+       there is no receipt row in the feed to follow until that ships too.
+       The full Notifications page already follows the link either way. */
+    group: 'Widgets',
+    label: 'View receipt opens My Purchases',
+    description:
+      'From the bell, an order or refund row’s View receipt opens My Purchases and closes the panel, as View certificate and Purchase Extension already do. Off, the row keeps the label and only marks itself read. ⚠ Needs Orders and refunds in the bell ON to have a row to click. The full Notifications page follows the link either way.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     // The Readiness section's demo axis. Variant-only, like
     // `dashboard-progress-state` — the Demo Controls bar exposes it as a
     // Readiness dropdown, so it is deliberately NOT in the flag panel's

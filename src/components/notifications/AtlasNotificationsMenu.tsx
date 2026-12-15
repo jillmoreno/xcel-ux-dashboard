@@ -5,6 +5,8 @@ import { AtlasHeaderMenu } from '@/components/layout/AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from '@/components/layout/atlasHeaderBadge'
 import { NotificationRow } from './NotificationRow'
 import { useNotifications } from '@/context/NotificationsContext'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
+import { PURCHASE_NOTIFICATION_IDS } from '@/data/purchaseNotifications'
 import { unreadBadgeLabel } from '@/data/notificationsFixtures'
 import { SURVEY_COURSE_TITLE } from '@/data/surveyNotifications'
 import { opensSurveyMock } from '@/data/feedbackSurveyNotifications'
@@ -146,6 +148,21 @@ const LIVE_DESTINATIONS: ReadonlySet<string> = new Set([
   'course-expired',
 ])
 
+/**
+ * THE THIRD DOOR, BEHIND `bell-receipt-travels` (2026-12-15, Jillienne: yes,
+ * View receipt should go to My Purchases). The order and refund rows: the two
+ * fixed ids of the default arm, and the `purchase-order-…` ids of the review
+ * arm (`purchaseRowId`). My Purchases is a real page and the receipt is on it,
+ * so the thing the row names is genuinely at the other end.
+ */
+function isReceiptRow(id: string): boolean {
+  return (
+    id === PURCHASE_NOTIFICATION_IDS.receipt ||
+    id === PURCHASE_NOTIFICATION_IDS.refund ||
+    id.startsWith('purchase-order-')
+  )
+}
+
 /** Out of the bell, still on the full page. See the note above. */
 const SILENT_CATEGORIES: ReadonlySet<string> = new Set(['messages'])
 
@@ -222,6 +239,7 @@ function useRoomBelow() {
 
 export function AtlasNotificationsMenu() {
   const { items: allItems, markRead, markAllRead } = useNotifications()
+  const receiptsTravel = useFeatureFlag('bell-receipt-travels').enabled
   const { ref: listRef, room } = useRoomBelow()
   /* E's survey row opens the mock survey (2026-12-08, Afsana) — the one row
      with somewhere to go that is not a route. */
@@ -318,7 +336,7 @@ export function AtlasNotificationsMenu() {
                 // unless it is one of the two that travel. `NotificationRow`
                 // then renders it as a button rather than an <a href="#">,
                 // so nothing in the panel is a dead link in the DOM sense.
-                const live = LIVE_DESTINATIONS.has(n.id)
+                const live = LIVE_DESTINATIONS.has(n.id) || (receiptsTravel && isReceiptRow(n.id))
                 const row = live ? n : { ...n, href: undefined }
                 return (
                   <li key={n.id}>
