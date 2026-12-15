@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="component:title" content="Notifications: the bell and the page">
+<meta name="component:summary" content="The bell in the Atlas header, its panel, and the full Notifications page it leads to.">
+<meta name="component:date" content="2026-12-15">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Notifications: the bell and the page — component</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Playfair+Display:wght@400;500&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS — the notes page's own chrome. Warm paper, the product's San Juan
+   as the one accent. The SPECIMENS below do not use these: they carry the XCEL
+   brand's real values, pinned, so a row drawn on this page is the row in the
+   build. See .xc. Same tokens as demos/transcripts-certificate-statuses.html
+   and demos/my-courses-card.html, on purpose — every notes page should look
+   like the last one.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --open:#8a3a2a; --open-soft:#f6e6e1;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --open:#d79a86; --open-soft:#2a1b16;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --open:#d79a86; --open-soft:#2a1b16;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+h4{font-family:'Open Sans',sans-serif; font-size:13px; font-weight:700; letter-spacing:.02em; margin:0 0 10px}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--faint); margin:0;
+}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted)}
+
+/* --- masthead ----------------------------------------------------------- */
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:22ch}
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.btn{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:'Open Sans',sans-serif; font-size:14px; font-weight:600;
+  text-decoration:none; padding:11px 20px; border-radius:3px;
+  border:1px solid var(--accent); color:var(--accent-ink); background:transparent;
+}
+.btn.primary{background:var(--accent); color:var(--paper); border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+button.btn{cursor:pointer; line-height:normal}
+.btn.done{border-color:var(--now); color:var(--now)}
+.meta{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint);
+}
+.meta b{color:var(--muted); font-weight:500}
+
+/* --- nav ---------------------------------------------------------------- */
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);
+}
+.jump a{
+  font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none;
+  color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent;
+}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+.sub{margin:44px 0 18px; display:flex; flex-direction:column; gap:6px; max-width:72ch}
+.sub h3{font-size:22px}
+
+/* --- the specimen canvas ------------------------------------------------ */
+.canvas{
+  background:var(--panel-2); border:1px solid var(--rule); border-radius:3px;
+  padding:34px; overflow-x:auto;
+}
+.canvas + .canvas{margin-top:22px}
+.canvas-label{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:22px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+/* --- this page's own parts ---------------------------------------------- */
+.kind{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border-radius:2px;
+  background:var(--accent-soft); color:var(--accent-ink); vertical-align:middle; margin-left:10px}
+.proposes{margin-top:40px; border:1px solid var(--accent); border-left-width:4px; border-radius:3px;
+  background:var(--accent-soft); padding:20px 24px; display:flex; flex-direction:column; gap:8px}
+.proposes h2{font-size:22px}
+.rule-list{margin:0; padding:0 0 0 1.3em; display:grid; gap:8px; max-width:72ch}
+.rule-list b{font-weight:700}
+.panel{background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:22px 24px; box-shadow:var(--shadow)}
+.rows{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px}
+.rows .panel h4{margin-bottom:6px}
+table{border-collapse:collapse; width:100%; font-size:14px}
+th,td{text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--rule)}
+th{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+.history{list-style:none; margin:0; padding:0; display:grid; gap:10px; max-width:820px}
+.history a{display:grid; grid-template-columns:1fr auto; gap:2px 18px; text-decoration:none;
+  color:var(--ink); background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:14px 18px}
+.history a:hover{border-color:var(--accent)}
+.history .t{font-weight:600}
+.history .b{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint)}
+.history .d{grid-row:1 / span 2; grid-column:2; align-self:center; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted)}
+.history .here{color:var(--accent-ink); font-weight:700}
+.foot{margin-top:96px; padding-top:22px; border-top:1px solid var(--rule); font-size:13px; color:var(--faint); max-width:72ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL · Atlas header · component</p>
+  <h1>Notifications: the bell and the page <span class="kind">Living page</span></h1>
+  <p class="lede">The bell in the Atlas header, the panel it opens, and the full Notifications page behind <em>View all</em>. They draw the same rows from the same list, with the same read state. This page is how they work on <code>main</code> today. Each branch that changed them keeps its own notes, listed under History.</p>
+  <div class="actions">
+    <a class="btn primary" href="/dashboard-rebrand?demo=1&amp;journey=full" target="_blank" rel="noopener">Open the build&nbsp;&rarr;</a>
+    <button class="btn" id="share" type="button">Copy link to this page</button>
+  </div>
+  <div class="meta">
+    <span><b>Component</b> notifications</span>
+    <span><b>Built from</b> AtlasNotificationsMenu.tsx · NotificationRow.tsx · NotificationsPanel.tsx · NotificationPreferencesSheet.tsx · notificationsFixtures.ts</span>
+    <span><b>Controls</b> Notification state · feature flag sheet; the stage stepper and Expires · demo bar</span>
+    <span><b>Current as of</b> 2026-12-15, through the feedback surveys (2026-12-10)</span>
+  </div>
+</header>
+
+<nav class="jump" aria-label="On this page">
+  <a href="#now">How it works now</a>
+  <a href="#rule">The rule</a>
+  <a href="#stages">What the feed carries</a>
+  <a href="#history">History</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<!-- Drawn by the script below on a branch build whose branch notes name this
+     component. On main nothing matches and it stays hidden. -->
+<div class="proposes" id="proposes" hidden>
+  <p class="eyebrow">This branch proposes</p>
+  <h2 id="proposes-title"></h2>
+  <p class="note">A change to this component that is not on <code>main</code> yet. Its notes say what changes. This page is updated when the branch ships.</p>
+  <p><a id="proposes-link" href="#" target="_blank" rel="noopener">Read the branch notes&nbsp;&rarr;</a></p>
+</div>
+
+<section id="now">
+  <div class="sechead">
+    <p class="eyebrow">01 · How it works now</p>
+    <h2>One list, shown in two places</h2>
+    <p class="note">The bell is a preview of the feed. The page is the whole feed, plus the switches that control it.</p>
+  </div>
+  <div class="rows">
+    <div class="panel"><h4>The bell</h4><p class="note">In the Atlas header, with a badge counting every unread notification, including ones the panel doesn’t show. Clicking it opens the panel in place. It doesn’t go to a page.</p></div>
+    <div class="panel"><h4>The panel</h4><p class="note">380px wide, under the bell. The five newest rows, then <em>View all</em>, which is always there, even when the feed is empty. <em>Mark all read</em> appears only when something is unread. Escape, a click outside or the bell itself closes it. There is no close button.</p></div>
+    <div class="panel"><h4>A row</h4><p class="note">Unread rows have a rail, a tint and a bolder title. Under the title: one line of body text, the age (“2h ago”, “Yesterday”, then a date) and an action link. Only <em>View certificate</em> and <em>Purchase Extension</em> go anywhere. Every other row marks itself read and stays put.</p></div>
+    <div class="panel"><h4>The full page</h4><p class="note">Where <em>View all</em> lands. The same rows with more room, the whole body text, and a header showing the total, the unread count, and how many categories are hidden. Messages are shown here and not in the bell.</p></div>
+    <div class="panel"><h4>Preferences</h4><p class="note">A sheet opened from the page’s header. Category and channel switches. Turning a category off in-app genuinely filters the list. Licence &amp; renewals cannot be turned off in-app.</p></div>
+  </div>
+</section>
+
+<section id="rule">
+  <div class="sechead">
+    <p class="eyebrow">02 · The rule</p>
+    <h2>What belongs in the bell</h2>
+  </div>
+  <ol class="rule-list">
+    <li><b>A notification is not a toast.</b> A toast is feedback on something you just did. A notification is a record of something that happened while you weren’t looking. Only the second goes in the bell.</li>
+    <li><b>Category is what it is about, not how it looks.</b> Tone sets the colour. Category is what a learner can switch off, so two warnings about different things sit in different categories.</li>
+    <li><b>Licence &amp; renewals is always on in-app.</b> Missing it can cost a learner their licence. Email for it can still be turned off.</li>
+    <li><b>A link goes somewhere only when the thing it names is really there.</b> A certificate to open, an extension to buy. Everything else is a label until it has an honest destination.</li>
+    <li><b>Ages are coarse.</b> Today, not today, a while back. Nobody sorts by the minute.</li>
+  </ol>
+</section>
+
+<section id="stages">
+  <div class="sechead">
+    <p class="eyebrow">03 · What the feed carries</p>
+    <h2>The rows on <code>main</code>, and what raises each</h2>
+  </div>
+  <div class="panel" style="padding:6px 12px; overflow-x:auto">
+  <table>
+    <thead><tr><th>Row</th><th>When it appears</th><th>Set by</th></tr></thead>
+    <tbody>
+      <tr><td>Certificate: action required, expiring, expired, issued, none issued</td><td>From the certificate statuses on Certificates &amp; Transcript. Action required is the one the learner owes.</td><td>feat/certificates-transcript-changes</td></tr>
+      <tr><td>Certificate ready</td><td>The Ethics certificate. One of the two rows with a working link.</td><td>the September feed, kept by feat/atlas-bell-dropdown</td></tr>
+      <tr><td>Affidavit awaiting signature</td><td>At the 99% stage, when the certificate is held behind the signature.</td><td>feat/atlas-bell-dropdown</td></tr>
+      <tr><td>Course access: soon, urgent, expired</td><td>7 days, 2 days, and after access ends, counted the same way as the course card’s countdown. Links to Purchase Extension.</td><td>feat/atlas-bell-dropdown</td></tr>
+      <tr><td>Course access extended</td><td>When the learner gets more access. No date is printed.</td><td>feat/atlas-bell-dropdown</td></tr>
+      <tr><td>Feedback survey, partway</td><td>At the in-progress stage only, with the affidavit journey on. Opens the survey mock.</td><td>feat/atlas-survey-notification</td></tr>
+      <tr><td>Feedback survey, at completion</td><td>At the complete stage only, with the affidavit journey on. Opens the survey mock.</td><td>feat/atlas-survey-notification</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:18px; max-width:72ch"><b>Not in the feed on <code>main</code>:</b> study tasks, readiness, licence renewal, the CE promotion, and orders and refunds. They are kept as follow-up, and the Archive row <code>notifications-outside-the-mvp</code> says how each comes back. Only <code>feat/atlas-bell-dropdown</code> has a notes page, so it is the only branch in History. The certificate rows and the feedback surveys came from branches without notes pages.</p>
+  <p class="note" style="margin-top:10px; max-width:72ch"><b>Watch for:</b> the <em>Notification state</em> control on the feature flag sheet still reads “Unread · 3”. The badge shows what the feed actually holds. Read state lasts only until a reload.</p>
+</section>
+
+<section id="history">
+  <div class="sechead">
+    <p class="eyebrow">04 · History</p>
+    <h2>Every branch that changed it</h2>
+    <p class="note">This list is not written by hand. It is every branch notes page whose <code>notes:components</code> tag includes <code>notifications</code>, newest first. A branch’s notes say what was true on that date. This page says what is true now.</p>
+  </div>
+  <ul class="history" id="history-list" aria-label="Branches that changed this component"></ul>
+  <p class="note" id="history-fallback">The list loads from this build’s notes index. If it doesn’t appear, the same notes are on the Hub’s <a href="/?section=branch-notes">Branch Notes</a> page.</p>
+</section>
+
+<section id="open">
+  <div class="sechead">
+    <p class="eyebrow">05 · Still open</p>
+    <h2>Nothing is open. Three were decided on 15 December 2026.</h2>
+  </div>
+  <div class="panel" style="padding:6px 12px; overflow-x:auto">
+  <table>
+    <thead><tr><th>Question</th><th>Decision</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>Do offers and promotions belong in the bell?</td><td>Not at the moment. The CE promotion stays out of the feed.</td><td>Jill</td></tr>
+      <tr><td>Should <em>View receipt</em> go to My Purchases?</td><td>Yes. <b>Decided, not built:</b> on <code>main</code> the bell still drops the link. The full page already uses it.</td><td>Jill</td></tr>
+      <tr><td>Does Gift Recipients come back for XCEL?</td><td>No. The bell has nothing to say about gifts.</td><td>Jill</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<p class="foot">Component page · notifications. Only Ship rewrites “How it works now”: when a branch that names this component ships, its notes are merged into this page on <code>main</code>. On a branch, the branch’s notes are the proposed change. The build is the real thing; if the two disagree, believe the build.</p>
+
+</div>
+<script>
+(function () {
+  var b = document.getElementById('share'); if (!b) return;
+  var label = b.textContent, url = location.href.split('#')[0], t;
+  function said(text, ok) { b.textContent = text; b.classList.toggle('done', !!ok); clearTimeout(t); t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 2000); }
+  b.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { said('Link copied', true); }, function () { window.prompt('Copy this link', url); });
+    } else { window.prompt('Copy this link', url); }
+  });
+})();
+/* The history, from /notes-index.json (vite.config.ts). The id is this file's
+   name; nothing below is specific to the pacing card. */
+(function () {
+  var id = location.pathname.split('/').pop().replace(/\.html$/, '');
+  var list = document.getElementById('history-list');
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function date(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  fetch('/notes-index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (index) {
+    if (!index) return;
+    var mine = index.notes.filter(function (n) { return (n.components || []).indexOf(id) !== -1; });
+    var here = mine.filter(function (n) { return n.branch && n.branch === index.branch; });
+    if (here.length) {
+      document.getElementById('proposes').hidden = false;
+      document.getElementById('proposes-title').textContent = here[0].title;
+      document.getElementById('proposes-link').href = here[0].href;
+    }
+    mine.forEach(function (n) {
+      var a = el('a'); a.href = n.href; a.target = '_blank'; a.rel = 'noopener';
+      a.appendChild(el('span', 't', n.title));
+      var by = el('span', 'b', [n.branch, n.author].filter(Boolean).join(' · '));
+      if (n.branch && n.branch === index.branch) by.appendChild(el('span', 'here', '  · this branch'));
+      a.appendChild(by);
+      a.appendChild(el('span', 'd', date(n.date)));
+      var li = el('li'); li.appendChild(a); list.appendChild(li);
+    });
+    document.getElementById('history-fallback').hidden = mine.length > 0;
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
