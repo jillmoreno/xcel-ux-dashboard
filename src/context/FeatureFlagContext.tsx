@@ -6624,12 +6624,16 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
 
        ⚠ ONLY VISIBLE WITH `purchase-notifications` ON, which is off on main:
        there is no receipt row in the feed to follow until that ships too.
-       The full Notifications page already follows the link either way. */
+       The full Notifications page already follows the link either way.
+
+       OFF ON MAIN (2026-12-15, the ship of feat/component-notes): Jillienne
+       kept it off at the flag review. It rides with orders and refunds, which
+       are not in the MVP. */
     group: 'Widgets',
     label: 'View receipt opens My Purchases',
     description:
       'From the bell, an order or refund row’s View receipt opens My Purchases and closes the panel, as View certificate and Purchase Extension already do. Off, the row keeps the label and only marks itself read. ⚠ Needs Orders and refunds in the bell ON to have a row to click. The full Notifications page follows the link either way.',
-    defaultEnabled: true,
+    defaultEnabled: false,
     page: 'dashboard-rebrand',
   },
   {
