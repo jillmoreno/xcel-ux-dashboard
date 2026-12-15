@@ -1,3 +1,5 @@
+import { isScheduledReminder } from '@/data/scheduledReminders'
+import { isTravellingEvent } from '@/data/prdEventNotifications'
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Bell, Check } from '@/icons'
@@ -336,7 +338,13 @@ export function AtlasNotificationsMenu() {
                 // unless it is one of the two that travel. `NotificationRow`
                 // then renders it as a button rather than an <a href="#">,
                 // so nothing in the panel is a dead link in the DOM sense.
-                const live = LIVE_DESTINATIONS.has(n.id) || (receiptsTravel && isReceiptRow(n.id))
+                const live =
+                  LIVE_DESTINATIONS.has(n.id) ||
+                  (receiptsTravel && isReceiptRow(n.id)) ||
+                  // The PRD's access, inactivity and completion rows name a
+                  // course or certificate that is really there (2026-12-15).
+                  isScheduledReminder(n.id) ||
+                  isTravellingEvent(n.id)
                 const row = live ? n : { ...n, href: undefined }
                 return (
                   <li key={n.id}>

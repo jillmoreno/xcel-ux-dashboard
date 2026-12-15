@@ -368,6 +368,14 @@ const REBRAND_FLAGS = [
      at all, and that the dropdown stops at five rows — stopped being a
      question on 2026-12-09 and left this list with its flags. */
   'course-expiry-notifications',
+  // The Notifications PRD, built (2026-12-15): N-15's timing and the six it added.
+  'access-reminders-prd',
+  'inactivity-notifications',
+  'falling-behind-notifications',
+  'course-complete-notifications',
+  'action-needed-notifications',
+  'completion-reversed-notification',
+  'compliance-message-notification',
   'affidavit-notifications',
   'purchase-notifications',
   // Whether View receipt on those rows opens My Purchases (2026-12-15).

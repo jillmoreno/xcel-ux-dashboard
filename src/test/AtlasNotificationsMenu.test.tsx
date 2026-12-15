@@ -27,6 +27,15 @@ function seed(flags: Record<string, unknown> = {}) {
          count here depend on a date. The rung that travels has its own test
          below, which turns the flag on deliberately. */
       'course-expiry-notifications': { enabled: false },
+      /* The Notifications PRD's rows (2026-12-15) are derived from the demo
+         day and would move every count here; they have their own suite,
+         PrdNotifications.test.ts. */
+      'inactivity-notifications': { enabled: false },
+      'falling-behind-notifications': { enabled: false },
+      'course-complete-notifications': { enabled: false },
+      'action-needed-notifications': { enabled: false },
+      'completion-reversed-notification': { enabled: false },
+      'compliance-message-notification': { enabled: false },
       /* The certificates stay ON (2026-12-09). They were pinned off for half
          an hour when main's feed arrived, which was the wrong instinct: after
          the MVP scope they are not a distraction from the feed, they ARE most
@@ -214,7 +223,8 @@ describe('the feed inside it', () => {
        panel's shape now (retired 2026-12-09), and the expiry rung turns out
        to be new enough to sit inside the five anyway — so the case reads the
        feed as a reviewer meets it. */
-    seed({ 'course-expiry-notifications': { enabled: true } })
+    // The earlier three rungs; the PRD's five are PrdNotifications.test.ts.
+    seed({ 'course-expiry-notifications': { enabled: true }, 'access-reminders-prd': { enabled: false } })
     renderMenu()
     await userEvent.click(bell())
     const links = within(panel())

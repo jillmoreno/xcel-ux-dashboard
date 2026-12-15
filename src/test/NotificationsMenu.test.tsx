@@ -43,6 +43,15 @@ function seedState(state: NotificationState, extra: Record<string, unknown> = {}
          instead would make this file re-assert another branch's defaults every
          time they move. */
       'course-expiry-notifications': { enabled: false },
+      /* The Notifications PRD's rows (2026-12-15) are derived from the demo
+         day and would move every count here; they have their own suite,
+         PrdNotifications.test.ts. */
+      'inactivity-notifications': { enabled: false },
+      'falling-behind-notifications': { enabled: false },
+      'course-complete-notifications': { enabled: false },
+      'action-needed-notifications': { enabled: false },
+      'completion-reversed-notification': { enabled: false },
+      'compliance-message-notification': { enabled: false },
       'purchase-notifications': { enabled: false },
       'transcript-notifications': { enabled: false },
       ...extra,
@@ -60,6 +69,15 @@ function seedCertificates(state: NotificationState = 'unread') {
     JSON.stringify({
       'notification-state': { enabled: true, variant: state },
       'course-expiry-notifications': { enabled: false },
+      /* The Notifications PRD's rows (2026-12-15) are derived from the demo
+         day and would move every count here; they have their own suite,
+         PrdNotifications.test.ts. */
+      'inactivity-notifications': { enabled: false },
+      'falling-behind-notifications': { enabled: false },
+      'course-complete-notifications': { enabled: false },
+      'action-needed-notifications': { enabled: false },
+      'completion-reversed-notification': { enabled: false },
+      'compliance-message-notification': { enabled: false },
       'purchase-notifications': { enabled: false },
       'transcript-notifications': { enabled: true },
     }),

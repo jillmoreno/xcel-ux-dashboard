@@ -42,6 +42,10 @@ export type MyCourseRecord = CourseCardData & {
    * Courses PRD (section 3, Chi Wang, 2026-11-16) has no "Enrolled" line — the
    * Atlas card's date row is "Access ends [date] · N days left" or nothing. */
   expiresAt?: string
+  /** The day the learner last completed a lesson, where the demo needs it
+   *  (2026-12-15) — the Notifications PRD's N-3 "stopped studying" reads it.
+   *  Set on one record only; see `scheduledReminders.ts`. */
+  lastLessonAt?: string
   /* THE MY COURSES PRD'S LABELS (section 3, 2026-11-16) — the Atlas card draws
      them under the title. Invented demo copy on every XCEL record; the catalog
      has no such fields to read them from. */
@@ -338,6 +342,8 @@ const _XCEL_COURSES: MyCourseRecord[] = [
     lineOfAuthority: 'Property & Casualty',
     description: 'Every topic on the Florida Property & Casualty exam in self-paced lessons, with a practice quiz at the end of each one.',
     expiresAt: '2026-04-20',
+    // She stopped in late February; N-3 nudged her a week later, then access lapsed.
+    lastLessonAt: '2026-03-01',
   },
   {
     // NO BADGE despite being 45 days out — `warnDays: 14` is this course's own

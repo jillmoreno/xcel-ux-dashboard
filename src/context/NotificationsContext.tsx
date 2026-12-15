@@ -26,6 +26,14 @@ import { affidavitNotifications } from '@/data/affidavitNotifications'
 import { purchaseNotifications } from '@/data/purchaseNotifications'
 import { surveyNotifications } from '@/data/surveyNotifications'
 import { feedbackSurveyNotifications } from '@/data/feedbackSurveyNotifications'
+import { scheduledReminders } from '@/data/scheduledReminders'
+import {
+  actionNeededNotifications,
+  complianceMessageNotification,
+  completionReversedNotification,
+  courseCompleteNotifications,
+  type ActionNeededCase,
+} from '@/data/prdEventNotifications'
 
 /**
  * Read state for the notification centre, lifted so its TWO surfaces cannot
@@ -118,11 +126,37 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
      why it is passed into `notificationsFor` instead of concatenated below. */
   const withCertificates = useFeatureFlag('transcript-notifications').enabled
 
+  /* THE NOTIFICATIONS PRD, BUILT (2026-12-15). N-15 on the PRD's five steps
+     REPLACES the three rungs above when its flag is on; the expiry flag still
+     says whether access reminders show at all. N-3 and N-3B come from the same
+     replay of the daily check, because they share its one-a-day rule. */
+  const prdTiming = useFeatureFlag('access-reminders-prd').enabled
+  const withInactivity = useFeatureFlag('inactivity-notifications').enabled
+  const withFallingBehind = useFeatureFlag('falling-behind-notifications').enabled
+  const withCourseComplete = useFeatureFlag('course-complete-notifications').enabled
+  const actionNeeded = useFeatureFlag('action-needed-notifications')
+  const withActionNeeded = actionNeeded.enabled
+  const actionCase = (actionNeeded.variant ?? 'form') as ActionNeededCase
+  const withReversed = useFeatureFlag('completion-reversed-notification').enabled
+  const withCompliance = useFeatureFlag('compliance-message-notification').enabled
+
   const seed = useMemo(() => {
     const authored = notificationsFor(brand, state, withCertificates)
     if (state === 'empty') return authored
     const derived = [
-      ...(withExpiry ? courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined) : []),
+      ...(withExpiry && !prdTiming
+        ? courseExpiryNotifications(brand, allRungs ? allRungsDay() : undefined)
+        : []),
+      ...scheduledReminders(brand, {
+        n15: withExpiry && prdTiming,
+        inactivity: withInactivity,
+        fallingBehind: withFallingBehind,
+        today: allRungs ? allRungsDay() : undefined,
+      }),
+      ...(withCourseComplete ? courseCompleteNotifications(brand, affidavitStage, journeyOn) : []),
+      ...(withActionNeeded ? actionNeededNotifications(actionCase) : []),
+      ...(withReversed ? completionReversedNotification() : []),
+      ...(withCompliance ? complianceMessageNotification() : []),
       ...(withAffidavit ? affidavitNotifications(affidavitStage, journeyOn) : []),
       ...(withPurchases ? purchaseNotifications(brand, everyOrder) : []),
       ...surveyNotifications(affidavitStage, journeyOn, surveyRequired, surveyPresentation),
@@ -134,14 +168,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     // feed, with the badge cleared", and a derived row that stayed unread
     // through it would leave a badge the control cannot clear.
     return state === 'all-read' ? merged.map((n) => ({ ...n, read: true })) : merged
-  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys])
+  }, [brand, state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys, prdTiming, withInactivity, withFallingBehind, withCourseComplete, withActionNeeded, actionCase, withReversed, withCompliance])
 
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
   // The flag joins the reset key: turning it on or off changes which rows
   // exist, and read state carried across would mark the new ones read.
   useEffect(
     () => setReadIds(new Set()),
-    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys],
+    [state, withCertificates, withExpiry, allRungs, withAffidavit, journeyOn, affidavitStage, withPurchases, everyOrder, surveyRequired, surveyPresentation, withFeedbackSurveys, prdTiming, withInactivity, withFallingBehind, withCourseComplete, withActionNeeded, actionCase, withReversed, withCompliance],
   )
 
   const [prefs, setPrefs] = useState<NotificationPrefs>(defaultNotificationPrefs)

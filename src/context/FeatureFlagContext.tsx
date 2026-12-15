@@ -3709,6 +3709,82 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
+  /* THE NOTIFICATIONS PRD, BUILT (2026-12-15, Jillienne: "build the unbuilt
+     ones, and have the n-15 timing match the prd"). Atlas · Notifications PRD
+     v16, section 2. One flag per notification, so the Ship flag review can
+     take them one at a time; every one is ON on feat/atlas-prd-notifications
+     and the review sets main. The scheduled three are in
+     `scheduledReminders.ts`, the event ones in `prdEventNotifications.ts`. */
+  {
+    key: 'access-reminders-prd',
+    group: 'Widgets',
+    label: 'N-15 on the PRD’s timing',
+    description:
+      'Course access reminders on the Notifications PRD’s five steps: 14 and 3 days before access ends, on the last day, then 7 and 21 days after — one row per program per step, from a replay of the daily check. Off, the bell keeps the earlier three rungs (7 days, 2 days, ended). Either way, Course access running out must be on for any of them to show.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'inactivity-notifications',
+    group: 'Widgets',
+    label: 'N-3 Inactivity',
+    description:
+      'The PRD’s MVP nudge, from the daily check: “Your [course] course is ready when you are” when a pre-licensing course is not started by Day 3 (then every 7 days), and “Your next [course] lesson is waiting” 7 days after the last lesson. One a day, at most one every 7 days per course and 3 in all; stops when N-15 starts.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'falling-behind-notifications',
+    group: 'Widgets',
+    label: 'N-3B Falling behind',
+    description:
+      'A quick follower in the PRD: under 25%, 50% or 75% of a pre-licensing course at day 7, 14 or 21. Shares N-3’s caps and comes after it on any one day.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'course-complete-notifications',
+    group: 'Widgets',
+    label: 'N-4 Course complete',
+    description:
+      '“You’ve completed [course]” for every completed course, and for the affidavit journey’s course at Complete. “View my certificate” where the certificate is ready, “How to schedule your exam” where the state issues none.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'action-needed-notifications',
+    group: 'Widgets',
+    label: 'N-5 Action needed',
+    description:
+      'A quick follower in the PRD, with three cases. ⚠ Authored demo rows: the workflow that would raise them does not exist yet.',
+    defaultEnabled: true,
+    defaultVariant: 'form',
+    variants: [
+      { value: 'form', label: 'Form missing or failed', description: 'Case B — the completion form didn’t go through.' },
+      { value: 'roster', label: 'Missing details', description: 'Case A — the agency roster is missing something.' },
+      { value: 'match', label: 'State can’t match', description: 'Case C — the state can’t match the record.' },
+      { value: 'all', label: 'All three (review)', description: 'Every case at once, to compare them.' },
+    ],
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'completion-reversed-notification',
+    group: 'Widgets',
+    label: 'N-9 Completion reversed',
+    description:
+      'A quick follower in the PRD: compliance voids a completion. ⚠ An authored demo row, reversing the Ethics certificate that arrived three days earlier, so the two read as one story.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'compliance-message-notification',
+    group: 'Widgets',
+    label: 'N-20 Message from the compliance team',
+    description:
+      'A quick follower in the PRD. ⚠ An authored demo row. A message, so it lists on the Notifications page and not in the bell, like every message.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
   {
     key: 'feedback-survey-notifications',
     /* THE TWO FEEDBACK SURVEYS IN THE BELL (2026-12-10, Jillienne: "when the
