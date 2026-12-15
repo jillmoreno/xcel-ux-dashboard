@@ -273,12 +273,15 @@ describe('E · bell notification', () => {
     expect(viewAll).toContain('version=jill-atlas-main')
     expect(decodeURIComponent(viewAll)).toContain('atlas-survey-presentation:notification')
 
-    /* Take the survey opens the mock's first page, and the arrow ends it. */
+    /* Take the survey opens the pop-up — since 2026-12-15 a white frame
+       where Qualtrics' iframe will load, with no drawn questions — and the
+       close ends it. */
     fireEvent.click(screen.getByRole('button', { name: /How was Florida Life and Health Pre-licensing\?/ }))
     const survey = screen.getByRole('dialog', { name: 'Course survey' })
-    expect(within(survey).getByText('Overall, how satisfied were you with this course?')).toBeTruthy()
-    expect(within(survey).getAllByRole('radio')).toHaveLength(5 + 11)
-    fireEvent.click(within(survey).getByRole('button', { name: 'Next page' }))
+    expect(within(survey).getByText('Note: Qualtrics survey will load here via iframe')).toBeTruthy()
+    expect(within(survey).queryAllByRole('radio')).toHaveLength(0)
+    expect(within(survey).queryByText('Powered by Qualtrics')).toBeNull()
+    fireEvent.click(within(survey).getByRole('button', { name: 'Close survey' }))
     expect(screen.queryByRole('dialog', { name: 'Course survey' })).toBeNull()
   })
 
@@ -301,7 +304,7 @@ describe('E · bell notification', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: /How was Florida Life and Health Pre-licensing\?/ }))
     const survey = screen.getByRole('dialog', { name: 'Course survey' })
-    expect(within(survey).getByText('Overall, how satisfied were you with this course?')).toBeTruthy()
+    expect(within(survey).getByText('Note: Qualtrics survey will load here via iframe')).toBeTruthy()
   })
 })
 

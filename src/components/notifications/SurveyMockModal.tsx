@@ -78,6 +78,33 @@ export function SurveyMockContent({
   const [finish, setFinish] = useState<string | null>(null)
   const early = isEarlySurvey(moment)
 
+  /* ⚠ THE AFTER-COURSE SURVEY IS A PLACEHOLDER (2026-12-15, Afsana: "have it
+     actually just have white fill and at the center 'Note: Qualtrics survey
+     will load here via iframe'"). The real survey is Qualtrics' own page in an
+     iframe, so the pop-up keeps only its header — the title and the close —
+     and a white frame the iframe will fill. The drawn questions below stay
+     for the early survey. */
+  if (!early) {
+    return (
+      <div data-survey="qualtrics-placeholder" style={{ display: 'flex', flexDirection: 'column', background: 'var(--color-fixed-light)' }}>
+        {/* No title (2026-12-15, Afsana: "remove the header 'Course Survey'")
+            — Qualtrics' page carries its own. The close stays, top right; the
+            dialog is still named "Course survey" for a screen reader, by the
+            Modal's hidden title. */}
+        <header style={{ ...HEAD, justifyContent: 'flex-end' }}>
+          <button type="button" aria-label="Close survey" onClick={onClose} className="cre-survey-close" style={CLOSE}>
+            <X size={18} aria-hidden />
+          </button>
+        </header>
+        <div style={IFRAME_SLOT}>
+          <p style={{ ...BODY, margin: 0, fontSize: 14, lineHeight: '20px', color: 'var(--color-text-secondary)', textAlign: 'center' }}>
+            Note: Qualtrics survey will load here via iframe
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div data-survey="qualtrics-mock" style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
       {/* THE HEADER IS THE AFFIDAVIT'S (2026-12-08, Afsana: "reference the
@@ -196,6 +223,15 @@ export function SurveyMockContent({
 }
 
 const BODY: CSSProperties = { fontFamily: 'var(--font-body)' }
+/* Where the Qualtrics iframe will sit — white, and about the height of a
+   survey page, so the pop-up opens at the size it will have. */
+const IFRAME_SLOT: CSSProperties = {
+  display: 'grid',
+  placeItems: 'center',
+  minHeight: 480,
+  padding: 30,
+  background: 'var(--color-fixed-light)',
+}
 const FIELDSET: CSSProperties = { border: 0, margin: 0, padding: 0, minWidth: 0 }
 const QUESTION: CSSProperties = {
   ...BODY,
