@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { LightbulbOnThin } from '@/icons'
 import { atlasSectionEyebrow } from './atlasSectionEyebrow'
 import { Modal } from '@/components/ui/Modal'
-import { AtlasFlashcardsProductModal, LIVESTREAM_PRODUCT } from './AtlasFlashcardsProductModal'
+import { AtlasFlashcardsProductModal, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
 import { INLINE_LINK } from './compassButton'
 import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
 
@@ -38,7 +38,7 @@ const PRODUCTS: readonly Product[] = [
     details: ['800+ flashcards of the key concepts from your course.', 'More details coming soon.'],
   },
   {
-    title: 'Recorded Livestream Exam Review',
+    title: 'On-demand Lecture Videos',
     body: 'Revisit topics as needed before your exam.',
     page: 'livestream',
     // PLACEHOLDER — Eric is writing this copy.
@@ -90,7 +90,7 @@ export function AtlasAdditionalResourcesBand({ embedded = false }: { embedded?: 
       <AtlasFlashcardsProductModal
         open={open?.page === 'livestream'}
         onClose={() => setOpenTitle(null)}
-        product={LIVESTREAM_PRODUCT}
+        product={LECTURE_VIDEO_PRODUCT}
         testId="atlas-livestream-product-modal"
       />
       <Modal open={open !== null && !open.page} onClose={() => setOpenTitle(null)} title={open?.title ?? ''} width={460} hideHeaderDivider top={180}>
@@ -111,7 +111,7 @@ const BAND: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   gap: 12,
-  /* 24 at the sides, was the copied band's 32 (2026-12-10, Eric: room for "Recorded Livestream Exam Review" on one
+  /* 24 at the sides, was the copied band's 32 (2026-12-10, Eric: room for "Recorded Livestream Exam Review" (now "On-demand Lecture Videos", 2026-12-16) on one
      line). */
   padding: '17px 24px',
   borderRadius: 16,

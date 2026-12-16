@@ -1,6 +1,5 @@
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
 import { HEADER_BUTTON } from '@/components/compass/compassButton'
-import { AtlasOcdLoginModal } from './AtlasOcdLoginModal'
 
 /**
  * THE BAND ON MY COURSES (2026-12-10, Eric: "create a new instance of this banner and place it on the top right of
@@ -13,26 +12,45 @@ import { AtlasOcdLoginModal } from './AtlasOcdLoginModal'
  * `AtlasExtensionBandAlt`'s frame by value: the Tan 100 ground, the 16 corner, 17 / 32 in, the band's 11px
  * question, 32 to the button, and the band's own outlined button (Course Overview's look on Home).
  *
- * OCD Login opens XCEL's login pop-up since 2026-12-15 (`AtlasOcdLoginModal`); the pop-up itself logs into nothing.
+ * Login Here (OCD Login until 2026-12-16) opens XCEL's account question page in a new tab with its login pop-up open
+ * (`XcelAccountQuestionPage`, 2026-12-16); it opened the pop-up over My Courses from 2026-12-15. It logs into nothing.
  */
 export function AtlasMyCoursesExtensionBand() {
-  // OCD Login opens XCEL's own login pop-up (2026-12-15, Eric) — see AtlasOcdLoginModal.
-  const [loginOpen, setLoginOpen] = useState(false)
   return (
     <div data-testid="atlas-my-courses-extension-band" style={BAND}>
-      <p style={TEXT}>Looking for certificates or courses previously purchased on OCD?</p>
-      <button
-        type="button"
+      {/* The question with the sub line run on after it, one paragraph over two lines (2026-12-16, Eric: "change text
+          to: Don't see all your programs here?" then add a sub text line; then "Remove the return and have the subtext
+          start on the same line … still go to two lines but return to the second line at a little more than half of
+          the text"). The question read "Looking for certificates or courses previously purchased on OCD?". */}
+      <p style={COPY}>
+        <span style={TEXT}>Don’t see all your programs here?</span>{' '}
+        <span style={SUBTEXT}>
+          We’re updating our learning site. Some programs and certificates are still on our previous site.
+        </span>
+      </p>
+      {/* Login Here opens xcelsolutions.com's "Do you have an XCEL account?" page in a new tab, its login pop-up
+          already open (2026-12-16, Eric) — `XcelAccountQuestionPage`. Until then it opened the pop-up over My Courses;
+          `AtlasOcdLoginModal` is the same pop-up, now drawn on that page. */}
+      <a
+        href="/account-question"
+        target="_blank"
+        rel="noopener noreferrer"
         className="cre-compass-secondary cre-atlas-home-secondary"
         style={BUTTON}
-        onClick={() => setLoginOpen(true)}
+        data-testid="atlas-my-courses-login-here"
       >
-        OCD Login
-      </button>
-      <AtlasOcdLoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+        {/* "Login Here" since 2026-12-16 (Eric: "change the OCD login button to read login here"); was OCD Login. */}
+        Login Here
+      </a>
     </div>
   )
 }
+
+/* 440 of the text's 789 on one line — a little over half (2026-12-16). */
+const COPY_MEASURE = 440
+
+/* The paragraph's measure: wide enough that the first line ends a little past half the text, so it breaks to two. */
+const COPY: CSSProperties = { margin: 0, maxWidth: COPY_MEASURE, fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: '18px' }
 
 const BAND: CSSProperties = {
   display: 'flex',
@@ -60,4 +78,20 @@ const TEXT: CSSProperties = {
 const BUTTON: CSSProperties = {
   ...HEADER_BUTTON,
   flex: 'none',
+  /* A link drawn as the button it was. */
+  boxSizing: 'border-box',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  textDecoration: 'none',
+}
+
+/* The sub line — the question's 13 / 18 at regular weight in the secondary ink (2026-12-16). */
+const SUBTEXT: CSSProperties = {
+  margin: 0,
+  fontFamily: 'var(--font-body)',
+  fontSize: 13,
+  fontWeight: 400,
+  lineHeight: '18px',
+  color: 'var(--color-text-secondary)',
 }

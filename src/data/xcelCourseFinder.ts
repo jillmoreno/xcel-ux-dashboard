@@ -1,4 +1,5 @@
 import { ALL_US_STATES } from '@/data/licensedStatesFixtures'
+import { resourceProductFor } from '@/data/studyResourceProducts'
 /* ⚠ NO RE-EXPORT OF `INVITE_*_PARAM` HERE — removed 2026-10-23. This file used
    to forward them from `inviteMissingDetails` as a convenience, which made the
    two modules a CYCLE: the moment that file needed something back from this
@@ -91,7 +92,8 @@ export function linesOfAuthorityFor(education: FinderEducation): readonly string
 /* ── The packages a (state, line of authority) pair resolves to ─────────── */
 
 export type CoursePackage = {
-  id: 'premier' | 'standard'
+  /** `resource` is a study resource from Home's pop-ups — see `resourceCartPackage` (2026-12-16). */
+  id: 'premier' | 'standard' | 'resource'
   /** Named from the pick — see `packagesFor`. */
   name: string
   /** What is charged — the figure every total in the journey has to match. */
@@ -247,6 +249,29 @@ export function cartPackage(
   lineOfAuthority: string,
   id: string | null,
 ): CoursePackage | null {
+  /* A study resource is the same product whatever the state — so it is found before the state is asked for. */
+  const resource = resourceCartPackage(id)
+  if (resource) return resource
   if (!state || !lineOfAuthority || !id) return null
   return packagesFor(state, lineOfAuthority).find((p) => p.id === id) ?? null
+}
+
+/**
+ * A STUDY RESOURCE AS THE CART'S PACKAGE (2026-12-16, Eric: "Upon clicking the checkout button load the content from
+ * the cart into the checkout page/process"). The resource cart's Checkout hands over `pkg=<its key>` — `flashcards` or
+ * `lecture-video` — and every page that reads the cart (the checkout, its confirmations, the site header's badge) then
+ * names and prices that product instead of a course package. Nothing struck: the list price is the price.
+ */
+export function resourceCartPackage(id: string | null): CoursePackage | null {
+  const product = resourceProductFor(id)
+  if (!product) return null
+  return {
+    id: 'resource',
+    name: product.title,
+    price: product.price,
+    listPrice: product.price,
+    blurb: product.description,
+    /* Nothing listed under the name: one line restating the title above it is a label, not information. */
+    includes: [],
+  }
 }

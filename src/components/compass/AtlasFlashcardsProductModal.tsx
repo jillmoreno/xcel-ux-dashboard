@@ -24,76 +24,25 @@ import { INLINE_LINK } from './compassButton'
  * pop-up") — xcelsolutions.com/livestream-exam-review-life-and-health-615us140005c00, as it read that day. One layout,
  * two products: each is a `ResourceProduct` below, and the pop-up draws whichever it is handed.
  *
- * ⚠ Add to Cart and the licensing-requirements link do nothing yet.
+ * ⚠ The licensing-requirements link does nothing yet. Add to Cart opens `AtlasResourceCartPage` in a new tab (2026-12-16).
  */
-export type ResourceProduct = {
-  eyebrow: string
-  title: string
-  price: string
-  cta: string
-  description: string
-  includedIntro: string
-  included: readonly string[]
-  expect: string
-  regulatory: string
-  regulatoryLink: string
-  facts: [string, string][]
-}
+import {
+  FLASHCARDS_PRODUCT,
+  RESOURCE_CART_PARAM,
+  RESOURCE_CART_PATH,
+  type ResourceProduct,
+} from '@/data/studyResourceProducts'
+/* The products moved to `@/data/studyResourceProducts` (2026-12-16); re-exported so their importers stay as they were. */
+export {
+  FLASHCARDS_PRODUCT,
+  LECTURE_VIDEO_PRODUCT,
+  LIVESTREAM_PRODUCT,
+  RESOURCE_CART_PARAM,
+  RESOURCE_CART_PATH,
+  resourceProductFor,
+  type ResourceProduct,
+} from '@/data/studyResourceProducts'
 
-export const FLASHCARDS_PRODUCT: ResourceProduct = {
-  eyebrow: 'Study Tools & Reviews',
-  title: 'Flashcards - Life, Health, and Accident Insurance',
-  price: '$25.00',
-  cta: 'Add to Cart',
-  description:
-    'Online Flashcards are designed to be an additional study tool to supplement your insurance training. Review and test your knowledge of Life, Accident and Health insurance concepts and terms with question/answers, and terms/definitions formats. Online Flashcards are organized by chapter and students can drill into relevant insurance exam-specific content to be more confident on the exam.',
-  includedIntro: 'This online study tool:',
-  included: [
-    'Provides access to 800+ virtual flashcards',
-    'Tests your retention of the most important topics and concepts',
-    'Allows you to focus on the topics needing additional prep',
-  ],
-  expect:
-    'This study tool allows you to test yourself whenever, wherever. All you need is a device (computer, tablet or smartphone) with internet access.',
-  regulatory:
-    'Online Flashcards are designed to supplement your training program and help you prepare to pass your state exam. This optional study tool is not approved to replace any required education. You will not receive a course completion certificate or education credit for completion.',
-  regulatoryLink: 'View your state’s insurance licensing requirements',
-  facts: [
-    ['Format:', 'Online Self-Paced'],
-    ['Education Type:', 'Study Tools and Reviews'],
-    ['Line of Authority:', 'Life and Health'],
-    ['Language:', 'English'],
-    ['Credit Hours:', '5'],
-  ],
-}
-
-export const LIVESTREAM_PRODUCT: ResourceProduct = {
-  eyebrow: 'Study Tools & Reviews',
-  title: 'Livestream Exam Review - Life and Health',
-  price: '$50.00',
-  cta: 'Add to Cart',
-  description:
-    'Livestream Exam Review is a 1-day highly focused, advanced review class to help students better understand challenging national topics before taking the Life, Accident & Health Insurance Licensing Exam. It is ideal for those who want a review before their exam or those having difficulty grasping critical topics in their self-studying.',
-  includedIntro: 'This Livestream Exam Review provides:',
-  included: [
-    'A review of the most up-to-date and relevant insurance topics',
-    'Convenient classes available weekly on most Fridays',
-    'The Opportunity to engage and ask questions with experienced instructors',
-    'Helpful tips for passing the exam',
-  ],
-  expect:
-    'This Livestream Exam Review is available most Fridays with Life Insurance topics covered in the morning and Health Insurance topics covered in the afternoon. All you need is a device (computer, tablet or smartphone) with internet access.',
-  regulatory:
-    'Livestream Exam Review is designed to supplement your training program and help you prepare to pass your state exam. This optional study tool is not approved to replace any required education. You will not receive a course completion certificate or education credit for completion.',
-  regulatoryLink: 'View your state’s insurance licensing requirements',
-  facts: [
-    ['Format:', 'Online Instructor-Led'],
-    ['Education Type:', 'Study Tools and Reviews'],
-    ['Line of Authority:', 'Life and Health'],
-    ['Language:', 'English'],
-    ['Credit Hours:', '8'],
-  ],
-}
 
 export function AtlasFlashcardsProductModal({
   open,
@@ -123,9 +72,25 @@ export function AtlasFlashcardsProductModal({
           <span aria-hidden style={HEAD_RULE} />
           <div style={HEAD_BUY}>
             <span style={PRICE}>{product.price}</span>
-            <button type="button" style={CTA}>
-              {product.cta}
-            </button>
+            {/* Add to Cart opens the product in the cart, in a new tab (2026-12-16, Eric: "Make the add cart button
+                open the cart in a new tab"). A real link, not `window.open` from a click handler: the scripted window
+                landed in the SAME tab in the app's browser pane, and a link with target="_blank" opens a tab in every
+                browser. Styled as the button it replaces. */}
+            {product.cartKey ? (
+              <a
+                href={`${RESOURCE_CART_PATH}?${new URLSearchParams({ [RESOURCE_CART_PARAM]: product.cartKey }).toString()}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={CTA_LINK}
+                data-testid="atlas-resource-add-to-cart"
+              >
+                {product.cta}
+              </a>
+            ) : (
+              <button type="button" style={CTA}>
+                {product.cta}
+              </button>
+            )}
           </div>
         </div>
 
@@ -289,6 +254,16 @@ const CTA: CSSProperties = {
   fontWeight: 800,
   whiteSpace: 'nowrap',
   cursor: 'pointer',
+}
+
+/* The CTA as a link — the same pill, centred as a button centres its label. */
+const CTA_LINK: CSSProperties = {
+  ...CTA,
+  boxSizing: 'border-box',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  textDecoration: 'none',
 }
 
 /* Section headlines: Open Sans 16 bold (2026-12-15, Eric); were the page's serif 28 / 36. */

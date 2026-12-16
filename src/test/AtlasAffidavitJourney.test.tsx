@@ -101,7 +101,13 @@ describe('the four steps', () => {
   it('gives Exam Prep a step of its own', () => {
     atStage('not-started')
     expect(screen.getByText('Exam Prep')).toBeTruthy()
-    expect(rows('Exam Prep')).toEqual(['Prep Review (23)', 'State Exam Simulators (3)'])
+    /* The two optional purchases follow Prep Review from the course's start (2026-12-16, Eric). */
+    expect(rows('Exam Prep')).toEqual([
+      'Prep Review (23)',
+      'Flashcards (Optional Purchase)',
+      'On-demand Lecture Videos (Optional Purchase)',
+      'State Exam Simulators (3)',
+    ])
   })
 
   it('renumbers the state exam and the licence to 3 and 4, and changes nothing else about them', () => {

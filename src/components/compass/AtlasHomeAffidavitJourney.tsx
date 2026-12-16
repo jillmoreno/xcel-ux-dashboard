@@ -113,7 +113,7 @@ import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
-import { AtlasFlashcardsProductModal, FLASHCARDS_PRODUCT, LIVESTREAM_PRODUCT } from './AtlasFlashcardsProductModal'
+import { AtlasFlashcardsProductModal, FLASHCARDS_PRODUCT, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
 import { BagShoppingPlusRegular, CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
 import { AtlasCourseProgressStates, type ProgressStage } from './AtlasCourseProgressStates'
 import type { NoPaceReason } from './noPaceMessage'
@@ -272,10 +272,10 @@ const isExamPrepRow = (title: string) => EXAM_PREP_ROWS.some((name) => title.sta
    recorded live stream exam review … use the bag-shopping-plus … Add in parentheses at the end of both of them the
    word optional purchase"). Not the course's stops: they are drawn after Prep Review, never current, never done, and
    leave the step's own counting — `examPrepCurrentIdx`, `examPrepDone` — to the course's rows. */
-const OPTIONAL_PURCHASE_ROWS = ['Flashcards', 'Recorded Livestream Exam Review'] as const
+const OPTIONAL_PURCHASE_ROWS = ['Flashcards', 'On-demand Lecture Videos'] as const
 type OptionalPurchase = (typeof OPTIONAL_PURCHASE_ROWS)[number]
 /* Each row opens its product's pop-up — the Upsell band's Learn More pop-ups (2026-12-15, Eric). */
-const OPTIONAL_PURCHASE_PRODUCT = { Flashcards: FLASHCARDS_PRODUCT, 'Recorded Livestream Exam Review': LIVESTREAM_PRODUCT }
+const OPTIONAL_PURCHASE_PRODUCT = { Flashcards: FLASHCARDS_PRODUCT, 'On-demand Lecture Videos': LECTURE_VIDEO_PRODUCT }
 
 /** Step 1's two rows that now HAVE a destination — the exam cover page, and
  *  the post-exam affidavit. The rest of the journey is inert, as it is on the
@@ -2300,8 +2300,8 @@ export function AtlasHomeAffidavitJourney({
                 </div>
                 <ol style={{ listStyle: 'none', margin: 0, marginTop: examPrepCurrentIdx === 0 ? -5 : 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {examPrepStops.map((stop, i) => {
-                    // The optional purchases follow the first row, Prep Review, at the exam door only.
-                    const purchases: readonly OptionalPurchase[] = i === 0 && rung.key === 'exam-door' && !upsellBandShown ? OPTIONAL_PURCHASE_ROWS : []
+                    // The optional purchases follow the first row, Prep Review, from the course's start (2026-12-16, Eric — was the exam door only).
+                    const purchases: readonly OptionalPurchase[] = i === 0 && rung.key !== 'pre-course' && !upsellBandShown ? OPTIONAL_PURCHASE_ROWS : []
                     return (
                       <Fragment key={stop.id}>
                         <JourneyRow
