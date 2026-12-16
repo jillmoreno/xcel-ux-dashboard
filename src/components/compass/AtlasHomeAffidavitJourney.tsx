@@ -2300,8 +2300,8 @@ export function AtlasHomeAffidavitJourney({
                 </div>
                 <ol style={{ listStyle: 'none', margin: 0, marginTop: examPrepCurrentIdx === 0 ? -5 : 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {examPrepStops.map((stop, i) => {
-                    // The optional purchases follow the first row, Prep Review, from the course's start (2026-12-16, Eric — was the exam door only).
-                    const purchases: readonly OptionalPurchase[] = i === 0 && rung.key !== 'pre-course' && !upsellBandShown ? OPTIONAL_PURCHASE_ROWS : []
+                    // The optional purchases follow the first row, Prep Review, at every stage, before the course included (2026-12-16, Eric — was the exam door only).
+                    const purchases: readonly OptionalPurchase[] = i === 0 && !upsellBandShown ? OPTIONAL_PURCHASE_ROWS : []
                     return (
                       <Fragment key={stop.id}>
                         <JourneyRow
