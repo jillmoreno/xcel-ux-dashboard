@@ -500,6 +500,53 @@ export function AtlasCourseCardFigmaV2({
   )
 }
 
+/**
+ * THE CARD'S COURSE DETAILS SHEET, OPENED FROM ELSEWHERE — 2026-12-17, Eric, on Home's extension band: "make this pull the
+ * same side sheet open that purchase an extension does if you're doing it from a card on the my courses page". The same
+ * `AtlasCourseDetailsSheetV2` with the same blocks the card hands it; `always` keeps the Purchase Extension box in it even
+ * outside the warning week, since the learner opened it to buy one.
+ */
+export function AtlasCourseExtensionSheet({
+  data,
+  open,
+  onClose,
+  onAction,
+}: {
+  data: AtlasCourseCardData
+  open: boolean
+  onClose: () => void
+  onAction?: () => void
+}) {
+  const progress = data.progress ?? (data.completed ? 100 : 0)
+  const expired = data.badge === 'Expired' && !data.completed
+  const failed = data.actionLabel === 'Retake Course'
+  const usable = usableDaysLeft(data.expiresAt, FIXTURE_TODAY)
+  const rawStatus = statusFor(data, progress)
+  const pillStatus = rawStatus === 'due-soon' && (usable == null || usable > EXPIRY_SOON_DAYS) ? 'in-progress' : rawStatus
+  const status = data.completed
+    ? 'Completed'
+    : expired
+      ? 'Expired'
+      : failed
+        ? 'Failed'
+        : data.affidavitPending
+          ? 'Awaiting Affidavit'
+          : progress > 0
+            ? 'In Progress'
+            : 'Not Started'
+  return (
+    <AtlasCourseDetailsSheetV2
+      data={data}
+      open={open}
+      onClose={onClose}
+      progress={<ProgressBlock title={data.title} status={status} progress={progress} pillStatus={pillStatus} finished={expired || failed} />}
+      outline={<SheetOutline progress={progress} />}
+      notice={<SheetExtensionBox data={data} expired={expired} always />}
+      actions={<SheetActions data={data} expired={expired} onAction={onAction} inBox />}
+    />
+  )
+}
+
 /* Which pill: Expired, then Due Soon, then Failed, Completed, In Progress, Not Started. A completed course never wears the
    clock — `atlasCourseCardFor` gives it no badge. */
 function statusFor(data: AtlasCourseCardData, progress: number): AtlasCourseStatus {
@@ -734,13 +781,15 @@ function ProgressBlock({
  * ⚠ AND IT IS NOT ALWAYS AN EXTENSION. On a lapsed course the store may no longer sell more time, and then the offer is
  * the course itself — `extensionOnSale`, the same answer the card's pill is toned by.
  */
-function SheetExtensionBox({ data, expired }: { data: AtlasCourseCardData; expired: boolean }) {
+function SheetExtensionBox({ data, expired, always = false }: { data: AtlasCourseCardData; expired: boolean; always?: boolean }) {
   const tier = courseExpiryTier({ status: data.completed ? 'completed' : 'in-progress', expiresAt: data.expiresAt }, FIXTURE_TODAY)
-  if (data.completed || tier === 'normal' || !data.expiresAt) return null
+  // `always` — opened FROM an extension offer (Home's band), so the box is there outside the warning week too, in the
+  // ended box's neutral tone (2026-12-17, Eric).
+  if (data.completed || (tier === 'normal' && !always) || !data.expiresAt) return null
   const days = Math.max(0, usableDaysLeft(data.expiresAt, FIXTURE_TODAY) ?? 0)
   const lastDay = tier === 'urgent' && days === 0
   const date = formatMilestoneDate(data.expiresAt)
-  const tone = expired ? BOX_ENDED : tier === 'urgent' ? BOX_URGENT : BOX_SOON
+  const tone = expired || tier === 'normal' ? BOX_ENDED : tier === 'urgent' ? BOX_URGENT : BOX_SOON
   /* ⚠ AN EXTENSION ONLY WHILE THERE IS ONE TO BUY (2026-12-08, Jillienne).
      Inside the window there always is — extending is the whole offer. Once
      access has gone it is the record's to say, and the card's grey pill and

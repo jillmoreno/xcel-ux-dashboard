@@ -155,6 +155,7 @@ import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExp
 import { AtlasCourseHeadRow, WhiteCourseMeta } from './AtlasHomeEricE2E'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
 import { AtlasExtensionBandAlt } from './AtlasExtensionBandAlt'
+import { AtlasCourseExtensionSheet } from './AtlasCourseCardFigmaV2'
 import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
 import { AtlasExamCalendar } from './AtlasExamCalendar'
 import { EXAM_DETAILS_STEP_ID } from '@/data/examDetails'
@@ -676,6 +677,8 @@ export function AtlasHomeAffidavitJourney({
      above needs it too. */
   // Which optional purchase's pop-up is open, from Step 2's rows at the exam door.
   const [purchaseOpen, setPurchaseOpen] = useState<OptionalPurchase | null>(null)
+  // The extension band's Purchase an extension → the course's Details sheet (2026-12-17, Eric).
+  const [extensionSheetOpen, setExtensionSheetOpen] = useState(false)
   const rung = atlasAffidavitRungFor(stagePick, affidavitState)
   /* HOW HARD THIS LEARNER STUDIES — the Demo Controls' Pacing axis
      (2026-10-20). `STYLE_FACTORS` has been a `studyPace` input since the
@@ -993,7 +996,29 @@ export function AtlasHomeAffidavitJourney({
     upsellBandShown ? (
       <AtlasAdditionalResourcesBand />
     ) : extensionBandEl && expiresOn && extensionBandAlt ? (
-      <AtlasExtensionBandAlt endsOn={expiresOn} days={accessDays ?? 0} tier={expiryTier} complete={noStudyLeft} />
+      <>
+        <AtlasExtensionBandAlt
+          endsOn={expiresOn}
+          days={accessDays ?? 0}
+          tier={expiryTier}
+          complete={noStudyLeft}
+          onPurchase={() => setExtensionSheetOpen(true)}
+        />
+        {/* "Purchase an extension" opens the My Courses card's own Course Details sheet for this course (2026-12-17,
+            Eric) — Home's title, date and percent on the card's record, so the sheet says what the page says. */}
+        <AtlasCourseExtensionSheet
+          data={{
+            ...(cardCourse ?? ATLAS_MY_COURSES[0]),
+            title: cardCourse?.title ?? e2eTitle,
+            expiresAt: accessIso,
+            progress: cardCourse?.progress ?? rung.percent,
+            // The sheet's verb follows Home's percent — Begin Course at 0, as the head says.
+            ...(cardCourse ? null : { actionLabel: rung.percent > 0 ? 'Resume Course' : 'Begin Course' }),
+          }}
+          open={extensionSheetOpen}
+          onClose={() => setExtensionSheetOpen(false)}
+        />
+      </>
     ) : extensionBandEl
   const bandAboveHead = expiryTier === 'expired'
   /* ⚠ ONE IMPLEMENTATION, SHARED WITH THE DEV HANDOFF (2026-10-21). The White

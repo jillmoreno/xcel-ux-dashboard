@@ -2,7 +2,7 @@
    version"). A straight copy of Jillienne's `AtlasExtensionBand.tsx` as it stood that day, renamed and with its own test
    ids, drawn directly under the original on Home so the two can be compared. The original is not touched — change this
    one. erics-atlas-primary only. */
-import type { CSSProperties } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import { CalendarExclamationThin, HourglassClockThin } from '@/icons'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { WhiteCourseMeta } from './WhiteCourseMeta'
@@ -62,7 +62,10 @@ export function AtlasExtensionBandAlt({
   days,
   tier,
   complete = false,
+  onPurchase,
 }: {
+  /** "Purchase an extension" — the page's own sheet (2026-12-17, Eric). Absent, the link goes nowhere, as before. */
+  onPurchase?: () => void
   /** The access row's props, exactly as the course head would have had them —
    *  the band is drawing the head's row, not one of its own. */
   endsOn: Date
@@ -280,6 +283,17 @@ export function AtlasExtensionBandAlt({
               className="cre-atlas-band-link"
               // 2 more before it than the word space (2026-12-15, Eric: "add 2 px padding before this").
               style={{ ...INLINE_LINK, ...BAND_LINK, ...tone.link, marginLeft: 2 }}
+              /* Opens the My Courses card's Course Details sheet for this course (2026-12-17, Eric). */
+              {...(onPurchase
+                ? {
+                    href: '#',
+                    role: 'button',
+                    onClick: (e: MouseEvent) => {
+                      e.preventDefault()
+                      onPurchase()
+                    },
+                  }
+                : null)}
               data-testid="atlas-extension-band-alt-cta"
             >
               Purchase an extension
