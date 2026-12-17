@@ -183,6 +183,8 @@ import HeartSvg from './heart.svg?react'
 import HeartPulseSvg from './heart-pulse.svg?react'
 import LightbulbSvg from './lightbulb.svg?react'
 import LightbulbOnThinSvg from './lightbulb-on-thin.svg?react'
+import LightbulbOnLightSvg from './lightbulb-on-light.svg?react'
+import LightbulbSolidSvg from './lightbulb-solid.svg?react'
 import BagShoppingPlusRegularSvg from './bag-shopping-plus-regular.svg?react'
 import MountainSvg from './mountain.svg?react'
 import HouseSvg from './house.svg?react'
@@ -457,6 +459,8 @@ export const Heart = makeIcon(HeartSvg)
 export const HeartPulse = makeIcon(HeartPulseSvg)
 export const Lightbulb = makeIcon(LightbulbSvg)
 export const LightbulbOnThin = makeIcon(LightbulbOnThinSvg) // FA: lightbulb-on (thin) — Additional resources band, 2026-12-10
+export const LightbulbSolid = makeIcon(LightbulbSolidSvg) // FA: lightbulb (solid) — the sheet's Additional resources box head, 2026-12-17
+export const LightbulbOnLight = makeIcon(LightbulbOnLightSvg) // FA: lightbulb-on (light) — My Courses card's Additional Resources link, 2026-12-17
 export const BagShoppingPlusRegular = makeIcon(BagShoppingPlusRegularSvg) // FA: bag-shopping-plus (regular) — Home's optional-purchase Exam Prep rows, 2026-12-15
 export const Mountain = makeIcon(MountainSvg)
 export const House = makeIcon(HouseSvg)

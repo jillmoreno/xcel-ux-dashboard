@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { AngleRightSolid, ArrowRight, Award, CalendarExclamation, CircleCheckRegular, EllipsisVerticalSolid, HourglassClock, TriangleExclamation } from '@/icons'
+import { AngleRightSolid, ArrowRight, Award, CalendarExclamation, CircleCheckRegular, EllipsisVerticalSolid, HourglassClock, LightbulbOnLight, TriangleExclamation } from '@/icons'
 import { accessCountLabel } from './atlasCourseAccess'
 import { atlasRungFor, isLessonRowTitle, journeyTitleFor } from './atlasProgressLadder'
 import { journeyStopsFor, whiteJourneyTitles } from '@/components/learning/studyJourneyUtil'
@@ -15,6 +15,8 @@ import { FIXTURE_TODAY } from '@/data/myCoursesFixtures'
 import { AtlasStatusPill, statusStrongFill, type AtlasCourseStatus } from './AtlasStatusPill'
 import type { AtlasCourseCardData } from './AtlasCourseCard'
 import { AtlasCourseDetailsSheetV2 } from './AtlasCourseDetailsSheetV2'
+import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
+import { AtlasFlashcardsProductModal, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
 
 /**
  * THE ATLAS COURSE CARD, TO THE MY COURSES PRD — 2026-11-23, Jillienne. Section 3 of the My Courses PRD (Chi Wang,
@@ -189,6 +191,12 @@ export function AtlasCourseCardFigmaV2({
   const [menuOpen, setMenuOpen] = useState(false)
   /* Course Details — the facts' sheet (2026-11-18, Eric). */
   const [detailsOpen, setDetailsOpen] = useState(false)
+  /* The resources cards are in this card's sheet however it is opened — Details or Additional Resources (2026-12-17, Eric:
+     "make the side sheet content when details is clicked the same"). */
+  const withResources = data.id === RESOURCES_LINK_COURSE
+  /* A product's Learn More from the sheet: the sheet goes at once while the product's pop-up is up, and comes back when it
+     closes (2026-12-17, Eric — it slid shut for an hour first). */
+  const [resourcePage, setResourcePage] = useState<'flashcards' | 'livestream' | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!menuOpen) return
@@ -464,6 +472,22 @@ export function AtlasCourseCardFigmaV2({
             <Award size={12} aria-hidden />
             Certificate
           </Link>
+        ) : data.id === RESOURCES_LINK_COURSE ? (
+          /* "Additional Resources" — Certificate's link style, with the Home band's lightbulb, opening the same sheet as
+             Details (2026-12-17, Eric: "for this card only"). */
+          <button
+            type="button"
+            className="cre-atlas-card-review"
+            onClick={(e) => {
+              e.stopPropagation()
+              setDetailsOpen(true)
+            }}
+            style={REVIEW_LINK}
+            data-testid="card-additional-resources-link"
+          >
+            <LightbulbOnLight size={17} aria-hidden style={{ margin: '0 -0.5px 0 -2.5px' }} />
+            Additional Resources
+          </button>
         ) : (
           <span aria-hidden />
         )}
@@ -487,13 +511,24 @@ export function AtlasCourseCardFigmaV2({
         inside the warning window or once access has gone (drawn, not wired — Home's own rule), Course Overview and
         Begin / Resume / Retake / Review Course on a live course (both `onAction`, the course page), View Certificate on a
         finished one (`certificateTo`), and Purchase Extension ALONE once access has ended, as Home reshapes it. */}
+    <AtlasFlashcardsProductModal open={resourcePage === 'flashcards'} onClose={() => setResourcePage(null)} />
+    <AtlasFlashcardsProductModal
+      open={resourcePage === 'livestream'}
+      onClose={() => setResourcePage(null)}
+      product={LECTURE_VIDEO_PRODUCT}
+      testId="atlas-livestream-product-modal"
+    />
     <AtlasCourseDetailsSheetV2
       data={data}
-      open={detailsOpen}
+      open={detailsOpen && resourcePage === null}
       onClose={() => setDetailsOpen(false)}
       progress={<ProgressBlock title={data.title} status={status} progress={progress} pillStatus={pillStatus} finished={expired || failed} />}
       outline={<SheetOutline progress={progress} />}
       notice={extensionBox ? <SheetExtensionBox data={data} expired={expired} /> : null}
+      /* Under the rule, above the Description: Home's Upsell band stacked for the sheet (2026-12-17, Eric). */
+      /* The cards layout — the head on the sheet, each product a card (2026-12-17, Eric: "keep the cards"; the one-box
+         layout, `vertical` without `cards`, was compared above it and dropped). */
+      afterActions={withResources ? <AtlasAdditionalResourcesBand vertical cards onLearnMore={setResourcePage} /> : null}
       actions={<SheetActions data={data} expired={expired} onAction={onAction} certificateTo={certificateTo} inBox={extensionBox} />}
     />
     </>
@@ -864,6 +899,8 @@ function extensionOnSale(data: AtlasCourseCardData): boolean {
   return data.actionLabel === 'Purchase Extension'
 }
 
+/** The one card that carries "Additional Resources" at its foot — Florida Life and Health (2026-12-17, Eric). */
+const RESOURCES_LINK_COURSE = 'xcel-ny-producer-prelicensing'
 /** Where Purchase Extension goes: the XCEL storefront (2026-11-24). The root, not a product page — see the note above. */
 export const STORE_URL = 'https://www.xcelsolutions.com/'
 const BOX: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px 16px', borderRadius: 9, borderStyle: 'solid', borderWidth: 1 }

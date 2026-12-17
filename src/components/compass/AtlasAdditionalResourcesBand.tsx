@@ -1,8 +1,8 @@
 import { useState, type CSSProperties } from 'react'
-import { LightbulbOnThin } from '@/icons'
+import { LightbulbSolid, LightbulbOnThin } from '@/icons'
 import { atlasSectionEyebrow } from './atlasSectionEyebrow'
 import { Modal } from '@/components/ui/Modal'
-import { AtlasFlashcardsProductModal, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
+import { AtlasFlashcardsProductModal, FLASHCARDS_PRODUCT, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
 import { INLINE_LINK } from './compassButton'
 import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
 
@@ -46,12 +46,50 @@ const PRODUCTS: readonly Product[] = [
   },
 ]
 
-/** `embedded`: inside another panel (the Home's combined course card, 2026-12-15) — no ground, radius or padding of its own. */
-export function AtlasAdditionalResourcesBand({ embedded = false }: { embedded?: boolean } = {}) {
+/** `embedded`: inside another panel (the Home's combined course card, 2026-12-15) — no ground, radius or padding of its own.
+ *  `vertical`: stacked for a narrow column — the My Courses card's sheet (2026-12-17, Eric: "rework it vertically instead of
+ *  in three columns"): the icon and eyebrow on one row, each product under a horizontal hairline. */
+/* `onLearnMore`: the host shows the product's pop-up itself — the sheet closes behind it and reopens after (2026-12-17,
+   Eric). Without it, the band opens its own. */
+export function AtlasAdditionalResourcesBand({
+  embedded = false,
+  vertical = false,
+  cards = false,
+  onLearnMore,
+}: {
+  embedded?: boolean
+  vertical?: boolean
+  /** With `vertical`: the head out on the sheet's own ground, left with its content, and each product a card of its own
+   *  below it in the band's fill (2026-12-17, Eric: a duplicate of the box set up that way). */
+  cards?: boolean
+  onLearnMore?: (page: 'flashcards' | 'livestream') => void
+} = {}) {
   const [openTitle, setOpenTitle] = useState<string | null>(null)
   const open = PRODUCTS.find((p) => p.title === openTitle) ?? null
+  const learnMore = (p: Product) => (
+    <button
+      type="button"
+      onClick={() => (onLearnMore && p.page ? onLearnMore(p.page) : setOpenTitle(p.title))}
+      className="cre-atlas-band-link"
+      style={LINK}
+      aria-label={`Learn more about ${p.title}`}
+    >
+      Learn More
+    </button>
+  )
   return (
-    <div data-testid="atlas-additional-resources-band" style={embedded ? { ...BAND, padding: 0, borderRadius: 0, background: 'none' } : BAND}>
+    <div
+      data-testid={vertical ? (cards ? 'atlas-additional-resources-cards' : 'atlas-additional-resources-box') : 'atlas-additional-resources-band'}
+      style={vertical ? (cards ? CARDS : BOX) : embedded ? { ...BAND, padding: 0, borderRadius: 0, background: 'none' } : BAND}
+    >
+      {vertical ? (
+        /* The deadline box's head above it — "Access ends in 5 days": a 15 Solid icon, 8 to the text, 14 / 20 Bold — in
+           this box's own colours, the CTA ink and the eyebrow's (2026-12-17, Eric). */
+        <p style={{ ...BOX_HEAD, color: EYEBROW.color }}>
+          <LightbulbSolid size={15} aria-hidden style={{ flex: 'none', color: 'var(--color-atlas-cta)' }} />
+          Additional resources
+        </p>
+      ) : (
       <div style={ICON_GROUP}>
         <span aria-hidden style={ICON}>
           <LightbulbOnThin size={41} />
@@ -62,26 +100,36 @@ export function AtlasAdditionalResourcesBand({ embedded = false }: { embedded?: 
           resources
         </p>
       </div>
+      )}
       {PRODUCTS.map((p) => (
         <div key={p.title} style={{ display: 'contents' }}>
-          <span aria-hidden style={RULE} />
-          <div style={PRODUCT}>
+          {vertical && cards ? null : <span aria-hidden style={vertical ? RULE_ACROSS : RULE} />}
+          <div style={vertical && cards ? PRODUCT_CARD : { display: 'contents' }}>
+          <div style={vertical && cards ? { ...PRODUCT, flex: '1 1 auto' } : PRODUCT}>
             <p style={TITLE}>{p.title}</p>
-            <p style={BODY}>
+            <p style={vertical ? { ...BODY, ...BODY_SHEET } : BODY}>
               {p.body}
               {/* Learn More on a line of its own (2026-12-10, Eric: "return the learn more links to the third line") —
-                  the shorter copy had let it ride up onto the second. */}
-              <br />
-              <button
-                type="button"
-                onClick={() => setOpenTitle(p.title)}
-                className="cre-atlas-band-link"
-                style={LINK}
-                aria-label={`Learn more about ${p.title}`}
-              >
-                Learn More
-              </button>
+                  the shorter copy had let it ride up onto the second. In the cards it sits under the price instead. */}
+              {vertical && cards ? null : (
+                <>
+                  <br />
+                  {learnMore(p)}
+                </>
+              )}
             </p>
+          </div>
+          {vertical && cards ? (
+            /* A rule, then the price centred between it and the card's right edge (2026-12-17, Eric). */
+            <>
+              <span aria-hidden style={PRICE_RULE} />
+              {/* Learn More straight under the price (2026-12-17, Eric). */}
+              <div style={PRICE_COLUMN}>
+                <p style={PRICE}>{p.page === 'flashcards' ? FLASHCARDS_PRODUCT.price : LECTURE_VIDEO_PRODUCT.price}</p>
+                <span style={BODY_SHEET}>{learnMore(p)}</span>
+              </div>
+            </>
+          ) : null}
           </div>
         </div>
       ))}
@@ -118,6 +166,62 @@ const BAND: CSSProperties = {
   // The course head's fill since 2026-12-10 (Eric), after #f2f3f1, #dee2db and #f8f0ed; was Tan 100, the copied band's.
   background: 'var(--color-atlas-upsell-ground)',
 }
+
+/* The vertical box: the band's ground in the sheet's deadline-box frame (14 / 16 in, 9 corners), one column. */
+const BOX: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: 12,
+  padding: '14px 16px',
+  borderRadius: 9,
+  background: 'var(--color-atlas-upsell-ground)',
+}
+
+/* The sheet's deadline-box head (`BOX_HEAD` in AtlasCourseCardFigmaV2). */
+const BOX_HEAD: CSSProperties = { margin: 0, display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-body)', fontSize: 14, lineHeight: '20px', fontWeight: 700 }
+
+/* The cards layout: no frame of its own — the head on the sheet, then the cards 8 apart. */
+const CARDS: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8 }
+/* Each product as a card: the box's fill, corners and padding. */
+const PRODUCT_CARD: CSSProperties = {
+  display: 'flex',
+  alignItems: 'stretch',
+  gap: 16,
+  padding: '14px 0 14px 16px',
+  borderRadius: 9,
+  background: 'var(--color-atlas-upsell-ground)',
+}
+/* The band's Tan 300 hairline, standing the card's content height. */
+const PRICE_RULE: CSSProperties = { flex: 'none', width: 1, background: 'var(--color-atlas-tan-300)' }
+/* 88 wide from the rule to the card's edge (PRICE_COLUMN), the price centred in it — the product title's type, a size up. */
+/* Learn More straight under the price, and 16 to their right (2026-12-17, Eric — 8 between, then 4, then none; 8 to the
+   right, then 16). 104 wide with that padding, so Learn More keeps to one line. */
+const PRICE_COLUMN: CSSProperties = {
+  flex: '0 0 104px',
+  whiteSpace: 'nowrap',
+  paddingRight: 16,
+  alignSelf: 'center',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 0,
+  fontFamily: 'var(--font-body)',
+}
+const PRICE: CSSProperties = {
+  margin: 0,
+  textAlign: 'center',
+  // The product pop-up's price face, Avenir (2026-12-17, Eric).
+  fontFamily: 'var(--font-e2e-avenir)',
+  fontSize: 16,
+  // 600, one below the title's 700 (2026-12-17, Eric).
+  fontWeight: 600,
+  lineHeight: '22px',
+  color: 'var(--color-text-primary)',
+}
+
+/* The band's Tan 300 hairline, laid across the column. */
+const RULE_ACROSS: CSSProperties = { display: 'block', height: 1, background: 'var(--color-atlas-tan-300)' }
 
 const ICON_GROUP: CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, flex: 'none' }
 
@@ -163,6 +267,9 @@ const BODY: CSSProperties = {
   lineHeight: 1.3,
   color: 'var(--color-text-secondary)',
 }
+
+/* In the sheet, the Outline rows' size — 13 / 18 (2026-12-17, Eric); Learn More inherits it. */
+const BODY_SHEET: CSSProperties = { fontSize: 13, lineHeight: '18px' }
 
 /* Purchase an extension's link: `INLINE_LINK` with its underline handed to `.cre-atlas-band-link`'s hover. */
 const LINK: CSSProperties = { ...INLINE_LINK, textDecoration: 'none', textUnderlineOffset: undefined }
