@@ -1,8 +1,15 @@
-import { useState, type CSSProperties } from 'react'
-import { LightbulbSolid, LightbulbOnThin } from '@/icons'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { AngleDownRegular, LightbulbSolid, LightbulbOnThin } from '@/icons'
 import { atlasSectionEyebrow } from './atlasSectionEyebrow'
 import { Modal } from '@/components/ui/Modal'
-import { AtlasFlashcardsProductModal, FLASHCARDS_PRODUCT, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
+import {
+  AtlasFlashcardsProductModal,
+  FLASHCARDS_PRODUCT,
+  LECTURE_VIDEO_PRODUCT,
+  RESOURCE_CART_PARAM,
+  RESOURCE_CART_PATH,
+  type ResourceProduct,
+} from './AtlasFlashcardsProductModal'
 import { INLINE_LINK } from './compassButton'
 import { ICON_RULE, ICON_RULE_INSET } from './compassRules'
 
@@ -49,27 +56,25 @@ const PRODUCTS: readonly Product[] = [
 /** `embedded`: inside another panel (the Home's combined course card, 2026-12-15) — no ground, radius or padding of its own.
  *  `vertical`: stacked for a narrow column — the My Courses card's sheet (2026-12-17, Eric: "rework it vertically instead of
  *  in three columns"): the icon and eyebrow on one row, each product under a horizontal hairline. */
-/* `onLearnMore`: the host shows the product's pop-up itself — the sheet closes behind it and reopens after (2026-12-17,
-   Eric). Without it, the band opens its own. */
 export function AtlasAdditionalResourcesBand({
   embedded = false,
   vertical = false,
   cards = false,
-  onLearnMore,
 }: {
   embedded?: boolean
   vertical?: boolean
   /** With `vertical`: the head out on the sheet's own ground, left with its content, and each product a card of its own
-   *  below it in the band's fill (2026-12-17, Eric: a duplicate of the box set up that way). */
+   *  below it in the band's fill, each opening in place (2026-12-17, Eric). */
   cards?: boolean
-  onLearnMore?: (page: 'flashcards' | 'livestream') => void
 } = {}) {
   const [openTitle, setOpenTitle] = useState<string | null>(null)
+  // The sheet's cards: the one open, by title.
+  const [expandedTitle, setExpandedTitle] = useState<string | null>(null)
   const open = PRODUCTS.find((p) => p.title === openTitle) ?? null
   const learnMore = (p: Product) => (
     <button
       type="button"
-      onClick={() => (onLearnMore && p.page ? onLearnMore(p.page) : setOpenTitle(p.title))}
+      onClick={() => setOpenTitle(p.title)}
       className="cre-atlas-band-link"
       style={LINK}
       aria-label={`Learn more about ${p.title}`}
@@ -101,38 +106,35 @@ export function AtlasAdditionalResourcesBand({
         </p>
       </div>
       )}
-      {PRODUCTS.map((p) => (
-        <div key={p.title} style={{ display: 'contents' }}>
-          {vertical && cards ? null : <span aria-hidden style={vertical ? RULE_ACROSS : RULE} />}
-          <div style={vertical && cards ? PRODUCT_CARD : { display: 'contents' }}>
-          <div style={vertical && cards ? { ...PRODUCT, flex: '1 1 auto' } : PRODUCT}>
-            <p style={TITLE}>{p.title}</p>
-            <p style={vertical ? { ...BODY, ...BODY_SHEET } : BODY}>
-              {p.body}
-              {/* Learn More on a line of its own (2026-12-10, Eric: "return the learn more links to the third line") —
-                  the shorter copy had let it ride up onto the second. In the cards it sits under the price instead. */}
-              {vertical && cards ? null : (
-                <>
+      {vertical && cards
+        ? /* THE SHEET'S CARDS — each opens in place onto its pop-up's content, one open at a time (2026-12-17, Eric: "make
+             this expandable card this style for both cards and remove the original layouts"; "only allow one card open
+             at a time"). The two-column cards with Learn More, and Learn More's hand-off to the pop-up, went with it. */
+          PRODUCTS.map((p) => (
+            <ExpandableProductCard
+              key={p.title}
+              title={p.title}
+              body={p.body}
+              product={p.page === 'flashcards' ? FLASHCARDS_PRODUCT : LECTURE_VIDEO_PRODUCT}
+              expanded={expandedTitle === p.title}
+              onToggle={() => setExpandedTitle((t) => (t === p.title ? null : p.title))}
+            />
+          ))
+        : PRODUCTS.map((p) => (
+            <div key={p.title} style={{ display: 'contents' }}>
+              <span aria-hidden style={vertical ? RULE_ACROSS : RULE} />
+              <div style={PRODUCT}>
+                <p style={TITLE}>{p.title}</p>
+                <p style={vertical ? { ...BODY, ...BODY_SHEET } : BODY}>
+                  {p.body}
+                  {/* Learn More on a line of its own (2026-12-10, Eric: "return the learn more links to the third line") —
+                      the shorter copy had let it ride up onto the second. */}
                   <br />
                   {learnMore(p)}
-                </>
-              )}
-            </p>
-          </div>
-          {vertical && cards ? (
-            /* A rule, then the price centred between it and the card's right edge (2026-12-17, Eric). */
-            <>
-              <span aria-hidden style={PRICE_RULE} />
-              {/* Learn More straight under the price (2026-12-17, Eric). */}
-              <div style={PRICE_COLUMN}>
-                <p style={PRICE}>{p.page === 'flashcards' ? FLASHCARDS_PRODUCT.price : LECTURE_VIDEO_PRODUCT.price}</p>
-                <span style={BODY_SHEET}>{learnMore(p)}</span>
+                </p>
               </div>
-            </>
-          ) : null}
-          </div>
-        </div>
-      ))}
+            </div>
+          ))}
       <AtlasFlashcardsProductModal open={open?.page === 'flashcards'} onClose={() => setOpenTitle(null)} />
       {/* The livestream review through the same pop-up, its own page's content (2026-12-15, Eric). */}
       <AtlasFlashcardsProductModal
@@ -153,6 +155,189 @@ export function AtlasAdditionalResourcesBand({
       </Modal>
     </div>
   )
+}
+
+/**
+ * The resource card with a third column: the angle opens the card downward onto the product pop-up's content, in one
+ * column at the subtitle's 13 / 18 (2026-12-17, Eric). Title and subtitle, then the price and Add to Cart, then the angle,
+ * a rule between the first two.
+ */
+function ExpandableProductCard({
+  title,
+  body,
+  product,
+  expanded,
+  onToggle,
+}: {
+  title: string
+  body: string
+  product: ResourceProduct
+  /** Open or shut — the list holds it, so only one card is open at a time. */
+  expanded: boolean
+  onToggle: () => void
+}) {
+  const panelId = useId()
+  return (
+    <div style={EXPAND_CARD} data-testid="atlas-resource-expandable-card">
+      <div style={EXPAND_ROW}>
+        <div style={{ ...PRODUCT, flex: '1 1 auto' }}>
+          <p style={TITLE}>{title}</p>
+          <p style={{ ...BODY, ...BODY_SHEET }}>{body}</p>
+        </div>
+        <span aria-hidden style={PRICE_RULE} />
+        <div style={{ ...PRICE_COLUMN, paddingRight: 0 }}>
+          <p style={PRICE}>{product.price}</p>
+          {/* Add to Cart in Learn More's place (2026-12-17, Eric) — the pop-up's own: the cart, in a new tab, with this
+              product in it. The sheet's outlined button (Course Overview's), a size down for the column. */}
+          <a
+            href={`${RESOURCE_CART_PATH}?${new URLSearchParams({ [RESOURCE_CART_PARAM]: product.cartKey ?? '' }).toString()}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cre-atlas-card-outline"
+            style={CART_BUTTON}
+            data-testid="atlas-resource-card-add-to-cart"
+          >
+            Add to Cart
+          </a>
+        </div>
+        {/* No rule before the angle (2026-12-17, Eric: "remove the divider to the left of the chevron"). */}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          aria-label={`${expanded ? 'Hide' : 'Show'} ${title} details`}
+          className="cre-atlas-band-link"
+          style={EXPAND_TOGGLE}
+          data-testid="atlas-resource-expand"
+        >
+          <AngleDownRegular
+            size={16}
+            aria-hidden
+            style={{ transition: 'transform 200ms ease', transform: expanded ? 'rotate(180deg)' : undefined }}
+          />
+        </button>
+      </div>
+      {expanded ? (
+        <div id={panelId} style={EXPAND_PANEL} data-testid="atlas-resource-expanded">
+          <ExpandSection title="Description">
+            <p style={EXPAND_TEXT}>{product.description}</p>
+          </ExpandSection>
+          <ExpandSection title="What’s Included">
+            <p style={EXPAND_TEXT}>{product.includedIntro}</p>
+            <ul style={{ ...EXPAND_TEXT, margin: 0, paddingLeft: 18, listStyle: 'disc' }}>
+              {product.included.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </ExpandSection>
+          <ExpandSection title="What to Expect">
+            <p style={EXPAND_TEXT}>{product.expect}</p>
+          </ExpandSection>
+          <ExpandSection title="Regulatory Information">
+            <p style={EXPAND_TEXT}>
+              {product.regulatory}{' '}
+              <a href="#" onClick={(e) => e.preventDefault()} className="cre-atlas-band-link" style={LINK}>
+                {product.regulatoryLink}
+              </a>
+            </p>
+          </ExpandSection>
+          <ExpandSection title="Additional Course Information">
+            <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {product.facts.map(([label, value]) => (
+                <div key={label} style={{ display: 'flex', gap: 6 }}>
+                  <dt style={{ ...EXPAND_TEXT, fontWeight: 700, color: 'var(--color-text-primary)' }}>{label}</dt>
+                  <dd style={{ ...EXPAND_TEXT, margin: 0 }}>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </ExpandSection>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function ExpandSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <h4 style={TITLE}>{title}</h4>
+      {children}
+    </section>
+  )
+}
+
+/* The resource card's fill and corners, as a column: the three-up row, then the opened content under it. */
+const EXPAND_CARD: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  // 400 at most when open (500 first); the content under the rule scrolls (2026-12-17, Eric).
+  maxHeight: 400,
+  boxSizing: 'border-box',
+  padding: '14px 0 14px 16px',
+  borderRadius: 9,
+  background: 'var(--color-atlas-upsell-ground)',
+}
+const EXPAND_ROW: CSSProperties = { display: 'flex', alignItems: 'stretch', gap: 16 }
+/* The third column: 44 wide, the angle centred in it. */
+const EXPAND_TOGGLE: CSSProperties = {
+  flex: '0 0 44px',
+  alignSelf: 'center',
+  marginLeft: -16,
+  display: 'grid',
+  placeItems: 'center',
+  height: 32,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  cursor: 'pointer',
+  color: 'var(--color-compass-page-button)',
+}
+/* The pop-up's content, one column: 14 under a hairline, 16 in from the right like the left. */
+const EXPAND_PANEL: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  // The scrolling part: the rule (this box's top border) stays put while the sections scroll under it.
+  flex: '1 1 auto',
+  minHeight: 0,
+  overflowY: 'auto',
+  gap: 14,
+  marginTop: 14,
+  paddingTop: 14,
+  paddingRight: 16,
+  borderTop: '1px solid var(--color-atlas-tan-300)',
+}
+/* The sheet's outlined button — Primary 500 edge and ink on white, 9 corners, 700 — at 28 tall and 12 for the column. */
+const CART_BUTTON: CSSProperties = {
+  // 2 under the price (2026-12-17, Eric: 4 less than the 6 it started at).
+  marginTop: 2,
+  height: 28,
+  paddingLeft: 10,
+  paddingRight: 10,
+  boxSizing: 'border-box',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  border: '1px solid var(--color-primary-500)',
+  borderRadius: 9,
+  background: 'var(--color-fixed-light, #fff)',
+  color: 'var(--color-primary-500)',
+  fontFamily: 'var(--font-body)',
+  fontSize: 12,
+  fontWeight: 700,
+  lineHeight: '16px',
+  textDecoration: 'none',
+  whiteSpace: 'nowrap',
+}
+
+/* The card's subtitle size (13 / 18), in its ink. */
+const EXPAND_TEXT: CSSProperties = {
+  margin: 0,
+  fontFamily: 'var(--font-body)',
+  fontSize: 13,
+  lineHeight: '18px',
+  fontWeight: 500,
+  color: 'var(--color-text-secondary)',
 }
 
 const BAND: CSSProperties = {
@@ -183,15 +368,6 @@ const BOX_HEAD: CSSProperties = { margin: 0, display: 'inline-flex', alignItems:
 
 /* The cards layout: no frame of its own — the head on the sheet, then the cards 8 apart. */
 const CARDS: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8 }
-/* Each product as a card: the box's fill, corners and padding. */
-const PRODUCT_CARD: CSSProperties = {
-  display: 'flex',
-  alignItems: 'stretch',
-  gap: 16,
-  padding: '14px 0 14px 16px',
-  borderRadius: 9,
-  background: 'var(--color-atlas-upsell-ground)',
-}
 /* The band's Tan 300 hairline, standing the card's content height. */
 const PRICE_RULE: CSSProperties = { flex: 'none', width: 1, background: 'var(--color-atlas-tan-300)' }
 /* 88 wide from the rule to the card's edge (PRICE_COLUMN), the price centred in it — the product title's type, a size up. */

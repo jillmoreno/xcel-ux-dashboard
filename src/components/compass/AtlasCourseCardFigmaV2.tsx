@@ -16,7 +16,6 @@ import { AtlasStatusPill, statusStrongFill, type AtlasCourseStatus } from './Atl
 import type { AtlasCourseCardData } from './AtlasCourseCard'
 import { AtlasCourseDetailsSheetV2 } from './AtlasCourseDetailsSheetV2'
 import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
-import { AtlasFlashcardsProductModal, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
 
 /**
  * THE ATLAS COURSE CARD, TO THE MY COURSES PRD — 2026-11-23, Jillienne. Section 3 of the My Courses PRD (Chi Wang,
@@ -194,9 +193,6 @@ export function AtlasCourseCardFigmaV2({
   /* The resources cards are in this card's sheet however it is opened — Details or Additional Resources (2026-12-17, Eric:
      "make the side sheet content when details is clicked the same"). */
   const withResources = data.id === RESOURCES_LINK_COURSE
-  /* A product's Learn More from the sheet: the sheet goes at once while the product's pop-up is up, and comes back when it
-     closes (2026-12-17, Eric — it slid shut for an hour first). */
-  const [resourcePage, setResourcePage] = useState<'flashcards' | 'livestream' | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!menuOpen) return
@@ -511,16 +507,9 @@ export function AtlasCourseCardFigmaV2({
         inside the warning window or once access has gone (drawn, not wired — Home's own rule), Course Overview and
         Begin / Resume / Retake / Review Course on a live course (both `onAction`, the course page), View Certificate on a
         finished one (`certificateTo`), and Purchase Extension ALONE once access has ended, as Home reshapes it. */}
-    <AtlasFlashcardsProductModal open={resourcePage === 'flashcards'} onClose={() => setResourcePage(null)} />
-    <AtlasFlashcardsProductModal
-      open={resourcePage === 'livestream'}
-      onClose={() => setResourcePage(null)}
-      product={LECTURE_VIDEO_PRODUCT}
-      testId="atlas-livestream-product-modal"
-    />
     <AtlasCourseDetailsSheetV2
       data={data}
-      open={detailsOpen && resourcePage === null}
+      open={detailsOpen}
       onClose={() => setDetailsOpen(false)}
       progress={<ProgressBlock title={data.title} status={status} progress={progress} pillStatus={pillStatus} finished={expired || failed} />}
       outline={<SheetOutline progress={progress} />}
@@ -528,7 +517,7 @@ export function AtlasCourseCardFigmaV2({
       /* Under the rule, above the Description: Home's Upsell band stacked for the sheet (2026-12-17, Eric). */
       /* The cards layout — the head on the sheet, each product a card (2026-12-17, Eric: "keep the cards"; the one-box
          layout, `vertical` without `cards`, was compared above it and dropped). */
-      afterActions={withResources ? <AtlasAdditionalResourcesBand vertical cards onLearnMore={setResourcePage} /> : null}
+      afterActions={withResources ? <AtlasAdditionalResourcesBand vertical cards /> : null}
       actions={<SheetActions data={data} expired={expired} onAction={onAction} certificateTo={certificateTo} inBox={extensionBox} />}
     />
     </>
