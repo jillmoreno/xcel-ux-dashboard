@@ -506,7 +506,7 @@ button.mbtn{cursor:pointer; line-height:normal}
 
   <p class="meta">
     <span><b>Branch</b> feat/my-courses-extension-always</span>
-    <span><b>Flag</b> atlas-courses-extension-always · on by default on this branch, DESIGN bar · needs atlas-courses-access-ended on</span>
+    <span><b>Flag</b> atlas-courses-extension-always · retired when the branch shipped, 2026-12-18: this is the card whenever atlas-courses-access-ended is on</span>
     <span><b>Built from</b> AtlasCourseCardFigmaV4.tsx (a copy of V3, which is not touched) · atlasExtensionAhead.ts · AtlasCourseDetailsSheetV2.tsx · atlasCourseCards.ts · tokens.css</span>
     <span><b>Builds on</b> The My Courses course card (feat/my-courses-access-ended)</span>
     <span><b>Fixture today</b> 05/11/2026</span>
@@ -597,7 +597,7 @@ button.mbtn{cursor:pointer; line-height:normal}
     <div class="lrow"><div class="d"><b>The blue box counts in weeks, and in days at 30 or fewer.</b></div><div class="why">“8 weeks”, “4 weeks, 6 days”, then “30 days” and down. The card’s own date line still counts in days.</div><div class="why">“56 days” asking for arithmetic far out, and “4 weeks, 2 days” hiding how close the end is once it is within a month.</div></div>
     <div class="lrow"><div class="d"><b>The amber and red lines say where the learner stands, then what to do.</b></div><div class="why">Almost ending: the date, that the course is not finished, what an extension does. Ended: that the course can no longer be opened, or that it is finished and the certificate still valid. The headings are unchanged.</div><div class="why">A line that opens on a purchase, or states a date with a bare button under it, leaving the learner to work out why they are being asked to buy.</div></div>
     <div class="lrow"><div class="d"><b>No live demo course has more than two months of access left.</b></div><div class="why">The live cards ended in 2027; they now end between 06/10 and 07/07/2026. Home follows the card it is opened from, so it shows the same dates.</div><div class="why">A demo that reads “41 weeks, 6 days left” beside an offer to buy more time.</div></div>
-    <div class="lrow"><div class="d"><b>The card is a copy, behind its own flag.</b></div><div class="why">AtlasCourseCardFigmaV4 is V3 with these changes; “My Courses: extension always on offer” chooses between them. V3 and the shared sheet are not edited.</div><div class="why">Two branches editing one card file, and no way to show the sheet as it was.</div></div>
+    <div class="lrow"><div class="d"><b>The card is a copy, and the old one is kept.</b></div><div class="why">AtlasCourseCardFigmaV4 is V3 with these changes. A flag chose between them while the branch was open and was retired when it shipped; V3 is kept, unwired, with an Archive row. V3 and the shared sheet are not edited.</div><div class="why">Two branches editing one card file, and no way back to the sheet as it was.</div></div>
   </div>
 </section>
 
@@ -616,7 +616,7 @@ button.mbtn{cursor:pointer; line-height:normal}
         <tr><td class="col-k">Purchase course, in the grey box</td><td>certificate expired</td><td>The same store link. Unchanged.</td></tr>
         <tr><td class="col-k">Begin / Resume / Retake / Review Course, Course Overview</td><td>the row</td><td>Open the course, as before. Unchanged.</td></tr>
         <tr><td class="col-k">View Certificate</td><td>the green box · finished, access live. The row · finished, access ended</td><td>The Certificates &amp; Transcript page, as before. Only its place moved.</td></tr>
-        <tr><td class="col-k">“My Courses: extension always on offer”</td><td>design bar</td><td>On: this page. Off: the sheet as it was (V3). Or <code>&amp;ff=atlas-courses-extension-always:off</code>. It does nothing while “My Courses: access-ended states” is off.</td></tr>
+        <tr><td class="col-k">“My Courses: access-ended states”</td><td>design bar</td><td>On: this page. Off: the card before the access-ended states (V2), which has none of this. The branch’s own control, “My Courses: extension always on offer”, was retired when it shipped; the sheet as it was (V3) is kept with an Archive row.</td></tr>
       </tbody>
     </table>
   </div>

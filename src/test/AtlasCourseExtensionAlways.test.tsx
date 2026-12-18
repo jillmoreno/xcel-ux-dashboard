@@ -8,6 +8,7 @@ import { AtlasCourseCardFigmaV3 } from '@/components/compass/AtlasCourseCardFigm
 import { AtlasCourseCardFigmaV4 } from '@/components/compass/AtlasCourseCardFigmaV4'
 import { aheadCountLabel } from '@/components/compass/atlasExtensionAhead'
 import type { AtlasCourseCardData } from '@/components/compass/AtlasCourseCard'
+import { ARCHIVED_ITEMS } from '@/data/archivedItems'
 import { ATLAS_MY_COURSES, ATLAS_MY_COURSES_ACCESS_ENDED } from '@/data/atlasCourseCards'
 
 /**
@@ -136,7 +137,7 @@ describe('a finished course that can still be opened: the certificate has a box 
     ['more than seven days left', FAR_OFF],
     ['no end date', NO_END_DATE],
     ['completed, access still live', COMPLETED_LIVE],
-  ])('%s: V3 offers nothing — the flag off is the sheet as it was', (_name, data) => {
+  ])('%s: V3, the archived card, offers nothing — the sheet as it was', (_name, data) => {
     openSheet(AtlasCourseCardFigmaV3, data)
     expect(purchases()).toHaveLength(0)
   })
@@ -184,12 +185,10 @@ describe('the amber boxes say where the learner stands, then what to do', () => 
   })
 })
 
-describe('the flag', () => {
-  it('is a design-bar flag on My Courses, on by default on this branch', () => {
-    const flag = FEATURE_FLAGS.find((f) => f.key === 'atlas-courses-extension-always')!
-    expect(flag.surface).toBe('design')
-    expect(flag.surfaces).toEqual(['atlas:courses'])
-    expect(flag.defaultEnabled).toBe(true)
+describe('the flag is retired', () => {
+  it('is in neither catalog: V4 is the card whenever the access-ended states are on', () => {
+    expect(FEATURE_FLAGS.find((f) => f.key === 'atlas-courses-extension-always')).toBeUndefined()
+    expect(ARCHIVED_ITEMS.find((a) => a.id === 'atlas-courses-card-v3')?.restoreNote).toContain('AtlasCourseCardFigmaV3')
   })
 })
 

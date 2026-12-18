@@ -446,6 +446,19 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
       'Restore `CertificateCell` and `LINK_UNDER` from d075307f in `src/components/account/TranscriptsPanelV2.tsx`, the `cellMode` / `twoColumns` / `statusFirst` reads and the four conditionals that chose between the cells (the header, the body row, the phone card’s foot, the sheet’s facts label), and the `transcripts-cell-columns` entry in `FEATURE_FLAGS` and `REBRAND_FLAGS`. Tests: "keeps the two one-column cells on the design bar" in `src/test/TranscriptsV2.test.tsx` at d075307f.',
   },
   {
+    id: 'atlas-courses-card-v3',
+    name: 'My Courses — the access-ended card before the extension was always on offer (V3)',
+    what: 'The My Courses card and Course Details sheet as they shipped on 2026-12-14: Purchase extension only inside the last seven usable days and once access had ended, the older amber lines ("Your access to this course ends …", "Purchase an extension to get back into the course and finish it."), and a finished course with three buttons in a row — Review Course, Course Overview, View Certificate. The design bar’s "My Courses: extension always on offer" control drew it as Off.',
+    location:
+      'In the repo, unreferenced: `src/components/compass/AtlasCourseCardFigmaV3.tsx`. Its call site was the `extensionAlwaysOn` choice in `MyCoursesSection`, `src/components/layout/PlatformShell.tsx` — see `git show 45ef7867:src/components/layout/PlatformShell.tsx`. `src/test/AtlasCourseAccessEnded.test.tsx` still renders it directly.',
+    flag: 'atlas-courses-extension-always — retired; its "on" arm (`AtlasCourseCardFigmaV4`) is the card whenever `atlas-courses-access-ended` is on.',
+    dateRemoved: '2026-12-18',
+    reason:
+      'Jillienne, at the flag review when the branch shipped: "Retire it". V4 was built and decided in one session — the light blue box for an unfinished course with more than a week left (the PRD’s missing state), the green certificate box, the rewritten amber copy.',
+    restoreNote:
+      'Put the flag back in `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`, `git show 45ef7867:src/context/FeatureFlagContext.tsx` has the entry) and in `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`); in `MyCoursesSection` (`src/components/layout/PlatformShell.tsx`) re-import `AtlasCourseCardFigmaV3` and restore the `extensionAlwaysOn` read and the `AccessEndedCard` choice between V3 and V4. `src/test/DesignBarScope.test.tsx` lists My Courses’ design-bar controls and has to gain the key again; `src/test/AtlasCourseExtensionAlways.test.tsx` asserts the flag is gone. NOT restored by this: the demo dates — every live card ends within two months since the same day, in `src/data/atlasCourseCards.ts`, for both cards.',
+  },
+  {
     id: 'atlas-courses-card-2026-11-18',
     name: 'My Courses — the card before the PRD fields (the 2026-11-18 Atlas card)',
     what: 'The Figma 706:2416 My Courses card as Eric left it on 2026-11-18: the facts in the Course Details sheet, no description, no date line, and a disabled "Completed" button. The design bar’s "Old card / New card" control drew it as Old card.',

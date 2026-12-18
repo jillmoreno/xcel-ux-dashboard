@@ -157,7 +157,8 @@ th{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:upper
 </style>
 <style>
 /* THE DRAWINGS — the XCEL brand's real values under the Atlas palette, pinned, and the card and sheet styles, carried
-   from demos/my-courses-card.html (read from the build 2026-12-14; main has not changed how either looks since).
+   from demos/my-courses-card.html (read from the build 2026-12-14), with the blue and green boxes and the copy that
+   feat/my-courses-extension-always shipped on 2026-12-18 (read from the build that day).
    Pinned, not themed: they keep the product's colours in this page's dark theme. */
 .xc{
   --primary-100:#e9eef2; --primary-200:#c7d4dd; --primary-400:#6b8ca3; --primary-500:#2d5872;
@@ -502,6 +503,14 @@ button.mbtn{cursor:pointer; line-height:normal}
 
 
 
+.xc{--success-100:#cce7d7; --success-300:#66b887; --success-700:#005221; --info-blue-500:#3e7398; --info-blue-100:color-mix(in srgb, var(--info-blue-500) 20%, #fff); --info-blue-300:color-mix(in srgb, var(--info-blue-500) 60%, #fff)}
+.box.ahead{background:color-mix(in srgb, var(--info-blue-100) 50%, var(--neutral-50)); border-color:var(--info-blue-300)}
+.box.ahead .h{color:var(--info-blue-500)}
+.box .b.o.ahead-b{background:transparent; border-color:var(--info-blue-500); color:var(--info-blue-500)}
+.sh-actions .box.ahead{flex-basis:100%; margin-top:8px; box-sizing:border-box}
+.box.done{background:var(--success-100); border-color:var(--success-300)}
+.box.done .h{color:var(--success-700)}
+.box .b.o.done-b{background:transparent; border-color:var(--success-700); color:var(--success-700)}
 .drawn{background:#f4f6f8; border:1px solid var(--rule); border-radius:4px; padding:28px; overflow-x:auto}
 .drawn .pairs{gap:44px}
 </style>
@@ -519,9 +528,9 @@ button.mbtn{cursor:pointer; line-height:normal}
   </div>
   <div class="meta">
     <span><b>Component</b> my-courses-card</span>
-    <span><b>Built from</b> AtlasCourseCardFigmaV3.tsx · AtlasCourseDetailsSheetV2.tsx · courseAccessEnded.ts · courseExpiry.ts · affidavitCourseCard.ts</span>
+    <span><b>Built from</b> AtlasCourseCardFigmaV4.tsx · atlasExtensionAhead.ts · AtlasCourseDetailsSheetV2.tsx · courseAccessEnded.ts · courseExpiry.ts · affidavitCourseCard.ts</span>
     <span><b>Controls</b> My Courses: access-ended states · My Courses card: affidavit stage · design bar</span>
-    <span><b>Current as of</b> 2026-12-18, through feat/my-courses-access-ended</span>
+    <span><b>Current as of</b> 2026-12-18, through feat/my-courses-extension-always</span>
   </div>
 </header>
 
@@ -546,13 +555,13 @@ button.mbtn{cursor:pointer; line-height:normal}
   <div class="sechead">
     <p class="eyebrow">01 · How it works now</p>
     <h2>A card to read, and a sheet to act from</h2>
-    <p class="note">Five of the demo learner’s courses on the demo’s day, 05/11/2026, each beside the sheet its Details link opens. The card is 265 wide and the sheet 480, drawn at real size.</p>
+    <p class="note">Five of the demo learner’s courses on the demo’s day, 05/11/2026, each beside the sheet its Details link opens: more than a week left, the last week, finished, access ended, and certificate expired. The card is 265 wide and the sheet 480, drawn at real size.</p>
   </div>
   <div class="drawn"><div class="xc pairs">
 <div class="pair"><div class="pair-card"><article class="card2" aria-label="Florida Health Insurance Pre-licensing">
   <div class="c2-img"><img src="/courses/3.webp" alt=""></div>
   <div class="c2-titleblock"><div class="c2-titlebox"><h3 class="c2-title">Florida Health Insurance Pre-licensing</h3></div><div class="c2-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Health</span></div></div>
-  <div class="c2-dates"><p class="c2-date"><span class="lab">Access Ends:</span><span class="val">03/01/2027<span class="lab">,</span></span><span class="lab">(293 days)</span></p></div>
+  <div class="c2-dates"><p class="c2-date"><span class="lab">Access Ends:</span><span class="val">07/07/2026<span class="lab">,</span></span><span class="lab">(56 days)</span></p></div>
   <div class="c2-prog"><div class="c2-prow"><span>In Progress</span><strong>30%</strong></div><div class="c2-track"><span class="c2-fill" style="width:30%; background:var(--primary-500)"></span></div></div>
   <div class="c2-foot"><span></span><span class="c2-link">Details <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M507.3 267.3c6.2-6.2 6.2-16.4 0-22.6l-176-176c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L457.4 240 16 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l441.4 0-148.7 148.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l176-176z"/></svg></span></div>
 </article><p class="cap"><b>In Progress</b>no pill · Primary 500 fill</p></div><div class="sheet sheet-live" aria-label="Florida Health Insurance Pre-licensing — Course Details sheet">
@@ -562,7 +571,7 @@ button.mbtn{cursor:pointer; line-height:normal}
     <h2 class="sh-title">Florida Health Insurance Pre-licensing</h2>
     <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Health</span></div>
     <div class="sh-prog"><div class="c2-prow"><span>In Progress</span><strong>30%</strong></div><div class="c2-track"><span class="c2-fill" style="width:30%; background:var(--primary-500)"></span></div></div>
-    <div class="sh-actions"><span class="sbtn">Resume Course</span><span class="sbtn outline">Course Overview</span></div>
+    <div class="sh-actions"><span class="sbtn">Resume Course</span><span class="sbtn outline">Course Overview</span><div class="box ahead"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM384 96L64 96c-17.7 0-32 14.3-32 32l0 288c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-288c0-17.7-14.3-32-32-32zM144 256c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l64 0c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-64 0zM96 272c0-26.5 21.5-48 48-48l64 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-64 0c-26.5 0-48-21.5-48-48l0-64z"/></svg>Access ends 07/07/2026</span><span class="l">You have 8 weeks left in this course. Need more time? Purchase an extension to keep your access for longer.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o ahead-b">Purchase extension</span></div></div></div>
     <div class="sh-divider"></div>
   </div>
   <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Standard package covers every topic on the Florida Health exam with self-paced lessons and practice quizzes, and is ideal for those who like to study on their own schedule.</p>
@@ -584,7 +593,7 @@ button.mbtn{cursor:pointer; line-height:normal}
     <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Life and Health</span></div>
     <div class="sh-prog"><div class="c2-prow"><span>In Progress</span><strong>45%</strong></div><div class="c2-track"><span class="c2-fill" style="width:45%; background:var(--warning-400)"></span></div></div>
     <div class="sh-notice"><div class="box" style="background:var(--warning-100); border-color:var(--warning-300)"><span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.6-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>
-Access ends in 5 days</span><span class="l">Your access to this course ends 05/17/2026.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o" style="background:transparent; border-color:var(--warning-700); color:var(--warning-700)">Purchase extension</span></div></div></div><div class="sh-actions"><span class="sbtn">Resume Course</span><span class="sbtn outline">Course Overview</span></div>
+Access ends in 5 days</span><span class="l">Your access ends 05/17/2026, and this course is not finished yet. Purchase an extension to keep studying past that date.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o" style="background:transparent; border-color:var(--warning-700); color:var(--warning-700)">Purchase extension</span></div></div></div><div class="sh-actions"><span class="sbtn">Resume Course</span><span class="sbtn outline">Course Overview</span></div>
     <div class="sh-divider"></div>
   </div>
   <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Premier package adds flashcards, a recorded review class, and our Pass Guarantee to the standard package and is ideal for those looking to maximize their studying with various learning formats.</p>
@@ -595,7 +604,7 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
 <div class="pair"><div class="pair-card"><article class="card2" aria-label="FL Preferred Business Practices for the Insurance Producer">
   <div class="c2-img"><span class="c2-pillpos"><span class="pill" style="background:color-mix(in srgb, var(--success-200) 50%, var(--neutral-50))"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg>Completed - Score: 92%</span></span><img src="/courses/fl-preferred-business-practices.jpg" alt=""></div>
   <div class="c2-titleblock"><div class="c2-titlebox"><h3 class="c2-title">FL Preferred Business Practices for the Insurance Producer</h3></div><div class="c2-labels"><span>FL</span><span class="hair"></span><span>Continuing Education</span><span class="hair"></span><span>All Lines</span></div></div>
-  <div class="c2-dates"><p class="c2-date"><span class="lab">Access Ends:</span><span class="val">01/31/2027<span class="lab">,</span></span><span class="lab">(264 days)</span></p></div>
+  <div class="c2-dates"><p class="c2-date"><span class="lab">Access Ends:</span><span class="val">06/10/2026<span class="lab">,</span></span><span class="lab">(29 days)</span></p></div>
   <div class="c2-prog"><div class="c2-prow"><span>Completed - 03/18/2026</span><strong>100%</strong></div><div class="c2-track"><span class="c2-fill" style="width:100%; background:var(--success-400)"></span></div></div>
   <div class="c2-foot"><a class="c2-link" href="#"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M252.6-24c-17.6-10.7-39.7-10.7-57.3 0-10.7 6.5-18.4 10.1-26 12.1s-16.1 2.8-28.6 2.5c-20.6-.5-39.7 10.6-49.6 28.6-6 10.9-10.9 17.9-16.5 23.5S62.2 53.2 51.3 59.2c-18.1 9.9-29.1 29-28.6 49.6 .3 12.5-.5 20.9-2.5 28.6s-5.6 15.3-12.1 26c-10.7 17.6-10.7 39.7 0 57.3 6.5 10.7 10.1 18.4 12.1 26s2.8 16.1 2.5 28.6c-.5 20.6 10.6 39.7 28.6 49.6 10.9 6 17.9 10.9 23.5 16.5s10.5 12.5 16.5 23.5l.1 .1-49.9 93.6c-8.3 15.5-2.5 34.9 13.1 43.2l75.8 40.8c15.6 8.4 35.1 2.5 43.5-13.2l50.3-95 50.3 95c8.3 15.7 27.8 21.6 43.5 13.2l75.8-40.8c15.5-8.4 21.4-27.7 13.1-43.2l-49.9-93.6c0 0 0-.1 .1-.1 6-10.9 10.9-17.9 16.5-23.5s12.5-10.5 23.5-16.5c18.1-9.9 29.1-29 28.6-49.6-.3-12.5 .5-20.9 2.5-28.6s5.6-15.3 12.1-26c10.7-17.6 10.7-39.7 0-57.3-6.5-10.7-10.1-18.4-12.1-26s-2.8-16.1-2.5-28.6c.5-20.6-10.6-39.7-28.6-49.6-10.9-6-17.9-10.9-23.5-16.5s-10.5-12.5-16.5-23.5c-9.9-18.1-29-29.1-49.6-28.6-12.5 .3-20.9-.5-28.6-2.5s-15.3-5.6-26-12.1zm80 411.7l45.7 85.7-75.8 40.8-54.9-103.6c1.7-.8 3.3-1.7 4.9-2.7 10.7-6.5 18.4-10.1 26-12.1s16.1-2.8 28.6-2.5c9 .2 17.7-1.8 25.5-5.6zM69.6 473.5l45.7-85.7c7.8 3.8 16.5 5.8 25.5 5.6 12.5-.3 20.9 .5 28.6 2.5s15.3 5.6 26 12.1c1.6 1 3.2 1.9 4.9 2.7l-54.9 103.7-75.8-40.8zM212 3.4c7.4-4.5 16.6-4.5 24 0 12 7.3 22.7 12.5 34.4 15.7s23.5 3.9 37.6 3.6c8.6-.2 16.6 4.4 20.8 12 6.7 12.4 13.4 22.2 21.9 30.8S369 80.6 381.4 87.3c7.6 4.1 12.2 12.1 12 20.8-.3 14.1 .5 25.9 3.6 37.6s8.4 22.3 15.7 34.4c4.5 7.4 4.5 16.6 0 24-7.3 12-12.5 22.7-15.7 34.4s-3.9 23.5-3.6 37.6c.2 8.6-4.4 16.6-12 20.8-12.3 6.7-22.2 13.4-30.8 21.9s-15.2 18.4-21.9 30.8c-4.1 7.6-12.1 12.2-20.8 12-14.1-.3-25.9 .5-37.6 3.6S248 373.3 236 380.6c-7.4 4.5-16.6 4.5-24 0-12-7.3-22.7-12.5-34.4-15.7s-23.5-3.9-37.6-3.6c-8.6 .2-16.6-4.4-20.8-12-6.7-12.3-13.4-22.2-21.9-30.8S79 303.4 66.6 296.7c-7.6-4.1-12.2-12.1-12-20.8 .3-14.1-.5-25.9-3.6-37.6S42.7 216 35.4 204c-4.5-7.4-4.5-16.6 0-24 7.3-12 12.5-22.7 15.7-34.4s3.9-23.5 3.6-37.6c-.2-8.6 4.4-16.6 12-20.8 12.4-6.7 22.2-13.4 30.8-21.9S112.6 47 119.3 34.6c4.1-7.6 12.1-12.2 20.8-12 14.1 .3 25.9-.5 37.6-3.6S200 10.7 212 3.4zM304 192a80 80 0 1 1 -160 0 80 80 0 1 1 160 0zM224 80a112 112 0 1 0 0 224 112 112 0 1 0 0-224z"/></svg>Certificate</a><span class="c2-link">Details <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M507.3 267.3c6.2-6.2 6.2-16.4 0-22.6l-176-176c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L457.4 240 16 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l441.4 0-148.7 148.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l176-176z"/></svg></span></div>
 </article><p class="cap"><b>Completed</b>green, with the score · Certificate</p></div><div class="sheet sheet-live" aria-label="FL Preferred Business Practices for the Insurance Producer — Course Details sheet">
@@ -605,7 +614,7 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
     <h2 class="sh-title">FL Preferred Business Practices for the Insurance Producer</h2>
     <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Continuing Education</span><span class="hair"></span><span>All Lines</span></div>
     <div class="sh-prog"><div class="c2-prow"><span>Completed - 03/18/2026</span><strong>100%</strong></div><div class="c2-track"><span class="c2-fill" style="width:100%; background:var(--success-400)"></span></div></div>
-    <div class="sh-actions"><span class="sbtn">Review Course</span><span class="sbtn outline">Course Overview</span><span class="sbtn outline">View Certificate</span></div>
+    <div class="sh-notice"><div class="box done"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M252.6-24c-17.6-10.7-39.7-10.7-57.3 0-10.7 6.5-18.4 10.1-26 12.1s-16.1 2.8-28.6 2.5c-20.6-.5-39.7 10.6-49.6 28.6-6 10.9-10.9 17.9-16.5 23.5S62.2 53.2 51.3 59.2c-18.1 9.9-29.1 29-28.6 49.6 .3 12.5-.5 20.9-2.5 28.6s-5.6 15.3-12.1 26c-10.7 17.6-10.7 39.7 0 57.3 6.5 10.7 10.1 18.4 12.1 26s2.8 16.1 2.5 28.6c-.5 20.6 10.6 39.7 28.6 49.6 10.9 6 17.9 10.9 23.5 16.5s10.5 12.5 16.5 23.5l.1 .1-49.9 93.6c-8.3 15.5-2.5 34.9 13.1 43.2l75.8 40.8c15.6 8.4 35.1 2.5 43.5-13.2l50.3-95 50.3 95c8.3 15.7 27.8 21.6 43.5 13.2l75.8-40.8c15.5-8.4 21.4-27.7 13.1-43.2l-49.9-93.6c0 0 0-.1 .1-.1 6-10.9 10.9-17.9 16.5-23.5s12.5-10.5 23.5-16.5c18.1-9.9 29.1-29 28.6-49.6-.3-12.5 .5-20.9 2.5-28.6s5.6-15.3 12.1-26c10.7-17.6 10.7-39.7 0-57.3-6.5-10.7-10.1-18.4-12.1-26s-2.8-16.1-2.5-28.6c.5-20.6-10.6-39.7-28.6-49.6-10.9-6-17.9-10.9-23.5-16.5s-10.5-12.5-16.5-23.5c-9.9-18.1-29-29.1-49.6-28.6-12.5 .3-20.9-.5-28.6-2.5s-15.3-5.6-26-12.1zm80 411.7l45.7 85.7-75.8 40.8-54.9-103.6c1.7-.8 3.3-1.7 4.9-2.7 10.7-6.5 18.4-10.1 26-12.1s16.1-2.8 28.6-2.5c9 .2 17.7-1.8 25.5-5.6zM69.6 473.5l45.7-85.7c7.8 3.8 16.5 5.8 25.5 5.6 12.5-.3 20.9 .5 28.6 2.5s15.3 5.6 26 12.1c1.6 1 3.2 1.9 4.9 2.7l-54.9 103.7-75.8-40.8zM212 3.4c7.4-4.5 16.6-4.5 24 0 12 7.3 22.7 12.5 34.4 15.7s23.5 3.9 37.6 3.6c8.6-.2 16.6 4.4 20.8 12 6.7 12.4 13.4 22.2 21.9 30.8S369 80.6 381.4 87.3c7.6 4.1 12.2 12.1 12 20.8-.3 14.1 .5 25.9 3.6 37.6s8.4 22.3 15.7 34.4c4.5 7.4 4.5 16.6 0 24-7.3 12-12.5 22.7-15.7 34.4s-3.9 23.5-3.6 37.6c.2 8.6-4.4 16.6-12 20.8-12.3 6.7-22.2 13.4-30.8 21.9s-15.2 18.4-21.9 30.8c-4.1 7.6-12.1 12.2-20.8 12-14.1-.3-25.9 .5-37.6 3.6S248 373.3 236 380.6c-7.4 4.5-16.6 4.5-24 0-12-7.3-22.7-12.5-34.4-15.7s-23.5-3.9-37.6-3.6c-8.6 .2-16.6-4.4-20.8-12-6.7-12.3-13.4-22.2-21.9-30.8S79 303.4 66.6 296.7c-7.6-4.1-12.2-12.1-12-20.8 .3-14.1-.5-25.9-3.6-37.6S42.7 216 35.4 204c-4.5-7.4-4.5-16.6 0-24 7.3-12 12.5-22.7 15.7-34.4s3.9-23.5 3.6-37.6c-.2-8.6 4.4-16.6 12-20.8 12.4-6.7 22.2-13.4 30.8-21.9S112.6 47 119.3 34.6c4.1-7.6 12.1-12.2 20.8-12 14.1 .3 25.9-.5 37.6-3.6S200 10.7 212 3.4zM304 192a80 80 0 1 1 -160 0 80 80 0 1 1 160 0zM224 80a112 112 0 1 0 0 224 112 112 0 1 0 0-224z"/></svg>Congratulations, you completed this course</span><span class="l">You finished on 03/18/2026 with a score of 92%. Your certificate is ready to view and download.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o done-b">View Certificate</span></div></div></div><div class="sh-actions"><span class="sbtn">Review Course</span><span class="sbtn outline">Course Overview</span></div>
     <div class="sh-divider"></div>
   </div>
   <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">This continuing education course meets Florida&#x27;s Preferred Business Practices requirement in one self-paced module, and is ideal for producers renewing their license on a tight timeline.</p>
@@ -626,7 +635,7 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
     <h2 class="sh-title">Florida Personal Lines Pre-licensing</h2>
     <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Personal Lines</span></div>
     <div class="sh-prog"><div class="c2-prow"><span>Access Ended - 04/20/2026</span><strong>62%</strong></div><div class="c2-track"><span class="c2-marker" style="left:62%"></span></div></div>
-    <div class="sh-notice"><div class="box" style="background:var(--warning-100); border-color:var(--warning-300)"><span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access ended 04/20/2026</span><span class="l">Purchase an extension to get back into the course and finish it.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b">Purchase extension</span></div></div></div>
+    <div class="sh-notice"><div class="box" style="background:var(--warning-100); border-color:var(--warning-300)"><span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access ended 04/20/2026</span><span class="l">You can no longer open this course, and it is not finished yet. Purchase an extension to get back in and complete it.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b">Purchase extension</span></div></div></div>
     <div class="sh-divider"></div>
   </div>
   <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Plus package adds flashcards and timed practice exams to the standard package and is ideal for those who want to test their readiness before exam day.</p>
@@ -669,8 +678,9 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
   <h3 style="margin-top:28px">The sheet</h3>
   <div class="rows">
     <div class="panel"><h4>Title, labels and progress</h4><p class="note">The same title, labels, status row and bar as the card.</p></div>
-    <div class="panel"><h4>The deadline box</h4><p class="note">Above the buttons, and only when access is about to end or has ended. It carries the one purchase: Purchase extension, or Purchase course once the certificate has expired.</p></div>
-    <div class="panel"><h4>The course’s buttons</h4><p class="note">Begin, Resume, Retake or Review Course, and Course Overview, while the course can be opened. View Certificate on a finished course. Once access has ended there is no course to open, so the verb and Course Overview go.</p></div>
+    <div class="panel"><h4>The box above the buttons</h4><p class="note">Amber or red when access is about to end, amber or grey once it has ended, and green on a finished course that can still be opened. The amber and red boxes say where the learner stands, then offer Purchase extension. The grey one offers Purchase course. The green one congratulates the learner and holds View Certificate.</p></div>
+    <div class="panel"><h4>The course’s buttons</h4><p class="note">Begin, Resume, Retake or Review Course, and Course Overview, while the course can be opened. Once access has ended there is no course to open, so both go, and a finished course keeps View Certificate here.</p></div>
+    <div class="panel"><h4>The light blue box</h4><p class="note">Under the buttons, on an unfinished course with more than a week left: when access ends, how long is left (weeks, then days at 30 or fewer), and Purchase extension. It is an offer, not a warning, so it comes after the course’s own buttons.</p></div>
     <div class="panel"><h4>Description and outline</h4><p class="note">The course description, which the card leaves out, and the course’s steps with the current one marked.</p></div>
   </div>
   <p class="note" style="margin-top:18px; max-width:72ch">A click anywhere on the card opens Home with that course active. Only Certificate and Details stop their own click.</p>
@@ -688,9 +698,10 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
     <li><b>Access has ended, the course is unfinished:</b> amber, “Access Ended”. The box offers <em>Purchase extension</em> and nothing else. There is no time limit: a course that ended a year ago can still be extended.</li>
     <li><b>Two usable days or fewer are left</b> (unfinished): the red box, “Access ends in N days” or “Today is the last day”, with <em>Purchase extension</em>.</li>
     <li><b>Seven usable days or fewer are left</b> (unfinished): the amber box and the amber countdown pill, with <em>Purchase extension</em>.</li>
-    <li><b>Anything else:</b> no box, and no purchase in the sheet.</li>
+    <li><b>More than seven usable days are left</b> (unfinished, including not started and failed): the light blue box under the buttons, with <em>Purchase extension</em>.</li>
+    <li><b>The course is finished and can still be opened:</b> no purchase. The green box holds View Certificate; a pending certificate has no box.</li>
   </ol>
-  <p class="note" style="margin-top:18px; max-width:72ch">Course access <em>ends</em>; a certificate <em>expires</em>. “Expired” is the certificate’s word only. Amber always means an extension can be bought; grey means the course has to be bought again.</p>
+  <p class="note" style="margin-top:18px; max-width:72ch">Course access <em>ends</em>; a certificate <em>expires</em>. “Expired” is the certificate’s word only. Amber always means an extension can be bought; grey means the course has to be bought again; blue is the same extension, offered early. Purchase extension is always in a box, and never appears twice in one sheet.</p>
 </section>
 
 <section id="stages">
@@ -702,19 +713,19 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
   <table>
     <thead><tr><th>State</th><th>The card</th><th>The sheet</th><th>Set by</th></tr></thead>
     <tbody>
-      <tr><td>Not started</td><td>No pill, an empty track.</td><td>Begin Course, Course Overview.</td><td>Earlier card work, described in feat/my-courses-access-ended’s notes</td></tr>
-      <tr><td>In progress</td><td>No pill, the blue fill.</td><td>Resume Course, Course Overview.</td><td>The same</td></tr>
-      <tr><td>In progress, seven usable days or fewer</td><td>The amber countdown pill, an amber fill.</td><td>The amber box above the buttons (red inside two days).</td><td>The same</td></tr>
+      <tr><td>Not started</td><td>No pill, an empty track.</td><td>Begin Course, Course Overview, then the light blue box.</td><td>Earlier card work, described in feat/my-courses-access-ended’s notes. The blue box: feat/my-courses-extension-always</td></tr>
+      <tr><td>In progress, more than seven usable days</td><td>No pill, the blue fill.</td><td>Resume Course, Course Overview, then the light blue box.</td><td>The same</td></tr>
+      <tr><td>In progress, seven usable days or fewer</td><td>The amber countdown pill, an amber fill.</td><td>The amber box above the buttons (red inside two days), then the course’s buttons.</td><td>Earlier card work. The box’s line: feat/my-courses-extension-always</td></tr>
       <tr><td>Awaiting affidavit · 99%</td><td>“Awaiting Affidavit” on the pill and the status row. It wins over the countdown.</td><td>Sign Affidavit, Course Overview.</td><td>feat/atlas-affidavit-stages</td></tr>
-      <tr><td>Completed</td><td>The green pill with the score, the completion date on the status row, Certificate at the foot.</td><td>Review Course, Course Overview, View Certificate.</td><td>Earlier card work, described in feat/my-courses-access-ended’s notes</td></tr>
-      <tr><td>Failed</td><td>The pill with the score, a marker on the track.</td><td>Retake Course, Course Overview.</td><td>The same</td></tr>
-      <tr><td>Unfinished, access ended</td><td>Amber “Access Ended”, the date on the status row, a marker on the track.</td><td>The amber box alone: Purchase extension.</td><td>feat/my-courses-access-ended</td></tr>
-      <tr><td>Finished, access ended, certificate valid</td><td>Amber “Completed - Access Ended”, keeps Certificate.</td><td>The amber box, and View Certificate.</td><td>feat/my-courses-access-ended</td></tr>
+      <tr><td>Completed</td><td>The green pill with the score, the completion date on the status row, Certificate at the foot.</td><td>The green box with View Certificate, then Review Course and Course Overview. No extension.</td><td>feat/my-courses-extension-always</td></tr>
+      <tr><td>Failed</td><td>The pill with the score, a marker on the track.</td><td>Retake Course, Course Overview, then the light blue box while access lasts.</td><td>Earlier card work. The blue box: feat/my-courses-extension-always</td></tr>
+      <tr><td>Unfinished, access ended</td><td>Amber “Access Ended”, the date on the status row, a marker on the track.</td><td>The amber box alone: Purchase extension.</td><td>feat/my-courses-access-ended. The box’s line: feat/my-courses-extension-always</td></tr>
+      <tr><td>Finished, access ended, certificate valid</td><td>Amber “Completed - Access Ended”, keeps Certificate.</td><td>The amber box, and View Certificate.</td><td>feat/my-courses-access-ended. The box’s line: feat/my-courses-extension-always</td></tr>
       <tr><td>Finished, certificate expired</td><td>Grey “Certificate Expired”, no Certificate link.</td><td>The grey box alone: Purchase course.</td><td>feat/my-courses-access-ended</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note" style="margin-top:18px; max-width:72ch">Not covered: archived courses are not on the page, and there is no tablet layout. With “My Courses: access-ended states” off, the page draws the card before it (<code>AtlasCourseCardFigmaV2</code>), which has two kinds of Expired and no finished run-out states. Two older cards, <code>AtlasCourseCard</code> and <code>AtlasCourseCardFigma</code>, are kept in the repo and drawn nowhere.</p>
+  <p class="note" style="margin-top:18px; max-width:72ch">Not covered: archived courses are not on the page, and there is no tablet layout. With “My Courses: access-ended states” off, the page draws the card before it (<code>AtlasCourseCardFigmaV2</code>), which has two kinds of Expired, no finished run-out states and none of the blue or green boxes. Three older cards, <code>AtlasCourseCard</code>, <code>AtlasCourseCardFigma</code> and <code>AtlasCourseCardFigmaV3</code>, are kept in the repo and drawn nowhere. A finished course whose certificate is pending has no green box.</p>
 </section>
 
 <section id="history">
@@ -730,7 +741,7 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
 <section id="open">
   <div class="sechead">
     <p class="eyebrow">05 · Still open</p>
-    <h2>Eight questions</h2>
+    <h2>Fifteen questions</h2>
   </div>
   <div class="panel" style="padding:6px 12px; overflow-x:auto">
   <table>
@@ -738,7 +749,14 @@ Access ends in 5 days</span><span class="l">Your access to this course ends 05/1
     <tbody>
       <tr><td>Does the stored access end date already include the free 30 days?</td><td>When the amber run-out card first appears.</td><td>Assumed yes.</td><td>Chi</td></tr>
       <tr><td>Do unfinished courses get the free 30 days too, or only completed ones?</td><td>The same date, for unfinished cards.</td><td>Treated the same.</td><td>Chi</td></tr>
-      <tr><td>Does an extension keep the learner’s progress?</td><td>The box says “finish it”, which assumes yes.</td><td>Assumed yes.</td><td>Chi</td></tr>
+      <tr><td>Does an extension keep the learner’s progress?</td><td>The box says “get back in and complete it”, which assumes yes.</td><td>Assumed yes, not said.</td><td>Chi</td></tr>
+      <tr><td>Is the boundary seven days or eight?</td><td>A course with exactly seven usable days left: the PRD’s “&gt;= 7” would make it blue.</td><td>Amber at seven; blue from eight.</td><td>Chi</td></tr>
+      <tr><td>Should a Failed course offer an extension before its access ends?</td><td>The blue box under Retake Course.</td><td>Yes: it is unfinished.</td><td>Chi</td></tr>
+      <tr><td>Should a finished course with live access be able to buy an extension at all?</td><td>The PRD line covers unfinished courses only.</td><td>No offer until access ends.</td><td>Chi</td></tr>
+      <tr><td>Is the blue box’s line the PRD’s wording?</td><td>“You have 8 weeks left in this course. Need more time? Purchase an extension to keep your access for longer.”</td><td>Written for the prototype.</td><td>Jill</td></tr>
+      <tr><td>Is the green box’s line the wording to keep?</td><td>“You finished on 03/18/2026 with a score of 92%. Your certificate is ready to view and download.”</td><td>Written for the prototype.</td><td>Jill</td></tr>
+      <tr><td>Should a pending certificate get a box of its own?</td><td>A finished course whose certificate is not issued yet.</td><td>No box; the card says Certificate Pending.</td><td>Jill</td></tr>
+      <tr><td>Does the design system’s Info 500 replace the teal Info ramp?</td><td>The blue box’s three tokens, and every surface on the teal ramp.</td><td>Two ramps side by side.</td><td>Jill</td></tr>
       <tr><td>Which store pages do the purchases open?</td><td>Every purchase button in the sheet.</td><td>The store’s home page.</td><td>Chi</td></tr>
       <tr><td>Should the grey card still link to the expired certificate?</td><td>The card foot and the sheet.</td><td>No link.</td><td>Jill</td></tr>
       <tr><td>Should the finished, run-out card keep its score?</td><td>The pill, which reads “Completed - Access Ended”.</td><td>Dropped.</td><td>Jill</td></tr>

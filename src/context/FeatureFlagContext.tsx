@@ -5339,27 +5339,14 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        `AtlasCourseCardFigmaV3` and Chi's rule (courseAccessEnded.ts): a course can always be extended unless its
        certificate has expired. Unfinished and ended → amber "Access Ended", Purchase extension; completed and ended →
        amber "Completed - Access Ended", Certificate + Purchase extension; certificate expired → grey "Certificate
-       Expired", Purchase course. Two completed cards join the grid for the last two. Off: V2 and the grid as it was. */
+       Expired", Purchase course. Two completed cards join the grid for the last two. Off: V2 and the grid as it was.
+       ⚠ On, the card is `AtlasCourseCardFigmaV4` since 2026-12-18 (V3 plus the blue "more than a week left" box, the
+       green certificate box and the new amber copy; its own flag, `atlas-courses-extension-always`, was retired the
+       day it shipped — Archive row `atlas-courses-card-v3`). */
     group: 'Widgets',
     label: 'My Courses: access-ended states',
     description:
       'On: an unfinished course whose access has ended is amber "Access Ended" with Purchase extension; a completed one is amber "Completed - Access Ended" with Certificate and Purchase extension; a completed course whose certificate has expired is grey "Certificate Expired" with Purchase course. Off: the Expired and Expired - Purchase Extension cards as they were.',
-    defaultEnabled: true,
-    surface: 'design',
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'atlas-courses-extension-always',
-    surfaces: ['atlas:courses'],
-    /* THE EXTENSION, ALWAYS ON OFFER (2026-12-18, Jillienne: "i need to add the option to these too"). On, My Courses
-       draws `AtlasCourseCardFigmaV4`, V3's copy: the course sheet offers Purchase extension on a live course as well. An
-       unfinished course with more than seven days left gets a light blue box of its own (the PRD's missing state). A finished course with access still live offers
-       no extension, and its View Certificate moves into a green box above the buttons. Off: V3, where the offer waits for the last week. Builds on `atlas-courses-access-ended`; with that off
-       this does nothing. */
-    group: 'Widgets',
-    label: 'My Courses: extension always on offer',
-    description:
-      'On: the course sheet offers Purchase extension on every unfinished course, not only inside the last seven days: a light blue box when more than a week is left. On a completed course, View Certificate moves into a green box above the buttons, and no extension is offered while access is live. Off: the offer appears in the last week and once access has ended. Needs "My Courses: access-ended states" on.',
     defaultEnabled: true,
     surface: 'design',
     page: 'dashboard-rebrand',

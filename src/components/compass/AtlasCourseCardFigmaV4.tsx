@@ -22,8 +22,9 @@ import { AtlasCourseDetailsSheetV2 } from './AtlasCourseDetailsSheetV2'
 /**
  * ⚠ V4 — THE EXTENSION IS ALWAYS ON OFFER (2026-12-18, Jillienne: "i need to add the option to these too" — a course with
  * more than seven days left or no end date, and a completed course whose access is still live). A COPY of
- * `AtlasCourseCardFigmaV3`, which is not touched; `atlas-courses-extension-always` chooses between the two at My
- * Courses' call site. Two things change, both in the sheet:
+ * `AtlasCourseCardFigmaV3`, which is not touched and is now kept unreferenced: `atlas-courses-extension-always` chose
+ * between the two at My Courses' call site until it was retired at the ship, the same day (Archive row
+ * `atlas-courses-card-v3`). V4 is the card whenever `atlas-courses-access-ended` is on. Two things change, both in the sheet:
  *
  *   · AN UNFINISHED COURSE WITH MORE THAN A WEEK LEFT GETS A BOX OF ITS OWN (same day, from the PRD's missing state: "in
  *     progress … and access end date >= 7 days, we also surface an extension CTA"; Jillienne: "a simple box explaining
