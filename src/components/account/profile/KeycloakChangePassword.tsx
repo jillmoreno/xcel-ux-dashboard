@@ -137,7 +137,7 @@ export function KeycloakChangePassword({
               {currentError}
             </p>
           ) : null}
-          <button type="button" style={FORGOT} onClick={() => setForgotOpen(true)}>
+          <button type="button" className="cre-kc-forgot" style={FORGOT} onClick={() => setForgotOpen(true)}>
             Forgot password?
           </button>
         </div>
@@ -278,7 +278,11 @@ const FORGOT: CSSProperties = {
   border: 'none',
   background: 'none',
   fontFamily: 'var(--font-e2e-avenir)',
-  fontWeight: 800,
+  /* Regular weight and underlined (2026-12-18, Afsana: "unbold it and
+     underline"); it was 800. The underline is `.cre-kc-forgot` in tokens.css,
+     because the app-wide no-underline rule is !important and an inline style
+     cannot outrank it. */
+  fontWeight: 400,
   fontSize: 13,
   color: '#00539a',
   cursor: 'pointer',
