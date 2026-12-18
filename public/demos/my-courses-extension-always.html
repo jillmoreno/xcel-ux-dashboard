@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="notes:title" content="My Courses: the extension, always on offer">
+<meta name="notes:branch" content="feat/my-courses-extension-always">
+<meta name="notes:components" content="my-courses-card">
+<meta name="notes:author" content="Jill">
+<meta name="notes:date" content="2026-12-18">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===========================================================================
+   PAGE TOKENS. The page's own chrome — warm paper, the product's San Juan as
+   the one accent. The SPECIMENS below do not use these: they carry the XCEL
+   brand's real values, pinned, so a card on this page is the card in the
+   build. See .xc.
+   ======================================================================== */
+:root{
+  --paper:#f6f4ef; --panel:#fffdf8; --panel-2:#efece4;
+  --ink:#1f1d18; --muted:#5b5560; --faint:#837c72;
+  --rule:#e0dbd1; --rule-strong:#cfc8bc;
+  --accent:#2d5872; --accent-soft:#e9eef2; --accent-ink:#2d5872;
+  --was:#8a6a2a; --was-soft:#f3ecdc;
+  --now:#2f6350; --now-soft:#e2ece7;
+  --shadow:0 1px 2px rgb(31 29 24 / .06), 0 8px 24px rgb(31 29 24 / .05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+    --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+    --rule:#2e3238; --rule-strong:#3c4149;
+    --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+    --was:#c9a96a; --was-soft:#2b2619;
+    --now:#7fbfa4; --now-soft:#17251f;
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181b; --panel:#1d2024; --panel-2:#23272c;
+  --ink:#ece9e3; --muted:#a6a29b; --faint:#8a857d;
+  --rule:#2e3238; --rule-strong:#3c4149;
+  --accent:#86aec9; --accent-soft:#223039; --accent-ink:#9cc0d8;
+  --was:#c9a96a; --was-soft:#2b2619;
+  --now:#7fbfa4; --now-soft:#17251f;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Open Sans',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
+
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,'Times New Roman',serif; font-weight:400; text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px); line-height:1.06; letter-spacing:-.01em; margin:0}
+h2{font-size:clamp(25px,3vw,34px); line-height:1.14; margin:0}
+h3{font-size:20px; line-height:1.25; margin:0}
+p{margin:0}
+a{color:var(--accent-ink)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+code{font-size:.86em; background:var(--panel-2); padding:.14em .4em; border-radius:3px}
+
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--faint); margin:0;
+}
+.lede{font-size:18px; line-height:1.56; color:var(--muted); max-width:62ch}
+.note{font-size:13.5px; line-height:1.6; color:var(--muted)}
+
+/* --- masthead ----------------------------------------------------------- */
+.mast{padding:64px 0 34px; border-bottom:1px solid var(--rule)}
+.mast h1{margin:14px 0 18px; max-width:17ch}
+.meta{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:26px;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--faint);
+}
+.meta b{color:var(--muted); font-weight:500}
+
+/* --- nav ---------------------------------------------------------------- */
+.jump{
+  position:sticky; top:0; z-index:40;
+  display:flex; flex-wrap:wrap; gap:0 2px;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule); margin-bottom:0;
+}
+.jump a{
+  font-size:12px; font-weight:600; letter-spacing:.02em; text-decoration:none;
+  color:var(--muted); padding:13px 14px; border-bottom:2px solid transparent;
+}
+.jump a:hover{color:var(--ink); border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+section{padding-top:72px; scroll-margin-top:52px}
+.sechead{display:flex; flex-direction:column; gap:12px; margin-bottom:34px; max-width:72ch}
+.sechead h2{margin-top:4px}
+
+/* --- the specimen canvas ------------------------------------------------ */
+.canvas{
+  background:var(--panel-2); border:1px solid var(--rule); border-radius:3px;
+  padding:34px; overflow-x:auto;
+}
+.canvas-label{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:22px;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+.twoup{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:34px}
+.spec{display:flex; flex-direction:column; gap:14px}
+.spec-head{display:flex; align-items:center; gap:10px}
+.tag{
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 8px; border-radius:2px;
+}
+.tag.was{background:var(--was-soft); color:var(--was)}
+.tag.now{background:var(--now-soft); color:var(--now)}
+.spec-head .name{font-size:13px; font-weight:700}
+.spec-sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5}
+
+/* ===========================================================================
+   .xc — THE PRODUCT'S OWN TOKENS, pinned to the XCEL brand's light values.
+   Read out of src/styles/tokens.css at [data-brand='xcel']. The cards inside
+   .xc are drawn from these and from nothing in the page's palette, so a
+   specimen cannot drift with the page's theme.
+   ======================================================================== */
+.xc{
+  --primary-100:#e9eef2; --primary-200:#c7d4dd; --primary-400:#6b8ca3; --primary-500:#2d5872;
+  --secondary-100:#fff8e3;
+  --neutral-50:#ffffff; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-400:#b4b4b4; --neutral-800:#404040;
+  --success-200:#99cfaf; --success-400:#33a05f;
+  --error-100:#f4cccc; --error-200:#ea9999; --error-400:#d53333; --error-600:#a20000;
+  --warning-100:#fdf0d4; --warning-300:#fbd27e; --warning-400:#fac353; --warning-700:#956c18;
+  --info-200:#a5e4ed; --info-400:#4bcadb;
+  --text-primary:#3a3a3a; --text-secondary:#666666; --text-tertiary:#737373;
+  --border-subtle:#d9d9d9;
+  --font-body:'Open Sans',system-ui,sans-serif;
+  --font-serif:'DM Serif Display',Georgia,serif;
+  color:var(--text-primary);
+}
+
+/* ---- the new card (AtlasCourseCardFigmaV2) ----------------------------- */
+.card2{
+  width:265px; flex:none;
+  display:flex; flex-direction:column; gap:8px; padding:24px;
+  border-radius:12px;
+  background:color-mix(in srgb, var(--secondary-100) 50%, var(--neutral-50));
+  box-shadow:inset 0 0 0 1px var(--primary-100);
+  cursor:pointer;
+  transition:box-shadow 120ms ease, transform 120ms ease;
+}
+.card2:hover{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--primary-500) 40%, var(--neutral-50)),
+             0 4px 14px rgb(0 0 0 / .10);
+  transform:translateY(-1px);
+}
+.card2:hover .c2-title,
+.card2:hover .c2-labels,
+.card2:hover .c2-date,
+.card2:hover .c2-prow,
+.card2:hover .c2-pending{color:var(--text-primary)}
+.card2:focus-visible{outline:2px solid var(--primary-500); outline-offset:2px}
+.c2-img{position:relative}
+.c2-img img{display:block; width:100%; height:120px; object-fit:cover; border-radius:6px}
+.c2-pillpos{position:absolute; top:-10.5px; left:-10px; display:inline-flex;
+  box-shadow:0 1px 2px rgb(0 0 0 / .12); border-radius:14px}
+.c2-titleblock{
+  display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+  padding-top:4px; padding-bottom:8px; border-bottom:1px solid var(--primary-100);
+}
+.c2-titlebox{align-self:stretch; height:60px; display:flex; align-items:center}
+.c2-title{
+  margin:0; font-family:var(--font-serif); font-weight:700;
+  font-size:18px; line-height:20px; color:var(--neutral-800);
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+}
+.c2-labels{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; row-gap:4px;
+  padding-top:4px; padding-bottom:12px;
+  color:var(--text-secondary); font-family:var(--font-body);
+  font-size:11px; font-weight:400; line-height:18px;
+}
+.hair{width:1px; height:12px; background:var(--border-subtle); flex:none}
+.c2-dates{display:flex; flex-direction:column; gap:4px; padding-bottom:12px}
+.c2-date{
+  margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+  font-family:var(--font-body); font-size:11px; line-height:18px; color:var(--text-secondary);
+}
+.c2-date .lab{font-weight:400}
+.c2-date .val{font-weight:700}
+.c2-prog{display:flex; flex-direction:column; gap:10px; margin-top:auto; padding-top:8px}
+.c2-prow{
+  display:flex; align-items:center; gap:2px;
+  font-family:var(--font-body); font-size:11px; line-height:18px; color:var(--text-secondary);
+}
+.c2-prow span:first-child{flex:1; min-width:0}
+.c2-prow strong{font-weight:700}
+.c2-track{position:relative; height:5px; border-radius:2.5px; background:var(--neutral-200); overflow:hidden}
+.c2-fill{position:absolute; inset:0 auto 0 0; border-radius:2.5px}
+.c2-marker{position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--neutral-800)}
+.c2-foot{display:flex; justify-content:space-between; align-items:center; padding-top:4px}
+.c2-link{
+  display:inline-flex; align-items:center; gap:4px; padding:3px 0; margin:-3px 0;
+  border:none; background:none; text-decoration:none;
+  font-family:var(--font-body); font-weight:600; font-size:11px; line-height:18px;
+  color:var(--primary-500); white-space:nowrap; cursor:pointer;
+}
+.c2-link:hover{text-decoration:underline}
+.c2-pending{
+  display:inline-flex; align-items:center; gap:4px;
+  font-family:var(--font-body); font-size:11px; line-height:18px;
+  color:var(--text-secondary); white-space:nowrap;
+}
+
+/* ---- the pill (AtlasStatusPill) ---------------------------------------- */
+.pill{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  padding:4px 12px; border-radius:14px;
+  color:var(--neutral-800); font-family:var(--font-body); font-weight:700;
+  font-size:11px; line-height:14px; white-space:nowrap;
+}
+.pill svg{width:11px; height:11px; flex:none}
+.pill.s10{font-size:10px; line-height:13px}
+.pill.s10 svg{width:10px; height:10px; position:relative; top:1px}
+
+/* ---- the old card (AtlasCourseCardFigma, 706:2416) ---------------------- */
+.card1{
+  width:265px; flex:none;
+  display:flex; flex-direction:column; gap:8px; padding:24px;
+  border-radius:12px; background:var(--primary-100); cursor:pointer;
+}
+.card1.done{background:var(--secondary-100); box-shadow:inset 0 0 0 1px var(--primary-100)}
+.card1 img{display:block; width:100%; height:120px; object-fit:cover; border-radius:6px}
+.c1-titleblock{display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:4px 0}
+.c1-head{align-self:stretch; display:flex; flex-direction:column; align-items:flex-start; gap:6px}
+.c1-title{
+  margin:0; font-family:var(--font-serif); font-weight:700;
+  font-size:22px; line-height:24px; color:var(--text-primary);
+}
+.c1-link{
+  display:inline-flex; align-items:center; gap:4px; padding:0;
+  border:none; background:none; font-family:var(--font-body); font-weight:700;
+  font-size:11px; line-height:16px; color:var(--primary-500); white-space:nowrap; cursor:pointer;
+}
+.c1-pillrow{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  align-self:stretch; margin-top:auto; padding-top:4px;
+}
+.c1-prog{display:flex; flex-direction:column; gap:10px; padding-bottom:16px}
+.c1-track{
+  position:relative; height:5px;
+  background-image:linear-gradient(var(--primary-400),var(--primary-400));
+  background-size:100% 1px; background-position:center; background-repeat:no-repeat;
+}
+.c1-fill{position:absolute; inset:0 auto 0 0; border-radius:2.5px; background:var(--primary-500)}
+.c1-actions{display:flex; gap:6px; align-items:flex-end}
+.btn{
+  flex:1; min-width:0; height:35px; padding:0 8px;
+  border:1px solid transparent; border-radius:9px;
+  background:var(--primary-500); color:#fff;
+  font-family:var(--font-body); font-weight:700; font-size:13.5px; line-height:20.25px;
+  white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.btn.outline{background:#fff; border-color:var(--primary-500); color:var(--primary-500)}
+.btn.done{background:var(--neutral-100); border-color:var(--neutral-200); color:var(--text-secondary); cursor:default}
+
+/* --- tables ------------------------------------------------------------- */
+.tablewrap{overflow-x:auto; border:1px solid var(--rule); border-radius:3px; background:var(--panel)}
+table{border-collapse:collapse; width:100%; min-width:620px; font-size:13.5px}
+th,td{text-align:left; padding:13px 16px; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{
+  font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--faint); background:var(--panel-2); white-space:nowrap;
+  position:sticky; top:0;
+}
+tbody tr:last-child td{border-bottom:none}
+td b{font-weight:700}
+td .mono{font-size:12px}
+.col-k{width:22%; font-weight:700}
+.verdict{font-weight:700; color:var(--ink)}
+
+/* --- the change ledger -------------------------------------------------- */
+.ledger{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden}
+.lrow{
+  display:grid; grid-template-columns:1.1fr 1.1fr 1.4fr; gap:1px;
+  background:var(--rule);
+}
+.lrow>div{background:var(--panel); padding:18px 20px}
+.lrow.h>div{background:var(--panel-2); padding:11px 20px}
+.lrow.h span{font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--faint)}
+.lrow .was-c{color:var(--muted)}
+.lrow .why{font-size:13.5px; line-height:1.6}
+.lrow .why em{font-style:normal; font-weight:700; color:var(--ink)}
+.heur{
+  display:inline-block; margin-top:9px;
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.04em;
+  color:var(--accent-ink); background:var(--accent-soft); padding:3px 7px; border-radius:2px;
+}
+@media (max-width:860px){ .lrow{grid-template-columns:1fr} }
+
+/* --- quotes ------------------------------------------------------------- */
+blockquote{
+  margin:0; padding:2px 0 2px 20px; border-left:2px solid var(--accent);
+  font-size:15px; line-height:1.6; color:var(--muted);
+}
+blockquote cite{
+  display:block; margin-top:7px; font-style:normal;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint);
+}
+
+/* --- callout / hazard --------------------------------------------------- */
+.hazard{
+  display:flex; gap:14px; padding:18px 20px; border-radius:3px;
+  background:var(--was-soft); border:1px solid color-mix(in srgb, var(--was) 28%, transparent);
+  font-size:13.5px; line-height:1.6;
+}
+.hazard .mark{font-weight:700; color:var(--was); flex:none; font-size:15px}
+.hazard b{color:var(--ink)}
+
+/* --- click map ---------------------------------------------------------- */
+.clickmap{display:grid; grid-template-columns:265px 1fr; gap:40px; align-items:start}
+@media (max-width:760px){ .clickmap{grid-template-columns:1fr} }
+.zones{display:flex; flex-direction:column; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden}
+.zone{display:grid; grid-template-columns:30px 1fr; gap:14px; padding:16px 18px; background:var(--panel)}
+.zone .n{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:500;
+  width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:var(--accent); color:var(--paper);
+}
+.zone .n.off{background:var(--panel-2); color:var(--faint); border:1px solid var(--rule-strong)}
+.zone h4{margin:0 0 3px; font-size:13.5px; font-weight:700; font-family:'Open Sans',sans-serif}
+.zone p{font-size:13px; line-height:1.58; color:var(--muted)}
+.zone .mono{font-size:11.5px; color:var(--faint)}
+.pin{
+  position:absolute; z-index:3;
+  font-family:'IBM Plex Mono',monospace; font-size:11px;
+  width:21px; height:21px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--primary-500); color:#fff; box-shadow:0 0 0 2px #fffcf1;
+}
+
+/* --- status grid -------------------------------------------------------- */
+.statusgrid{display:flex; flex-wrap:wrap; gap:28px}
+.statusgrid figure{margin:0; display:flex; flex-direction:column; gap:10px; width:265px}
+.statusgrid figcaption{
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5;
+}
+.statusgrid figcaption b{display:block; font-family:'Open Sans',sans-serif; font-size:12.5px; color:var(--ink)}
+
+/* --- sheet specimens ---------------------------------------------------- */
+.sheets{display:flex; flex-wrap:wrap; gap:28px}
+.sheet{
+  width:390px; flex:none; background:#fff; border-radius:16px 0 0 16px;
+  box-shadow:-4px 0 16px rgb(0 0 0 / .18); overflow:hidden;
+  font-family:var(--font-body); color:var(--text-primary);
+}
+.sheet-in{padding:18px 22px 20px}
+.sh-close{
+  display:inline-flex; align-items:center; gap:6px; background:none; border:none; padding:0;
+  font-family:var(--font-body); font-size:13px; font-weight:700; color:var(--primary-500); cursor:pointer;
+}
+.sh-eyebrow{
+  margin:14px 0 0; font-size:10px; font-weight:600; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--text-tertiary);
+}
+.sh-title{
+  margin:6px 0 0; font-family:var(--font-serif); font-weight:700;
+  font-size:21px; line-height:27px; color:var(--text-primary);
+}
+.sh-labels{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; row-gap:4px; margin-top:8px;
+  color:var(--text-secondary); font-size:11px; font-weight:400; line-height:18px;
+}
+.sh-prog{display:flex; flex-direction:column; gap:10px; margin-top:16px}
+.sh-notice{margin-top:24px}
+.sh-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:24px}
+.sh-divider{height:1px; margin-top:20px; background:var(--primary-100)}
+.sh-body{padding:18px 22px 24px}
+.sh-sub{margin:0; font-size:12px; line-height:18px; font-weight:700; color:var(--text-secondary)}
+.sh-p{margin:4px 0 0; font-size:14px; line-height:22px; color:var(--text-primary)}
+.sbtn{
+  height:35px; padding:0 14px; border:1px solid transparent; border-radius:9px;
+  background:var(--primary-500); color:#fff; font-family:var(--font-body);
+  font-weight:700; font-size:13.5px; line-height:20.25px; white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+}
+.sbtn.outline{background:#fff; border-color:var(--primary-500); color:var(--primary-500)}
+.box{
+  display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+  padding:14px 16px; border-radius:9px; border:1px solid;
+}
+.box h5{
+  margin:0; display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-body); font-size:14px; line-height:20px; font-weight:700;
+}
+.box p{margin:0 0 6px; font-size:13px; line-height:20px; color:var(--text-primary)}
+.box.soon{background:var(--warning-100); border-color:var(--warning-300)}
+.box.soon h5{color:var(--warning-700)}
+.box.urgent{background:var(--error-100); border-color:var(--error-200)}
+.box.urgent h5{color:var(--error-600)}
+.box.ended{background:var(--neutral-100); border-color:var(--neutral-200)}
+.box.ended h5{color:var(--neutral-800)}
+.box .sbtn.tone-soon{background:transparent; border-color:var(--warning-700); color:var(--warning-700)}
+.box .sbtn.tone-urgent{background:transparent; border-color:var(--error-600); color:var(--error-600)}
+.outline-list{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:10px}
+.outline-list li{display:flex; align-items:center; gap:10px; font-size:13px; line-height:18px; color:var(--text-secondary)}
+.omark{width:14px; height:14px; flex:none; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box}
+.omark.done{color:var(--success-400)}
+.omark.current{border:2px solid var(--primary-500)}
+.omark.later{width:12px; height:12px; border:1.5px solid var(--border-subtle)}
+.outline-list li.cur{font-weight:600; color:var(--text-primary)}
+
+hr.div{border:none; border-top:1px solid var(--rule); margin:0}
+.stack{display:flex; flex-direction:column; gap:22px}
+.stack-sm{display:flex; flex-direction:column; gap:12px}
+.grid-2{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:26px}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important}
+  .card2:hover{transform:none}
+}
+</style>
+<style>
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.mbtn{display:inline-flex; align-items:center; gap:9px; font-family:'Open Sans',sans-serif; font-size:14px; font-weight:600;
+  text-decoration:none; padding:11px 20px; border-radius:3px; border:1px solid var(--accent); color:var(--accent-ink); background:transparent}
+.mbtn.primary{background:var(--accent); color:var(--paper)}
+.mbtn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+button.mbtn{cursor:pointer; line-height:normal}
+.mbtn.done{border-color:var(--now); color:var(--now)}
+.grid4{display:flex; flex-wrap:wrap; gap:34px; align-items:flex-start}
+.statecol{display:flex; flex-direction:column; gap:12px; width:265px}
+.statecol .cap{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5}
+.statecol .cap b{color:var(--ink); font-family:'Open Sans',sans-serif; font-size:13px; display:block; margin-bottom:2px}
+.c2-cta{display:inline-flex; align-items:center; gap:4px; align-self:flex-start; text-decoration:none;
+  font-family:var(--font-body); font-weight:600; font-size:11px; line-height:18px; color:var(--primary-500)}
+.c2-cta svg,.c2-link svg{width:12px; height:12px}
+.lrow .d b{font-weight:700}
+.ledger.qs .lrow{grid-template-columns:1.2fr 1.6fr .6fr .8fr}
+.ledger.qs .owner{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted)}
+.prevents{display:block; margin-top:8px; font-size:13px; color:var(--muted)}
+.prevents b{color:var(--ink)}
+.box{display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:14px 16px; border-radius:9px; border:1px solid; width:340px}
+.box .h{display:inline-flex; align-items:center; gap:8px; font-family:var(--font-body); font-size:14px; line-height:20px; font-weight:700}
+.box .h svg{width:15px; height:15px}
+.box .l{font-family:var(--font-body); font-size:13px; line-height:20px; color:var(--text-primary); margin-bottom:6px}
+.box .b{height:35px; padding:0 16px; border-radius:9px; display:inline-flex; align-items:center; font-family:var(--font-body); font-weight:700; font-size:13.5px;
+  background:var(--primary-500); color:#fff; border:1px solid var(--primary-500)}
+.box .b.o{background:#fff; color:var(--primary-500)}
+@media (max-width:760px){ .ledger.qs .lrow{grid-template-columns:1fr} }
+</style>
+<style>.canvas .grid4{row-gap:40px}.statecol .c2-img img{height:120px}
+/* card + sheet, side by side */
+.pairs{display:flex; flex-direction:column; gap:40px}
+.pair{display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start}
+.pair-card{display:flex; flex-direction:column; gap:12px; width:265px}
+.pair-card .cap{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5}
+.pair-card .cap b{color:var(--ink); font-family:'Open Sans',sans-serif; font-size:13px; display:block; margin-bottom:2px}
+.pair .sheet{width:480px; max-width:100%}
+.sheet-live .box{width:auto}
+.sheet-live .sh-close{cursor:default}
+.sheet-live .sh-close svg{width:14px; height:14px}
+.sheet-live .omark svg{width:14px; height:14px}
+.postmvp{font-family:'IBM Plex Mono',monospace; font-size:9.5px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:#8a6a2a; background:#f3ecdc; padding:2px 6px; border-radius:2px}
+.hint{display:inline-flex; align-items:center; gap:8px; margin-top:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent-ink); background:var(--accent-soft); padding:4px 9px; border-radius:2px}
+</style>
+<title>My Courses: the extension, always on offer — branch notes</title>
+<style>
+/* this page's additions: the sheet alone in a column, and the light blue box */
+.xc{--success-100:#cce7d7; --success-300:#66b887; --success-700:#005221; --info-blue-500:#3e7398; --info-blue-100:color-mix(in srgb, var(--info-blue-500) 20%, #fff); --info-blue-300:color-mix(in srgb, var(--info-blue-500) 60%, #fff)}
+.scols{display:flex; flex-wrap:wrap; gap:40px 32px; align-items:flex-start}
+.scol{display:flex; flex-direction:column; gap:12px; width:480px; max-width:100%}
+.scol.lone{width:340px}
+.scol .cap{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); line-height:1.5; margin:0}
+.scol .cap b{color:var(--ink); font-family:'Open Sans',sans-serif; font-size:13px; display:block; margin-bottom:2px}
+.scol .sheet{width:480px; max-width:100%}
+.box.ahead{background:color-mix(in srgb, var(--info-blue-100) 50%, var(--neutral-50)); border-color:var(--info-blue-300)}
+.box.ahead .h{color:var(--info-blue-500)}
+.box .b.o.ahead-b{background:transparent; border-color:var(--info-blue-500); color:var(--info-blue-500)}
+.box.done{background:var(--success-100); border-color:var(--success-300)}
+.box.done .h{color:var(--success-700)}
+.box .b.o.done-b{background:transparent; border-color:var(--success-700); color:var(--success-700)}
+.sh-actions .box.ahead{flex-basis:100%; margin-top:8px; box-sizing:border-box}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">XCEL · Atlas My Courses · the Course Details sheet · where it offers an extension</p>
+  <h1>My Courses: the extension, always on offer</h1>
+  <p class="lede">The Course Details sheet used to offer an extension only in the last week of access and after access had ended. It now offers one on every unfinished course: a light blue box when more than a week is left, and the amber boxes as before, with copy that says where the learner stands before it says what to buy. A finished course’s certificate moves out of the button row into a green box of its own.</p>
+
+  <div class="actions">
+    <a class="mbtn primary" href="/dashboard-rebrand?demo=1&amp;version=jill-atlas-main&amp;section=courses">Open the build&nbsp;&rarr;</a>
+    <button class="mbtn" type="button" id="share" aria-live="polite">Copy link to these notes</button>
+  </div>
+
+  <p class="meta">
+    <span><b>Branch</b> feat/my-courses-extension-always</span>
+    <span><b>Flag</b> atlas-courses-extension-always · on by default on this branch, DESIGN bar · needs atlas-courses-access-ended on</span>
+    <span><b>Built from</b> AtlasCourseCardFigmaV4.tsx (a copy of V3, which is not touched) · atlasExtensionAhead.ts · AtlasCourseDetailsSheetV2.tsx · atlasCourseCards.ts · tokens.css</span>
+    <span><b>Builds on</b> The My Courses course card (feat/my-courses-access-ended)</span>
+    <span><b>Fixture today</b> 05/11/2026</span>
+    <span><b>Updated</b> 2026-12-18</span>
+    <span><b>Jill</b></span>
+  </p>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#changed">What changed</a>
+  <a href="#why">Why</a>
+  <a href="#clicks">Where to click</a>
+  <a href="#states">Every state</a>
+  <a href="#care">Handle with care</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<section id="changed">
+  <div class="sechead">
+    <p class="eyebrow">01 · The sheet</p>
+    <h2>What the sheet offers</h2>
+    <p class="note">Florida Health Insurance Pre-licensing, 30% through, eight weeks of access left. A light blue box under the course’s buttons says when access ends, how long is left, and offers the extension.</p>
+  </div>
+  <div class="canvas">
+    <div class="canvas-label"><span>SheetActions · SheetAheadBox</span><span>· AtlasCourseCardFigmaV4.tsx · 480px, the sheet’s real width</span></div>
+    <div class="xc scols">
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida Health Insurance Pre-licensing — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida Health Insurance Pre-licensing</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Health</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>In Progress</span><strong>30%</strong></div><div class="c2-track"><span class="c2-fill" style="width:30%; background:var(--primary-500)"></span></div></div>
+    <div class="sh-actions"><span class="sbtn">Resume Course</span><span class="sbtn outline">Course Overview</span><div class="box ahead"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM384 96L64 96c-17.7 0-32 14.3-32 32l0 288c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-288c0-17.7-14.3-32-32-32zM144 256c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l64 0c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-64 0zM96 272c0-26.5 21.5-48 48-48l64 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-64 0c-26.5 0-48-21.5-48-48l0-64z"/></svg>Access ends 07/07/2026</span><span class="l">You have 8 weeks left in this course. Need more time? Purchase an extension to keep your access for longer.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o ahead-b">Purchase extension</span></div></div></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Standard package covers every topic on the Florida Health exam with self-paced lessons and practice quizzes, and is ideal for those who like to study on their own schedule.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class="cur"><span class="omark current"></span><span>Pre-Licensing Education (16 of 42 completed)</span></li><li class=""><span class="omark later"></span><span>Certification Exam</span></li><li class=""><span class="omark later"></span><span>Prep Review (23)</span></li><li class=""><span class="omark later"></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark later"></span><span>Affidavit</span></li><li class=""><span class="omark later"></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>In Progress, eight weeks left</b>the light blue box, under the buttons</p></div>
+    </div>
+  </div>
+
+  <div class="tablewrap" style="margin-top:28px">
+    <table>
+      <thead><tr><th>The course is</th><th>The sheet offers</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">Unfinished, more than seven usable days left</td><td><b>The light blue box</b>, under the course’s buttons: “Access ends [date]”, how long is left, Purchase extension.</td></tr>
+        <tr><td class="col-k">Unfinished, seven usable days or fewer</td><td>The amber box above the buttons (red inside two days): the date, that the course is not finished, and what an extension does.</td></tr>
+        <tr><td class="col-k">Finished, access still live</td><td><b>A green box above the buttons</b> with the congratulations and View Certificate. The row is Review Course and Course Overview. No extension is offered while access is live.</td></tr>
+        <tr><td class="col-k">Finished, access still live, certificate pending</td><td>Review Course and Course Overview. No green box, since there is nothing to open, and no purchase.</td></tr>
+        <tr><td class="col-k">Unfinished, access ended</td><td>The amber box, alone: that the course can no longer be opened, and Purchase extension.</td></tr>
+        <tr><td class="col-k">Finished, access ended, certificate valid</td><td>The amber box: that the certificate is still valid, and Purchase extension. View Certificate stays in the row.</td></tr>
+        <tr><td class="col-k">Finished, certificate expired</td><td>The grey box: Purchase course. An extension is never offered here.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tablewrap" style="margin-top:20px">
+    <table>
+      <thead><tr><th>Demo course</th><th>Access ends</th><th>Left, on 05/11/2026</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">Florida Health Insurance Pre-licensing</td><td>07/07/2026</td><td>56 days · “8 weeks” in the box</td></tr>
+        <tr><td class="col-k">Florida Property &amp; Casualty</td><td>06/23/2026</td><td>42 days · “6 weeks”</td></tr>
+        <tr><td class="col-k">Florida Property &amp; Casualty Practice Exam</td><td>06/15/2026</td><td>34 days · “4 weeks, 6 days”</td></tr>
+        <tr><td class="col-k">FL Preferred Business Practices</td><td>06/10/2026</td><td>29 days</td></tr>
+        <tr><td class="col-k">Florida Ethics for Insurance Producers</td><td>06/27/2026</td><td>46 days</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="why">
+  <div class="sechead">
+    <p class="eyebrow">02 · The reasoning</p>
+    <h2>Why it works this way</h2>
+    <p class="note">Each change, and what goes wrong without it.</p>
+  </div>
+  <div class="ledger">
+    <div class="lrow h"><div><span>The change</span></div><div><span>Detail</span></div><div><span>Prevents</span></div></div>
+    <div class="lrow"><div class="d"><b>An unfinished course with more than a week left offers the extension.</b></div><div class="why">The PRD’s missing state: “if course is in progress (not done the course) and access end date &gt;= 7 days, we also surface an extension CTA”. It covers Not Started and Failed courses too, since neither is done.</div><div class="why">A learner who already knows they will not finish in time having nowhere to buy more of it until the last seven days.</div></div>
+    <div class="lrow"><div class="d"><b>That offer is a box of its own, in light blue.</b></div><div class="why">The same shape as the deadline boxes, with its own colour and a plain calendar in place of the warning triangle. Built on the design system’s Info 500; the fill is its light step at half strength.</div><div class="why">An offer that reads as a warning when nothing is wrong (amber), or as something that is over (grey).</div></div>
+    <div class="lrow"><div class="d"><b>The blue box sits under the course’s buttons.</b></div><div class="why">Resume Course and Course Overview come first; the box follows them. The amber and red boxes stay above the buttons.</div><div class="why">An optional purchase standing between the learner and the course they opened the sheet to resume.</div></div>
+    <div class="lrow"><div class="d"><b>A finished course with live access offers no extension.</b></div><div class="why">Its sheet is the certificate and the course’s two buttons. The extension comes back once access ends, in the amber box.</div><div class="why">Selling more time to a learner who has passed and can still open the course.</div></div>
+    <div class="lrow"><div class="d"><b>A finished course’s certificate has a box of its own, in green.</b></div><div class="why">Above the buttons: “Congratulations, you completed this course”, when it was finished and the score, and View Certificate. The row keeps the course’s own two buttons.</div><div class="why">Three equal buttons in a line, with the one thing the learner earned looking like the least of them.</div></div>
+    <div class="lrow"><div class="d"><b>The offer is said once per sheet.</b></div><div class="why">Purchase extension is always in a box, never also in the button row.</div><div class="why">Two Purchase extension buttons in one sheet, and a reader wondering whether they differ.</div></div>
+    <div class="lrow"><div class="d"><b>The blue box counts in weeks, and in days at 30 or fewer.</b></div><div class="why">“8 weeks”, “4 weeks, 6 days”, then “30 days” and down. The card’s own date line still counts in days.</div><div class="why">“56 days” asking for arithmetic far out, and “4 weeks, 2 days” hiding how close the end is once it is within a month.</div></div>
+    <div class="lrow"><div class="d"><b>The amber and red lines say where the learner stands, then what to do.</b></div><div class="why">Almost ending: the date, that the course is not finished, what an extension does. Ended: that the course can no longer be opened, or that it is finished and the certificate still valid. The headings are unchanged.</div><div class="why">A line that opens on a purchase, or states a date with a bare button under it, leaving the learner to work out why they are being asked to buy.</div></div>
+    <div class="lrow"><div class="d"><b>No live demo course has more than two months of access left.</b></div><div class="why">The live cards ended in 2027; they now end between 06/10 and 07/07/2026. Home follows the card it is opened from, so it shows the same dates.</div><div class="why">A demo that reads “41 weeks, 6 days left” beside an offer to buy more time.</div></div>
+    <div class="lrow"><div class="d"><b>The card is a copy, behind its own flag.</b></div><div class="why">AtlasCourseCardFigmaV4 is V3 with these changes; “My Courses: extension always on offer” chooses between them. V3 and the shared sheet are not edited.</div><div class="why">Two branches editing one card file, and no way to show the sheet as it was.</div></div>
+  </div>
+</section>
+
+<section id="clicks">
+  <div class="sechead">
+    <p class="eyebrow">03 · Interaction</p>
+    <h2>Where a learner can click</h2>
+    <p class="note">Nothing on the card itself changes. Everything here is inside the Course Details sheet, which Details → opens.</p>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Control</th><th>Where</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">Purchase extension, in the blue box</td><td>under the course’s buttons · unfinished, more than a week left</td><td>Opens xcelsolutions.com in a new tab. <b>The store’s home page, not the product</b> — there are no product links yet.</td></tr>
+        <tr><td class="col-k">Purchase extension, in the amber or red box</td><td>above the buttons · last seven days, or access ended</td><td>The same store link. Unchanged.</td></tr>
+        <tr><td class="col-k">Purchase course, in the grey box</td><td>certificate expired</td><td>The same store link. Unchanged.</td></tr>
+        <tr><td class="col-k">Begin / Resume / Retake / Review Course, Course Overview</td><td>the row</td><td>Open the course, as before. Unchanged.</td></tr>
+        <tr><td class="col-k">View Certificate</td><td>the green box · finished, access live. The row · finished, access ended</td><td>The Certificates &amp; Transcript page, as before. Only its place moved.</td></tr>
+        <tr><td class="col-k">“My Courses: extension always on offer”</td><td>design bar</td><td>On: this page. Off: the sheet as it was (V3). Or <code>&amp;ff=atlas-courses-extension-always:off</code>. It does nothing while “My Courses: access-ended states” is off.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="states">
+  <div class="sechead">
+    <p class="eyebrow">04 · State coverage</p>
+    <h2>Every state</h2>
+    <p class="note">Every sheet that can offer a purchase, at real size, dated as the build is. The cards that open them are drawn in The My Courses course card; only their access dates moved.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="canvas-label"><span>More than a week left</span><span>· unfinished · SheetAheadBox · the light blue box, under the buttons</span></div>
+    <div class="xc scols">
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida Health Insurance Pre-licensing — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida Health Insurance Pre-licensing</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Health</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>In Progress</span><strong>30%</strong></div><div class="c2-track"><span class="c2-fill" style="width:30%; background:var(--primary-500)"></span></div></div>
+    <div class="sh-actions"><span class="sbtn">Resume Course</span><span class="sbtn outline">Course Overview</span><div class="box ahead"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM384 96L64 96c-17.7 0-32 14.3-32 32l0 288c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-288c0-17.7-14.3-32-32-32zM144 256c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l64 0c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-64 0zM96 272c0-26.5 21.5-48 48-48l64 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-64 0c-26.5 0-48-21.5-48-48l0-64z"/></svg>Access ends 07/07/2026</span><span class="l">You have 8 weeks left in this course. Need more time? Purchase an extension to keep your access for longer.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o ahead-b">Purchase extension</span></div></div></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Standard package covers every topic on the Florida Health exam with self-paced lessons and practice quizzes, and is ideal for those who like to study on their own schedule.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class="cur"><span class="omark current"></span><span>Pre-Licensing Education (16 of 42 completed)</span></li><li class=""><span class="omark later"></span><span>Certification Exam</span></li><li class=""><span class="omark later"></span><span>Prep Review (23)</span></li><li class=""><span class="omark later"></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark later"></span><span>Affidavit</span></li><li class=""><span class="omark later"></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>In Progress, eight weeks left</b>“8 weeks” · weeks past 30 days</p></div>
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida Property &amp; Casualty — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida Property &amp; Casualty</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Property &amp; Casualty</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>Not Started</span><strong>0%</strong></div><div class="c2-track"></div></div>
+    <div class="sh-actions"><span class="sbtn">Begin Course</span><span class="sbtn outline">Course Overview</span><div class="box ahead"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM384 96L64 96c-17.7 0-32 14.3-32 32l0 288c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-288c0-17.7-14.3-32-32-32zM144 256c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l64 0c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-64 0zM96 272c0-26.5 21.5-48 48-48l64 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-64 0c-26.5 0-48-21.5-48-48l0-64z"/></svg>Access ends 06/23/2026</span><span class="l">You have 6 weeks left in this course. Need more time? Purchase an extension to keep your access for longer.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o ahead-b">Purchase extension</span></div></div></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Standard package covers every topic on the Florida Property &amp; Casualty exam with self-paced lessons and practice quizzes, and is ideal for those who like to study on their own schedule.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class="cur"><span class="omark current"></span><span>Pre-Licensing Education (0 of 42 completed)</span></li><li class=""><span class="omark later"></span><span>Certification Exam</span></li><li class=""><span class="omark later"></span><span>Prep Review (23)</span></li><li class=""><span class="omark later"></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark later"></span><span>Affidavit</span></li><li class=""><span class="omark later"></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>Not Started, six weeks left</b>the same box under Begin Course</p></div>
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida Property &amp; Casualty Practice Exam — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida Property &amp; Casualty Practice Exam</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Property &amp; Casualty</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>Failed</span><strong>87%</strong></div><div class="c2-track"><span class="c2-marker" style="left:87%"></span></div></div>
+    <div class="sh-actions"><span class="sbtn">Retake Course</span><span class="sbtn outline">Course Overview</span><div class="box ahead"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM384 96L64 96c-17.7 0-32 14.3-32 32l0 288c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-288c0-17.7-14.3-32-32-32zM144 256c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l64 0c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-64 0zM96 272c0-26.5 21.5-48 48-48l64 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-64 0c-26.5 0-48-21.5-48-48l0-64z"/></svg>Access ends 06/15/2026</span><span class="l">You have 4 weeks, 6 days left in this course. Need more time? Purchase an extension to keep your access for longer.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o ahead-b">Purchase extension</span></div></div></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">The practice exam comes with every Florida Property &amp; Casualty package and can be retaken as often as you like while your access lasts.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Pre-Licensing Education (42 of 42 completed)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Certification Exam</span></li><li class="cur"><span class="omark current"></span><span>Prep Review (23)</span></li><li class=""><span class="omark later"></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark later"></span><span>Affidavit</span></li><li class=""><span class="omark later"></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>Failed, access still live</b>the same box under Retake Course · “4 weeks, 6 days”</p></div>
+      <div class="scol lone"><div class="box ahead"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM384 96L64 96c-17.7 0-32 14.3-32 32l0 288c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-288c0-17.7-14.3-32-32-32zM144 256c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l64 0c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-64 0zM96 272c0-26.5 21.5-48 48-48l64 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-64 0c-26.5 0-48-21.5-48-48l0-64z"/></svg>Access ends 06/10/2026</span><span class="l">You have 30 days left in this course. Need more time? Purchase an extension to keep your access for longer.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o ahead-b">Purchase extension</span></div></div><p class="cap"><b>30 days or fewer</b>the count turns to days · drawn alone; no demo course is unfinished at 30 days</p></div>
+    </div>
+  </div>
+
+  <div class="canvas" style="margin-top:28px">
+    <div class="canvas-label"><span>The last week</span><span>· unfinished · SheetExtensionBox · above the buttons, as before · new line</span></div>
+    <div class="xc scols">
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida Life and Health Pre-licensing — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida Life and Health Pre-licensing</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Life and Health</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>In Progress</span><strong>45%</strong></div><div class="c2-track"><span class="c2-fill" style="width:45%; background:var(--warning-400)"></span></div></div>
+    <div class="sh-notice"><div class="box" style="background:var(--warning-100); border-color:var(--warning-300)"><span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.6-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>
+Access ends in 5 days</span><span class="l">Your access ends 05/17/2026, and this course is not finished yet. Purchase an extension to keep studying past that date.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o" style="background:transparent; border-color:var(--warning-700); color:var(--warning-700)">Purchase extension</span></div></div></div><div class="sh-actions"><span class="sbtn">Resume Course</span><span class="sbtn outline">Course Overview</span></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Premier package adds flashcards, a recorded review class, and our Pass Guarantee to the standard package and is ideal for those looking to maximize their studying with various learning formats.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class="cur"><span class="omark current"></span><span>Pre-Licensing Education (24 of 42 completed)</span></li><li class=""><span class="omark later"></span><span>Certification Exam</span></li><li class=""><span class="omark later"></span><span>Prep Review (23)</span></li><li class=""><span class="omark later"></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark later"></span><span>Affidavit</span></li><li class=""><span class="omark later"></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>Seven usable days or fewer</b>amber · the triangle</p></div>
+      <div class="scol lone"><div class="box" style="background:var(--error-100); border-color:var(--error-200)"><span class="h" style="color:var(--error-600)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM384 96L64 96c-17.7 0-32 14.3-32 32l0 288c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-288c0-17.7-14.3-32-32-32zM224 190c11 0 20 9 20 20l0 78c0 11-9 20-20 20s-20-9-20-20l0-78c0-11 9-20 20-20zM224 336a26 26 0 1 0 0 52 26 26 0 1 0 0-52z"/></svg>
+Today is the last day</span><span class="l">Your access ends today, 05/12/2026, and this course is not finished yet. Purchase an extension now to keep studying tomorrow.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o" style="background:transparent; border-color:var(--error-600); color:var(--error-600)">Purchase extension</span></div></div><p class="cap"><b>The last day</b>red · two usable days or fewer is red; the last day has its own line</p></div>
+    </div>
+  </div>
+
+  <div class="canvas" style="margin-top:28px">
+    <div class="canvas-label"><span>Finished, access live</span><span>· SheetCertificateBox · the green box above the buttons · no extension</span></div>
+    <div class="xc scols">
+      <div class="scol"><div class="sheet sheet-live" aria-label="FL Preferred Business Practices for the Insurance Producer — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">FL Preferred Business Practices for the Insurance Producer</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Continuing Education</span><span class="hair"></span><span>All Lines</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>Completed - 03/18/2026</span><strong>100%</strong></div><div class="c2-track"><span class="c2-fill" style="width:100%; background:var(--success-400)"></span></div></div>
+    <div class="sh-notice"><div class="box done"><span class="h"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M252.6-24c-17.6-10.7-39.7-10.7-57.3 0-10.7 6.5-18.4 10.1-26 12.1s-16.1 2.8-28.6 2.5c-20.6-.5-39.7 10.6-49.6 28.6-6 10.9-10.9 17.9-16.5 23.5S62.2 53.2 51.3 59.2c-18.1 9.9-29.1 29-28.6 49.6 .3 12.5-.5 20.9-2.5 28.6s-5.6 15.3-12.1 26c-10.7 17.6-10.7 39.7 0 57.3 6.5 10.7 10.1 18.4 12.1 26s2.8 16.1 2.5 28.6c-.5 20.6 10.6 39.7 28.6 49.6 10.9 6 17.9 10.9 23.5 16.5s10.5 12.5 16.5 23.5l.1 .1-49.9 93.6c-8.3 15.5-2.5 34.9 13.1 43.2l75.8 40.8c15.6 8.4 35.1 2.5 43.5-13.2l50.3-95 50.3 95c8.3 15.7 27.8 21.6 43.5 13.2l75.8-40.8c15.5-8.4 21.4-27.7 13.1-43.2l-49.9-93.6c0 0 0-.1 .1-.1 6-10.9 10.9-17.9 16.5-23.5s12.5-10.5 23.5-16.5c18.1-9.9 29.1-29 28.6-49.6-.3-12.5 .5-20.9 2.5-28.6s5.6-15.3 12.1-26c10.7-17.6 10.7-39.7 0-57.3-6.5-10.7-10.1-18.4-12.1-26s-2.8-16.1-2.5-28.6c.5-20.6-10.6-39.7-28.6-49.6-10.9-6-17.9-10.9-23.5-16.5s-10.5-12.5-16.5-23.5c-9.9-18.1-29-29.1-49.6-28.6-12.5 .3-20.9-.5-28.6-2.5s-15.3-5.6-26-12.1zm80 411.7l45.7 85.7-75.8 40.8-54.9-103.6c1.7-.8 3.3-1.7 4.9-2.7 10.7-6.5 18.4-10.1 26-12.1s16.1-2.8 28.6-2.5c9 .2 17.7-1.8 25.5-5.6zM69.6 473.5l45.7-85.7c7.8 3.8 16.5 5.8 25.5 5.6 12.5-.3 20.9 .5 28.6 2.5s15.3 5.6 26 12.1c1.6 1 3.2 1.9 4.9 2.7l-54.9 103.7-75.8-40.8zM212 3.4c7.4-4.5 16.6-4.5 24 0 12 7.3 22.7 12.5 34.4 15.7s23.5 3.9 37.6 3.6c8.6-.2 16.6 4.4 20.8 12 6.7 12.4 13.4 22.2 21.9 30.8S369 80.6 381.4 87.3c7.6 4.1 12.2 12.1 12 20.8-.3 14.1 .5 25.9 3.6 37.6s8.4 22.3 15.7 34.4c4.5 7.4 4.5 16.6 0 24-7.3 12-12.5 22.7-15.7 34.4s-3.9 23.5-3.6 37.6c.2 8.6-4.4 16.6-12 20.8-12.3 6.7-22.2 13.4-30.8 21.9s-15.2 18.4-21.9 30.8c-4.1 7.6-12.1 12.2-20.8 12-14.1-.3-25.9 .5-37.6 3.6S248 373.3 236 380.6c-7.4 4.5-16.6 4.5-24 0-12-7.3-22.7-12.5-34.4-15.7s-23.5-3.9-37.6-3.6c-8.6 .2-16.6-4.4-20.8-12-6.7-12.3-13.4-22.2-21.9-30.8S79 303.4 66.6 296.7c-7.6-4.1-12.2-12.1-12-20.8 .3-14.1-.5-25.9-3.6-37.6S42.7 216 35.4 204c-4.5-7.4-4.5-16.6 0-24 7.3-12 12.5-22.7 15.7-34.4s3.9-23.5 3.6-37.6c-.2-8.6 4.4-16.6 12-20.8 12.4-6.7 22.2-13.4 30.8-21.9S112.6 47 119.3 34.6c4.1-7.6 12.1-12.2 20.8-12 14.1 .3 25.9-.5 37.6-3.6S200 10.7 212 3.4zM304 192a80 80 0 1 1 -160 0 80 80 0 1 1 160 0zM224 80a112 112 0 1 0 0 224 112 112 0 1 0 0-224z"/></svg>Congratulations, you completed this course</span><span class="l">You finished on 03/18/2026 with a score of 92%. Your certificate is ready to view and download.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o done-b">View Certificate</span></div></div></div><div class="sh-actions"><span class="sbtn">Review Course</span><span class="sbtn outline">Course Overview</span></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">This continuing education course meets Florida&#x27;s Preferred Business Practices requirement in one self-paced module, and is ideal for producers renewing their license on a tight timeline.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Pre-Licensing Education (42 of 42 completed)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Certification Exam</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Prep Review (23)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Affidavit</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>Completed, access to 06/10/2026</b>green · the award · the row is the course’s two buttons</p></div>
+    </div>
+  </div>
+
+  <div class="canvas" style="margin-top:28px">
+    <div class="canvas-label"><span>Access ended</span><span>· SheetExtensionBox · the box as before · new lines on the two amber ones</span></div>
+    <div class="xc scols">
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida Personal Lines Pre-licensing — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida Personal Lines Pre-licensing</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Personal Lines</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>Access Ended - 04/20/2026</span><strong>62%</strong></div><div class="c2-track"><span class="c2-marker" style="left:62%"></span></div></div>
+    <div class="sh-notice"><div class="box" style="background:var(--warning-100); border-color:var(--warning-300)"><span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access ended 04/20/2026</span><span class="l">You can no longer open this course, and it is not finished yet. Purchase an extension to get back in and complete it.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b">Purchase extension</span></div></div></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our Plus package adds flashcards and timed practice exams to the standard package and is ideal for those who want to test their readiness before exam day.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class="cur"><span class="omark current"></span><span>Pre-Licensing Education (33 of 42 completed)</span></li><li class=""><span class="omark later"></span><span>Certification Exam</span></li><li class=""><span class="omark later"></span><span>Prep Review (23)</span></li><li class=""><span class="omark later"></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark later"></span><span>Affidavit</span></li><li class=""><span class="omark later"></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>Unfinished, access ended</b>amber · the box alone</p></div>
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida Title Insurance Agent Pre-licensing — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida Title Insurance Agent Pre-licensing</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>Title</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>Completed - 02/12/2026</span><strong>100%</strong></div><div class="c2-track"><span class="c2-fill" style="width:100%; background:var(--success-400)"></span></div></div>
+    <div class="sh-notice"><div class="box" style="background:var(--warning-100); border-color:var(--warning-300)"><span class="h" style="color:var(--warning-700)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M48 0C39.2 0 32 7.2 32 16s7.2 16 16 16l16 0 0 41.6c0 49.4 22.8 96 61.8 126.3l72.2 56.1-72.2 56.1C86.8 342.4 64 389.1 64 438.4l0 41.6-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l228 0c-7.2-10-13.4-20.7-18.6-32L96 480 96 438.4c0-39.5 18.2-76.8 49.4-101l78.6-61.1 39.8 31c5.2-9.4 11.2-18.3 17.8-26.7l-31.6-24.6 72.2-56.1c39-30.3 61.8-76.9 61.8-126.3l0-41.6 16 0c8.8 0 16-7.2 16-16S408.8 0 400 0L48 0zM352 32l0 41.6c0 39.5-18.2 76.8-49.4 101l-78.6 61.1-78.6-61.1C114.2 150.4 96 113.1 96 73.6L96 32 352 32zm80 256a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm0 256a144 144 0 1 0 0-288 144 144 0 1 0 0 288zm0-224c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0 0-48c0-8.8-7.2-16-16-16z"/></svg>Access ended 04/25/2026</span><span class="l">You finished this course and your certificate is still valid. To go back and review the lessons, purchase an extension.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b o">Purchase extension</span></div></div></div><div class="sh-actions"><span class="sbtn">View Certificate</span></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our standard package covers every topic on the Florida title agent exam in self-paced lessons, with a practice quiz after each one.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Pre-Licensing Education (42 of 42 completed)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Certification Exam</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Prep Review (23)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Affidavit</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>Finished, access ended, certificate valid</b>amber · keeps View Certificate</p></div>
+      <div class="scol"><div class="sheet sheet-live" aria-label="Florida All-Lines Adjuster Pre-licensing — Course Details sheet">
+  <div class="sheet-in">
+    <span class="sh-close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M379.3 91.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L192 233.4 27.3 68.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L169.4 256 4.7 420.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L192 278.6 356.7 443.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L214.6 256 379.3 91.3z"/></svg>Close</span>
+    <p class="sh-eyebrow">Course Details</p>
+    <h2 class="sh-title">Florida All-Lines Adjuster Pre-licensing</h2>
+    <div class="sh-labels"><span>FL</span><span class="hair"></span><span>Licensing</span><span class="hair"></span><span>All-Lines Adjuster</span></div>
+    <div class="sh-prog"><div class="c2-prow"><span>Completed - 11/03/2025</span><strong>100%</strong></div><div class="c2-track"><span class="c2-fill" style="width:100%; background:var(--success-400)"></span></div></div>
+    <div class="sh-notice"><div class="box" style="background:var(--neutral-100); border-color:var(--neutral-200)"><span class="h" style="color:var(--neutral-800)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M252.6-24c-17.6-10.7-39.7-10.7-57.3 0-10.7 6.5-18.4 10.1-26 12.1s-16.1 2.8-28.6 2.5c-20.6-.5-39.7 10.6-49.6 28.6-6 10.9-10.9 17.9-16.5 23.5S62.2 53.2 51.3 59.2c-18.1 9.9-29.1 29-28.6 49.6 .3 12.5-.5 20.9-2.5 28.6s-5.6 15.3-12.1 26c-10.7 17.6-10.7 39.7 0 57.3 6.5 10.7 10.1 18.4 12.1 26s2.8 16.1 2.5 28.6c-.5 20.6 10.6 39.7 28.6 49.6 10.9 6 17.9 10.9 23.5 16.5s10.5 12.5 16.5 23.5l.1 .1-49.9 93.6c-8.3 15.5-2.5 34.9 13.1 43.2l75.8 40.8c15.6 8.4 35.1 2.5 43.5-13.2l50.3-95 50.3 95c8.3 15.7 27.8 21.6 43.5 13.2l75.8-40.8c15.5-8.4 21.4-27.7 13.1-43.2l-49.9-93.6c0 0 0-.1 .1-.1 6-10.9 10.9-17.9 16.5-23.5s12.5-10.5 23.5-16.5c18.1-9.9 29.1-29 28.6-49.6-.3-12.5 .5-20.9 2.5-28.6s5.6-15.3 12.1-26c10.7-17.6 10.7-39.7 0-57.3-6.5-10.7-10.1-18.4-12.1-26s-2.8-16.1-2.5-28.6c.5-20.6-10.6-39.7-28.6-49.6-10.9-6-17.9-10.9-23.5-16.5s-10.5-12.5-16.5-23.5c-9.9-18.1-29-29.1-49.6-28.6-12.5 .3-20.9-.5-28.6-2.5s-15.3-5.6-26-12.1zm80 411.7l45.7 85.7-75.8 40.8-54.9-103.6c1.7-.8 3.3-1.7 4.9-2.7 10.7-6.5 18.4-10.1 26-12.1s16.1-2.8 28.6-2.5c9 .2 17.7-1.8 25.5-5.6zM69.6 473.5l45.7-85.7c7.8 3.8 16.5 5.8 25.5 5.6 12.5-.3 20.9 .5 28.6 2.5s15.3 5.6 26 12.1c1.6 1 3.2 1.9 4.9 2.7l-54.9 103.7-75.8-40.8zM212 3.4c7.4-4.5 16.6-4.5 24 0 12 7.3 22.7 12.5 34.4 15.7s23.5 3.9 37.6 3.6c8.6-.2 16.6 4.4 20.8 12 6.7 12.4 13.4 22.2 21.9 30.8S369 80.6 381.4 87.3c7.6 4.1 12.2 12.1 12 20.8-.3 14.1 .5 25.9 3.6 37.6s8.4 22.3 15.7 34.4c4.5 7.4 4.5 16.6 0 24-7.3 12-12.5 22.7-15.7 34.4s-3.9 23.5-3.6 37.6c.2 8.6-4.4 16.6-12 20.8-12.3 6.7-22.2 13.4-30.8 21.9s-15.2 18.4-21.9 30.8c-4.1 7.6-12.1 12.2-20.8 12-14.1-.3-25.9 .5-37.6 3.6S248 373.3 236 380.6c-7.4 4.5-16.6 4.5-24 0-12-7.3-22.7-12.5-34.4-15.7s-23.5-3.9-37.6-3.6c-8.6 .2-16.6-4.4-20.8-12-6.7-12.3-13.4-22.2-21.9-30.8S79 303.4 66.6 296.7c-7.6-4.1-12.2-12.1-12-20.8 .3-14.1-.5-25.9-3.6-37.6S42.7 216 35.4 204c-4.5-7.4-4.5-16.6 0-24 7.3-12 12.5-22.7 15.7-34.4s3.9-23.5 3.6-37.6c-.2-8.6 4.4-16.6 12-20.8 12.4-6.7 22.2-13.4 30.8-21.9S112.6 47 119.3 34.6c4.1-7.6 12.1-12.2 20.8-12 14.1 .3 25.9-.5 37.6-3.6S200 10.7 212 3.4zM304 192a80 80 0 1 1 -160 0 80 80 0 1 1 160 0zM224 80a112 112 0 1 0 0 224 112 112 0 1 0 0-224z"/></svg>Certificate expired 05/03/2026</span><span class="l">An extension will not renew a certificate. To earn a new one, purchase the course again.</span><div style="display:flex; gap:8px; flex-wrap:wrap"><span class="b">Purchase course</span></div></div></div>
+    <div class="sh-divider"></div>
+  </div>
+  <div class="sh-body"><h3 class="sh-sub">Description</h3><p class="sh-p">Our standard package covers every topic on the Florida 6-20 adjuster exam in self-paced lessons, with a practice quiz after each one.</p>
+    <h3 class="sh-sub" style="margin-top:20px; display:flex; align-items:center; gap:8px">Outline <span class="postmvp">Post-MVP</span></h3>
+    <ol class="outline-list"><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Pre-Licensing Education (42 of 42 completed)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Certification Exam</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Prep Review (23)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>State Exam Simulators (3)</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Affidavit</span></li><li class=""><span class="omark done"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"/></svg></span><span>Survey &amp; Certificate</span></li></ol>
+  </div>
+</div><p class="cap"><b>Finished, certificate expired</b>grey · Purchase course · unchanged</p></div>
+    </div>
+  </div>
+
+  <div class="tablewrap" style="margin-top:28px">
+    <table>
+      <thead><tr><th>State</th><th>Why it exists</th><th>In the build</th></tr></thead>
+      <tbody>
+        <tr><td class="col-k">Two usable days or fewer, not the last day</td><td>The red box with “Access ends in 2 days” and the almost-ending line.</td><td>No demo course sits there. Covered by tests only.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="care">
+  <div class="sechead">
+    <p class="eyebrow">05 · Before you build</p>
+    <h2>Handle with care</h2>
+  </div>
+  <div style="display:grid; gap:12px">
+    <div class="hazard"><span class="mark">!</span><div><b>The blue is not the Info ramp in the code.</b> <code>--color-info-*</code> in <code>tokens.css</code> resolves teal and other surfaces read it. This box reads three new tokens beside it, <code>--color-info-blue-500</code> (#3E7398), <code>-100</code> and <code>-300</code>. If the design system’s Info ramp replaces the teal one, these three should fold into it.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>The week boundary is seven usable days, inclusive.</b> The amber box takes a course at seven usable days or fewer, so the blue box starts at eight. The PRD line says “&gt;= 7 days”. See Still open.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>Two count rules, on purpose.</b> The blue box turns from weeks to days at 30 (<code>aheadCountLabel</code>). Home and the amber box use <code>accessCountLabel</code>, which turns at 60. Do not merge them without deciding which number wins.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>The blue box is in the buttons’ slot, not the notice slot.</b> The shared sheet places its notice above the buttons, and V2 and V3 use that sheet too. V4 draws the blue box as a full-width item after the buttons. In a build, give the sheet a slot below the buttons.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>The green box needs an issued certificate.</b> It is drawn only when the course is finished, can still be opened, and the certificate is not pending. Its line reads the completion date and the score from the record and drops either one that is missing.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>Every real course has an end date.</b> The boxes all read it. A record without one is not a state to design: the prototype falls back to a plain Purchase extension button in the row, and nothing on this page draws it.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>The demo dates are fixtures.</b> Every live course ending within two months is true of the demo data, not a rule. The box and the count read whatever date the record has.</div></div>
+    <div class="hazard"><span class="mark">!</span><div><b>The day count is usable days, not days until.</b> The day before access ends, the same figure the card, the pill and every box read (<code>usableDaysLeft</code>).</div></div>
+  </div>
+</section>
+
+<section id="open">
+  <div class="sechead">
+    <p class="eyebrow">06 · Still open</p>
+    <h2>Still open</h2>
+    <p class="note">None of these blocks review.</p>
+  </div>
+  <div class="ledger qs">
+    <div class="lrow h"><div><span>The question</span></div><div><span>Where it bites</span></div><div><span>Today</span></div><div><span>Decides</span></div></div>
+    <div class="lrow"><div class="d"><b>Is the boundary seven days or eight?</b></div><div class="why">A course with exactly seven usable days left: the PRD’s “&gt;= 7” would make it blue.</div><div class="why">Amber at seven; blue from eight.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Does an extension keep the learner’s progress?</b></div><div class="why">No line on this page promises it. “Get back in and complete it” assumes it.</div><div class="why">Assumed yes, not said.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Which store pages do the purchases open?</b></div><div class="why">Every Purchase extension, in a box or in the row.</div><div class="why">The store’s home page.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Is the blue box’s line the PRD’s wording?</b></div><div class="why">“You have 8 weeks left in this course. Need more time? Purchase an extension to keep your access for longer.”</div><div class="why">Written for the prototype.</div><div class="owner">Jill</div></div>
+    <div class="lrow"><div class="d"><b>Should a finished course with live access be able to buy an extension at all?</b></div><div class="why">The PRD line covers unfinished courses only.</div><div class="why">No offer until access ends.</div><div class="owner">Chi</div></div>
+    <div class="lrow"><div class="d"><b>Is the green box’s line the wording to keep?</b></div><div class="why">“You finished on 03/18/2026 with a score of 92%. Your certificate is ready to view and download.”</div><div class="why">Written for the prototype.</div><div class="owner">Jill</div></div>
+    <div class="lrow"><div class="d"><b>Should a pending certificate get a box of its own?</b></div><div class="why">A finished course whose certificate is not issued yet.</div><div class="why">No box; the card says Certificate Pending.</div><div class="owner">Jill</div></div>
+    <div class="lrow"><div class="d"><b>Does the design system’s Info 500 replace the teal Info ramp?</b></div><div class="why">The three new blue tokens, and every surface on the teal one.</div><div class="why">Two ramps side by side.</div><div class="owner">Jill</div></div>
+    <div class="lrow"><div class="d"><b>Should a Failed course offer an extension before its access ends?</b></div><div class="why">The blue box under Retake Course.</div><div class="why">Yes: it is unfinished.</div><div class="owner">Chi</div></div>
+  </div>
+</section>
+
+<footer style="margin-top:72px; padding-top:20px; border-top:1px solid var(--rule)">
+  <p class="meta" style="margin:0">
+    <span>Branch notes · feat/my-courses-extension-always · builds on The My Courses course card, which is not rewritten</span>
+    <span>Written 2026-12-18, from AtlasCourseCardFigmaV4.tsx · atlasExtensionAhead.ts · atlasCourseCards.ts, with the XCEL brand’s real token values pinned into the specimens</span>
+    <span>The build is the real thing. This page is a drawing of it on that date — if the two disagree, believe the build.</span>
+  </p>
+</footer>
+
+</div>
+<script>
+(function () {
+  var b = document.getElementById('share'); if (!b) return;
+  var label = b.textContent, url = location.href.split('#')[0], t;
+  function said(text, ok) { b.textContent = text; b.classList.toggle('done', !!ok); clearTimeout(t); t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 2000); }
+  b.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { said('Link copied', true); }, function () { fallback(); });
+    } else { fallback(); }
+  });
+  function fallback() {
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    window.prompt('Copy this link', url);
+  }
+})();
+</script>
+</body>
+</html>

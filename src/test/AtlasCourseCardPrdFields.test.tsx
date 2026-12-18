@@ -317,9 +317,10 @@ describe('Home follows the card it was opened from', () => {
     fireEvent.click(screen.getByRole('article', { name: 'Florida Health Insurance Pre-licensing' }))
     expect(screen.getByRole('heading', { level: 2, name: 'Florida Health Insurance Pre-licensing' })).toBeTruthy()
     const access = screen.getByTestId('atlas-extension-band').textContent!.replace(/\s+/g, ' ')
-    expect(access).toContain('03/01/2027')
-    // Ten months out, Home counts in weeks; what matters is that it is the card's window, not the bar's 30 days.
-    expect(access).toMatch(/4\d weeks/)
+    expect(access).toContain('07/07/2026')
+    // Eight weeks out since 2026-12-18 (no live card has more than two months left; ten months before), so Home counts
+    // in days; what matters is that it is the card's window, not the bar's 30 days.
+    expect(access).toMatch(/56 days/)
     expect(access).not.toContain('06/10/2026')
     // The card is at 30%; the ring and the Step 1 titles read it, not the bar's Developing 36%.
     expect(screen.queryByText(/36%/)).toBeNull()
@@ -328,7 +329,7 @@ describe('Home follows the card it was opened from', () => {
 
   it('sets the bar to the nearest presets on the way', () => {
     const card = ATLAS_MY_COURSES.find((c) => c.id === 'demo-fl-health-prelicensing')!
-    expect(atlasHomeStateFor(card)).toEqual({ progress: 'developing', expiry: '400' })
+    expect(atlasHomeStateFor(card)).toEqual({ progress: 'developing', expiry: '30' }) // eight weeks out since 2026-12-18; '400' when it ended in 2027
     const dueSoon = ATLAS_MY_COURSES.find((c) => c.badge === 'Due Soon')!
     expect(atlasHomeStateFor(dueSoon)).toEqual({ progress: 'developing', expiry: '7' }) // six days until, five usable
     const expired = ATLAS_MY_COURSES.find((c) => c.badge === 'Expired')!
@@ -347,7 +348,7 @@ describe('an in-progress course well outside the warning window', () => {
     const fill = within(card).getByRole('progressbar').querySelector('span')!
     expect(fill.style.background).toContain('--color-primary-500') // the primary button's blue (2026-11-24; Info 400 before)
     expect(fill.style.width).toBe('30%')
-    expect(within(card).getByTestId('atlas-card-date').textContent).toMatch(/Access Ends:03\/01\/2027,\(\d{3} days\)/)
+    expect(within(card).getByTestId('atlas-card-date').textContent).toMatch(/Access Ends:07\/07\/2026,\(56 days\)/) // 03/01/2027 and 293 days before 2026-12-18
   })
 })
 

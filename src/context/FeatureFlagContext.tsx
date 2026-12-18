@@ -5349,6 +5349,22 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-courses-extension-always',
+    surfaces: ['atlas:courses'],
+    /* THE EXTENSION, ALWAYS ON OFFER (2026-12-18, Jillienne: "i need to add the option to these too"). On, My Courses
+       draws `AtlasCourseCardFigmaV4`, V3's copy: the course sheet offers Purchase extension on a live course as well. An
+       unfinished course with more than seven days left gets a light blue box of its own (the PRD's missing state). A finished course with access still live offers
+       no extension, and its View Certificate moves into a green box above the buttons. Off: V3, where the offer waits for the last week. Builds on `atlas-courses-access-ended`; with that off
+       this does nothing. */
+    group: 'Widgets',
+    label: 'My Courses: extension always on offer',
+    description:
+      'On: the course sheet offers Purchase extension on every unfinished course, not only inside the last seven days: a light blue box when more than a week is left. On a completed course, View Certificate moves into a green box above the buttons, and no extension is offered while access is live. Off: the offer appears in the last week and once access has ended. Needs "My Courses: access-ended states" on.',
+    defaultEnabled: true,
+    surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'transcripts-empty-state',
     surfaces: ['atlas:transcripts'],
     /* THE PAGE WITH NO COMPLETIONS (2026-12-01, Jillienne: "add an empty state.

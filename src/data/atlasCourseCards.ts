@@ -39,6 +39,9 @@ import { FIXTURE_TODAY, myCoursesFor, type MyCourseRecord } from './myCoursesFix
 export const CERTIFICATES_PAGE = '/my-learning/certificates'
 
 
+/* ⚠ NO LIVE CARD HAS MORE THAN TWO MONTHS OF ACCESS LEFT (2026-12-18, Jillienne: "lets also assume that all the courses
+   in this page are 2months or less, 41 weeks seems excessive demo data right now"). Against FIXTURE_TODAY (05/11/2026)
+   the live cards end between 06/10 and 07/07/2026 — 30 to 57 days out; they ended in 2027 before. */
 export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
   {
     id: 'xcel-ny-producer-prelicensing',
@@ -67,7 +70,7 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
     id: 'demo-fl-health-prelicensing',
     title: 'Florida Health Insurance Pre-licensing',
     imageUrl: '/courses/3.webp',
-    ...designDates({ myStatus: 'in-progress', enrolledAt: '2026-03-01', expiresAt: '2027-03-01' }),
+    ...designDates({ myStatus: 'in-progress', enrolledAt: '2026-03-01', expiresAt: '2026-07-07' }),
     description: 'Every topic on the Florida Health exam in self-paced lessons, with a practice quiz at the end of each one.',
     actionLabel: 'Resume Course',
     state: 'Florida',
@@ -84,7 +87,7 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
     // credit required. New York's brownstones before.
     imageUrl: '/courses/fl-property-casualty.jpg',
     // Seven months of access, just enrolled (2026-11-23; "December 15, 2026 · 11:59 PM CST" before).
-    ...designDates({ myStatus: 'not-started', enrolledAt: '2026-05-04', expiresAt: '2026-12-15' }),
+    ...designDates({ myStatus: 'not-started', enrolledAt: '2026-05-04', expiresAt: '2026-06-23' }),
     description: 'Every topic on the Florida Property & Casualty exam in self-paced lessons, with a practice quiz at the end of each one.',
     actionLabel: 'Begin Course',
     actionStyle: 'secondary',
@@ -114,7 +117,7 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
     completed: true,
     // Finished in March with a 92 (2026-11-23; "September 18, 2026 · 3:12 PM CDT" before). The score is invented — the PRD's
     // "Completed: [date] · Score" line needs one.
-    ...designDates({ myStatus: 'completed', enrolledAt: '2026-02-20', completedOn: '2026-03-18', expiresAt: '2027-01-31', score: 92 }),
+    ...designDates({ myStatus: 'completed', enrolledAt: '2026-02-20', completedOn: '2026-03-18', expiresAt: '2026-06-10', score: 92 }),
     description: "One self-paced module on Florida's Preferred Business Practices requirement for licensed producers.",
     // No certificate record for an invented course, so View Certificate lands on the certificates page — the PRD's fallback.
     certificateHref: CERTIFICATES_PAGE,
@@ -136,7 +139,7 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
     title: 'Florida Ethics for Insurance Producers',
     imageUrl: '/courses/5.webp',
     completed: true,
-    ...designDates({ myStatus: 'completed', enrolledAt: '2026-03-10', completedOn: '2026-04-28', expiresAt: '2027-03-10', score: 88 }),
+    ...designDates({ myStatus: 'completed', enrolledAt: '2026-03-10', completedOn: '2026-04-28', expiresAt: '2026-06-27', score: 88 }),
     description: 'The ethical duties of a Florida producer, with case studies drawn from Department of Financial Services actions.',
     certificatePending: true,
     actionLabel: 'Completed',
@@ -217,7 +220,7 @@ export const ATLAS_MY_COURSES: readonly AtlasCourseCardData[] = [
     id: 'demo-fl-pc-practice-exam',
     title: 'Florida Property & Casualty Practice Exam',
     imageUrl: '/courses/fl-property-casualty.jpg',
-    ...designDates({ myStatus: 'failed', enrolledAt: '2026-03-02', expiresAt: '2027-03-02' }),
+    ...designDates({ myStatus: 'failed', enrolledAt: '2026-03-02', expiresAt: '2026-06-15' }),
     score: 62,
     description: 'A timed 150-question simulation of the Florida Property & Casualty exam, scored on submission.',
     actionLabel: 'Retake Course',

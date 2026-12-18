@@ -233,6 +233,13 @@
   --color-info-700: #12717e;
   --color-info-800: #0c4b53;
   --color-info-900: #062529;
+  /* THE DESIGN SYSTEM'S INFO 500 — 2026-12-18, Jillienne, with the swatch attached: "the blue should be based on this
+     attached color". The `--color-info-*` ramp above resolves TEAL and a dozen surfaces read it, so this is a ramp of
+     its own beside it, not a change to that one. 100 and 300 are the 500 at the ramp's own 20% and 60%, the same
+     steps the teal ramp takes. First reader: My Courses' "more than a week left" box (AtlasCourseCardFigmaV4). */
+  --color-info-blue-500: #3e7398;
+  --color-info-blue-100: color-mix(in srgb, var(--color-info-blue-500) 20%, #fff);
+  --color-info-blue-300: color-mix(in srgb, var(--color-info-blue-500) 60%, #fff);
 
   /* Semantic aliases (project-level) */
   --color-brand: var(--color-primary-500);

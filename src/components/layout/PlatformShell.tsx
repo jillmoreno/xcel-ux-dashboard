@@ -23,6 +23,7 @@ import { AtlasAccountLinksCard, AtlasJourneyLinksCard, QUICK_LINKS_W } from '@/c
 import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
 import { AtlasCourseCardFigmaV2 } from '@/components/compass/AtlasCourseCardFigmaV2'
 import { AtlasCourseCardFigmaV3 } from '@/components/compass/AtlasCourseCardFigmaV3'
+import { AtlasCourseCardFigmaV4 } from '@/components/compass/AtlasCourseCardFigmaV4'
 import {
   ATLAS_COURSE_CARD_W,
   ATLAS_MY_COURSES,
@@ -2850,6 +2851,10 @@ function MyCoursesSection() {
      courses whose access has ended placed right after the two expired ones, so the four access-ended cards sit together.
      ⚠ READ UNCONDITIONALLY, THEN ANDed — the hook-count rule. */
   const accessEndedOn = useFeatureFlag('atlas-courses-access-ended').enabled
+  /* THE EXTENSION, ALWAYS ON OFFER (2026-12-18) — `atlas-courses-extension-always`: V4, V3's copy, whose sheet offers
+     Purchase extension on a live course too. It builds on the access-ended card, so it only chooses while that is on. */
+  const extensionAlwaysOn = useFeatureFlag('atlas-courses-extension-always').enabled
+  const AccessEndedCard = extensionAlwaysOn ? AtlasCourseCardFigmaV4 : AtlasCourseCardFigmaV3
   const designCards = accessEndedOn ? withAccessEndedCards(ATLAS_MY_COURSES) : ATLAS_MY_COURSES
   const baseCards = fromLibrary ? atlasCoursesFor(brand) : designCards
   const cards = followAffidavit ? baseCards.map((c) => (c.id === journeyCourseId ? affidavitCourseCardFor(c, affidavitStage) : c)) : baseCards
@@ -2962,7 +2967,7 @@ function MyCoursesSection() {
                  `atlas-courses-card-2026-11-18`. */
               (
                 accessEndedOn ? (
-                  <AtlasCourseCardFigmaV3
+                  <AccessEndedCard
                     key={c.id}
                     data={c}
                     onAction={actionFor(i)}
