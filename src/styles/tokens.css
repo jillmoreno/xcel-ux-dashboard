@@ -9071,9 +9071,9 @@ button.cre-admin-side-row {
 }
 
 /* Edit Account Details: "Close" underlines on hover (2026-12-18, Afsana: "when a user hovers over 'x close', 'close'
-   should be underlined"). The one exception to the app-wide no-underline rule above — it has to come after it and
-   out-specify it, since both are !important. Only the word, not the ✕: the label is its own span. The modifier class is
-   set on the Edit Account Details chooser and on Edit Personal Information, with `account-keycloak-change-password` on
+   should be underlined"; and Back, on the Update Password step, the same day). The one exception to the app-wide no-underline rule above — it has to come after it and
+   out-specify it, since both are !important. Only the word, not the ✕ or ←: the label is its own span. The modifier class is
+   set on Edit Account Details (Close, and Back on its steps) and on Edit Personal Information, with `account-keycloak-change-password` on
    (AccountDetailsEditPanel, PersonalInformationEditPanel). */
 .cre-sheet-close--underline:is(:hover, :focus-visible) .cre-sheet-close__label {
   text-decoration-line: underline !important;

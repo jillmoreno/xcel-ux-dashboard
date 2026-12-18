@@ -111,7 +111,7 @@ export function AccountDetailsEditPanel({
             aria-label={step === 'choose' ? 'Close Edit Account Details panel' : 'Back to Edit Account Details'}
             onClick={dismiss}
             className={
-              keycloakPassword && step === 'choose'
+              keycloakPassword
                 ? 'cre-sheet-close cre-sheet-close--underline'
                 : 'cre-sheet-close'
             }
@@ -119,8 +119,8 @@ export function AccountDetailsEditPanel({
           >
             {step === 'choose' ? <X size={14} aria-hidden /> : <ArrowLeft size={14} aria-hidden />}
             {/* The word in its own span so the hover underline (2026-12-18,
-                Afsana: "'close' should be underlined") sits under Close and
-                not under the ✕. */}
+                Afsana: "'close' should be underlined"; Back too, the same
+                day) sits under the word and not under the ✕ or the arrow. */}
             <span className="cre-sheet-close__label">{step === 'choose' ? 'Close' : 'Back'}</span>
           </button>
           <h2 style={titleStyle}>{title}</h2>
