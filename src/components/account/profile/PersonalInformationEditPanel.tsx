@@ -112,9 +112,14 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
      half the world. */
   const filled = (v: string) => v.trim().length > 0
   const addressFilled = (a: Address) => filled(a.line1) && filled(a.city) && filled(a.state) && filled(a.postal)
+  /* THE LEGAL NAMES ARE READ-ONLY (2026-12-18, Afsana: "make the legal first
+     name, legal middle name, and legal last name field disabled" — drawn as the
+     design's read-only, not disabled, her call the same day: still readable
+     and reachable by Tab). A field the learner cannot change cannot be asked
+     of them, so with them locked they are not part of what Save checks. */
+  const namesLocked = accountFlag
   const ready =
-    filled(form.first) &&
-    filled(form.last) &&
+    (namesLocked || (filled(form.first) && filled(form.last))) &&
     filled(form.dateOfBirth) &&
     filled(form.phone) &&
     addressFilled(form.billing) &&
@@ -122,8 +127,8 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   const canSave = changed && ready
 
   /* The required-field message, once Save has been tried — null otherwise. */
-  const requiredError = (value: string, what: string) =>
-    accountFlag && tried && !filled(value) ? `Enter your ${what}.` : null
+  const requiredError = (value: string, what: string, locked = false) =>
+    accountFlag && tried && !locked && !filled(value) ? `Enter your ${what}.` : null
 
   const save = () => {
     console.info('account:update-personal-information')
@@ -156,8 +161,9 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     value: string,
     what: string,
     input: (invalid: boolean, describedBy: string | undefined) => ReactNode,
+    locked = false,
   ) => {
-    const error = requiredError(value, what)
+    const error = requiredError(value, what, locked)
     return (
       <Field label={label} htmlFor={fieldId} revised={accountFlag}>
         {input(error != null, error ? `${fieldId}-error` : undefined)}
@@ -249,8 +255,9 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               invalid={invalid}
               describedBy={describedBy}
               revised={accountFlag}
+              readOnly={namesLocked}
             />
-          ))}
+          ), namesLocked)}
 
           <Field label="Legal Middle Name" htmlFor={`${id}-middle`} revised={accountFlag}>
             <TextInput
@@ -259,6 +266,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               onChange={(v) => setField('middle', v)}
               placeholder="Legal middle name"
               revised={accountFlag}
+              readOnly={namesLocked}
             />
           </Field>
 
@@ -271,8 +279,9 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               invalid={invalid}
               describedBy={describedBy}
               revised={accountFlag}
+              readOnly={namesLocked}
             />
-          ))}
+          ), namesLocked)}
 
           {required(`${id}-dob`, 'Date of Birth', form.dateOfBirth, 'date of birth', (invalid, describedBy) => (
             <TextInput

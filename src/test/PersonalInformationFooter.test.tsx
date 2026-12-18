@@ -42,17 +42,17 @@ describe('Edit Personal Information', () => {
     )
     const save = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
     expect(save().disabled).toBe(false)
-    const name = screen.getByLabelText('Legal First Name') as HTMLInputElement
-    const was = name.value
-    fireEvent.change(name, { target: { value: '' } })
-    expect(screen.queryByText('Enter your legal first name.')).toBeNull()
+    const phone = screen.getByLabelText('Phone Number') as HTMLInputElement
+    const was = phone.value
+    fireEvent.change(phone, { target: { value: '' } })
+    expect(screen.queryByText('Enter your phone number.')).toBeNull()
     fireEvent.click(save())
     expect(saved).toBe(0)
     expect(closed).toBe(0)
-    expect(screen.getByText('Enter your legal first name.')).toBeTruthy()
-    expect(name.getAttribute('aria-invalid')).toBe('true')
-    fireEvent.change(name, { target: { value: `${was}a` } })
-    expect(screen.queryByText('Enter your legal first name.')).toBeNull()
+    expect(screen.getByText('Enter your phone number.')).toBeTruthy()
+    expect(phone.getAttribute('aria-invalid')).toBe('true')
+    fireEvent.change(phone, { target: { value: `${was}1` } })
+    expect(screen.queryByText('Enter your phone number.')).toBeNull()
     fireEvent.click(save())
     expect(saved).toBe(1)
   })
@@ -77,10 +77,27 @@ describe('Edit Personal Information', () => {
     for (const label of ['Legal First Name', 'Legal Middle Name', 'Legal Last Name', 'Date of Birth', 'Phone Number']) {
       expect(screen.getByLabelText(label).classList.contains('cre-acct-field'), label).toBe(true)
     }
-    const name = screen.getByLabelText('Legal First Name')
-    fireEvent.change(name, { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
-    expect(screen.getByText('Enter your legal first name.').classList.contains('cre-acct-err')).toBe(true)
+    expect(screen.getByText('Enter your phone number.').classList.contains('cre-acct-err')).toBe(true)
+  })
+
+  /* 2026-12-18, Afsana: "make the legal first name, legal middle name, and
+     legal last name field disabled" — the design's read-only, her call the
+     same day. Readable and in the Tab order, not required, never an error. */
+  it('locks Legal First, Middle and Last Name as read-only, never asked for', () => {
+    const data = profileFor('xcel', false).personal
+    render(<PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />)
+    for (const label of ['Legal First Name', 'Legal Middle Name', 'Legal Last Name']) {
+      const input = screen.getByLabelText(label) as HTMLInputElement
+      expect(input.readOnly, label).toBe(true)
+      expect(input.disabled, label).toBe(false)
+      expect(input.getAttribute('aria-required'), label).toBeNull()
+    }
+    expect((screen.getByLabelText('Phone Number') as HTMLInputElement).readOnly).toBe(false)
+    fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(screen.queryByText(/Enter your legal/)).toBeNull()
   })
 
   it('flag off: Save Changes stays off until something changes, as before', () => {
@@ -109,9 +126,9 @@ describe('Edit Personal Information', () => {
     expect((screen.getByLabelText('Legal Last Name') as HTMLInputElement).value).toBe('Navarro')
     expect((screen.getAllByLabelText('City')[0] as HTMLInputElement).value).toBe('Mars Hill')
     expect((screen.getAllByLabelText('State')[0] as HTMLInputElement).value).toBe('NC')
-    fireEvent.change(screen.getByLabelText('Legal Middle Name'), { target: { value: 'Lee' } })
+    fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '1-225-556-0000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
-    expect(saved!.name).toBe('Jordan Lee Navarro')
+    expect(saved!.name).toBe('Jordan Navarro')
     expect(saved!.billing.cityState).toBe('Mars Hill, NC')
   })
 
