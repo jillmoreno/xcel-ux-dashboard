@@ -8,6 +8,7 @@ import {
   INVITE_V3_CART_FLAG,
   INVITE_V3_EMAIL_ACCOUNT_FLAG,
   INVITE_V3_FLOW_FLAGS,
+  INVITE_V3_LOG_IN_ACCOUNT_FLAG,
   INVITE_V3_MODEL_FLAG,
   V3_B2C_CART,
   entryPathV3,
@@ -49,25 +50,42 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'screens', label: 'Screens' },
 ]
 
+/* SCREENS HAS TWO SETS SINCE 2026-11-23 — Afsana: the Log In flow's screens
+   apart from the rest, so its log-in cards are not mistaken for the
+   checkout's, as a second row of tabs inside Screens: Invite & Purchase Flow
+   (the default) and Revised Log In Page, her names. `?set=log-in` in the
+   address; `?tab=log-in`, the top-level tab it was for an hour, still lands
+   there. */
+type ScreenSet = 'checkout' | 'log-in'
+const SETS: { id: ScreenSet; label: string }[] = [
+  { id: 'checkout', label: 'Invite & Purchase Flow' },
+  { id: 'log-in', label: 'Revised Log In Page' },
+]
+
 export function InviteV3StartPage() {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'screens' ? 'screens' : 'flows'
+  const asked = params.get('tab')
+  const tab: Tab = asked === 'screens' || asked === 'log-in' ? 'screens' : 'flows'
+  const set: ScreenSet = params.get('set') === 'log-in' || asked === 'log-in' ? 'log-in' : 'checkout'
   const b2b = INVITE_FLOWS_V3.filter((f) => f.model === 'b2b')
-  /* Not signed in first, then signed in (2026-11-18, Afsana) — this page's
-     order only; the Design bar keeps the catalog's. */
+  /* Not signed in first, then signed in (2026-11-18, Afsana), then Log In
+     (2026-11-20) — this page's order only; the Design bar keeps the
+     catalog's. */
   const b2c = INVITE_FLOWS_V3.filter((f) => f.model === 'b2c').sort(
-    (a, b) => Number(a.id === 'xcel-signed-in') - Number(b.id === 'xcel-signed-in'),
+    (a, b) => b2cOrder(a.id) - b2cOrder(b.id),
   )
   return (
     <div style={PAGE}>
-      <main style={tab === 'screens' ? { ...COLUMN, maxWidth: 1120 } : COLUMN}>
+      <main style={tab === 'flows' ? COLUMN : { ...COLUMN, maxWidth: 1120 }}>
         <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
         <header style={{ display: 'grid', gap: 8 }}>
           <h1 style={TITLE}>Invite &amp; purchase flow</h1>
           <p style={LEAD}>
             {tab === 'flows'
               ? 'Pick a flow and start it. Each one runs the flow’s own pages, from the invitation to Setting up your account, and stops there.'
-              : 'Every screen, modal and state of each flow, in the order the flow walks them. Click one to see it full size.'}
+              : set === 'log-in'
+                ? 'The Log In flow’s own screens — OCD’s log-in card and Keycloak’s Reset your password — each with its states. Click one to see it full size.'
+                : 'Each component and its states, once, with the flows that use it — then the pages. Click one to see it full size.'}
           </p>
         </header>
         {/* The whole prototype, with its Hub bar and design controls — every
@@ -86,8 +104,9 @@ export function InviteV3StartPage() {
             active={tab}
             onChange={(id) => {
               const next = new URLSearchParams(params)
-              if (id === 'screens') next.set('tab', 'screens')
-              else next.delete('tab')
+              if (id === 'flows') next.delete('tab')
+              else next.set('tab', id)
+              next.delete('set')
               setParams(next, { replace: true })
             }}
           />
@@ -98,11 +117,33 @@ export function InviteV3StartPage() {
             <FlowGroup title="Public site (B2C)" flows={b2c} />
           </>
         ) : (
-          <InviteV3ScreensGallery />
+          <>
+            <div>
+              {/* Compact, so it reads as a row under Screens, not beside it. */}
+              <PillTabs
+                label="Screens"
+                size="compact"
+                items={SETS}
+                active={set}
+                onChange={(id) => {
+                  const next = new URLSearchParams(params)
+                  next.set('tab', 'screens')
+                  if (id === 'log-in') next.set('set', 'log-in')
+                  else next.delete('set')
+                  setParams(next, { replace: true })
+                }}
+              />
+            </div>
+            <InviteV3ScreensGallery set={set} />
+          </>
         )}
       </main>
     </div>
   )
+}
+
+function b2cOrder(id: string): number {
+  return id === 'xcel-log-in' ? 2 : id === 'xcel-signed-in' ? 1 : 0
 }
 
 function FlowGroup({ title, flows }: { title: string; flows: InviteFlowV3[] }) {
@@ -134,7 +175,16 @@ const SUBTEXT: Readonly<Record<string, string>> = {
   qr: 'User scans an XCEL partner’s QR code.',
   'xcel-signed-out': 'User is not signed into XCEL and wants to make a purchase.',
   'xcel-signed-in': 'User is signed into XCEL and wants to make a purchase.',
+  'xcel-log-in': 'User has an account and presses Log In. The log-in page sends them to Atlas or OCD.',
 }
+
+/* Log In's starts, by where the account is (`invite-v3-log-in-account`) —
+   2026-11-20. Its walk starts on the cart but buys nothing, so no Cart. */
+const LOG_IN_STARTS = [
+  { label: 'Atlas account', account: 'atlas' },
+  { label: 'OCD account', account: 'ocd' },
+  { label: 'No account', account: 'none' },
+] as const
 
 const PRODUCTS_FLAG = FEATURE_FLAGS.find((f) => f.key === 'pdp-products')
 /* Without Multi-product (Old) — this page only; the Design bar keeps it
@@ -144,8 +194,11 @@ const PRODUCTS = (PRODUCTS_FLAG?.variants ?? []).filter((v) => v.value !== 'mult
 function FlowRow({ flow }: { flow: InviteFlowV3 }) {
   const [cart, setCart] = useState<string>('targeted')
   const [product, setProduct] = useState<string>(PRODUCTS_FLAG?.defaultVariant ?? 'standard')
+  const logIn = flow.id === 'xcel-log-in'
   const b2c = flow.model === 'b2c'
-  const starts = ASKS_ACCOUNT.has(flow.id)
+  const starts = logIn
+    ? LOG_IN_STARTS
+    : ASKS_ACCOUNT.has(flow.id)
     ? [
         { label: 'No Atlas account', account: 'no-atlas' },
         { label: 'Has Atlas account', account: 'atlas' },
@@ -158,7 +211,7 @@ function FlowRow({ flow }: { flow: InviteFlowV3 }) {
         <p style={ROW_TEXT}>{SUBTEXT[flow.id] ?? flow.description}</p>
       </div>
       <div style={ACTIONS}>
-        {b2c ? (
+        {logIn ? null : b2c ? (
           <label style={CART_LABEL}>
             Cart
             <Dropdown value={cart} onChange={setCart} options={CARTS} />
@@ -175,7 +228,8 @@ function FlowRow({ flow }: { flow: InviteFlowV3 }) {
              inviteFlow.css. */
           <Link
             key={s.label}
-            to={startHref(flow, s.account, b2c ? cart : null, b2c ? null : product)}
+            /* No cart for Log In — it buys nothing (2026-11-20). */
+            to={startHref(flow, s.account, b2c && !logIn ? cart : null, b2c ? null : product)}
             target="_blank"
             rel="noopener noreferrer"
             className="cre-v3-start"
@@ -225,7 +279,9 @@ function startHref(flow: InviteFlowV3, account: string | null, cart: string | nu
     `${INVITE_FLOW_VERSION_FLAG}:v3`,
     `${INVITE_V3_MODEL_FLAG}:${model}`,
     `${INVITE_V3_FLOW_FLAGS[model]}:${flow.id}`,
-    ...(account ? [`${INVITE_V3_EMAIL_ACCOUNT_FLAG}:${account}`] : []),
+    ...(account
+      ? [`${flow.id === 'xcel-log-in' ? INVITE_V3_LOG_IN_ACCOUNT_FLAG : INVITE_V3_EMAIL_ACCOUNT_FLAG}:${account}`]
+      : []),
     ...(cart ? [`${INVITE_V3_CART_FLAG}:${cart}`] : []),
     ...(product ? [`pdp-products:${product}`] : []),
   ]
