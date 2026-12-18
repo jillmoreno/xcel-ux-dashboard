@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { FeatureFlagProvider, useFeatureFlags } from '@/context/FeatureFlagContext'
 import { AccountDetailsEditPanel } from '@/components/account/profile/AccountDetailsEditPanel'
 
@@ -96,20 +98,33 @@ describe('Keycloak change password', () => {
     expect(labels).toEqual(['Cancel', 'Save Email'])
   })
 
-  it('enables Save Password only once every rule is met and the two match', () => {
+  /* 2026-12-18, Afsana: "save changes should be in its active state". Save
+     Password is never greyed out; a click on a form that is not ready saves
+     nothing and says what is wrong under each field. */
+  it('keeps Save Password active, and a click on an unready form shows the errors instead of saving', () => {
     renderPanel()
     fireEvent.click(screen.getByText('Update Password'))
-    expect(save().disabled).toBe(true)
+    expect(save().disabled).toBe(false)
+    expect(screen.queryByText('Enter your current password.')).toBeNull()
+    fireEvent.click(save())
+    expect(screen.getByLabelText('Current Password')).toBeTruthy()
+    expect(screen.getByText('Enter your current password.')).toBeTruthy()
+    expect(screen.getByText('Enter a new password.')).toBeTruthy()
+    expect(screen.getByText('Confirm your new password.')).toBeTruthy()
+    expect(screen.getByLabelText('Current Password').getAttribute('aria-invalid')).toBe('true')
     fill('OldPass1!', 'weak', 'weak')
-    expect(save().disabled).toBe(true)
+    expect(screen.queryByText('Enter your current password.')).toBeNull()
+    expect(screen.getByText('Your new password does not meet the requirements below.')).toBeTruthy()
     fill('OldPass1!', 'NewPass12!', 'NewPass12?')
     expect(screen.getByText('Both passwords must match.')).toBeTruthy()
-    expect(save().disabled).toBe(true)
+    fireEvent.click(save())
+    expect(screen.queryByText('Password updated')).toBeNull()
     fill('NewPass12!', 'NewPass12!', 'NewPass12!')
     expect(screen.getByText(/must be different from your current password/)).toBeTruthy()
-    expect(save().disabled).toBe(true)
     fill('OldPass1!', 'NewPass12!', 'NewPass12!')
-    expect(save().disabled).toBe(false)
+    expect(screen.queryAllByRole('alert').map((a) => a.textContent).join('')).toBe('')
+    fireEvent.click(save())
+    expect(screen.getByText('Password updated')).toBeTruthy()
   })
 
   it('stay signed in: closes and toasts', () => {
@@ -165,5 +180,27 @@ describe('Keycloak change password', () => {
     renderPanel({ 'account-keycloak-change-password': { enabled: false } })
     fireEvent.click(screen.getByText('Update Password'))
     expect(screen.getByText('Password Requirements')).toBeTruthy()
+  })
+  /* 2026-12-18, Afsana: "when a user hovers over 'x close', 'close' should be
+     underlined". jsdom draws no :hover, so this pins the two halves the look
+     rests on: the word in its own span, and the rule that underlines it
+     overriding the app-wide no-underline block. */
+  it('on: Close underlines on hover — the word, not the ✕', () => {
+    renderPanel()
+    const close = screen.getByRole('button', { name: 'Close Edit Account Details panel' })
+    expect(close.classList.contains('cre-sheet-close--underline')).toBe(true)
+    const label = close.querySelector('.cre-sheet-close__label')
+    expect(label?.textContent).toBe('Close')
+    expect(label?.querySelector('svg')).toBeNull()
+    const css = readFileSync(resolve(__dirname, '../styles/tokens.css'), 'utf8')
+    const rule = css.lastIndexOf('.cre-sheet-close--underline:is(:hover, :focus-visible) .cre-sheet-close__label')
+    expect(rule).toBeGreaterThan(css.indexOf('TEXT LINKS, APP-WIDE'))
+    expect(css.slice(rule, css.indexOf('}', rule))).toContain('text-decoration-line: underline !important')
+  })
+
+  it('off: Close keeps the app-wide look, no underline', () => {
+    renderPanel({ 'account-keycloak-change-password': { enabled: false } })
+    const close = screen.getByRole('button', { name: 'Close Edit Account Details panel' })
+    expect(close.classList.contains('cre-sheet-close--underline')).toBe(false)
   })
 })

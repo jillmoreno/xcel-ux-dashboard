@@ -2,11 +2,22 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PersonalInformationEditPanel } from '@/components/account/profile/PersonalInformationEditPanel'
 import { profileFor } from '@/data/accountProfileFixtures'
+import { useEffect } from 'react'
+import { FeatureFlagProvider, useFeatureFlags } from '@/context/FeatureFlagContext'
+
+function FlagOff() {
+  const { setEnabled } = useFeatureFlags()
+  useEffect(() => setEnabled('account-keycloak-change-password', false), [setEnabled])
+  return null
+}
 
 /* 2026-12-14, Afsana: "for the edit personal information panel, swap the
    orders of the button (where primary needs to be on the right)" — the same
    order as Update Password and Update Email Address. */
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+})
 
 describe('Edit Personal Information', () => {
   it('puts Cancel first and Save Changes on the right', () => {
@@ -18,20 +29,59 @@ describe('Edit Personal Information', () => {
     expect(labels).toEqual(['Cancel', 'Save Changes'])
   })
 
-  it('keeps Save Changes off until something changes, and off again when it is changed back', () => {
+  /* 2026-12-18, Afsana: "save changes should be in its active state" —
+     reverses 2026-12-14's "disable it until something changes" with the
+     account flag on. A click on a form that is not ready saves nothing and
+     names each empty required field; one with nothing changed just closes. */
+  it('keeps Save Changes active; a click with an empty required field shows the error instead of saving', () => {
     const data = profileFor('xcel', false).personal
-    render(<PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />)
+    let saved = 0
+    let closed = 0
+    render(
+      <PersonalInformationEditPanel open onClose={() => (closed += 1)} data={data} onSaved={() => (saved += 1)} />,
+    )
+    const save = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
+    expect(save().disabled).toBe(false)
+    const name = screen.getByLabelText('Legal First Name') as HTMLInputElement
+    const was = name.value
+    fireEvent.change(name, { target: { value: '' } })
+    expect(screen.queryByText('Enter your legal first name.')).toBeNull()
+    fireEvent.click(save())
+    expect(saved).toBe(0)
+    expect(closed).toBe(0)
+    expect(screen.getByText('Enter your legal first name.')).toBeTruthy()
+    expect(name.getAttribute('aria-invalid')).toBe('true')
+    fireEvent.change(name, { target: { value: `${was}a` } })
+    expect(screen.queryByText('Enter your legal first name.')).toBeNull()
+    fireEvent.click(save())
+    expect(saved).toBe(1)
+  })
+
+  it('a click with nothing changed saves nothing and closes', () => {
+    const data = profileFor('xcel', false).personal
+    let saved = 0
+    let closed = 0
+    render(
+      <PersonalInformationEditPanel open onClose={() => (closed += 1)} data={data} onSaved={() => (saved += 1)} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe(0)
+    expect(closed).toBe(1)
+  })
+
+  it('flag off: Save Changes stays off until something changes, as before', () => {
+    const data = profileFor('xcel', false).personal
+    render(
+      <FeatureFlagProvider>
+        <FlagOff />
+        <PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />
+      </FeatureFlagProvider>,
+    )
     const save = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
     expect(save().disabled).toBe(true)
     const name = screen.getByLabelText('Legal First Name') as HTMLInputElement
-    const was = name.value
-    fireEvent.change(name, { target: { value: `${was}a` } })
+    fireEvent.change(name, { target: { value: `${name.value}a` } })
     expect(save().disabled).toBe(false)
-    fireEvent.change(name, { target: { value: was } })
-    expect(save().disabled).toBe(true)
-    /* A required field emptied is a change, but still not saveable. */
-    fireEvent.change(name, { target: { value: '' } })
-    expect(save().disabled).toBe(true)
   })
 
   it('asks for legal first, middle and last name, and City and State apart, and saves them joined', () => {
@@ -56,5 +106,16 @@ describe('Edit Personal Information', () => {
     fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '1-225-556-0000' } })
     expect((screen.getByLabelText('Legal Middle Name') as HTMLInputElement).value).toBe('')
     expect((screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+  /* 2026-12-18, Afsana: Close underlines on hover here too, as on Edit Account
+     Details (whose test pins the CSS rule) — the word, not the ✕. */
+  it('Close underlines on hover — the word, not the ✕', () => {
+    const data = profileFor('xcel', false).personal
+    render(<PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />)
+    const close = screen.getByRole('button', { name: 'Close Edit Personal Information panel' })
+    expect(close.classList.contains('cre-sheet-close--underline')).toBe(true)
+    const label = close.querySelector('.cre-sheet-close__label')
+    expect(label?.textContent).toBe('Close')
+    expect(label?.querySelector('svg')).toBeNull()
   })
 })

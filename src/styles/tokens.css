@@ -9076,3 +9076,13 @@ button.cre-admin-side-row {
    darker together under the pointer. */
 .cre-atlas-optional-row { color: var(--color-atlas-optional-ink); transition: color 120ms ease; }
 .cre-atlas-optional-row:has(> button:is(:hover, :focus-visible)) { color: color-mix(in srgb, var(--color-atlas-optional-ink) 60%, black); }
+
+/* Edit Account Details: "Close" underlines on hover (2026-12-18, Afsana: "when a user hovers over 'x close', 'close'
+   should be underlined"). The one exception to the app-wide no-underline rule above — it has to come after it and
+   out-specify it, since both are !important. Only the word, not the ✕: the label is its own span. The modifier class is
+   set on the Edit Account Details chooser and on Edit Personal Information, with `account-keycloak-change-password` on
+   (AccountDetailsEditPanel, PersonalInformationEditPanel). */
+.cre-sheet-close--underline:is(:hover, :focus-visible) .cre-sheet-close__label {
+  text-decoration-line: underline !important;
+  text-underline-offset: 3px;
+}
