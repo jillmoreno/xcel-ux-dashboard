@@ -76,7 +76,7 @@ export function TextInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         readOnly={readOnly}
-        aria-required="true"
+        aria-required={readOnly ? undefined : 'true'}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         className="cre-acct-field"
