@@ -198,6 +198,16 @@ describe('Keycloak change password', () => {
     expect(css.slice(rule, css.indexOf('}', rule))).toContain('text-decoration-line: underline !important')
   })
 
+  it('on: Back on Update Password underlines on hover too — the word, not the arrow', () => {
+    renderPanel()
+    fireEvent.click(screen.getByText('Update Password'))
+    const back = screen.getByRole('button', { name: 'Back to Edit Account Details' })
+    expect(back.classList.contains('cre-sheet-close--underline')).toBe(true)
+    const label = back.querySelector('.cre-sheet-close__label')
+    expect(label?.textContent).toBe('Back')
+    expect(label?.querySelector('svg')).toBeNull()
+  })
+
   it('off: Close keeps the app-wide look, no underline', () => {
     renderPanel({ 'account-keycloak-change-password': { enabled: false } })
     const close = screen.getByRole('button', { name: 'Close Edit Account Details panel' })
