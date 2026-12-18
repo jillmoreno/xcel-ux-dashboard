@@ -208,6 +208,18 @@ describe('Keycloak change password', () => {
     expect(label?.querySelector('svg')).toBeNull()
   })
 
+  it('Forgot password? is regular weight and underlined', () => {
+    renderPanel()
+    fireEvent.click(screen.getByText('Update Password'))
+    const forgot = screen.getByRole('button', { name: 'Forgot password?' })
+    expect(forgot.style.fontWeight).toBe('400')
+    expect(forgot.classList.contains('cre-kc-forgot')).toBe(true)
+    const css = readFileSync(resolve(__dirname, '../styles/tokens.css'), 'utf8')
+    const rule = css.lastIndexOf('.cre-kc-forgot.cre-kc-forgot')
+    expect(rule).toBeGreaterThan(css.indexOf('TEXT LINKS, APP-WIDE'))
+    expect(css.slice(rule, css.indexOf('}', rule))).toContain('text-decoration-line: underline !important')
+  })
+
   it('off: Close keeps the app-wide look, no underline', () => {
     renderPanel({ 'account-keycloak-change-password': { enabled: false } })
     const close = screen.getByRole('button', { name: 'Close Edit Account Details panel' })

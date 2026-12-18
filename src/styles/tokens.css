@@ -9072,3 +9072,11 @@ button.cre-admin-side-row {
   text-decoration-line: underline !important;
   text-underline-offset: 3px;
 }
+
+/* Update Password's "Forgot password?" is underlined at rest (2026-12-18, Afsana: "unbold it and underline"). A second
+   exception to the app-wide no-underline rule; the doubled class out-ranks it, and it sits after it. Weight is inline in
+   KeycloakChangePassword's FORGOT. */
+.cre-kc-forgot.cre-kc-forgot {
+  text-decoration-line: underline !important;
+  text-underline-offset: 3px;
+}
