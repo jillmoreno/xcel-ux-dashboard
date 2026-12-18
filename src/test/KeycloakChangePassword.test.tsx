@@ -220,6 +220,49 @@ describe('Keycloak change password', () => {
     expect(css.slice(rule, css.indexOf('}', rule))).toContain('text-decoration-line: underline !important')
   })
 
+  /* 2026-12-18, Afsana: the field states of the Revised eCommerce Designs'
+     Components & states tab. jsdom draws no :hover or :focus, so this pins
+     the hooks the stylesheet hangs each state on, and that tokens.css has a
+     rule for every one. */
+  it('draws the design\'s field states: the field, the eye, the error and the Caps Lock warning', () => {
+    renderPanel()
+    fireEvent.click(screen.getByText('Update Password'))
+    const current = screen.getByLabelText('Current Password')
+    expect(current.classList.contains('cre-acct-field')).toBe(true)
+    const eye = screen.getByRole('button', { name: 'Show Current Password' })
+    expect(eye.classList.contains('cre-acct-eye')).toBe(true)
+    expect(eye.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(eye)
+    expect(current.getAttribute('type')).toBe('text')
+    expect(screen.getByRole('button', { name: 'Hide Current Password' }).getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.keyDown(current, { key: 'A', modifierCapsLock: true })
+    expect(screen.getByText('Caps Lock is on')).toBeTruthy()
+    expect(current.getAttribute('aria-invalid')).toBeNull()
+    fireEvent.keyUp(current, { key: 'A', modifierCapsLock: false })
+    expect(screen.queryByText('Caps Lock is on')).toBeNull()
+
+    fireEvent.click(save())
+    expect(current.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText('Enter your current password.').classList.contains('cre-acct-err')).toBe(true)
+
+    const css = readFileSync(resolve(__dirname, '../styles/tokens.css'), 'utf8')
+    for (const rule of [
+      '.cre-acct-field::placeholder',
+      '.cre-acct-field:hover',
+      '.cre-acct-field:focus',
+      ".cre-acct-field[aria-invalid='true']",
+      ".cre-acct-field[aria-invalid='true']:focus",
+      '.cre-acct-field[readonly]',
+      '.cre-acct-eye:hover',
+      '.cre-acct-eye:focus-visible',
+      '.cre-acct-warn',
+      '.cre-acct-err',
+    ]) {
+      expect(css.includes(`${rule} {`), rule).toBe(true)
+    }
+  })
+
   it('off: Close keeps the app-wide look, no underline', () => {
     renderPanel({ 'account-keycloak-change-password': { enabled: false } })
     const close = screen.getByRole('button', { name: 'Close Edit Account Details panel' })
