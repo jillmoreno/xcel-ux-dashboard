@@ -68,14 +68,37 @@ export function KeycloakChangePassword({
      rather than after submit. */
   const sameAsCurrent = next.length > 0 && current.length > 0 && next === current
   const confirmMismatch = confirm.length > 0 && confirm !== next
-  const canSubmit =
-    current.length > 0 &&
-    meetsInvitePasswordRulesV3(next, email) &&
-    !sameAsCurrent &&
-    confirm === next
+  const meetsRules = meetsInvitePasswordRulesV3(next, email)
+  const canSubmit = current.length > 0 && meetsRules && !sameAsCurrent && confirm === next
+
+  /* SAVE PASSWORD IS ALWAYS ACTIVE (2026-12-18, Afsana: "save changes should be
+     in its active state"). A click on a form that is not ready saves nothing:
+     from then on each field that is empty or wrong says so under it, clearing
+     as it is fixed, and the cursor goes to the first. Before a click the
+     errors stay as they were — only what is being typed. */
+  const [tried, setTried] = useState(false)
+  const currentError = tried && current.length === 0 ? 'Enter your current password.' : null
+  const nextError = sameAsCurrent
+    ? 'Your new password must be different from your current password.'
+    : tried && next.length === 0
+      ? 'Enter a new password.'
+      : tried && !meetsRules
+        ? 'Your new password does not meet the requirements below.'
+        : null
+  const confirmError = confirmMismatch
+    ? 'Both passwords must match.'
+    : tried && confirm.length === 0
+      ? 'Confirm your new password.'
+      : null
 
   const submit = () => {
-    if (!canSubmit) return
+    if (!canSubmit) {
+      setTried(true)
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>(`[id^="${id}"][aria-invalid="true"]`)?.focus()
+      })
+      return
+    }
     console.info('account:keycloak-change-password')
     onChanged()
   }
@@ -106,7 +129,14 @@ export function KeycloakChangePassword({
             value={current}
             onChange={setCurrent}
             autoComplete="current-password"
+            invalid={currentError != null}
+            describedBy={currentError ? `${id}-current-error` : undefined}
           />
+          {currentError ? (
+            <p id={`${id}-current-error`} role="alert" aria-live="polite" style={ERROR}>
+              {currentError}
+            </p>
+          ) : null}
           <button type="button" style={FORGOT} onClick={() => setForgotOpen(true)}>
             Forgot password?
           </button>
@@ -120,11 +150,11 @@ export function KeycloakChangePassword({
             value={next}
             onChange={setNext}
             autoComplete="new-password"
-            invalid={sameAsCurrent}
+            invalid={nextError != null}
             describedBy={`${id}-new-rules ${id}-new-error`}
           />
           <p id={`${id}-new-error`} role="alert" aria-live="polite" style={ERROR}>
-            {sameAsCurrent ? 'Your new password must be different from your current password.' : ''}
+            {nextError ?? ''}
           </p>
           <div id={`${id}-new-rules`}>
             <InvitePasswordChecklistV3 password={next} username={email} />
@@ -139,17 +169,17 @@ export function KeycloakChangePassword({
             value={confirm}
             onChange={setConfirm}
             autoComplete="new-password"
-            invalid={confirmMismatch}
+            invalid={confirmError != null}
             describedBy={`${id}-confirm-error`}
           />
           <p id={`${id}-confirm-error`} role="alert" aria-live="polite" style={ERROR}>
-            {confirmMismatch ? 'Both passwords must match.' : ''}
+            {confirmError ?? ''}
           </p>
         </div>
       </form>
       <PanelFooter
         saveLabel="Save Password"
-        saveDisabled={!canSubmit}
+        saveDisabled={false}
         onSave={submit}
         onCancel={onCancel}
         cancelFirst
