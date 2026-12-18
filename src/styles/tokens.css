@@ -9087,3 +9087,146 @@ button.cre-admin-side-row {
   text-decoration-line: underline !important;
   text-underline-offset: 3px;
 }
+
+/* ── ACCOUNT PANEL FIELDS (2026-12-18, Afsana) — the field states of the Revised eCommerce Designs page's "Components &
+   states" tab (claude.ai artifact 28j6nW37yTHfV3PZ61jNhw, Fields), on Update Password and Edit Personal Information:
+   empty, hover, focus, filled, error, error with focus, warning (Caps Lock), read-only, and the password eye's hidden /
+   shown. Behind `account-keycloak-change-password` (Update Password exists only with it on; Personal Information opts
+   in with `revised`). The same values as invite flow V4's `--color-inv4-*` (on feat/invite-flow-v3, not shipped) —
+   kept under their own names so the two branches cannot collide in this file. If both ship, fold one into the other. */
+:root {
+  --color-acct-field-text: #141d26;
+  --color-acct-field-label: #141d26;
+  --color-acct-field-edge: #6b7b8d;
+  --color-acct-field-edge-hover: #4a5563;
+  --color-acct-field-placeholder: #5f6b78;
+  --color-acct-field-focus: #0a5a9c;
+  --color-acct-field-error: #b42318;
+  --color-acct-field-warning: #8a4b00;
+  --color-acct-field-readonly-fill: #f4f7fa;
+  --color-acct-field-readonly-edge: #9aa7b4;
+  --color-acct-field-readonly-text: #4a5563;
+  --color-acct-field-eye: #4a5563;
+  --color-acct-field-eye-hover: #f4f7fa;
+}
+
+.cre-acct-label {
+  display: block;
+  margin: 0 0 6px;
+  font: 600 14px/19px var(--font-body);
+  color: var(--color-acct-field-label);
+}
+
+/* Empty / filled: white, 1px edge, 48px, 8px corners; text and placeholder in their own greys. */
+.cre-acct-field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--color-fixed-light);
+  border: 1px solid var(--color-acct-field-edge);
+  font: 400 15px var(--font-body);
+  color: var(--color-acct-field-text);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.cre-acct-field::placeholder {
+  color: var(--color-acct-field-placeholder);
+  opacity: 1;
+}
+/* Hover: the edge darkens. */
+.cre-acct-field:hover {
+  border-color: var(--color-acct-field-edge-hover);
+}
+/* Focus: a 2px blue edge, then a white 2px gap and a 3px blue ring outside it. The padding drops a pixel so the text
+   does not move when the edge thickens. */
+.cre-acct-field:focus {
+  border: 2px solid var(--color-acct-field-focus);
+  padding: 0 13px;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-acct-field-focus);
+}
+/* Error: a 2px red edge. Error with focus: the red edge stays, the blue ring goes outside it. */
+.cre-acct-field[aria-invalid='true'] {
+  border: 2px solid var(--color-acct-field-error);
+  padding: 0 13px;
+}
+.cre-acct-field[aria-invalid='true']:focus {
+  border-color: var(--color-acct-field-error);
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-acct-field-focus);
+}
+/* Read-only: lighter fill and edge, still readable and reachable by Tab; focus as any field. */
+.cre-acct-field[readonly] {
+  background: var(--color-acct-field-readonly-fill);
+  border: 1px solid var(--color-acct-field-readonly-edge);
+  color: var(--color-acct-field-readonly-text);
+  padding: 0 14px;
+  cursor: default;
+}
+.cre-acct-field[readonly]:focus {
+  border: 2px solid var(--color-acct-field-focus);
+  padding: 0 13px;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-acct-field-focus);
+}
+/* A date field keeps the light picker in a dark theme. */
+.cre-acct-field[type='date'] {
+  color-scheme: light;
+}
+
+/* Password fields: room for the eye inside on the right. */
+.cre-acct-pw {
+  position: relative;
+}
+.cre-acct-pw .cre-acct-field {
+  padding-right: 52px;
+}
+.cre-acct-pw .cre-acct-field:is(:focus, [aria-invalid='true']) {
+  padding-right: 51px;
+}
+/* The eye — hidden (open) / shown (slashed): a 36px square inside the field, the icon in grey; hover fills it, focus
+   rings it. */
+.cre-acct-eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-acct-field-eye);
+  cursor: pointer;
+}
+.cre-acct-eye:hover {
+  background: var(--color-acct-field-eye-hover);
+}
+.cre-acct-eye:focus-visible {
+  outline: 3px solid var(--color-acct-field-focus);
+  outline-offset: 0;
+}
+
+/* Inline error: text only, red, 13px, under the field. With no margin an empty one takes no room, so it can stay
+   mounted as a live region (hiding it would stop it announcing). */
+.cre-acct-err {
+  margin: 0;
+  font: 500 13px/18px var(--font-body);
+  color: var(--color-acct-field-error);
+}
+/* Warning (Caps Lock is on): a triangle and the words in amber; the edge does not change — the field is still valid. */
+.cre-acct-warn {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font: 500 13px/18px var(--font-body);
+  color: var(--color-acct-field-warning);
+}
+.cre-acct-warn svg {
+  flex: none;
+  margin-top: 1px;
+}

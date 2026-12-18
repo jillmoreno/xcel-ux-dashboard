@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, type CSSProperties } from 'react'
+import { useCallback, useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { InvitePasswordChecklistV3 } from '@/components/e2e/InvitePasswordChecklistV3'
 import { meetsInvitePasswordRulesV3 } from '@/data/invitePasswordRulesV3'
 import { ForgotPasswordModal } from './ForgotPasswordModal'
@@ -133,7 +133,7 @@ export function KeycloakChangePassword({
             describedBy={currentError ? `${id}-current-error` : undefined}
           />
           {currentError ? (
-            <p id={`${id}-current-error`} role="alert" aria-live="polite" style={ERROR}>
+            <p id={`${id}-current-error`} role="alert" aria-live="polite" className="cre-acct-err">
               {currentError}
             </p>
           ) : null}
@@ -153,7 +153,7 @@ export function KeycloakChangePassword({
             invalid={nextError != null}
             describedBy={`${id}-new-rules ${id}-new-error`}
           />
-          <p id={`${id}-new-error`} role="alert" aria-live="polite" style={ERROR}>
+          <p id={`${id}-new-error`} role="alert" aria-live="polite" className="cre-acct-err">
             {nextError ?? ''}
           </p>
           <div id={`${id}-new-rules`}>
@@ -172,7 +172,7 @@ export function KeycloakChangePassword({
             invalid={confirmError != null}
             describedBy={`${id}-confirm-error`}
           />
-          <p id={`${id}-confirm-error`} role="alert" aria-live="polite" style={ERROR}>
+          <p id={`${id}-confirm-error`} role="alert" aria-live="polite" className="cre-acct-err">
             {confirmError ?? ''}
           </p>
         </div>
@@ -214,33 +214,51 @@ function PasswordField({
   describedBy?: string
 }) {
   const [shown, setShown] = useState(false)
+  /* Caps Lock, read off each key while this field has focus — the design's
+     warning state: the edge does not change, a line under the field says so. */
+  const [caps, setCaps] = useState(false)
+  const readCaps = (e: KeyboardEvent<HTMLInputElement>) => setCaps(e.getModifierState('CapsLock'))
   return (
     <div style={FIELD_GROUP}>
-      <label htmlFor={id} style={FIELD_LABEL}>
+      {/* The field states of the Revised eCommerce Designs' Components & states
+          tab (2026-12-18, Afsana) — every one is `.cre-acct-*` in tokens.css. */}
+      <label htmlFor={id} className="cre-acct-label" style={{ margin: 0 }}>
         {label}
       </label>
-      <div style={{ position: 'relative' }}>
+      <div className="cre-acct-pw">
         <input
           id={id}
           type={shown ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={readCaps}
+          onKeyUp={readCaps}
+          onBlur={() => setCaps(false)}
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          style={{ ...FIELD, ...(invalid ? FIELD_INVALID : null) }}
+          aria-describedby={[describedBy, caps ? `${id}-caps` : null].filter(Boolean).join(' ') || undefined}
+          className="cre-acct-field"
         />
         <button
           type="button"
+          className="cre-acct-eye"
           onClick={() => setShown((v) => !v)}
           aria-label={`${shown ? 'Hide' : 'Show'} ${label}`}
           aria-pressed={shown}
-          style={EYE}
         >
           <KeycloakEye slashed={shown} />
         </button>
       </div>
+      {caps ? (
+        <p id={`${id}-caps`} className="cre-acct-warn" role="status">
+          <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
+            <path d="M12 9v4M12 17h.01" />
+          </svg>
+          <span>Caps Lock is on</span>
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -290,47 +308,3 @@ const FORGOT: CSSProperties = {
 
 const FIELD_GROUP: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }
 
-const FIELD_LABEL: CSSProperties = {
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontWeight: 800,
-  fontSize: 14,
-  lineHeight: '19px',
-  color: 'var(--color-text-primary)',
-}
-
-const FIELD: CSSProperties = {
-  boxSizing: 'border-box',
-  display: 'block',
-  width: '100%',
-  height: 44,
-  padding: '0 40px 0 12px',
-  borderRadius: 4,
-  background: 'var(--color-e2e-field)',
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontSize: 14,
-  color: 'var(--color-text-primary)',
-  border: '1px solid var(--color-e2e-card-outline)',
-}
-
-const FIELD_INVALID: CSSProperties = { boxShadow: 'inset 0 -2px 0 var(--color-error-600)' }
-
-const EYE: CSSProperties = {
-  position: 'absolute',
-  right: 12,
-  top: 12,
-  display: 'inline-flex',
-  color: 'var(--color-text-secondary)',
-  padding: 0,
-  border: 'none',
-  background: 'none',
-  cursor: 'pointer',
-}
-
-/* Always mounted so the live region announces; empty takes no room. */
-const ERROR: CSSProperties = {
-  margin: 0,
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontSize: 12,
-  lineHeight: '16px',
-  color: 'var(--color-error-600)',
-}
