@@ -115,7 +115,7 @@ describe('By component, in the sheet', () => {
   })
 
   /* Jillienne, 2026-12-15: "Change to Notes, and default to By Component". */
-  it('is called Notes and opens on By component, listing each page with the branches that changed it', async () => {
+  it('is called Notes and opens on By component, listing each page and none of its branches', async () => {
     render(<BranchNotesButton notes={notes} components={[page()]} branch="feat/two" />)
     await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
     const sheet = screen.getByRole('dialog', { name: 'Notes' })
@@ -123,10 +123,10 @@ describe('By component, in the sheet', () => {
     expect(within(sheet).getByRole('tab', { name: 'By component' })).toHaveAttribute('aria-selected', 'true')
     const components = within(sheet).getByRole('list', { name: 'Components' })
     expect(within(components).getByRole('link', { name: /The widget/ })).toHaveAttribute('href', '/components/widget.html')
-    const history = within(components).getByRole('list', { name: 'Branches that changed The widget' })
-    const links = within(history).getAllByRole('link')
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/demos/one.html', '/demos/two.html'])
-    expect(links[1]).toHaveTextContent('this branch')
+    /* Jillienne, 2026-12-18: the branches that changed a component are listed in the component document, "not in
+       this card" — the page's own History section draws them. */
+    expect(within(components).queryByRole('list', { name: /Branches that changed/ })).toBeNull()
+    expect(within(components).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/components/widget.html'])
     for (const a of within(sheet).getAllByRole('link')) {
       if (a.getAttribute('href')?.startsWith('/components/') || a.getAttribute('href')?.startsWith('/demos/'))
         expect(a).toHaveAttribute('target', '_blank')

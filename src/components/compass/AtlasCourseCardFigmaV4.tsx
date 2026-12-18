@@ -1013,8 +1013,13 @@ const BOX_AHEAD = {
   ink: 'var(--color-info-blue-500)',
   box: { background: 'color-mix(in srgb, var(--color-info-blue-100) 50%, var(--color-neutral-50))', borderColor: 'var(--color-info-blue-300)' },
 }
-/* V4's fifth tone — Success, the green: the course is finished and its certificate is there to open. */
-const BOX_DONE = { ink: 'var(--color-success-700)', box: { background: 'var(--color-success-100)', borderColor: 'var(--color-success-300)' } }
+/* V4's fifth tone — Success, the green: the course is finished and its certificate is there to open. The same recipe
+   as the blue: Success 100 at 50% over the sheet's ground, one step lighter on the edge (Jillienne, 2026-12-18: the
+   plain Success 100 fill "seems really dark"). */
+const BOX_DONE = {
+  ink: 'var(--color-success-700)',
+  box: { background: 'color-mix(in srgb, var(--color-success-100) 50%, var(--color-neutral-50))', borderColor: 'var(--color-success-200)' },
+}
 const BOX_ENDED = { ink: 'var(--color-neutral-800)', box: { background: 'var(--color-neutral-100)', borderColor: 'var(--color-neutral-200)' } }
 
 /**

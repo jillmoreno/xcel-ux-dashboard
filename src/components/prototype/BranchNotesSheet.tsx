@@ -12,7 +12,6 @@ import {
   COMPONENT_PAGES,
   notesByline,
   notesForBuild,
-  notesForComponent,
   NOTES_VIEWS,
   type BranchNote,
   type NotesView,
@@ -43,13 +42,16 @@ import {
  * Every link opens in a new tab: the reviewer keeps their place in the demo.
  *
  * BY COMPONENT (2026-12-14, the pilot). A second view lists the component
- * pages — one living page per component — each with the branches that changed
- * it under it. Drawn only when the build has a component page.
+ * pages — one living page per component. Drawn only when the build has a
+ * component page. ⚠ A card is the title and the summary and nothing else
+ * (2026-12-18, Jillienne: "list these other branch links in the actual
+ * component document and not in this card"): the branches that changed a
+ * component are that page's History section, which it draws itself.
  *
  * ⚠ THE SHEET IS "NOTES" AND OPENS ON BY COMPONENT (2026-12-15, Jillienne:
  * "Change to Notes, and default to By Component"). The component page is
  * where a reviewer should start; the branch's own notes are one tab away,
- * and its row in a component's history is marked "this branch". The Hub page
+ * and the component page's own History marks "this branch". The Hub page
  * keeps its name, Branch Notes, and opens on By branch.
  */
 export function BranchNotesButton({
@@ -115,7 +117,7 @@ export function BranchNotesButton({
             </div>
           )}
           {view === 'component' && components.length > 0 ? (
-            <ComponentsList components={components} notes={notes} branch={branch} />
+            <ComponentsList components={components} />
           ) : notes.length === 0 ? (
             <p style={EMPTY}>No branch notes on this build yet.</p>
           ) : (
@@ -134,19 +136,10 @@ export function BranchNotesButton({
   )
 }
 
-function ComponentsList({
-  components,
-  notes,
-  branch,
-}: {
-  components: ComponentPage[]
-  notes: BranchNote[]
-  branch: string
-}) {
+function ComponentsList({ components }: { components: ComponentPage[] }) {
   return (
     <ul style={{ ...LIST, gap: 12, marginBottom: 18 }} aria-label="Components">
       {components.map((c) => {
-        const history = notesForComponent(c.id, notes)
         return (
           <li key={c.id} style={{ listStyle: 'none', ...COMPONENT_CARD }}>
             <a href={c.href} target="_blank" rel="noopener noreferrer" style={{ ...ROW, border: 'none', padding: 0 }}>
@@ -157,19 +150,6 @@ function ComponentsList({
               </span>
               {c.summary && <span style={ROW_BYLINE}>{c.summary}</span>}
             </a>
-            {history.length > 0 && (
-              <ul style={HISTORY} aria-label={`Branches that changed ${c.title}`}>
-                {history.map((n) => (
-                  <li key={n.file} style={{ listStyle: 'none' }}>
-                    <a href={n.href} target="_blank" rel="noopener noreferrer" style={HISTORY_LINK}>
-                      {n.title}
-                      {n.branch === branch && <strong style={{ fontWeight: 700 }}> · this branch</strong>}
-                    </a>
-                    <span style={ROW_BYLINE}> {notesByline(n)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </li>
         )
       })}
@@ -265,19 +245,7 @@ const COMPONENT_CARD: CSSProperties = {
   background: 'var(--color-surface-card)',
 }
 
-const HISTORY: CSSProperties = {
-  margin: '10px 0 0',
-  padding: '10px 0 0',
-  borderTop: '1px solid var(--color-border-subtle)',
-  display: 'grid',
-  gap: 6,
-  fontSize: 13,
-}
 
-const HISTORY_LINK: CSSProperties = {
-  color: 'var(--color-text-primary)',
-  fontWeight: 600,
-}
 
 const EMPTY: CSSProperties = {
   margin: '0 0 18px',

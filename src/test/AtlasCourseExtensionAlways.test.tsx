@@ -105,7 +105,7 @@ describe('a finished course that can still be opened: the certificate has a box 
     const box = screen.getByTestId('sheet-certificate-box')
     expect(box).toHaveTextContent('Congratulations, you completed this course')
     expect(box).toHaveTextContent('You finished on 03/18/2026 with a score of 92%. Your certificate is ready to view and download.')
-    expect(box.getAttribute('style')).toContain('--color-success-100')
+    expect(box.getAttribute('style')).toContain('color-mix(in srgb, var(--color-success-100) 50%')
     const links = screen.getAllByRole('link', { name: 'View Certificate' })
     expect(links).toHaveLength(1)
     expect(box).toContainElement(links[0])
