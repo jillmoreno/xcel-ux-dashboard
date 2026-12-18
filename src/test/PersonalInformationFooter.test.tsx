@@ -69,6 +69,20 @@ describe('Edit Personal Information', () => {
     expect(closed).toBe(1)
   })
 
+  /* 2026-12-18, Afsana: the design's field states here too (the stylesheet
+     is pinned in KeycloakChangePassword.test.tsx). */
+  it('draws every field in the design\'s states, the error included', () => {
+    const data = profileFor('xcel', false).personal
+    render(<PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />)
+    for (const label of ['Legal First Name', 'Legal Middle Name', 'Legal Last Name', 'Date of Birth', 'Phone Number']) {
+      expect(screen.getByLabelText(label).classList.contains('cre-acct-field'), label).toBe(true)
+    }
+    const name = screen.getByLabelText('Legal First Name')
+    fireEvent.change(name, { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(screen.getByText('Enter your legal first name.').classList.contains('cre-acct-err')).toBe(true)
+  })
+
   it('flag off: Save Changes stays off until something changes, as before', () => {
     const data = profileFor('xcel', false).personal
     render(
@@ -80,6 +94,7 @@ describe('Edit Personal Information', () => {
     const save = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
     expect(save().disabled).toBe(true)
     const name = screen.getByLabelText('Legal First Name') as HTMLInputElement
+    expect(name.classList.contains('cre-acct-field')).toBe(false)
     fireEvent.change(name, { target: { value: `${name.value}a` } })
     expect(save().disabled).toBe(false)
   })
