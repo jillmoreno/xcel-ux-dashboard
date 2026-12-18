@@ -1,10 +1,11 @@
-import { useId, useState, type CSSProperties } from 'react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { X } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { Toast } from '@/components/ui/Toast'
 import { Checkbox } from '@/components/ui/Checkbox'
 import type { AccountProfile, PostalAddress } from '@/data/accountProfileFixtures'
-import { Field, PanelFooter, TextInput } from './profileFormBits'
+import { Field, InlineError, PanelFooter, TextInput } from './profileFormBits'
 import { panelBodyStyle } from './profileFormStyles'
 
 /**
@@ -57,6 +58,14 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   const [form, setForm] = useState<Form>(() => toForm(data))
   const [sameAsBilling, setSameAsBilling] = useState(false)
   const [toastOpen, setToastOpen] = useState(false)
+  /* Two changes ride Edit Account Details' flag, the one switch this branch's
+     account work has (2026-12-18, Afsana): Close underlines on hover, and Save
+     Changes is always active — a click on a form that is not ready shows the
+     errors instead of saving. Off is the panel as it stood. */
+  const accountFlag = useFeatureFlag('account-keycloak-change-password').enabled
+  /* Save was clicked on a form that was not ready: from then on each empty
+     required field says so, and clears as it is filled. */
+  const [tried, setTried] = useState(false)
 
   /* Re-seeded DURING RENDER on the open edge — React's "adjusting state when a
      prop changes" pattern, not an effect. An effect would paint the previous
@@ -66,6 +75,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
+      setTried(false)
       setForm(toForm(data))
       /* Re-derive rather than reset to false: reopening on a profile whose two
          addresses already match should show the box ticked, or the learner has
@@ -102,14 +112,18 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
      half the world. */
   const filled = (v: string) => v.trim().length > 0
   const addressFilled = (a: Address) => filled(a.line1) && filled(a.city) && filled(a.state) && filled(a.postal)
-  const canSave =
-    changed &&
+  const ready =
     filled(form.first) &&
     filled(form.last) &&
     filled(form.dateOfBirth) &&
     filled(form.phone) &&
     addressFilled(form.billing) &&
     (sameAsBilling || addressFilled(form.shipping))
+  const canSave = changed && ready
+
+  /* The required-field message, once Save has been tried — null otherwise. */
+  const requiredError = (value: string, what: string) =>
+    accountFlag && tried && !filled(value) ? `Enter your ${what}.` : null
 
   const save = () => {
     console.info('account:update-personal-information')
@@ -118,40 +132,82 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     setToastOpen(true)
   }
 
+  /* Always active (flag on): not ready → show the errors and put the cursor in
+     the first one; ready but unchanged → nothing to save, so just close. */
+  const attemptSave = () => {
+    if (!ready) {
+      setTried(true)
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>(`[id^="${id}"][aria-invalid="true"]`)?.focus()
+      })
+      return
+    }
+    if (!changed) {
+      onClose()
+      return
+    }
+    save()
+  }
+
+  /* A text field that shows its required-field error once Save has been tried. */
+  const required = (
+    fieldId: string,
+    label: string,
+    value: string,
+    what: string,
+    input: (invalid: boolean, describedBy: string | undefined) => ReactNode,
+  ) => {
+    const error = requiredError(value, what)
+    return (
+      <Field label={label} htmlFor={fieldId}>
+        {input(error != null, error ? `${fieldId}-error` : undefined)}
+        {error ? <InlineError id={`${fieldId}-error`} message={error} /> : null}
+      </Field>
+    )
+  }
+
   const addressFields = (which: 'billing' | 'shipping', prefix: string) => (
     <div style={groupFieldsStyle}>
-      <Field label="Street Address" htmlFor={`${id}-${prefix}-line1`}>
+      {required(`${id}-${prefix}-line1`, 'Street Address', form[which].line1, 'street address', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-line1`}
           value={form[which].line1}
           onChange={(v) => setAddress(which, 'line1', v)}
           placeholder="Street address"
+          invalid={invalid}
+          describedBy={describedBy}
         />
-      </Field>
-      <Field label="City" htmlFor={`${id}-${prefix}-city`}>
+      ))}
+      {required(`${id}-${prefix}-city`, 'City', form[which].city, 'city', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-city`}
           value={form[which].city}
           onChange={(v) => setAddress(which, 'city', v)}
           placeholder="City"
+          invalid={invalid}
+          describedBy={describedBy}
         />
-      </Field>
-      <Field label="State" htmlFor={`${id}-${prefix}-state`}>
+      ))}
+      {required(`${id}-${prefix}-state`, 'State', form[which].state, 'state', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-state`}
           value={form[which].state}
           onChange={(v) => setAddress(which, 'state', v)}
           placeholder="State"
+          invalid={invalid}
+          describedBy={describedBy}
         />
-      </Field>
-      <Field label="Postal Code" htmlFor={`${id}-${prefix}-postal`}>
+      ))}
+      {required(`${id}-${prefix}-postal`, 'Postal Code', form[which].postal, 'postal code', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-postal`}
           value={form[which].postal}
           onChange={(v) => setAddress(which, 'postal', v)}
           placeholder="Postal code"
+          invalid={invalid}
+          describedBy={describedBy}
         />
-      </Field>
+      ))}
     </div>
   )
 
@@ -169,47 +225,65 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
             type="button"
             aria-label="Close Edit Personal Information panel"
             onClick={onClose}
-            className="cre-sheet-close"
+            className={accountFlag ? 'cre-sheet-close cre-sheet-close--underline' : 'cre-sheet-close'}
             style={closeButtonStyle}
           >
             <X size={14} aria-hidden />
-            Close
+            <span className="cre-sheet-close__label">Close</span>
           </button>
           <h2 style={titleStyle}>Edit Personal Information</h2>
         </header>
         <div aria-hidden style={{ height: 1, background: 'var(--color-border-subtle)' }} />
 
         <div style={panelBodyStyle}>
-          <Field label="Legal First Name" htmlFor={`${id}-first`}>
-            <TextInput id={`${id}-first`} value={form.first} onChange={(v) => setField('first', v)} placeholder="Legal first name" />
-          </Field>
+          {required(`${id}-first`, 'Legal First Name', form.first, 'legal first name', (invalid, describedBy) => (
+            <TextInput
+              id={`${id}-first`}
+              value={form.first}
+              onChange={(v) => setField('first', v)}
+              placeholder="Legal first name"
+              invalid={invalid}
+              describedBy={describedBy}
+            />
+          ))}
 
           <Field label="Legal Middle Name" htmlFor={`${id}-middle`}>
             <TextInput id={`${id}-middle`} value={form.middle} onChange={(v) => setField('middle', v)} placeholder="Legal middle name" />
           </Field>
 
-          <Field label="Legal Last Name" htmlFor={`${id}-last`}>
-            <TextInput id={`${id}-last`} value={form.last} onChange={(v) => setField('last', v)} placeholder="Legal last name" />
-          </Field>
+          {required(`${id}-last`, 'Legal Last Name', form.last, 'legal last name', (invalid, describedBy) => (
+            <TextInput
+              id={`${id}-last`}
+              value={form.last}
+              onChange={(v) => setField('last', v)}
+              placeholder="Legal last name"
+              invalid={invalid}
+              describedBy={describedBy}
+            />
+          ))}
 
-          <Field label="Date of Birth" htmlFor={`${id}-dob`}>
+          {required(`${id}-dob`, 'Date of Birth', form.dateOfBirth, 'date of birth', (invalid, describedBy) => (
             <TextInput
               id={`${id}-dob`}
               type="date"
               value={toDateInputValue(form.dateOfBirth)}
               onChange={(v) => setField('dateOfBirth', fromDateInputValue(v))}
+              invalid={invalid}
+              describedBy={describedBy}
             />
-          </Field>
+          ))}
 
-          <Field label="Phone Number" htmlFor={`${id}-phone`}>
+          {required(`${id}-phone`, 'Phone Number', form.phone, 'phone number', (invalid, describedBy) => (
             <TextInput
               id={`${id}-phone`}
               type="tel"
               value={form.phone}
               onChange={(v) => setField('phone', v)}
               placeholder="Phone number"
+              invalid={invalid}
+              describedBy={describedBy}
             />
-          </Field>
+          ))}
 
           <fieldset style={groupStyle}>
             <legend style={legendStyle}>Billing Address</legend>
@@ -234,7 +308,16 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
 
         {/* Cancel first, Save Changes on the right (2026-12-14, Afsana: "swap the
             orders of the button (where primary needs to be on the right)"). */}
-        <PanelFooter saveDisabled={!canSave} onSave={save} onCancel={onClose} cancelFirst />
+        {/* Always active with the flag on (2026-12-18, Afsana: "save changes
+            should be in its active state") — reverses 2026-12-14's "disable it
+            until something changes"; a click on a form that is not ready shows
+            the errors. Off: on only once something changes, as before. */}
+        <PanelFooter
+          saveDisabled={accountFlag ? false : !canSave}
+          onSave={accountFlag ? attemptSave : save}
+          onCancel={onClose}
+          cancelFirst
+        />
         </div>
       </Sheet>
 
