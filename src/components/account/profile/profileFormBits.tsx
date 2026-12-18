@@ -22,14 +22,18 @@ export function Field({
   label,
   htmlFor,
   children,
+  revised,
 }: {
   label: string
   htmlFor: string
   children: ReactNode
+  /** The Revised eCommerce Designs' field states (2026-12-18) — `.cre-acct-*`
+   *  in tokens.css. Off: the field as it stood. */
+  revised?: boolean
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} style={fieldLabelStyle}>
+      <label htmlFor={htmlFor} className={revised ? 'cre-acct-label' : undefined} style={revised ? undefined : fieldLabelStyle}>
         {label}
       </label>
       {children}
@@ -47,6 +51,8 @@ export function TextInput({
   type = 'text',
   invalid,
   describedBy,
+  revised,
+  readOnly,
 }: {
   id: string
   value: string
@@ -55,7 +61,28 @@ export function TextInput({
   type?: 'text' | 'email' | 'tel' | 'date'
   invalid?: boolean
   describedBy?: string
+  /** See `Field`'s. Every state is the stylesheet's: hover, focus, error,
+   *  error with focus, read-only. */
+  revised?: boolean
+  /** Read-only, not disabled: still readable and reachable by Tab. */
+  readOnly?: boolean
 }) {
+  if (revised) {
+    return (
+      <input
+        id={id}
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        aria-required="true"
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        className="cre-acct-field"
+      />
+    )
+  }
   return (
     <input
       id={id}
@@ -63,6 +90,7 @@ export function TextInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
+      readOnly={readOnly}
       aria-required="true"
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
@@ -149,9 +177,15 @@ export function PasswordInput({
  * has to already exist for the change to be a change. So the element stays and
  * only its contents come and go.
  */
-export function InlineError({ id, message }: { id: string; message: string | null }) {
+export function InlineError({ id, message, revised }: { id: string; message: string | null; revised?: boolean }) {
   return (
-    <p id={id} role="alert" aria-live="polite" style={errorTextStyle}>
+    <p
+      id={id}
+      role="alert"
+      aria-live="polite"
+      className={revised ? 'cre-acct-err' : undefined}
+      style={revised ? { marginTop: 6 } : errorTextStyle}
+    >
       {message ?? ''}
     </p>
   )

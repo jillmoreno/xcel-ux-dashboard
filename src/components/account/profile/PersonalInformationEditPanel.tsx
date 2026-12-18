@@ -159,9 +159,9 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   ) => {
     const error = requiredError(value, what)
     return (
-      <Field label={label} htmlFor={fieldId}>
+      <Field label={label} htmlFor={fieldId} revised={accountFlag}>
         {input(error != null, error ? `${fieldId}-error` : undefined)}
-        {error ? <InlineError id={`${fieldId}-error`} message={error} /> : null}
+        {error ? <InlineError id={`${fieldId}-error`} message={error} revised={accountFlag} /> : null}
       </Field>
     )
   }
@@ -176,6 +176,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           placeholder="Street address"
           invalid={invalid}
           describedBy={describedBy}
+          revised={accountFlag}
         />
       ))}
       {required(`${id}-${prefix}-city`, 'City', form[which].city, 'city', (invalid, describedBy) => (
@@ -186,6 +187,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           placeholder="City"
           invalid={invalid}
           describedBy={describedBy}
+          revised={accountFlag}
         />
       ))}
       {required(`${id}-${prefix}-state`, 'State', form[which].state, 'state', (invalid, describedBy) => (
@@ -196,6 +198,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           placeholder="State"
           invalid={invalid}
           describedBy={describedBy}
+          revised={accountFlag}
         />
       ))}
       {required(`${id}-${prefix}-postal`, 'Postal Code', form[which].postal, 'postal code', (invalid, describedBy) => (
@@ -206,6 +209,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           placeholder="Postal code"
           invalid={invalid}
           describedBy={describedBy}
+          revised={accountFlag}
         />
       ))}
     </div>
@@ -244,11 +248,18 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               placeholder="Legal first name"
               invalid={invalid}
               describedBy={describedBy}
+              revised={accountFlag}
             />
           ))}
 
-          <Field label="Legal Middle Name" htmlFor={`${id}-middle`}>
-            <TextInput id={`${id}-middle`} value={form.middle} onChange={(v) => setField('middle', v)} placeholder="Legal middle name" />
+          <Field label="Legal Middle Name" htmlFor={`${id}-middle`} revised={accountFlag}>
+            <TextInput
+              id={`${id}-middle`}
+              value={form.middle}
+              onChange={(v) => setField('middle', v)}
+              placeholder="Legal middle name"
+              revised={accountFlag}
+            />
           </Field>
 
           {required(`${id}-last`, 'Legal Last Name', form.last, 'legal last name', (invalid, describedBy) => (
@@ -259,6 +270,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               placeholder="Legal last name"
               invalid={invalid}
               describedBy={describedBy}
+              revised={accountFlag}
             />
           ))}
 
@@ -270,6 +282,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               onChange={(v) => setField('dateOfBirth', fromDateInputValue(v))}
               invalid={invalid}
               describedBy={describedBy}
+              revised={accountFlag}
             />
           ))}
 
@@ -282,6 +295,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               placeholder="Phone number"
               invalid={invalid}
               describedBy={describedBy}
+              revised={accountFlag}
             />
           ))}
 
