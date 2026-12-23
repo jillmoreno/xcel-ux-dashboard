@@ -6,7 +6,8 @@ import { Toast } from '@/components/ui/Toast'
 import { Checkbox } from '@/components/ui/Checkbox'
 import type { AccountProfile, PostalAddress } from '@/data/accountProfileFixtures'
 import { US_STATE_OPTIONS, toStateCode } from '@/data/usStateCodes'
-import { Field, InlineError, PanelFooter, SelectInput, TextInput } from './profileFormBits'
+import { Field, InlineError, PanelFooter, TextInput } from './profileFormBits'
+import { ComboboxInput } from './ComboboxInput'
 import { panelBodyStyle } from './profileFormStyles'
 
 /**
@@ -218,11 +219,13 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
         />
       ))}
       {required(`${id}-${prefix}-state`, 'State', form[which].state, 'state', (invalid, describedBy) => accountFlag ? (
-        <SelectInput
+        <ComboboxInput
           id={`${id}-${prefix}-state`}
           value={form[which].state}
           onChange={(v) => setAddress(which, 'state', v)}
           options={US_STATE_OPTIONS}
+          label="States"
+          emptyText="No states match."
           invalid={invalid}
           describedBy={describedBy}
         />

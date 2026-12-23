@@ -9174,23 +9174,69 @@ button.cre-admin-side-row {
   color-scheme: light;
 }
 
-/* A dropdown: the browser's arrow off, ours inside on the right; the padding makes room for it in every state. */
+/* A dropdown (`ComboboxInput`): the chevron inside on the right, and a list that opens below the field, as wide as it,
+   about six options tall before it scrolls. */
 .cre-acct-select {
   position: relative;
 }
 .cre-acct-select .cre-acct-field {
-  appearance: none;
   padding-right: 40px;
-  color-scheme: light;
-  cursor: pointer;
+  text-overflow: ellipsis;
 }
-.cre-acct-select svg {
+.cre-acct-select > svg {
   position: absolute;
   right: 14px;
-  top: 50%;
+  top: 24px;
   transform: translateY(-50%);
   color: var(--color-acct-field-eye);
   pointer-events: none;
+}
+/* 8px under the field, clear of its 5px focus ring. */
+.cre-acct-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  overflow: hidden;
+  border: 1px solid var(--color-acct-field-edge);
+  border-radius: 8px;
+  background: var(--color-fixed-light);
+  box-shadow: var(--shadow-popover);
+}
+.cre-acct-options {
+  position: relative;
+  max-height: 250px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  color-scheme: light;
+}
+.cre-acct-options li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  font: 400 15px/20px var(--font-body);
+  color: var(--color-acct-field-text);
+  cursor: pointer;
+}
+.cre-acct-options li[aria-selected='true'] {
+  font-weight: 600;
+}
+.cre-acct-options li[data-active] {
+  background: var(--color-acct-field-eye-hover);
+  box-shadow: inset 3px 0 0 var(--color-acct-field-focus);
+}
+.cre-acct-options-empty {
+  margin: 0;
+  padding: 10px 14px;
+  font: 400 15px/20px var(--font-body);
+  color: var(--color-acct-field-placeholder);
 }
 
 /* Password fields: room for the eye inside on the right. */

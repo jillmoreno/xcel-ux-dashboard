@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PersonalInformationEditPanel } from '@/components/account/profile/PersonalInformationEditPanel'
-import { PersonalInformationCard } from '@/components/account/profile/ProfileCards'
+import { AccountProvider } from '@/context/AccountContext'
+import { AccountDetailsCard, PersonalInformationCard } from '@/components/account/profile/ProfileCards'
 import { profileFor } from '@/data/accountProfileFixtures'
 import { useEffect } from 'react'
 import { FeatureFlagProvider, useFeatureFlags } from '@/context/FeatureFlagContext'
@@ -129,7 +130,7 @@ describe('Edit Personal Information', () => {
     expect((screen.getByLabelText('Legal First Name') as HTMLInputElement).value).toBe('Jordan')
     expect((screen.getByLabelText('Legal Last Name') as HTMLInputElement).value).toBe('Navarro')
     expect((screen.getAllByLabelText('City')[0] as HTMLInputElement).value).toBe('Mars Hill')
-    expect((screen.getAllByLabelText('State')[0] as HTMLInputElement).value).toBe('NC')
+    expect((screen.getAllByLabelText('State')[0] as HTMLInputElement).value).toBe('North Carolina')
     fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '1-225-556-0000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
     expect(saved!.name).toBe('Jordan Navarro')
@@ -150,15 +151,57 @@ describe('Edit Personal Information', () => {
     expect(line2.value).toBe('#78')
     expect(line2.getAttribute('aria-required')).toBeNull()
     expect(line2.placeholder).toBe('Apartment, building, etc.')
-    const state = screen.getByLabelText('State') as HTMLSelectElement
-    expect(state.tagName).toBe('SELECT')
-    expect(state.options).toHaveLength(51)
-    expect(state.selectedOptions[0].textContent).toBe('North Carolina')
-    fireEvent.change(state, { target: { value: 'OH' } })
+    const state = screen.getByLabelText('State') as HTMLInputElement
+    expect(state.value).toBe('North Carolina')
+    fireEvent.click(state)
+    expect(screen.getAllByRole('option')).toHaveLength(51)
+    fireEvent.click(screen.getByRole('option', { name: 'Ohio' }))
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(state.value).toBe('Ohio')
     fireEvent.change(line2, { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
     expect(saved!.billing).toEqual({ line1: '1472 Timberlane Road', cityState: 'Mars Hill, OH', postal: '05654' })
     expect(saved!.shipping).toEqual(data.shipping)
+  })
+
+  /* 2026-12-23, Afsana: "it should show below the field" — our list, not the
+     browser's menu, which opens over the field on a Mac. */
+  it('State: the list filters as you type, and works by keyboard', () => {
+    let closed = 0
+    const data = profileFor('xcel', false).personal
+    render(<PersonalInformationEditPanel open onClose={() => (closed += 1)} data={data} onSaved={() => {}} />)
+    const state = screen.getByLabelText('State') as HTMLInputElement
+    const names = () => screen.queryAllByRole('option').map((o) => o.textContent)
+    /* Reaching it by Tab does not open it; an arrow does, on the picked state. */
+    fireEvent.focus(state)
+    expect(state.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.keyDown(state, { key: 'ArrowDown' })
+    expect(state.getAttribute('aria-expanded')).toBe('true')
+    expect(document.getElementById(state.getAttribute('aria-activedescendant')!)?.textContent).toBe('North Carolina')
+    /* Names that start with it, then names that contain it; Enter takes the first. */
+    fireEvent.change(state, { target: { value: 'vir' } })
+    expect(names()).toEqual(['Virginia', 'West Virginia'])
+    fireEvent.keyDown(state, { key: 'ArrowDown' })
+    fireEvent.keyDown(state, { key: 'Enter' })
+    expect(state.value).toBe('West Virginia')
+    /* The two-letter code finds its state. */
+    fireEvent.change(state, { target: { value: 'ga' } })
+    expect(names()[0]).toBe('Georgia')
+    /* Escape closes the list and keeps the state; the sheet stays open. */
+    fireEvent.keyDown(state, { key: 'Escape' })
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(state.value).toBe('West Virginia')
+    expect(closed).toBe(0)
+    /* Nothing matches: it says so, and leaving puts the state back. */
+    fireEvent.change(state, { target: { value: 'zzz' } })
+    expect(screen.getByText('No states match.')).toBeTruthy()
+    fireEvent.blur(state)
+    expect(state.value).toBe('West Virginia')
+    /* Emptied: the required error can speak. */
+    fireEvent.change(state, { target: { value: '' } })
+    fireEvent.blur(state)
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(screen.getByText('Select your state.')).toBeTruthy()
   })
 
   it('asks for a state when the saved one is not recognised', () => {
@@ -181,6 +224,29 @@ describe('Edit Personal Information', () => {
     expect(screen.getByText('1472 Timberlane Road, #78')).toBeTruthy()
     expect(screen.queryByText('Billing Address')).toBeNull()
     expect(screen.queryByText('Shipping Address')).toBeNull()
+  })
+
+  /* 2026-12-23, Afsana: "in the account details card: remove username". */
+  it('Account Details shows Email and Password, no Username — flag off brings it back', () => {
+    const account = profileFor('xcel', false).account
+    const { unmount } = render(
+      <AccountProvider>
+        <AccountDetailsCard data={account} isMember={false} />
+      </AccountProvider>,
+    )
+    expect(screen.getByText('Email')).toBeTruthy()
+    expect(screen.getByText('Password')).toBeTruthy()
+    expect(screen.queryByText('Username')).toBeNull()
+    unmount()
+    render(
+      <FeatureFlagProvider>
+        <FlagOff />
+        <AccountProvider>
+          <AccountDetailsCard data={account} isMember={false} />
+        </AccountProvider>
+      </FeatureFlagProvider>,
+    )
+    expect(screen.getByText('Username')).toBeTruthy()
   })
 
   it('does not need a middle name', () => {
