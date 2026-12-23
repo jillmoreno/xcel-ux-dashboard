@@ -38,11 +38,7 @@ import { LOADING_HANDOFF_MS } from '@/components/e2e/XcelLoadingPage'
 import { XcelLoadingStatus } from '@/components/e2e/XcelLoadingStatus'
 import { useV3DialogLayer } from '@/components/e2e/useV3DialogLayer'
 import { PartnerCodeAskModal } from '@/components/e2e/PartnerCodeAsk'
-import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
-import { LoadingDialogV4 } from '@/components/e2e/LoadingDialogV4'
-import { VerifyEmailModalSwitch } from '@/components/e2e/VerifyEmailModalSwitch'
-import { PartnerCodeAskModalV4 } from '@/components/e2e/XcelModalsV4'
-import { useInviteV4 } from '@/data/inviteV4Modals'
+import { VerifyEmailModalV3 } from '@/components/e2e/VerifyEmailModalV3'
 import {
   emailCheckV3,
   suppliesEmailV3,
@@ -105,8 +101,6 @@ import './inviteFlow.css'
  * and reCAPTCHA marks are the design's own images (`public/brand/checkout/`).
  */
 export function InvitedCheckoutPageV3() {
-  /* The accessibility pass's modals in place of V3's (2026-12-23). */
-  const v4 = useInviteV4()
   const navigate = useNavigate()
   /* THE ADDRESS IS CARRIED FORWARD, not rebuilt (2026-10-16). Invited Product
      Detail already hands its whole query string to this page; this hop used to
@@ -410,36 +404,33 @@ export function InvitedCheckoutPageV3() {
     setParams(next, { replace: true })
   }
 
-  /* Closing the question without an answer goes back to the cart. */
-  const backToCart = () => navigate(`/end-to-end-demo/cart?${params.toString()}`)
-
   /* V3: "PLACING YOUR ORDER" IS A DIALOG OVER THE CHECKOUT, not V2's whole
      loading page — Afsana's file, screen `placing` (2026-10-30). The scrim
      covers the form, so the order cannot be pressed a second time. */
   return (
     <div style={PAGE}>
-      {placing ? v4 ? <LoadingDialogV4 message="Placing your order" /> : <PlacingOrderDialog /> : null}
+      {placing ? <PlacingOrderDialog /> : null}
       {/* ⚠ THE MODAL ARM OF `partner-code-ask`. Drawn over the checkout rather
           than before it, so the comparison with the `page` arm is between two
           placements of one question — the question itself is the same
           component. */}
       {askingForPartnerCode ? (
-        v4 ? (
-          <PartnerCodeAskModalV4 onAnswer={answerPartnerCode} onClose={backToCart} />
-        ) : (
-          <PartnerCodeAskModal v3 onAnswer={answerPartnerCode} onClose={backToCart} />
-        )
+        <PartnerCodeAskModal
+          v3
+          onAnswer={answerPartnerCode}
+          /* Closing without an answer goes back to the cart it came from. */
+          onClose={() => navigate(`/end-to-end-demo/cart?${params.toString()}`)}
+        />
       ) : null}
       {/* ⚠ THE VERIFIED ARM'S MODAL — 2026-10-27. Over the checkout rather
           than a page before it, for the partner question's reason: the
           learner can see where they are going, and the form behind cannot be
           filled until the address it will be submitted with has been proven.
           "Back to the course" is the way out, and it is a real one. */}
-      {/* V3's email check (`VerifyEmailModalV3`, email only — or its V4 copy
-          while `invite-v4-modals` is on, `VerifyEmailModalSwitch`), after the
+      {/* V3's email check (`VerifyEmailModalV3`, email only), after the
           partner question when a flow asks both — never two dialogs at once. */}
       {verifyingEmail && !askingForPartnerCode ? (
-        <VerifyEmailModalSwitch
+        <VerifyEmailModalV3
           onVerified={emailVerifiedWith}
           second={v3Check.second}
           signsIn={v3Check.signsIn}
@@ -466,7 +457,7 @@ export function InvitedCheckoutPageV3() {
           Secure Checkout
           <LockSolid size={13} aria-hidden />
         </p>
-        <InviteXcelLogo style={HEADER_LOGO} newHeight={48} />
+        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={HEADER_LOGO} />
       </header>
 
       <main style={MAIN}>

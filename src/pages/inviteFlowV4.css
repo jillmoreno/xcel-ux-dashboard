@@ -75,6 +75,13 @@
   padding-right: 52px;
 }
 
+/* Room for the valid-email badge. */
+.cre-inv4-field.has-check,
+.cre-inv4-field.has-check:focus,
+.cre-inv4-field.has-check[readonly] {
+  padding-right: 44px;
+}
+
 /* Room for the state field's search mark. */
 .cre-inv4-field.has-search,
 .cre-inv4-field.has-search:focus,

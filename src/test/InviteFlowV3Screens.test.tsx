@@ -764,9 +764,9 @@ describe('Invite Flow V3 — the checkout', () => {
 
   function renderVerified() {
     /* `verified=1` — past the email check, on the checkout itself. */
-    window.history.replaceState({}, '', `${VERIFIED}?ff=${FF}&verified=1`)
+    window.history.replaceState({}, '', `${VERIFIED}?ff=${FF},invite-v4-modals:off&verified=1`)
     return render(
-      <MemoryRouter initialEntries={[`${VERIFIED}?ff=${FF}&verified=1`]}>
+      <MemoryRouter initialEntries={[`${VERIFIED}?ff=${FF},invite-v4-modals:off&verified=1`]}>
         <AccountProvider>
           <FeatureFlagProvider>
             <Routes>
@@ -1458,7 +1458,7 @@ describe('Invite Flow V3 — signed into XCEL (OCD)', () => {
   })
 
   it('ends a cart with nothing targeted at the checkout — Place your order goes nowhere', async () => {
-    const ff = `${SIGNED_IN},invite-v3-cart:none`
+    const ff = `${SIGNED_IN},invite-v3-cart:none,invite-v4-modals:off`
     window.history.replaceState({}, '', `${CHECKOUT}?ff=${ff}`)
     render(
       <MemoryRouter initialEntries={[`${CHECKOUT}?ff=${ff}&lstate=Arizona&loa=Health&pkg=premier`]}>
@@ -1481,7 +1481,7 @@ describe('Invite Flow V3 — signed into XCEL (OCD)', () => {
   })
 
   it('asks a signed-out cart with nothing targeted for its email once — no Re-enter field', async () => {
-    const ff = 'invite-flow-version:v3,invite-v3-model:b2c,invite-v3-flow-b2c:xcel-signed-out,invite-v3-cart:none'
+    const ff = 'invite-flow-version:v3,invite-v3-model:b2c,invite-v3-flow-b2c:xcel-signed-out,invite-v3-cart:none,invite-v4-modals:off'
     window.history.replaceState({}, '', `${CHECKOUT}?ff=${ff}`)
     render(
       <MemoryRouter initialEntries={[`${CHECKOUT}?ff=${ff}&lstate=Arizona&loa=Health&pkg=premier&partner=no`]}>

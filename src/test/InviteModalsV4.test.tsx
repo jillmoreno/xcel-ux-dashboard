@@ -248,3 +248,70 @@ describe('Invite modals V4 — row 04, Enter your name to continue', () => {
     expect(screen.queryByRole('dialog', { name: 'Enter your name to continue' })).not.toBeInTheDocument()
   })
 })
+
+describe('Invite modals V4 — the valid-email badge', () => {
+  const badge = () => emailDialog().querySelector('[data-valid-email]')
+  it('shows while the format is right, and says so', async () => {
+    const user = userEvent.setup()
+    renderAt(QR)
+    await user.type(emailField(), 'jordan@example')
+    expect(badge()).toBeNull()
+    await user.type(emailField(), '.com')
+    expect(badge()).not.toBeNull()
+    expect(within(emailDialog()).getByRole('status')).toHaveTextContent('Valid email format')
+    await user.clear(emailField())
+    expect(badge()).toBeNull()
+  })
+
+  it('is not on the address an invitation supplied', () => {
+    renderAt(DIRECT)
+    expect(emailField()).toHaveValue('jordan.navarro@gmail.com')
+    expect(badge()).toBeNull()
+  })
+})
+
+describe('Invite modals V4 — Direct Email', () => {
+  it('goes from the email straight to the name, with no code and the same words', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderAt(DIRECT)
+    await user.click(emailDialogButton('Continue'))
+    await act(() => vi.advanceTimersByTimeAsync(1500))
+    expect(screen.queryByRole('dialog', { name: 'Verify your email' })).not.toBeInTheDocument()
+    const name = screen.getByRole('dialog', { name: 'Enter your name to continue' })
+    expect(name).toHaveTextContent('Your email is verified. Next, add your legal name to continue to checkout.')
+    expect(within(name).getByLabelText('Legal first name')).toHaveFocus()
+    await user.type(within(name).getByLabelText('Legal first name'), 'Sam')
+    await user.type(within(name).getByLabelText('Legal last name'), 'Lee')
+    await user.click(within(name).getByRole('button', { name: 'Continue' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getAllByDisplayValue('Sam')[0]).toHaveAttribute('readonly')
+    expect(screen.getByText('This is the address you verified. Your account will be created with it.')).toBeInTheDocument()
+  })
+
+  it('still logs in when the address has an Atlas account', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderAt(DIRECT.replace('no-atlas', 'atlas'))
+    await user.click(emailDialogButton('Continue'))
+    await act(() => vi.advanceTimersByTimeAsync(1500))
+    expect(screen.getByRole('dialog', { name: 'Log in to continue' })).toBeInTheDocument()
+  })
+})
+
+describe('Invite modals V4 — the ✕', () => {
+  it('is drawn on the email and code steps and does nothing yet; V3 has none', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const { unmount } = renderAt(QR)
+    await user.click(emailDialogButton('Close'))
+    await user.keyboard('{Escape}')
+    expect(emailDialog()).toBeInTheDocument()
+    const code = await toCodeStep(user)
+    await user.click(within(code).getByRole('button', { name: 'Close' }))
+    expect(code).toBeInTheDocument()
+    unmount()
+    renderAt(`${QR},invite-v4-modals:off`)
+    expect(within(emailDialog()).queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+  })
+})

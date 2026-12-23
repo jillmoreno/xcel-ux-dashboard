@@ -33,7 +33,7 @@ import '@/pages/inviteFlowV4.css'
 /**
  * ⚠ V4 — THE ACCESSIBILITY PASS, 2026-12-17 (Afsana). A COPY of
  * `VerifyEmailModalV3`, drawn while `invite-v4-modals` is on
- * (`VerifyEmailModalSwitch`); V3's file is untouched. Built from the Revised
+ * (by `InvitedCheckoutPageV4`); V3's file is untouched. Built from the Revised
  * eCommerce Designs page, Invite & Purchase tab, rows 01–04 and 08–11:
  *
  *   - Open Sans throughout, not Avenir; no short grey rule under the title;
@@ -76,8 +76,10 @@ import '@/pages/inviteFlowV4.css'
  *   - ANY six digits are accepted, as in the file — there is no wrong code and
  *     no demo inbox. V2 checks against `DEMO_VERIFICATION_CODE`.
  *
- * Like V2's: portalled, a fixed scrim, `role="dialog"`, focused on open, no ✕
- * and no Escape — the checkout behind cannot be used until the code is in.
+ * Like V2's: portalled, a fixed scrim, `role="dialog"`, focused on open.
+ * ⚠ V4 DRAWS A ✕ THAT DOES NOTHING YET (2026-12-23, Afsana: "make nothing
+ * happen for now"). On the live site it goes back to the checkout page. None
+ * on Email verified and Signing you in, which pass on their own; none in V3.
  * The file has no "Back to the course", so neither does this.
  *
  * ⚠ THE HAS ATLAS FLOWS GO FURTHER (2026-10-30, `emailCheckV3`): after the
@@ -97,8 +99,11 @@ export function VerifyEmailModalV4({
   onVerified: (identity: VerifiedIdentity) => void
   /** After the address: a code sent to it, a log-in to an account the
    *  learner already has, or nothing — the automatic flows go straight to
-   *  "Signing you in" (2026-11-03). */
-  second?: 'code' | 'login' | 'none'
+   *  "Signing you in" (2026-11-03). `name` skips the code and asks the name:
+   *  Direct Email with no Atlas account (2026-12-23, Afsana — "for direct
+   *  email invites" the learner no longer enters a code). The step's words are the same either way:
+   *  "Your email is verified." stays (Afsana, the same day). */
+  second?: 'code' | 'name' | 'login' | 'none'
   /** Hold on "Signing you in" before the checkout. */
   signsIn?: boolean
   /** An address the flow already has — Direct Email's invitation supplied it
@@ -123,6 +128,9 @@ export function VerifyEmailModalV4({
   const [checking, setChecking] = useState(false)
   /* Direct Email's invited address is read-only (row 01, Pre-filled). */
   const emailLocked = suppliedEmail !== undefined || checking
+  /* The green badge: the FORMAT is right, nothing more (2026-12-23, Afsana).
+     Not on an address the invitation supplied — nobody typed it. */
+  const wellFormed = suppliedEmail === undefined && looksLikeEmail(email)
   /* The name — asked after the code, for a learner with no Atlas account
      (2026-11-13, Afsana); the log-in finds it on the account, so it stays
      empty there. The checkout's student form arrives with it filled. */
@@ -227,6 +235,7 @@ export function VerifyEmailModalV4({
             <div style={FIELD_AND_ERROR}>
               <label htmlFor="verify-email" style={FIELD_GROUP}>
                 <span style={FIELD_LABEL}>Email</span>
+                <span style={{ position: 'relative', display: 'block' }}>
                 <input
                   id="verify-email"
                   type="email"
@@ -241,8 +250,10 @@ export function VerifyEmailModalV4({
                   }}
                   aria-invalid={emailError ? true : undefined}
                   aria-describedby={emailError ? 'verify-email-error' : undefined}
-                  className="cre-inv4-field"
+                  className={wellFormed ? 'cre-inv4-field has-check' : 'cre-inv4-field'}
                 />
+                {wellFormed ? <ValidEmailMark /> : null}
+                </span>
               </label>
               {emailError ? (
                 <p id="verify-email-error" style={INVALID}>
@@ -257,7 +268,7 @@ export function VerifyEmailModalV4({
               </BusyButton>
             </div>
             <p role="status" aria-live="polite" style={VISUALLY_HIDDEN}>
-              {checking ? 'Checking' : ''}
+              {checking ? 'Checking' : wellFormed ? 'Valid email format' : ''}
             </p>
 
             {/* The demo fill — the same invisible, labelled corner as V2's
@@ -293,6 +304,19 @@ export function VerifyEmailModalV4({
             <XcelLoadingStatus message="Signing you in" size={SIGNING_SPINNER} textStyle={M_LEAD} />
           </div>
         )}
+        {step !== 'verified' && step !== 'signing-in' ? (
+          <button
+            type="button"
+            /* Not wired — see the note at the top. */
+            aria-label="Close"
+            className="cre-inv4-close"
+            style={MODAL_CLOSE}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+              <path d="M4 4l16 16M20 4L4 20" />
+            </svg>
+          </button>
+        ) : null}
       </div>
     </div>,
     document.body,
@@ -702,6 +726,21 @@ function NameStep({
 
 /** The banner's mark: a solid blue disc with a white i. The registry's
  *  `circle-info` is an outline, so this one is drawn here. */
+/** The scalloped badge with a white tick — Font Awesome's badge-check outline
+ *  (`src/icons/badge-check-thin.svg`), filled. Decorative: the status line
+ *  says "Valid email format". */
+function ValidEmailMark() {
+  return (
+    <svg data-valid-email width="18" height="18" viewBox="0 0 512 512" aria-hidden style={VALID_MARK}>
+      <path
+        fill="currentColor"
+        d="M256 0c36.4 0 68.3 19.3 86.1 48.2 33-7.9 69.2 1.1 94.9 26.8s34.7 62 26.8 94.9C492.7 187.7 512 219.6 512 256s-19.3 68.3-48.2 86.1c7.9 33-1.1 69.2-26.8 94.9s-62 34.7-94.9 26.8C324.3 492.7 292.4 512 256 512s-68.3-19.3-86.1-48.2c-33 7.9-69.2-1.1-94.9-26.8s-34.7-62-26.8-94.9C19.3 324.3 0 292.4 0 256s19.3-68.3 48.2-86.1c-7.9-33 1.1-69.2 26.8-94.9s62-34.7 94.9-26.8C187.7 19.3 219.6 0 256 0z"
+      />
+      <path d="M170 262l60 62 112-140" fill="none" stroke="var(--color-fixed-light)" strokeWidth="50" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 function InfoMark() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', marginTop: 1 }}>
@@ -1368,6 +1407,17 @@ const BODY: CSSProperties = {
   gap: 20,
   width: '100%',
   margin: 0,
+}
+
+const MODAL_CLOSE: CSSProperties = { top: 16, right: 16, width: 32, height: 32 }
+
+const VALID_MARK: CSSProperties = {
+  position: 'absolute',
+  right: 14,
+  top: '50%',
+  transform: 'translateY(-50%)',
+  color: 'var(--color-inv4-valid)',
+  pointerEvents: 'none',
 }
 
 const HEAD: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 8 }
