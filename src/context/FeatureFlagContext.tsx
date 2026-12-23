@@ -6941,6 +6941,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
+  {
+    key: 'atlas-new-xcel-logo',
+    group: 'Widgets',
+    label: 'New XCEL logo in the Atlas header',
+    description:
+      'The logo at the top left of every Atlas page. On: the new XCEL logo (Figma "Atlas UX Design" 757:2138), as on the Forgot password? modal. Off: the logo the header has drawn since 2026-09-09.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
 ]
 
 /* ─── persistence ──────────────────────────────────────────────────── */

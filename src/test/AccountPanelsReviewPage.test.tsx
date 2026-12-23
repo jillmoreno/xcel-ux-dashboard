@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AccountPanelsReviewPage } from '@/pages/AccountPanelsReviewPage'
 
-/* `/account-panels` — the dev team's isolated link to the three Account
+/* `/account-panels` — the dev team's isolated link to the Account
    Details panels (2026-11-19). Pins the gallery against the committed
    manifest, every picture it names, and the capture mode the script drives. */
 
@@ -26,13 +26,12 @@ afterEach(() => {
 })
 
 describe('/account-panels', () => {
-  it('the manifest lists the three panels and the two Forgot password modals, and every picture exists', () => {
+  it('the manifest lists the two panels and the two Forgot password modals, and every picture exists', () => {
     expect(manifest.components.map((c: { title: string }) => c.title)).toEqual([
       'Edit Account Details',
       'Update Password',
       'Reset your password',
       'Check your email',
-      'Update Email Address',
     ])
     for (const c of manifest.components)
       for (const s of c.states) expect(fs.existsSync(path.join(DIR, s.file)), s.file).toBe(true)
@@ -43,7 +42,7 @@ describe('/account-panels', () => {
     renderAt('/account-panels')
     expect(await screen.findByRole('article', { name: 'Edit Account Details' })).toBeTruthy()
     expect(screen.getByRole('article', { name: 'Update Password' })).toBeTruthy()
-    expect(screen.getByRole('article', { name: 'Update Email Address' })).toBeTruthy()
+    expect(screen.queryByText(/Update Email Address/)).toBeNull()
     expect(screen.getByRole('article', { name: 'Reset your password' })).toBeTruthy()
     expect(screen.getByRole('article', { name: 'Check your email' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Update Password — Passwords do not match' })).toBeTruthy()

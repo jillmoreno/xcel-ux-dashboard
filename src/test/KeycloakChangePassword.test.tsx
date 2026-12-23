@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { readFileSync } from 'node:fs'
@@ -136,44 +136,82 @@ describe('Keycloak change password', () => {
     expect(screen.getByText('Password updated')).toBeTruthy()
   })
 
-  it('Forgot password? opens Reset your password, then Check your email; Escape leaves the panel open', () => {
-    renderPanel()
-    fireEvent.click(screen.getByText('Update Password'))
-    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
-    expect(screen.getByRole('heading', { name: 'Reset your password' })).toBeTruthy()
-    const send = screen.getByRole('button', { name: 'Send reset link' }) as HTMLButtonElement
-    expect(send.disabled).toBe(true)
-    expect(screen.queryByText('Forgot Email?')).toBeNull()
-    const help = screen.getByRole('link', { name: 'Contact us' }) as HTMLAnchorElement
-    expect(help.href).toBe('https://www.xcelsolutions.com/contact-us')
-    expect(help.target).toBe('_blank')
-    expect(help.closest('p')?.textContent).toBe('Need help? Contact us')
-    fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: EMAIL } })
-    expect(send.disabled).toBe(false)
-    fireEvent.click(send)
-    expect(screen.getByRole('heading', { name: 'Check your email' })).toBeTruthy()
-    expect(screen.getByText(EMAIL)).toBeTruthy()
-    expect((screen.getByRole('button', { name: 'Resend link' }) as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.queryByRole('heading', { name: 'Check your email' })).toBeNull()
-    expect(screen.getByLabelText('Current Password')).toBeTruthy()
-  })
-
-  it('the ✕ closes the modal on both steps, and only the modal', () => {
-    renderPanel()
-    fireEvent.click(screen.getByText('Update Password'))
+  /* Forgot password? is Reset 03 and 04 of the design page (2026-12-23,
+     Afsana), without its Back to log in. */
+  describe('Forgot password?', () => {
+    const wait = (ms: number) => {
+      /* A second at a time: each tick of the countdown sets the next. */
+      for (let left = ms; left > 0; left -= 1000) act(() => void vi.advanceTimersByTime(Math.min(left, 1000)))
+    }
     const dialog = () => screen.queryByRole('dialog', { name: /Reset your password|Check your email/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
-    expect(within(dialog()!).queryByRole('button', { name: 'Back to sign in' })).toBeNull()
-    fireEvent.click(within(dialog()!).getByRole('button', { name: 'Close' }))
-    expect(dialog()).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
-    fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: EMAIL } })
-    fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }))
-    expect(within(dialog()!).queryByRole('button', { name: 'Back to sign in' })).toBeNull()
-    fireEvent.click(within(dialog()!).getByRole('button', { name: 'Close' }))
-    expect(dialog()).toBeNull()
-    expect(screen.getByLabelText('Current Password')).toBeTruthy()
+    const modal = () => within(dialog()!)
+    const email = () => modal().getByLabelText('Email') as HTMLInputElement
+    const button = (name: string) => modal().getByRole('button', { name }) as HTMLButtonElement
+    const send = () => fireEvent.click(button('Send reset link'))
+    beforeEach(() => {
+      vi.useFakeTimers()
+      renderPanel()
+      fireEvent.click(screen.getByText('Update Password'))
+      fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('opens on its title, with Send reset link on and no Back to log in or Contact us', () => {
+      expect(document.activeElement).toBe(modal().getByRole('heading', { name: 'Reset your password' }))
+      expect(button('Send reset link').disabled).toBe(false)
+      expect(modal().queryByText(/Back to/)).toBeNull()
+      expect(modal().queryByText(/Need help/)).toBeNull()
+      expect(modal().getByRole('img', { name: /XCEL/ }).getAttribute('src')).toBe('/brand/xcel-logo-new.svg')
+    })
+
+    it('has the account\'s email already in, read-only', () => {
+      expect(email().value).toBe(EMAIL)
+      expect(email().readOnly).toBe(true)
+    })
+
+    it('Send reset link: Sending…, then Check your email, never the "If an account exists" notice; its Resend link waits and says a new link went out', () => {
+      send()
+      expect(button('Sending…').disabled).toBe(true)
+      wait(2000)
+      expect(modal().queryByText(/If an account exists/)).toBeNull()
+      expect(document.activeElement).toBe(modal().getByRole('heading', { name: 'Check your email' }))
+      expect(modal().getByText(EMAIL)).toBeTruthy()
+      expect(modal().queryByText(/Back to/)).toBeNull()
+      expect(button('Resend link').disabled).toBe(true)
+      expect(modal().getByRole('timer').textContent).toBe('You can resend the link in 0:30')
+      wait(30000)
+      expect(modal().queryByRole('timer')).toBeNull()
+      expect(modal().getByRole('status').textContent).toBe('You can now resend the link.')
+      fireEvent.click(button('Resend link'))
+      expect(button('Sending…').disabled).toBe(true)
+      wait(1200)
+      expect(modal().getAllByText('A new link has been sent.').length).toBeGreaterThan(0)
+      expect(button('Resend link').disabled).toBe(true)
+    })
+
+    it('✕ and Escape close only the modal, on both steps, and focus returns to Forgot password?', () => {
+      const closed = () => {
+        expect(dialog()).toBeNull()
+        expect(screen.getByLabelText('Current Password')).toBeTruthy()
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Forgot password?' }))
+      }
+      fireEvent.click(button('Close'))
+      closed()
+      fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+      send()
+      wait(2000)
+      expect(modal().getByRole('heading', { name: 'Check your email' })).toBeTruthy()
+      fireEvent.keyDown(document, { key: 'Escape' })
+      closed()
+    })
+
+    it('Tab stays in the modal', () => {
+      button('Send reset link').focus()
+      fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+      expect(document.activeElement).toBe(button('Close'))
+      fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true })
+      expect(document.activeElement).toBe(button('Send reset link'))
+    })
   })
 
   it('off: the sheet\'s own Update Password step, as before', () => {
