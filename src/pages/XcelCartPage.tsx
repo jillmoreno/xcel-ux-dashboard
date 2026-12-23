@@ -13,9 +13,11 @@ import {
   usePartnerCodeAsk,
   useInviteFlow,
 } from '@/data/inviteFlows'
-import { PartnerCodeAskModal } from '@/components/e2e/PartnerCodeAsk'
+import { PartnerCodeAskModal, type PartnerCodeAnswer } from '@/components/e2e/PartnerCodeAsk'
 import { SigningOutDialog } from '@/components/e2e/SigningOutDialog'
 import { UnsupportedItemDialog } from '@/components/e2e/SignedInCartDialogs'
+import { PartnerCodeAskModalV4, SigningOutDialogV4, UnsupportedItemDialogV4 } from '@/components/e2e/XcelModalsV4'
+import { useInviteV4 } from '@/data/inviteV4Modals'
 import { SIGNING_OUT_MS, V3_DROPPED_PARAM, V3_SIGNED_OUT_PARAM, useV3SignedInCart } from '@/data/inviteFlowsV3'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { INVITE_FLOW_VERSION_FLAG, resolveInviteFlowVersion } from '@/data/inviteFlowVersions'
@@ -79,6 +81,7 @@ export function XcelCartPage() {
      answer goes on to the checkout, whichever arm the Page/Modal control is
      on. V1/V2 are unchanged. */
   const v3 = resolveInviteFlowVersion(useFeatureFlag(INVITE_FLOW_VERSION_FLAG).variant) === 'v3'
+  const v4 = useInviteV4()
   const asksHere = v3 && asksForPartnerCode(flow) && !answered
   const [asking, setAsking] = useState(false)
   const checkoutPath =
@@ -136,6 +139,13 @@ export function XcelCartPage() {
     return true
   }
 
+  const onAnswer = (answer: PartnerCodeAnswer) => {
+    if (onSignedInAnswer(answer)) return
+    const next = new URLSearchParams(params)
+    next.set(PARTNER_CODE_PARAM, answer)
+    navigate({ pathname: '/end-to-end-demo/checkout', search: next.toString() })
+  }
+
   const remove = () => {
     /* Emptying the cart ends the purchase the answer belonged to. */
     const next = clearPartnerCodeAnswer(params)
@@ -143,11 +153,14 @@ export function XcelCartPage() {
     setParams(next, { replace: true })
   }
 
+  /* The accessibility pass's three modals in place of V3's (2026-12-23). */
+  const Unsupported = v4 ? UnsupportedItemDialogV4 : UnsupportedItemDialog
+
   return (
     <div style={PAGE}>
-      {signingOut ? <SigningOutDialog /> : null}
+      {signingOut ? v4 ? <SigningOutDialogV4 /> : <SigningOutDialog /> : null}
       {dropping && signedInCart ? (
-        <UnsupportedItemDialog
+        <Unsupported
           items={signedInCart.dropped}
           onCancel={() => setDropping(false)}
           onProceed={() => {
@@ -157,16 +170,11 @@ export function XcelCartPage() {
         />
       ) : null}
       {asking ? (
-        <PartnerCodeAskModal
-          v3
-          onClose={() => setAsking(false)}
-          onAnswer={(answer) => {
-            if (onSignedInAnswer(answer)) return
-            const next = new URLSearchParams(params)
-            next.set(PARTNER_CODE_PARAM, answer)
-            navigate({ pathname: '/end-to-end-demo/checkout', search: next.toString() })
-          }}
-        />
+        v4 ? (
+          <PartnerCodeAskModalV4 onClose={() => setAsking(false)} onAnswer={onAnswer} />
+        ) : (
+          <PartnerCodeAskModal v3 onClose={() => setAsking(false)} onAnswer={onAnswer} />
+        )
       ) : null}
       <StandaloneBrowserChrome />
       <XcelSiteHeader />

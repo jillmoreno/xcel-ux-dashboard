@@ -8267,6 +8267,22 @@ a.cre-library-card-title::after {
      nearest slab the viewer has, then Georgia. */
   --font-e2e-serif: Rockwell, 'Rockwell Std', 'Roboto Slab', 'Courier New', Georgia, serif;
   --font-e2e-avenir: 'Avenir', 'Avenir Next', 'Nunito Sans', system-ui, sans-serif;
+  /* OCD'S LOG-IN PAGE (my.xcelsolutions.com/login.aspx), measured off the
+     live page 2026-11-20 for the Log In flow: the form's grey ground. On
+     2026-11-23 OCD's own page came back, unchanged, for an OCD account or
+     none — so its Arial, black labels, grey field text and link blue too. */
+  --color-e2e-ocd-ground: #f5f5f5;
+  --font-e2e-ocd: Arial, Helvetica, sans-serif;
+  --color-e2e-ocd-ink: #000000;
+  --color-e2e-ocd-field-text: #71747f;
+  --color-e2e-ocd-link: #4183c4;
+  /* XCEL'S TOOLTIP, measured off the live site 2026-11-23: the "?" icon's
+     dark grey, and the bubble's soft shadow. The bubble's own fill is the
+     same charcoal (Afsana, the same day: the live site's white "has little
+     contrast"), with white text. */
+  --color-e2e-help-icon: #3a3a3a;
+  --color-e2e-tooltip-fill: #3a3a3a;
+  --color-e2e-tooltip-shadow: rgb(27 33 44 / 0.12);
   /* ⚠ THE INVITE EMAIL'S MAIL CLIENT — 2026-10-19. A MOCK OF SOMEBODY
      ELSE'S PRODUCT, so these are fixed rather than brand tokens: the one
      thing that page has to say is "you are not in XCEL yet", and a webmail
@@ -8355,6 +8371,64 @@ a.cre-library-card-title::after {
      other payment methods' warm fill, the summary's detail rows (#DDD at
      30%), the header's shadow, and the reCAPTCHA badge's own colours. */
   --color-e2e-field: #f2f5f7;
+  /* The reset-password page's ground under its white header (2026-11-19,
+     Afsana: "below the header the fill is a light grey"). */
+  --color-e2e-reset-ground: #f3f4f6;
+  /* XCEL'S OWN MODAL — measured 2026-11-24 from the live "Select your state"
+     modal (xcelsolutions.com, Life & Health): the overlay, the card's shadow,
+     the button hover, the close glyph's grey and the text. For the three V3
+     modals the XCEL platform owns (Partner Code?, Not supported, Signing you
+     out), so they look like XCEL rather than Atlas (Afsana). */
+  --color-xcel-overlay: rgb(51 51 51 / 0.55);
+  --color-xcel-modal-shadow: rgb(0 0 0 / 0.35);
+  --color-xcel-red-hover: #bd373a;
+  --color-xcel-close: #757575;
+  --color-xcel-text: #3a3a3a;
+  /* INVITE FLOW V4's MODALS — 2026-12-17, Afsana: the accessibility pass on
+     the Revised eCommerce Designs page, Invite & Purchase tab, built into the
+     flow (`inviteFlowV4.css`, `VerifyEmailModalV4`). Taken from that page's
+     After designs: the red and its hover, the blue focus ring, the error red,
+     the text, the field edges, the placeholder, the read-only field, the
+     disabled button, the links. */
+  --color-inv4-red: #9a1b1e;
+  --color-inv4-red-hover: #7d1619;
+  --color-inv4-focus: #0a5a9c;
+  --color-inv4-error: #b42318;
+  --color-inv4-text: #141d26;
+  --color-inv4-body: #3a3a3a;
+  --color-inv4-gold: #fac41e;
+  --color-inv4-muted: #4a5563;
+  --color-inv4-edge: #6b7b8d;
+  --color-inv4-edge-hover: #4a5563;
+  --color-inv4-placeholder: #5f6b78;
+  --color-inv4-readonly-fill: #f4f7fa;
+  --color-inv4-readonly-edge: #9aa7b4;
+  --color-inv4-disabled-fill: #e4e7eb;
+  --color-inv4-disabled-text: #6b7280;
+  --color-inv4-link: #035793;
+  --color-inv4-link-hover: #023c66;
+  --color-inv4-sent-fill: #cce7d7;
+  --color-inv4-sent-edge: #99cfaf;
+  --color-inv4-sent-text: #005221;
+  --color-inv4-info-fill: #e8f1fa;
+  --color-inv4-info-edge: #9ec3e6;
+  /* Rows 05–16 (2026-12-23): the wrong-password alert, the Caps Lock and
+     "Fair" brown, the picked line of authority, a hovered state, the empty
+     strength bar, the modals' grey close. */
+  --color-inv4-alert-fill: #fef3f2;
+  --color-inv4-alert-edge: #f4a7a3;
+  --color-inv4-warning: #8a4b00;
+  --color-inv4-pick: #00539a;
+  --color-inv4-hover-fill: #ececec;
+  --color-inv4-track: #d9d9d9;
+  --color-inv4-close: #757575;
+  /* The Reset your password page (2026-12-23): its ground, and the card's
+     edge and faint shadow. */
+  --color-inv4-page: #eef2f6;
+  --color-inv4-card-edge: #d5dee7;
+  --color-inv4-card-shadow: rgb(20 29 38 / 0.06);
+  /* The badge on a well-formed email — 4:1 on white (2026-12-23). */
+  --color-inv4-valid: #3e8e55;
   --color-e2e-summary: #f5f2ee;
   --color-e2e-detail-row: rgb(221 221 221 / 0.3);
   --color-e2e-header-shadow: rgb(0 0 0 / 0.1);

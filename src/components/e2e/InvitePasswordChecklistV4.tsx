@@ -1,0 +1,119 @@
+import type { CSSProperties } from 'react'
+import { CircleCheckSolid, CircleRegular } from '@/icons'
+import {
+  INVITE_PASSWORD_HEADING_V3,
+  INVITE_PASSWORD_RULES_V3,
+  passwordStrengthV3,
+} from '@/data/invitePasswordRulesV3'
+
+/**
+ * V4'S "PASSWORD MUST:" BLOCK — row 06 (2026-12-23). A copy of
+ * `InvitePasswordChecklistV3` in Open Sans and in colours that can be read on
+ * white: "Fair" is #8A4B00 where V3's is a yellow. The rules and the meter's
+ * scoring are V3's own. `id` lets the password field point at it.
+ */
+export function InvitePasswordChecklistV4({
+  id,
+  password,
+  username,
+}: {
+  id: string
+  password: string
+  /** The learner's email — what "be different from email" compares against. */
+  username: string
+}) {
+  const strength = passwordStrengthV3(password)
+  const tone = TONES[strength.score]
+  return (
+    <div id={id} style={BLOCK}>
+      <div style={METER_ROW}>
+        <div
+          role="meter"
+          aria-label="Password strength"
+          aria-valuemin={0}
+          aria-valuemax={4}
+          aria-valuenow={strength.score}
+          aria-valuetext={strength.label || 'No password yet'}
+          style={TRACK}
+        >
+          <div style={{ ...FILL, width: `${strength.score * 25}%`, background: tone }} />
+        </div>
+        <span aria-hidden style={{ ...METER_LABEL, color: tone }}>
+          {strength.label}
+        </span>
+      </div>
+      <p style={HEADING}>{INVITE_PASSWORD_HEADING_V3}</p>
+      <ul style={LIST}>
+        {INVITE_PASSWORD_RULES_V3.map((rule) => {
+          const met = rule.test(password, username)
+          return (
+            <li key={rule.id} style={{ ...ROW, color: met ? 'var(--color-inv4-sent-text)' : undefined }}>
+              <span aria-hidden style={GLYPH}>
+                {met ? <CircleCheckSolid size={14} /> : <CircleRegular size={13} />}
+              </span>
+              <span>
+                {rule.label}
+                <span className="cre-sr-only">{met ? ' — met' : ' — not yet met'}</span>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+/* Empty, Weak, Fair, Good, Strong. */
+const TONES = [
+  'var(--color-inv4-track)',
+  'var(--color-inv4-error)',
+  'var(--color-inv4-warning)',
+  'var(--color-inv4-sent-text)',
+  'var(--color-inv4-sent-text)',
+] as const
+
+const BLOCK: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+  fontFamily: 'var(--font-body)',
+  fontSize: 13,
+  lineHeight: '20px',
+  color: 'var(--color-inv4-muted)',
+}
+
+const METER_ROW: CSSProperties = { display: 'flex', alignItems: 'center', gap: 12 }
+
+const TRACK: CSSProperties = {
+  flex: '1 0 0',
+  height: 6,
+  borderRadius: 3,
+  background: 'var(--color-inv4-track)',
+  overflow: 'hidden',
+}
+
+const FILL: CSSProperties = { height: '100%', borderRadius: 3, transition: 'width 160ms ease' }
+
+/* Fixed width, so the bar does not change length as the word does. */
+const METER_LABEL: CSSProperties = { flex: 'none', width: 48, textAlign: 'right', fontWeight: 600 }
+
+const HEADING: CSSProperties = { margin: 0, color: 'var(--color-inv4-text)' }
+
+const LIST: CSSProperties = {
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+}
+
+const ROW: CSSProperties = { display: 'flex', alignItems: 'flex-start', gap: 8 }
+
+const GLYPH: CSSProperties = {
+  flex: 'none',
+  width: 14,
+  display: 'inline-flex',
+  justifyContent: 'center',
+  paddingTop: 3,
+}

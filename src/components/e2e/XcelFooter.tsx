@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 
 /**
  * XCEL'S PUBLIC FOOTER — extracted from `InvitedProductDetailPageV2` on
@@ -20,7 +21,7 @@ export function XcelFooter() {
     <footer style={FOOTER}>
       <div style={FOOTER_MAIN}>
         <div style={FOOTER_BRAND}>
-          <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={FOOTER_LOGO} />
+          <InviteXcelLogo style={FOOTER_LOGO} newHeight={78} />
           <ul style={SOCIAL}>
             <li>
               <img src="/brand/e2e-linkedin.svg" alt="XCEL on LinkedIn" width={24} height={24} style={{ display: 'block' }} />

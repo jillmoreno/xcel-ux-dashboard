@@ -4,17 +4,45 @@
  *
  * Walks the four Invite Flow V3 flows (Direct Email, QR Code, Not signed into
  * XCEL, Signed into XCEL) in a headless Chromium and screenshots every
- * screen, modal and distinct state at 1440×900, writing
+ * screen, modal and distinct state at 1440×900.
  *
- *   public/invite-v3-screens/<flowId>/<variantSlug>/NN-<slug>.png
+ * ⚠ GROUPED BY COMPONENT, NOT BY WALK — 2026-11-19, Afsana: "an isolation of
+ * each component and their different states would be better instead of
+ * screenshots of the entire flow end to end". The walks still run end to end
+ * (that is the only way to reach most states), but each shot is filed under
+ * its component and state, once, with the flows that reach it:
+ *
+ *   - a modal is cropped to the modal (`[role=dialog]`);
+ *   - a card drawn on a page — the state picker, Finish setting up your
+ *     account — is cropped to its card (`CARD_TITLES`);
+ *   - everything else is a page, and stays the whole viewport.
+ *
+ *   public/invite-v3-screens/<modals|cards|pages>/<component>/NN-<state>.png
  *   public/invite-v3-screens/manifest.json
  *
  * Usage:  node scripts/capture-invite-v3-screens.mjs [baseUrl]
  *         (baseUrl defaults to http://localhost:5210 — a production build
  *         served with SPA fallback, e.g. `npx vite preview`.)
  *
- * Optional: a second arg filters to one flow id (e.g. `qr`) — the manifest is
- * then merged with the existing one rather than replaced.
+ * A full run by default: a component's states come from several flows, so a
+ * flow is not re-captured on its own. ⚠ THE ONE EXCEPTION is a flow whose
+ * components no other flow reaches — Log In's OCD log-in card (2026-11-23,
+ * Afsana: "we would just need the OCD log in card and its varied states").
+ * `--only=xcel-log-in` walks that flow alone and MERGES: it replaces only
+ * the components it captured, stamps them with their own `capturedAt`, and
+ * leaves every other picture and the run's date as they were.
+ *
+ *         node scripts/capture-invite-v3-screens.mjs --only=xcel-log-in [baseUrl]
+ *
+ * ⚠ AND ONE COMPONENT, WHEREVER IT IS — `--title=<component title>` (or
+ * several, "|"-separated) keeps only those components' shots and merges them the same way (2026-11-23,
+ * Afsana: the state and line of authority screens still had the old "i").
+ * Pair it with `--only=<flow ids, comma-separated>` to walk just the flows
+ * that reach it; the component's flows and seen-in lists come out the same,
+ * since no other walk reaches it.
+ *
+ *         node scripts/capture-invite-v3-screens.mjs --only=direct-email,qr \
+ *           --title="Select your state and line of authority" [baseUrl]
  *
  * Playwright is not a repo dependency. This resolves `playwright-core` from
  * the npx cache (the same copy `npx playwright` installs), or from
@@ -61,8 +89,13 @@ const { chromium } = loadPlaywright()
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'public/invite-v3-screens')
-const BASE = (process.argv[2] ?? 'http://localhost:5210').replace(/\/$/, '')
-const ONLY = process.argv[3] ?? null
+const ARGS = process.argv.slice(2)
+const ONLY = ARGS.find((a) => a.startsWith('--only='))?.slice('--only='.length).split(',') ?? null
+/* One title, or several separated by "|". */
+const TITLES = ARGS.find((a) => a.startsWith('--title='))?.slice('--title='.length).split('|') ?? null
+/* Either one means a partial run, merged into the last full run's manifest. */
+const PARTIAL = Boolean(ONLY || TITLES)
+const BASE = (ARGS.find((a) => !a.startsWith('--')) ?? 'http://localhost:5210').replace(/\/$/, '')
 /* 1440 wide, not 1280 (2026-11-18, Afsana: the product pages "appear to not
    capture the full original width"). Eric's product page footer runs to
    1417px, so at 1280 the full-page shots had a white strip down the right. */
@@ -72,7 +105,7 @@ const VIEWPORT = { width: 1440, height: 900 }
 
 const ENTRY = { 'direct-email': '/end-to-end-demo/email', qr: '/end-to-end-demo/qr', b2c: '/end-to-end-demo/cart' }
 
-function startUrl(flowId, { account = null, cart = null, product = null } = {}) {
+function startUrl(flowId, { account = null, cart = null, product = null, logIn = null } = {}) {
   const b2c = flowId.startsWith('xcel-')
   const model = b2c ? 'b2c' : 'b2b'
   const ff = [
@@ -82,6 +115,7 @@ function startUrl(flowId, { account = null, cart = null, product = null } = {}) 
     ...(account ? [`invite-v3-email-account:${account}`] : []),
     ...(cart ? [`invite-v3-cart:${cart}`] : []),
     ...(product ? [`pdp-products:${product}`] : []),
+    ...(logIn ? [`invite-v3-log-in-account:${logIn}`] : []),
   ]
   const params = new URLSearchParams({ demo: '1', chrome: 'off', standalone: '1', ff: ff.join(',') })
   if (b2c) {
@@ -102,31 +136,108 @@ const slugify = (s) =>
     .replace(/^-|-$/g, '')
     .slice(0, 60)
 
+/* WHO A COMPONENT IS FOR, where it is not everyone — a tag on its card in the
+   Screens tab (2026-11-23, Afsana: "tag the image appropriately so reviewers
+   know that the reset your password modal applies when a user has keycloak
+   account"). By title, so a merge tags the earlier run's components too. */
+const KEYCLOAK_ONLY = 'Keycloak (Atlas) account only'
+/* The Log In flow's Keycloak Log in — titled so it reads as the alternative
+   to the checkout's Log in to continue (2026-11-23, Afsana). */
+const KEYCLOAK_LOG_IN = 'Log in — alternative to Log in to continue'
+const TAGS = {
+  [KEYCLOAK_LOG_IN]: KEYCLOAK_ONLY,
+  'Reset your password — enter email': KEYCLOAK_ONLY,
+  'Reset your password — Log In': KEYCLOAK_ONLY,
+  'Check your email': KEYCLOAK_ONLY,
+  'Reset your password (page)': KEYCLOAK_ONLY,
+}
+const tagged = (c) => (TAGS[c.title] ? { ...c, tag: TAGS[c.title] } : c)
+
+/* PAGES LEFT OFF THE SCREENS TAB (2026-11-23, Afsana) — the walks still
+   pass through them, but their pictures are not kept, and a merge drops
+   any an earlier run left behind. By title. */
+const EXCLUDED = new Set([
+  'You’re Invited to Get Licensed',
+  'You’ve been invited',
+  'Secure Checkout',
+  'Your cart',
+  'QR code',
+])
+const kept = (c) => !EXCLUDED.has(c.title)
+
+/* FINISH SETTING UP, THE WHOLE SCREEN — 2026-12-01, Afsana: "add the finish
+   setting up your account one, just like we have the start learning screen".
+   The card stays cropped under Components; this is the same three states as
+   a page, beside Start learning, so the two last steps read alike. */
+const FINISH_PAGE = 'Finish setting up your account (page)'
+
+/* PAGES THAT LOOK THE SAME FOR B2B2C AND B2C — kept once, not once per model
+   (2026-11-23, Afsana: their two sets were the same pictures, and two
+   identical sets labelled for two models would confuse the developers into
+   looking for a difference). */
+const SAME_FOR_BOTH_MODELS = new Set(['Reset your password (page)', 'Start learning', FINISH_PAGE])
+
+/* Cards drawn on a page rather than in a dialog, cropped to the card. */
+const CARD_TITLES = ['Select your state and line of authority', 'Finish setting up your account']
+
+/* Every shot of the run, in walk order, before it is grouped. */
+const ALL_SHOTS = []
+/* Which flow and variant is walking — set by `main` before each run. */
+let CURRENT = { flow: '', variant: '', model: '' }
+
 class Walk {
-  constructor(page, flowId, variantSlug) {
+  constructor(page) {
     this.page = page
-    this.dir = `${flowId}/${variantSlug}`
-    this.shots = []
-    this.n = 0
     this.hashes = new Set()
-    fs.mkdirSync(path.join(OUT, this.dir), { recursive: true })
   }
 
-  /** Screenshot the viewport (and optionally the full page) — skipped if identical to an earlier shot in this walk. */
-  async shot(title, state, { fullPage = false, settle = 350 } = {}) {
+  /** One state: cropped to its modal or card, or the page's viewport (or the
+   *  full page). Skipped when identical to an earlier shot in this walk. */
+  async shot(title, state, { fullPage = false, settle = 350, card = null } = {}) {
     await this.page.waitForTimeout(settle)
-    const buf = await this.page.screenshot({ fullPage, animations: 'disabled', caret: 'hide' })
+    /* Demo-only aids (Check your email's "open the reset link" line) are
+       for walking the prototype, not part of the design developers read
+       here (2026-11-19, Afsana). */
+    await this.page.addStyleTag({ content: '[data-demo-only]{display:none !important}' })
+    const shotOpts = { animations: 'disabled', caret: 'hide' }
+    let kind = 'page'
+    let buf = null
+    const dialog = this.page.locator('[role=dialog]:visible').last()
+    /* A card named by selector — OCD's log-in card has no shadow or rounded
+       corners for the heading search below to find (2026-11-23). */
+    const named = card ? this.page.locator(card).first() : null
+    if (named && (await named.count())) {
+      kind = 'card'
+      buf = await named.screenshot(shotOpts)
+    } else if (!fullPage && (await dialog.count())) {
+      kind = 'modal'
+      buf = await dialog.screenshot(shotOpts)
+    } else if (!fullPage && CARD_TITLES.includes(title)) {
+      const card = await this.page.evaluateHandle((t) => {
+        const h = [...document.querySelectorAll('h1,h2,h3')].find((e) => e.textContent.trim() === t)
+        let el = h
+        while (el && el !== document.body) {
+          const cs = getComputedStyle(el)
+          if (cs.boxShadow !== 'none' || parseFloat(cs.borderTopLeftRadius) >= 6) return el
+          el = el.parentElement
+        }
+        return h
+      }, title)
+      const el = card.asElement()
+      if (el) {
+        kind = 'card'
+        buf = await el.screenshot(shotOpts)
+      }
+    }
+    if (!buf) buf = await this.page.screenshot({ ...shotOpts, fullPage })
     const hash = createHash('sha1').update(buf).digest('hex')
     if (this.hashes.has(hash)) {
       console.log(`   = skip duplicate: ${title} · ${state}`)
       return
     }
     this.hashes.add(hash)
-    this.n += 1
-    const file = `${this.dir}/${String(this.n).padStart(2, '0')}-${slugify(`${title} ${state}`)}.png`
-    fs.writeFileSync(path.join(OUT, file), buf)
-    this.shots.push({ file, title, state })
-    console.log(`   ${String(this.n).padStart(2, '0')} ${title} · ${state}${fullPage ? ' (full page)' : ''}`)
+    ALL_SHOTS.push({ buf, hash, title, state, kind, ...CURRENT })
+    console.log(`   ${kind.padEnd(5)} ${title} · ${state}${fullPage ? ' (full page)' : ''}`)
   }
 
   btn(name, { exact = true, scope = null } = {}) {
@@ -135,6 +246,8 @@ class Walk {
   dialog(name) {
     return this.page.getByRole('dialog', { name })
   }
+  /* `name` may be a RegExp — YES / NO are "Yes" / "No" drawn in capitals on
+     the XCEL modal (2026-11-24), and "YES" / "NO" on the live-style pages. */
   async click(name, opts = {}) {
     const b = this.btn(name, opts)
     await b.scrollIntoViewIfNeeded()
@@ -189,13 +302,37 @@ async function codeCheck(w, { email = null, emailStates = false, wrongCode = tru
   await w.shot('Verify your email', 'Empty code, countdown running')
   await verify.getByLabel('Digit 1 of 6').click()
   if (wrongCode) {
-    await p.keyboard.type('000000')
-    await w.click('Confirm', { scope: verify })
-    await w.shot('Verify your email', 'Wrong code')
+    /* Every state of the code step (2026-11-23, Afsana: "ensure the verify
+       your email screenshots cover all the states"): the attempts counted
+       down, the expired code, Resend code once the ten minutes are up, and
+       the code resent. */
+    const wrong = async (state) => {
+      await verify.getByLabel('Digit 1 of 6').click()
+      await p.keyboard.type('000000')
+      await w.click('Confirm', { scope: verify })
+      if (state) await w.shot('Verify your email', state)
+    }
+    /* An expired code is a used attempt too, so it sits second: wrong (4
+       left), expired (3 left), wrong, wrong (1 left). Not a fifth: what
+       follows it is not designed (2026-11-23, Afsana). */
+    await wrong('Wrong code — 4 attempts left')
     await verify.getByLabel('Digit 1 of 6').click()
     await p.keyboard.type('999999')
     await w.click('Confirm', { scope: verify })
-    await w.shot('Verify your email', 'Expired code')
+    await w.shot('Verify your email', 'Expired code — 3 attempts left')
+    await wrong(null)
+    await wrong('Wrong code — 1 attempt left')
+    /* The ten minutes, skipped: the countdown reads a deadline, so a clock
+       moved on lands on Resend code. */
+    await p.clock.install()
+    await p.clock.fastForward('10:01')
+    await p.waitForTimeout(1500)
+    /* Empty boxes, so the picture is the state and not the last code. */
+    for (let i = 6; i >= 1; i--) await verify.getByLabel(`Digit ${i} of 6`).fill('')
+    await p.mouse.click(5, 5)
+    await w.shot('Verify your email', 'Ten minutes up — Resend code available')
+    await w.click('Resend code', { scope: verify })
+    await w.shot('Verify your email', 'Code resent — banner, countdown restarted')
     await verify.getByLabel('Digit 1 of 6').click()
   }
   await p.keyboard.type('111111')
@@ -264,6 +401,17 @@ async function loginCheck(w, { fromEmailAsk = false, prefilled = false, email = 
   }
   if (forgot) {
     await w.click('Forgot password?', { scope: d })
+    /* Forgot password? asks for the address first (2026-11-19, Afsana). Its
+       heading is "Reset your password", the same as the new-password step's,
+       so it is filed under its own name. */
+    await w.waitDialog('Reset your password')
+    const ask = w.dialog('Reset your password')
+    await w.shot('Reset your password — enter email', 'Empty, Send reset link disabled')
+    await ask.getByLabel(/^Email/).fill('jordan@example')
+    await w.shot('Reset your password — enter email', 'Invalid email address')
+    await ask.getByLabel(/^Email/).fill(email)
+    await w.shot('Reset your password — enter email', 'Filled, Send reset link enabled')
+    await w.click('Send reset link', { scope: ask })
     await w.waitDialog('Check your email')
     await w.shot('Check your email', 'Reset link sent, Resend link counting down')
     if (waitResend) {
@@ -276,18 +424,29 @@ async function loginCheck(w, { fromEmailAsk = false, prefilled = false, email = 
       )
       await w.shot('Check your email', 'Resend link available')
     }
-    await w.dialog('Check your email').getByText(/We sent a password reset link/).click()
-    await w.waitDialog('Reset your password')
-    const r = w.dialog('Reset your password')
-    await w.shot('Reset your password', 'Empty, Reset password disabled')
+    /* The email's link opens Reset your password on a PAGE of its own, in a
+       new tab (2026-11-19, Afsana) — this tab stays on Check your email.
+       Captured whole, header and grey ground included. */
+    const [tab] = await Promise.all([
+      p.context().waitForEvent('page'),
+      w.dialog('Check your email').getByText(/We sent a password reset link/).click(),
+    ])
+    await tab.waitForLoadState('networkidle')
+    const rw = new Walk(tab)
+    const r = tab.getByRole('region', { name: 'Reset your password' })
+    await r.waitFor()
+    await rw.shot('Reset your password (page)', 'Empty, Reset password disabled')
     await r.locator('#reset-password').fill('Navarro#2027')
-    await r.getByLabel(/^Confirm new password/).fill('Navarro#20')
-    await w.shot('Reset your password', 'Passwords do not match')
-    await r.getByLabel(/^Confirm new password/).fill('Navarro#2027')
-    await w.shot('Reset your password', 'Filled, Reset password enabled')
-    await w.click('Reset password', { scope: r })
+    await r.getByLabel(/^Confirm New Password/).fill('Navarro#20')
+    await rw.shot('Reset your password (page)', 'Passwords do not match')
+    await r.getByLabel(/^Confirm New Password/).fill('Navarro#2027')
+    await rw.shot('Reset your password (page)', 'Filled, Reset password enabled')
+    await rw.click('Reset password', { scope: r })
+    await rw.shot('Reset your password (page)', 'Password reset')
+    await tab.close()
+    /* ← Back, top left, since 2026-11-23 (was Back to sign in). */
+    await w.click('Back', { scope: w.dialog('Check your email') })
     await w.waitDialog('Log in to continue')
-    await w.shot('Log in to continue', 'Your password has been reset')
   }
   await w.dialog('Log in to continue').getByLabel(/^Password/).fill('Navarro#2027')
   await w.shot('Log in to continue', 'Password entered')
@@ -367,12 +526,17 @@ async function ending(w, { atlas, brief = false }) {
   const p = w.page
   await w.scrollTop()
   if (!atlas) {
-    await w.shot('Finish setting up your account', 'Empty, Confirm disabled')
+    /* Each state twice: the card, cropped, and the whole screen (FINISH_PAGE). */
+    const both = async (state) => {
+      await w.shot('Finish setting up your account', state)
+      await w.shot(FINISH_PAGE, state, { fullPage: true })
+    }
+    await both('Empty, Confirm disabled')
     await p.getByPlaceholder('Enter password...', { exact: true }).fill('Navarro#2026')
     await p.getByPlaceholder('Re-enter password...', { exact: true }).fill('Navarro#20')
-    if (!brief) await w.shot('Finish setting up your account', 'Passwords do not match')
+    if (!brief) await both('Passwords do not match')
     await p.getByPlaceholder('Re-enter password...', { exact: true }).fill('Navarro#2026')
-    await w.shot('Finish setting up your account', 'Filled, Confirm enabled')
+    await both('Filled, Confirm enabled')
     await w.click('Confirm', { wait: 300 })
   } else {
     await w.shot('Start learning', 'Ready to start the course')
@@ -407,7 +571,7 @@ async function pdpTitle(p) {
 
 async function directEmail(page, account) {
   const atlas = account === 'atlas'
-  const w = new Walk(page, 'direct-email', atlas ? 'atlas' : 'no-atlas')
+  const w = new Walk(page)
   await go(page, startUrl('direct-email', { account, product: 'standard' }))
   await w.shot('You’re Invited to Get Licensed', 'Invitation email open')
   await w.click('View invitation', { wait: 900 })
@@ -419,13 +583,13 @@ async function directEmail(page, account) {
     await codeCheck(w)
     await nameStep(w)
   }
-  await checkout(w)
+  await checkout(w, { arrival: atlas ? 'After Log in — filled from the account' : 'After the code — empty' })
   await ending(w, { atlas })
   return w
 }
 
 async function directEmailProducts(page) {
-  const w = new Walk(page, 'direct-email', 'products')
+  const w = new Walk(page)
   for (const [value, label] of PRODUCTS) {
     await go(page, startUrl('direct-email', { account: 'no-atlas', product: value }))
     await w.click('View invitation', { wait: 900 })
@@ -442,6 +606,7 @@ async function directEmailProducts(page) {
       /* Since 2026-11-18 it is the QR step's card, opened on the current
          course (`CourseChoiceDialog`). */
       await w.shot(name.trim(), 'Opened on the current course')
+      await loaTooltip(w, name.trim(), d)
       const field = d.getByRole('combobox').first()
       if (await field.count()) {
         await field.fill('Tex')
@@ -460,9 +625,18 @@ async function directEmailProducts(page) {
   return w
 }
 
+/** The line of authority's tooltip, open — hovered, then let go (2026-11-23,
+ *  Afsana: its hover state was not captured). */
+async function loaTooltip(w, title, scope) {
+  await scope.getByRole('button', { name: 'What is a line of authority?' }).first().hover()
+  await w.shot(title, 'Line of authority tooltip on hover')
+  await w.page.mouse.move(0, 0)
+  await w.page.waitForTimeout(200)
+}
+
 async function qr(page, account) {
   const atlas = account === 'atlas'
-  const w = new Walk(page, 'qr', atlas ? 'atlas' : 'no-atlas')
+  const w = new Walk(page)
   await go(page, startUrl('qr', { account, product: 'standard' }))
   await w.shot('QR code', 'Partner’s QR code')
   await page.getByRole('button', { name: /Scan the code|QR code for/ }).first().click()
@@ -470,6 +644,7 @@ async function qr(page, account) {
   const title = 'Select your state and line of authority'
   await page.getByRole('heading', { name: title }).waitFor()
   await w.shot(title, 'Empty, Continue disabled')
+  await loaTooltip(w, title, page)
   const state = page.getByRole('combobox', { name: /State/ })
   await state.click()
   await page.waitForTimeout(300)
@@ -491,7 +666,7 @@ async function qr(page, account) {
     await codeCheck(w, { emailStates: true })
     await nameStep(w)
   }
-  await checkout(w)
+  await checkout(w, { arrival: atlas ? 'After Log in — filled from the account' : 'After the code — empty' })
   await ending(w, { atlas })
   return w
 }
@@ -500,7 +675,7 @@ async function qr(page, account) {
 async function b2c(page, flowId, cart, account, slug) {
   const atlas = account === 'atlas'
   const signedIn = flowId === 'xcel-signed-in'
-  const w = new Walk(page, flowId, slug)
+  const w = new Walk(page)
   await go(page, startUrl(flowId, { account, cart }))
   await w.shot('Your cart', `${{ targeted: 'Targeted course', mixed: 'Targeted course and an unsupported item', none: 'Nothing targeted' }[cart]}${signedIn ? ', signed in' : ', signed out'}`)
   /* Nothing targeted: Checkout goes nowhere — today's OCD checkout, not
@@ -509,11 +684,12 @@ async function b2c(page, flowId, cart, account, slug) {
   await w.click('Checkout', { wait: 600 })
   await w.shot('Do you have a Partner Code?', 'Question over the cart')
   if (cart === 'targeted' && !atlas) {
-    /* YES does nothing — shown once per flow, on the first walk. */
-    await w.click('YES', { wait: 500 })
-    await w.shot('Do you have a Partner Code?', 'After YES — nothing happens')
+    /* YES does nothing on V3, so its picture is the question's — no shot
+       (2026-11-24; it only ever survived as a byte-different duplicate). The
+       click stays, as the walk's check that nothing moves. */
+    await w.click(/^yes$/i, { wait: 500 })
   }
-  await w.click('NO', { wait: 600 })
+  await w.click(/^no$/i, { wait: 600 })
   if (cart === 'mixed') {
     const notice = page.getByRole('dialog', { name: /not supported/ })
     await notice.waitFor()
@@ -536,8 +712,81 @@ async function b2c(page, flowId, cart, account, slug) {
   }
   /* A mixed cart walks the targeted cart's checkout once the item is dropped —
      its validation and card states are the targeted walk's, so skip them. */
-  await checkout(w, { brief: cart === 'mixed' })
+  await checkout(w, { brief: cart === 'mixed', arrival: atlas ? 'After Log in — filled from the account' : 'After the code — empty' })
   await ending(w, { atlas, brief: cart === 'mixed' })
+  return w
+}
+
+/** Keycloak's Log in — the Log In flow's alternative to the checkout's Log in
+ *  to continue: ← Back, the welcome line, the address locked (2026-11-23,
+ *  Afsana: its password states were not captured) — then its Reset your
+ *  password, then back to Log in and Signing you in. Filed apart from the
+ *  checkout modal's, and tagged Keycloak only (`TAGS`). */
+async function keycloakReset(w) {
+  const page = w.page
+  await page.waitForURL(/\/log-in\/keycloak/, { timeout: 10000 })
+  const KC = 'section[aria-labelledby="verify-email-title"]'
+  const LOGIN = KEYCLOAK_LOG_IN
+  const pw = page.getByLabel(/^Password/)
+  await w.shot(LOGIN, 'Empty password, Log in disabled', { card: KC })
+  await pw.fill('wrong')
+  await w.click('Log in', { wait: 400 })
+  await w.shot(LOGIN, 'Wrong password', { card: KC })
+  await pw.fill('Navarro#2027')
+  await w.shot(LOGIN, 'Password entered, Log in enabled', { card: KC })
+  await w.click('Forgot password?', { wait: 500 })
+  const RESET = 'Reset your password — Log In'
+  const field = page.getByLabel(/^Email/)
+  await w.shot(RESET, 'Empty, Send reset link disabled, ← Back', { card: KC })
+  await field.fill('jordan@example')
+  await w.shot(RESET, 'Invalid email address', { card: KC })
+  await field.fill('jordan@example.com')
+  await w.shot(RESET, 'Filled, Send reset link enabled', { card: KC })
+  /* Back to Log in, and in — stand-alone, it holds on Signing you in. */
+  await w.click('Back', { wait: 400 })
+  await page.getByLabel(/^Password/).fill('Navarro#2027')
+  await w.click('Log in', { wait: 300 })
+  await w.shot(LOGIN, 'Signing you in', { card: 'section[aria-label="Signing you in"]', settle: 150 })
+  return w
+}
+
+/** Log In (2026-11-20): the header's Log In, No to the Partner Code, Yes to
+ *  the XCEL account, then the email card. Atlas goes on to Keycloak's, where
+ *  only its Reset your password is captured (`keycloakReset`); an OCD account
+ *  or none to OCD's own log-in page, kept as it is (2026-11-23), captured
+ *  whole — the page is the point. */
+async function logIn(page, account) {
+  const w = new Walk(page)
+  await go(page, startUrl('xcel-log-in', { logIn: account }))
+  await w.click('Log In', { wait: 600 })
+  await w.click(/^no$/i, { wait: 600 })
+  await w.click(/^yes$/i, { wait: 600 })
+  await page.waitForURL(/\/log-in\/sign-in/, { timeout: 10000 })
+  const CARD = 'section[aria-label="Log in"]'
+  const TITLE = 'OCD log in'
+  const email = page.getByLabel('Email', { exact: true })
+  await w.shot(TITLE, 'Email, empty — Continue disabled', { card: CARD })
+  await page.getByRole('button', { name: 'About this field' }).hover()
+  await w.shot(TITLE, 'Email, info tooltip on hover', { card: CARD })
+  await page.mouse.move(0, 0)
+  await email.fill('jordan@example.com')
+  await w.shot(TITLE, 'Email, filled — Continue enabled', { card: CARD })
+  await w.click('Continue', { wait: 500 })
+  /* Keycloak knows the address: its own page. */
+  if (account === 'atlas') return keycloakReset(w)
+  await page.waitForURL(/\/log-in\/ocd\b/, { timeout: 10000 })
+  const OCD = 'OCD log-in page (existing design)'
+  await w.shot(OCD, 'Username filled and locked')
+  await w.click('Log In', { wait: 400 })
+  await w.shot(OCD, 'LOG IN with no password — All fields are required')
+  await page.getByLabel('Password:', { exact: true }).fill('Secret#2027')
+  await w.shot(OCD, 'Password entered')
+  /* An OCD account: LOG IN does nothing, so there is nothing to show. No
+     account: the error over the Username. */
+  if (account === 'none') {
+    await w.click('Log In', { wait: 400 })
+    await w.shot(OCD, 'No account — The Username or Password is incorrect')
+  }
   return w
 }
 
@@ -575,9 +824,55 @@ const PLAN = [
       ['none', 'no-atlas', 'None targeted', 'none'],
     ].map(([cart, account, label, slug]) => ({ label, slug, run: (p) => b2c(p, id, cart, account, slug) })),
   })),
+  {
+    id: 'xcel-log-in',
+    label: 'Log In',
+    model: 'b2c',
+    variants: [
+      { label: 'Atlas account', slug: 'atlas', run: (p) => logIn(p, 'atlas') },
+      { label: 'OCD account', slug: 'ocd', run: (p) => logIn(p, 'ocd') },
+      { label: 'No account', slug: 'none', run: (p) => logIn(p, 'none') },
+    ],
+  },
 ]
 
 /* ---------- run ---------- */
+
+/** File every shot under its component and state, once — the first walk
+ *  that reaches a state gives its picture, and every walk that reaches it
+ *  is listed.
+ *
+ *  ⚠ A PAGE IS KEPT ONCE PER MODEL, not once per flow: the checkout and the
+ *  ending carry each flow's name and price, so no two flows' pictures are
+ *  byte-identical, and keying on the picture filed the checkout 27 times.
+ *  B2B2C and B2C genuinely differ (partner price, the cart), so where a page
+ *  state appears in both, each is named for its model. */
+function group(shots) {
+  const components = new Map()
+  for (const s of shots) {
+    const key = `${s.kind}:${s.title}`
+    if (!components.has(key)) components.set(key, { kind: s.kind, title: s.title, flows: [], states: [] })
+    const c = components.get(key)
+    if (!c.flows.includes(s.flow)) c.flows.push(s.flow)
+    const where = `${s.flow} · ${s.variant}`
+    const model = s.kind === 'page' && !SAME_FOR_BOTH_MODELS.has(s.title) ? s.model : ''
+    const same = c.states.find((st) => st.state === s.state && st.model === model)
+    if (same) {
+      if (!same.seenIn.includes(where)) same.seenIn.push(where)
+      continue
+    }
+    c.states.push({ state: s.state, model, buf: s.buf, seenIn: [where] })
+  }
+  for (const c of components.values()) {
+    /* Decide every name first, then rename — renaming as it goes left the
+       second model's states unnamed. */
+    const both = c.states.map((st) => Boolean(st.model) && c.states.some((o) => o !== st && o.state === st.state))
+    c.states.forEach((st, n) => {
+      if (both[n]) st.state = `${st.state} — ${st.model}`
+    })
+  }
+  return [...components.values()]
+}
 
 async function main() {
   try {
@@ -587,23 +882,17 @@ async function main() {
     console.error(`capture-invite-v3-screens: ${BASE} is not answering (${e.message}). Serve a build there first.`)
     process.exit(1)
   }
-  const manifestPath = path.join(OUT, 'manifest.json')
-  const previous = ONLY && fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null
   const browser = await chromium.launch()
-  const flows = []
   const failures = []
-  for (const flow of PLAN) {
-    if (ONLY && flow.id !== ONLY) {
-      const kept = previous?.flows.find((f) => f.id === flow.id)
-      if (kept) flows.push(kept)
-      continue
-    }
-    const variants = []
+  const plan = ONLY ? PLAN.filter((f) => ONLY.includes(f.id)) : PLAN
+  if (!plan.length) {
+    console.error(`capture-invite-v3-screens: no flow "${ONLY.join(',')}".`)
+    process.exit(1)
+  }
+  for (const flow of plan) {
     for (const v of flow.variants) {
       console.log(`\n${flow.id} / ${v.slug}`)
-      const dir = path.join(OUT, flow.id, v.slug)
-      /* A fresh folder each run: old numbered files would otherwise linger. */
-      if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true })
+      CURRENT = { flow: flow.label, variant: v.label, model: flow.model === 'b2c' ? 'B2C' : 'B2B2C' }
       const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 })
       /* The pictures are of the flow, not of which flow it is — the stand-alone
          walk's light blue banner (`InviteFlowBanner`) is hidden on every page
@@ -620,24 +909,60 @@ async function main() {
         else document.addEventListener('DOMContentLoaded', hide)
       })
       const page = await context.newPage()
-      let w = null
       try {
-        w = await v.run(page)
+        await v.run(page)
       } catch (e) {
         console.error(`   ! ${flow.id}/${v.slug} stopped: ${e.message.split('\n')[0]}`)
         failures.push(`${flow.id}/${v.slug}: ${e.message.split('\n')[0]}`)
-        await page.screenshot({ path: path.join(dir, 'zz-error.png') }).catch(() => {})
       }
       await context.close()
-      variants.push({ label: v.label, slug: v.slug, shots: w?.shots ?? [] })
     }
-    flows.push({ id: flow.id, label: flow.label, model: flow.model, variants })
   }
   await browser.close()
+
+  const folder = { modal: 'modals', card: 'cards', page: 'pages' }
+  const manifestPath = path.join(OUT, 'manifest.json')
   const today = new Date().toISOString().slice(0, 10)
-  fs.writeFileSync(manifestPath, JSON.stringify({ capturedAt: today, flows }, null, 2) + '\n')
-  const count = flows.reduce((n, f) => n + f.variants.reduce((m, v) => m + v.shots.length, 0), 0)
-  console.log(`\n${count} shots → ${path.relative(ROOT, manifestPath)}`)
+  /* A fresh folder each full run: old files would otherwise linger. `--only`
+     keeps the folder and clears just the components it re-captures. */
+  const previous = PARTIAL && fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null
+  if (!PARTIAL && fs.existsSync(OUT)) fs.rmSync(OUT, { recursive: true })
+  const shots = (TITLES ? ALL_SHOTS.filter((s) => TITLES.includes(s.title)) : ALL_SHOTS).filter(kept)
+  if (TITLES && !shots.length) {
+    console.error(`capture-invite-v3-screens: no shots of "${TITLES.join('", "')}" — nothing written.`)
+    process.exit(1)
+  }
+  const captured = group(shots).map((c) => {
+    const id = slugify(c.title)
+    const dir = path.join(OUT, folder[c.kind], id)
+    if (PARTIAL && fs.existsSync(dir)) fs.rmSync(dir, { recursive: true })
+    fs.mkdirSync(dir, { recursive: true })
+    const states = c.states.map((st, n) => {
+      const file = `${folder[c.kind]}/${id}/${String(n + 1).padStart(2, '0')}-${slugify(st.state)}.png`
+      fs.writeFileSync(path.join(OUT, file), st.buf)
+      return { file, state: st.state, seenIn: st.seenIn }
+    })
+    return tagged({ id: `${c.kind}-${id}`, title: c.title, kind: c.kind, flows: c.flows, states, ...(PARTIAL ? { capturedAt: today } : {}) })
+  })
+  /* Merged: the earlier run's components, with these replacing any of the
+     same id IN ITS PLACE, so the Screens tab's order does not move, and new
+     ones after — the run's own date unchanged, since the rest are its. */
+  if (previous) {
+    for (const c of previous.components.filter((c) => !kept(c))) {
+      const dir = path.join(OUT, folder[c.kind], c.id.replace(/^(modal|card|page)-/, ''))
+      if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true })
+    }
+  }
+  const components = previous
+    ? [
+        ...previous.components.filter(kept).map((c) => captured.find((n) => n.id === c.id) ?? tagged(c)),
+        ...captured.filter((n) => !previous.components.some((c) => c.id === n.id)),
+      ]
+    : captured
+  const capturedAt = previous?.capturedAt ?? today
+  fs.writeFileSync(manifestPath, JSON.stringify({ capturedAt, components }, null, 2) + '\n')
+  const count = components.reduce((n, c) => n + c.states.length, 0)
+  console.log(`\n${components.length} components, ${count} states → ${path.relative(ROOT, manifestPath)}`)
   if (failures.length) {
     console.error(`\n${failures.length} walk(s) stopped early:\n  ${failures.join('\n  ')}`)
     process.exitCode = 1

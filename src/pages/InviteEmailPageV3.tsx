@@ -30,6 +30,7 @@ import {
 } from './endToEndDemo'
 import { StandaloneBrowserChrome } from '@/components/layout/BrowserChromeBar'
 import { MailClient } from '@/components/e2e/MailClient'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 import './inviteFlow.css'
 
 /**
@@ -136,7 +137,7 @@ export function InviteEmailPageV3() {
               <p style={EMAIL_PARTNER}>{E2E_PARTNER_NAME}</p>
               <span aria-hidden style={EMAIL_HEAD_RULE} />
               <p style={EMAIL_OFFICIAL}>Official partner of</p>
-              <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={EMAIL_LOGO} />
+              <InviteXcelLogo style={EMAIL_LOGO} newHeight={36} />
             </header>
             {/* ⚠ V3'S LETTER — 2026-11-03, Afsana: no eyebrow, no name, no
                 prices, no note under the button. It says who invited them
