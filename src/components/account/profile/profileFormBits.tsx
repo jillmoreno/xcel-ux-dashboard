@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { Eye, EyeSlash } from '@/icons'
+import { ChevronDown, Eye, EyeSlash } from '@/icons'
 import { Button } from '@/components/ui/Button'
 
 /**
@@ -53,6 +53,7 @@ export function TextInput({
   describedBy,
   revised,
   readOnly,
+  optional,
 }: {
   id: string
   value: string
@@ -66,6 +67,8 @@ export function TextInput({
   revised?: boolean
   /** Read-only, not disabled: still readable and reachable by Tab. */
   readOnly?: boolean
+  /** Not asked for, so not announced as required. */
+  optional?: boolean
 }) {
   if (revised) {
     return (
@@ -76,7 +79,7 @@ export function TextInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         readOnly={readOnly}
-        aria-required={readOnly ? undefined : 'true'}
+        aria-required={readOnly || optional ? undefined : 'true'}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         className="cre-acct-field"
@@ -100,6 +103,48 @@ export function TextInput({
         ...(invalid ? invalidRing : null),
       }}
     />
+  )
+}
+
+/* ─── Select ───────────────────────────────────────────────────────────── */
+
+/** A native dropdown in the revised field states (`.cre-acct-*`), with its own
+ *  chevron. An empty value reads "Select". */
+export function SelectInput({
+  id,
+  value,
+  onChange,
+  options,
+  invalid,
+  describedBy,
+}: {
+  id: string
+  value: string
+  onChange: (v: string) => void
+  options: readonly { value: string; label: string }[]
+  invalid?: boolean
+  describedBy?: string
+}) {
+  return (
+    <div className="cre-acct-select">
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-required="true"
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        className="cre-acct-field"
+      >
+        {value === '' ? <option value="">Select</option> : null}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={14} aria-hidden />
+    </div>
   )
 }
 

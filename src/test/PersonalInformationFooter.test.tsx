@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PersonalInformationEditPanel } from '@/components/account/profile/PersonalInformationEditPanel'
+import { PersonalInformationCard } from '@/components/account/profile/ProfileCards'
 import { profileFor } from '@/data/accountProfileFixtures'
 import { useEffect } from 'react'
 import { FeatureFlagProvider, useFeatureFlags } from '@/context/FeatureFlagContext'
@@ -110,6 +111,9 @@ describe('Edit Personal Information', () => {
     )
     const save = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
     expect(save().disabled).toBe(true)
+    expect(screen.getByText('Billing Address')).toBeTruthy()
+    expect(screen.getByText('Shipping Address')).toBeTruthy()
+    expect(screen.queryByLabelText('Street Address Line 2 (Optional)')).toBeNull()
     const name = screen.getByLabelText('Legal First Name') as HTMLInputElement
     expect(name.classList.contains('cre-acct-field')).toBe(false)
     fireEvent.change(name, { target: { value: `${name.value}a` } })
@@ -130,6 +134,53 @@ describe('Edit Personal Information', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
     expect(saved!.name).toBe('Jordan Navarro')
     expect(saved!.billing.cityState).toBe('Mars Hill, NC')
+  })
+
+  /* 2026-12-23, Afsana: "Instead of billing address, we will only have Current
+     Home Address", a State dropdown, and the second street line. */
+  it('asks for one address, Current Home Address, with a line 2 and a State dropdown', () => {
+    const data = profileFor('xcel', false).personal
+    let saved: typeof data | null = null
+    render(<PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={(p) => (saved = p)} />)
+    expect(screen.getByRole('group', { name: 'Current Home Address' })).toBeTruthy()
+    expect(screen.queryByText('Billing Address')).toBeNull()
+    expect(screen.queryByText('Shipping Address')).toBeNull()
+    expect((screen.getByLabelText('Street Address') as HTMLInputElement).value).toBe('1472 Timberlane Road')
+    const line2 = screen.getByLabelText('Street Address Line 2 (Optional)') as HTMLInputElement
+    expect(line2.value).toBe('#78')
+    expect(line2.getAttribute('aria-required')).toBeNull()
+    expect(line2.placeholder).toBe('Apartment, building, etc.')
+    const state = screen.getByLabelText('State') as HTMLSelectElement
+    expect(state.tagName).toBe('SELECT')
+    expect(state.options).toHaveLength(51)
+    expect(state.selectedOptions[0].textContent).toBe('North Carolina')
+    fireEvent.change(state, { target: { value: 'OH' } })
+    fireEvent.change(line2, { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved!.billing).toEqual({ line1: '1472 Timberlane Road', cityState: 'Mars Hill, OH', postal: '05654' })
+    expect(saved!.shipping).toEqual(data.shipping)
+  })
+
+  it('asks for a state when the saved one is not recognised', () => {
+    const data = profileFor('xcel', false).personal
+    render(
+      <PersonalInformationEditPanel
+        open
+        onClose={() => {}}
+        data={{ ...data, billing: { ...data.billing, cityState: 'Mars Hill' } }}
+        onSaved={() => {}}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(screen.getByText('Select your state.')).toBeTruthy()
+  })
+
+  it('the Profile card shows the one address too', () => {
+    render(<PersonalInformationCard data={profileFor('xcel', false).personal} />)
+    expect(screen.getByText('Current Home Address')).toBeTruthy()
+    expect(screen.getByText('1472 Timberlane Road, #78')).toBeTruthy()
+    expect(screen.queryByText('Billing Address')).toBeNull()
+    expect(screen.queryByText('Shipping Address')).toBeNull()
   })
 
   it('does not need a middle name', () => {

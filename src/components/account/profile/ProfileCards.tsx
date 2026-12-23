@@ -1,3 +1,4 @@
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -115,6 +116,9 @@ function MembershipStatusPill({ isMember }: { isMember: boolean }) {
 /* ─── Personal Information ─────────────────────────────────────────────── */
 
 export function PersonalInformationCard({ data }: { data: AccountProfile['personal'] }) {
+  /* One address, Current Home Address, as the edit panel asks for (2026-12-23,
+     Afsana). Off: Billing and Shipping, as before. */
+  const homeAddressOnly = useFeatureFlag('account-keycloak-change-password').enabled
   const [editOpen, setEditOpen] = useState(false)
   /* The whole record lifts, not field by field — the panel saves them together
      and the card reads them together, so one piece of state keeps the two from
@@ -133,7 +137,7 @@ export function PersonalInformationCard({ data }: { data: AccountProfile['person
           <ProfileField label="Date of Birth" value={personal.dateOfBirth} />
           <ProfileField label="Phone Number" value={personal.phone} />
           <ProfileField
-            label="Billing Address"
+            label={homeAddressOnly ? 'Current Home Address' : 'Billing Address'}
             value={
               <>
                 <div>{personal.billing.line1}</div>
@@ -142,6 +146,7 @@ export function PersonalInformationCard({ data }: { data: AccountProfile['person
               </>
             }
           />
+          {homeAddressOnly ? null : (
           <ProfileField
             label="Shipping Address"
             value={
@@ -152,6 +157,7 @@ export function PersonalInformationCard({ data }: { data: AccountProfile['person
               </>
             }
           />
+          )}
         </div>
       </ProfileCard>
       <PersonalInformationEditPanel

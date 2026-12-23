@@ -9174,6 +9174,25 @@ button.cre-admin-side-row {
   color-scheme: light;
 }
 
+/* A dropdown: the browser's arrow off, ours inside on the right; the padding makes room for it in every state. */
+.cre-acct-select {
+  position: relative;
+}
+.cre-acct-select .cre-acct-field {
+  appearance: none;
+  padding-right: 40px;
+  color-scheme: light;
+  cursor: pointer;
+}
+.cre-acct-select svg {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-acct-field-eye);
+  pointer-events: none;
+}
+
 /* Password fields: room for the eye inside on the right. */
 .cre-acct-pw {
   position: relative;
