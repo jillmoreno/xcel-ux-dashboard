@@ -251,6 +251,28 @@ describe('Edit Personal Information', () => {
     expect(screen.getByText('Username')).toBeTruthy()
   })
 
+  /* 2026-12-23, Afsana: "change the profile picture to instead have their initials". */
+  it('Account Details shows the learner\'s initials, not a photo — flag off brings the photo back', () => {
+    const account = profileFor('xcel', false).account
+    const { container, unmount } = render(
+      <AccountProvider>
+        <AccountDetailsCard data={account} isMember={false} />
+      </AccountProvider>,
+    )
+    expect(screen.getByText('JN')).toBeTruthy()
+    expect(container.querySelector('img')).toBeNull()
+    unmount()
+    const off = render(
+      <FeatureFlagProvider>
+        <FlagOff />
+        <AccountProvider>
+          <AccountDetailsCard data={account} isMember={false} />
+        </AccountProvider>
+      </FeatureFlagProvider>,
+    )
+    expect(off.container.querySelector('img')).toBeTruthy()
+  })
+
   it('does not need a middle name', () => {
     const data = profileFor('xcel', false).personal
     render(<PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />)
