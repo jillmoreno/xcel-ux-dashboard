@@ -82,7 +82,7 @@ describe('the account menu’s picture', () => {
 })
 
 /* 2026-12-23, Afsana: "match the icon on the left menu". */
-describe('Certificates & Transcripts and My Purchases take the left menu’s icons', () => {
+describe('Certificates & Transcript and My Purchases take the left menu’s icons', () => {
   const pathIn = (el: Element) => el.querySelector('path')!.getAttribute('d')
   const leftMenu = (id: string) => {
     const { container, unmount } = render(<>{PROFILE_NAV_ROWS.find((r) => r.id === id)!.icon}</>)
@@ -99,13 +99,13 @@ describe('Certificates & Transcripts and My Purchases take the left menu’s ico
         .closest('[role="menuitem"], a, button')!,
     )
 
-  it('in the account menu — flag off, its own', () => {
+  it('in the account menu, under the left menu’s name — flag off, its own', () => {
     const [certs, purchases] = [leftMenu('transcripts'), leftMenu('purchases')]
     for (const [query, same] of [['', true], ['&ff=account-keycloak-change-password:off', false]] as const) {
       cleanup()
       renderConnected(query)
       fireEvent.click(screen.getByRole('button', { name: /^Account menu for/ }), { detail: 1 })
-      expect(menuRow('Certificates & Transcripts') === certs).toBe(same)
+      expect(menuRow(same ? 'Certificates & Transcript' : 'Certificates & Transcripts') === certs).toBe(same)
       expect(menuRow('My Purchases') === purchases).toBe(same)
     }
   })
