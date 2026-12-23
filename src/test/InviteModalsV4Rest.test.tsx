@@ -9,6 +9,7 @@ import {
   InvitedConfirmationRoute,
   InvitedProductDetailRoute,
 } from '@/pages/InviteFlowRoutes'
+import { ResetPasswordPageV3 } from '@/pages/ResetPasswordPageV3'
 import { CourseChoiceDialogV4 } from '@/components/e2e/CourseChoiceV4'
 import { LoadingDialogV4 } from '@/components/e2e/LoadingDialogV4'
 import { PartnerCodeAskModalV4, SigningOutDialogV4, UnsupportedItemDialogV4 } from '@/components/e2e/XcelModalsV4'
@@ -162,6 +163,78 @@ describe('rows 09 and 10 — the reset steps', () => {
   })
 })
 
+describe('Reset · 01 — the Reset your password page', () => {
+  const open = () => {
+    const path = '/end-to-end-demo/reset-password'
+    window.history.replaceState({}, '', `${path}?ff=${HAS_ATLAS}`)
+    render(
+      <MemoryRouter initialEntries={[`${path}?email=jordan@example.com`]}>
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <ResetPasswordPageV3 />
+          </FeatureFlagProvider>
+        </AccountProvider>
+      </MemoryRouter>,
+    )
+    return {
+      password: screen.getByLabelText('New password'),
+      confirm: screen.getByLabelText('Confirm new password'),
+      reset: screen.getByRole('button', { name: 'Reset password' }),
+    }
+  }
+
+  it('has no header strip and no grey rule: the logo is in the card', () => {
+    open()
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    const card = within(screen.getByRole('region', { name: 'Reset your password' }))
+    expect(card.getByAltText('XCEL Insurance Training by Colibri')).toBeInTheDocument()
+    expect(card.getByRole('heading').nextElementSibling).toHaveTextContent(
+      'Create a new password for jordan@example.com.',
+    )
+  })
+
+  it('stays on, and says what to fix when pressed too early', async () => {
+    const { password, confirm, reset } = open()
+    expect(reset).toBeEnabled()
+    await user.click(reset)
+    expect(password).toHaveFocus()
+    expect(password).toHaveAccessibleDescription(/Password is required\./)
+    expect(confirm).toHaveAccessibleDescription('Please confirm your new password.')
+
+    await user.type(confirm, 'N')
+    expect(confirm).not.toHaveAttribute('aria-invalid')
+    await user.type(password, 'Navarro')
+    expect(password).not.toHaveAttribute('aria-invalid')
+    await user.click(reset)
+    expect(password).toHaveFocus()
+    /* The red edge alone: no line for a missed rule (2026-12-23). */
+    expect(password).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText(/meets all the requirements/)).not.toBeInTheDocument()
+
+    await user.type(password, '#2027')
+    expect(password).not.toHaveAttribute('aria-invalid')
+    /* Nothing about the mismatch until the button is pressed. */
+    expect(screen.queryByText('Passwords do not match.')).not.toBeInTheDocument()
+    await user.click(reset)
+    expect(confirm).toHaveFocus()
+    expect(confirm).toHaveAccessibleDescription('Passwords do not match.')
+    await user.type(confirm, 'avarro#2027')
+    expect(confirm).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('says Resetting…, then Password reset, with focus on the line', async () => {
+    const { password, confirm, reset } = open()
+    await user.type(password, 'Navarro#2027')
+    await user.type(confirm, 'Navarro#2027')
+    await user.click(reset)
+    expect(screen.getByRole('button', { name: 'Resetting…' })).toBeDisabled()
+    expect(password).toHaveAttribute('readonly')
+    expect(confirm).toHaveAttribute('readonly')
+    await tick(2300)
+    expect(screen.getByRole('heading', { name: 'Your password has been successfully reset!' })).toHaveFocus()
+  })
+})
+
 describe('rows 05 and 07 — the loading dialogs', () => {
   it('takes focus and reads its line once', async () => {
     render(<LoadingDialogV4 message="Placing your order" />)
@@ -185,7 +258,9 @@ describe('row 06 — Finish setting up your account', () => {
 
     await user.type(password, 'jordan2026')
     await user.click(confirm)
-    expect(screen.getByText('Enter a password that meets all the requirements below.')).toBeInTheDocument()
+    /* The red edge alone: no line for a missed rule (2026-12-23). */
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText(/meets all the requirements/)).not.toBeInTheDocument()
 
     await user.clear(password)
     await user.type(password, 'Navarro2026!')

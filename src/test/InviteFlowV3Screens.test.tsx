@@ -690,9 +690,12 @@ describe('Invite Flow V3 — the email check', () => {
   })
 
   it('the reset page keeps its card and button, with the 2026-11-25 sizes', () => {
+    window.history.replaceState({}, '', '/end-to-end-demo/reset-password?ff=invite-v4-modals:off&email=jordan@example.com')
     render(
       <MemoryRouter initialEntries={['/end-to-end-demo/reset-password?email=jordan@example.com']}>
-        <ResetPasswordPageV3 />
+        <FeatureFlagProvider>
+          <ResetPasswordPageV3 />
+        </FeatureFlagProvider>
       </MemoryRouter>,
     )
     const card = screen.getByRole('region', { name: 'Reset your password' })
@@ -707,10 +710,12 @@ describe('Invite Flow V3 — the email check', () => {
   })
 
   it('the reset page: header logo, the card centred, the rules and eyes, then Password reset', async () => {
-    window.history.replaceState({}, '', '/end-to-end-demo/reset-password?email=jordan@example.com')
+    window.history.replaceState({}, '', '/end-to-end-demo/reset-password?ff=invite-v4-modals:off&email=jordan@example.com')
     render(
       <MemoryRouter initialEntries={['/end-to-end-demo/reset-password?email=jordan@example.com']}>
-        <ResetPasswordPageV3 />
+        <FeatureFlagProvider>
+          <ResetPasswordPageV3 />
+        </FeatureFlagProvider>
       </MemoryRouter>,
     )
     expect(within(screen.getByRole('banner')).getByAltText('XCEL Insurance Training by Colibri')).toBeInTheDocument()

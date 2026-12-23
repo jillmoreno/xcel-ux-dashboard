@@ -66,6 +66,7 @@ export function PasswordFieldV4({
   onChange,
   autoComplete,
   error,
+  invalid = false,
   describedBy,
   warnsCapsLock = false,
   readOnly = false,
@@ -80,6 +81,8 @@ export function PasswordFieldV4({
   onChange: (value: string) => void
   autoComplete: 'current-password' | 'new-password'
   error?: string | null
+  /** The red edge with no line under it: the rules below say what is wrong. */
+  invalid?: boolean
   /** Anything else that describes the field, such as the password rules. */
   describedBy?: string
   warnsCapsLock?: boolean
@@ -112,7 +115,7 @@ export function PasswordFieldV4({
           onKeyDown={readCaps}
           onKeyUp={readCaps}
           onBlur={() => setCaps(false)}
-          aria-invalid={error ? true : undefined}
+          aria-invalid={error || invalid ? true : undefined}
           aria-describedby={[error ? errorId : null, describedBy].filter(Boolean).join(' ') || undefined}
           className="cre-inv4-field has-eye"
         />

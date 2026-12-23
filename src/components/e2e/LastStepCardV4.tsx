@@ -21,6 +21,9 @@ export function FinishSetupCardV4({ email, onDone }: { email: string; onDone: ()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [passwordError, setPasswordError] = useState<string | null>(null)
+  /* A rule is missed: the red edge alone, no line (2026-12-23, Afsana). The
+     unticked rules say which. */
+  const [missesRules, setMissesRules] = useState(false)
   const [confirmError, setConfirmError] = useState<string | null>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
   const confirmRef = useRef<HTMLInputElement>(null)
@@ -33,13 +36,13 @@ export function FinishSetupCardV4({ email, onDone }: { email: string; onDone: ()
           e.preventDefault()
           setConfirmError(null)
           if (!meetsInvitePasswordRulesV3(password, email)) {
-            setPasswordError(
-              password === '' ? 'Enter a password.' : 'Enter a password that meets all the requirements below.',
-            )
+            setPasswordError(password === '' ? 'Enter a password.' : null)
+            setMissesRules(password !== '')
             passwordRef.current?.focus()
             return
           }
           setPasswordError(null)
+          setMissesRules(false)
           if (confirm !== password) {
             setConfirmError(confirm === '' ? 'Re-enter your password.' : 'Passwords do not match.')
             confirmRef.current?.focus()
@@ -59,10 +62,12 @@ export function FinishSetupCardV4({ email, onDone }: { email: string; onDone: ()
           value={password}
           onChange={(value) => {
             setPassword(value)
-            if (meetsInvitePasswordRulesV3(value, email)) setPasswordError(null)
+            if (value) setPasswordError(null)
+            if (meetsInvitePasswordRulesV3(value, email)) setMissesRules(false)
             if (confirm === value) setConfirmError(null)
           }}
           error={passwordError}
+          invalid={missesRules}
           describedBy="last-step-rules"
           warnsCapsLock
           inputRef={passwordRef}
@@ -95,6 +100,7 @@ export function FinishSetupCardV4({ email, onDone }: { email: string; onDone: ()
             setPassword(DEMO_PASSWORD)
             setConfirm(DEMO_PASSWORD)
             setPasswordError(null)
+            setMissesRules(false)
             setConfirmError(null)
           }}
         />
