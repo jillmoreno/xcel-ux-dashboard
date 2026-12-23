@@ -1,0 +1,99 @@
+/* INVITE FLOW V4 — the checkout's controls (`InvitedCheckoutPageV4`,
+   2026-12-23), the live page's look with a focus ring the live page lacks. */
+
+.cre-cov4-field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--color-e2e-card-outline);
+  border-radius: 5px;
+  background: var(--color-e2e-field);
+  font: 400 16px/24px var(--font-e2e-avenir);
+  color: var(--color-text-primary);
+  outline: none;
+}
+.cre-cov4-field::placeholder {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+.cre-cov4-field.is-select {
+  padding-right: 30px;
+  appearance: none;
+  cursor: pointer;
+}
+.cre-cov4-field.is-locked {
+  background: var(--color-e2e-form-locked-v3);
+  cursor: default;
+}
+/* 14px, so all sixteen digits show. */
+.cre-cov4-field.is-card {
+  font-size: 14px;
+}
+.cre-cov4-field.is-promo {
+  flex: 1 1 0;
+  border-right: 0;
+  border-radius: 5px 0 0 5px;
+  background: var(--color-fixed-light);
+}
+.cre-cov4-field[aria-invalid='true'] {
+  border-color: var(--color-inv4-error);
+}
+.cre-cov4-field:focus-visible,
+.cre-cov4-method input:focus-visible,
+.cre-cov4-order:focus-visible,
+.cre-cov4-edit:focus-visible,
+.cre-cov4-terms:focus-visible {
+  outline: 3px solid var(--color-inv4-focus);
+  outline-offset: 1px;
+}
+
+/* Edit, on the saved student information. */
+.cre-cov4-edit {
+  height: 48px;
+  border: 1px solid var(--color-text-primary);
+  border-radius: 4px;
+  background: var(--color-fixed-light);
+  font: 500 18px/24px var(--font-e2e-avenir);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.cre-cov4-edit:hover {
+  background: var(--color-e2e-field);
+}
+
+/* Place your order: grey at half strength until the payment is saved. */
+.cre-cov4-order {
+  height: 60px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--color-text-primary);
+  font: 500 20px/27px var(--font-e2e-avenir);
+  color: var(--color-fixed-light);
+  cursor: pointer;
+}
+.cre-cov4-order:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text-primary) 82%, white);
+}
+.cre-cov4-order:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cre-cov4-terms {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font: inherit;
+  color: var(--color-e2e-link);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* Tripled to outrank the app-wide "no underlines" rule in `tokens.css`. */
+.cre-cov4-terms.cre-cov4-terms.cre-cov4-terms {
+  text-decoration-line: underline !important;
+}

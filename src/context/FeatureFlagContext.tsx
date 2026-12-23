@@ -4281,14 +4281,17 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        A boolean beside `invite-flow-version` rather than a `v4` there: every
        other V3 screen (the product page, the cart, the header, the start page,
        the flow lists) asks `=== 'v3'`, and a fourth version would have had to
-       teach each of them that v4 is v3 too. This swaps only the modals.
+       teach each of them that v4 is v3 too. This swaps only the modals —
+       and, since 2026-12-23, the checkout they open over: the live secure
+       checkout, `InvitedCheckoutPageV4`, in place of V3's — and the
+       invitation email, `InviteEmailPageV4`.
 
        ⚠ ON ON feat/invite-flow-v3, OFF ON MAIN until Ship decides it. */
     surface: 'design',
     group: 'Navigation',
-    label: 'Invite modals V4 (accessibility pass)',
+    label: 'Invite modals, checkout and email V4',
     description:
-      'Invite Flow V3 draws its modals from the accessibility pass on the Revised eCommerce Designs page: Open Sans, visible focus rings, buttons that explain what is missing, and Send new code. Off: V3’s own modals.',
+      'Invite Flow V3 draws its modals from the accessibility pass on the Revised eCommerce Designs page: Open Sans, visible focus rings, buttons that explain what is missing, and Send new code. The checkout is the live secure checkout, and the email is the agency invitation. Off: V3’s own.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -4426,7 +4429,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     surfaces: ['invite:v3-b2b', 'invite:v3-b2b-direct-email', 'invite:v3-b2c-signed-in'],
     group: 'Navigation',
     label: 'Email belongs to',
-    description: 'Invite Flow V3 — B2B Direct Email (the supplied address, after Purchase), B2B QR Code, and signed in to XCEL or not (targeted or mixed cart). The email given at Verify your email: an Atlas account (log in, then Start course) or no Atlas account (a code, then Create password).',
+    description: 'Invite Flow V3 — B2B Direct Email (the supplied address, after Purchase), B2B QR Code, and signed in to XCEL or not (targeted or mixed cart). The email given at Verify your email: an Atlas account (log in, then Start course) or no Atlas account (a code, then Create password). Direct Email in V4 asks the name with no code.',
     defaultEnabled: true,
     defaultVariant: 'no-atlas',
     variants: [

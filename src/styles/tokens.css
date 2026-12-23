@@ -8389,6 +8389,7 @@ a.cre-library-card-title::after {
   --color-inv4-error: #b42318;
   --color-inv4-text: #141d26;
   --color-inv4-body: #3a3a3a;
+  --color-inv4-gold: #fac41e;
   --color-inv4-muted: #4a5563;
   --color-inv4-edge: #6b7b8d;
   --color-inv4-edge-hover: #4a5563;
@@ -8414,6 +8415,8 @@ a.cre-library-card-title::after {
   --color-inv4-hover-fill: #ececec;
   --color-inv4-track: #d9d9d9;
   --color-inv4-close: #757575;
+  /* The badge on a well-formed email — 4:1 on white (2026-12-23). */
+  --color-inv4-valid: #3e8e55;
   --color-e2e-summary: #f5f2ee;
   --color-e2e-detail-row: rgb(221 221 221 / 0.3);
   --color-e2e-header-shadow: rgb(0 0 0 / 0.1);

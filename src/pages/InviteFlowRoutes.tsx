@@ -8,6 +8,7 @@ import {
 import { InviteEmailPage } from './InviteEmailPage'
 import { InviteEmailPageV2 } from './InviteEmailPageV2'
 import { InviteEmailPageV3 } from './InviteEmailPageV3'
+import { InviteEmailPageV4 } from './InviteEmailPageV4'
 import { InvitedProductDetailPage } from './InvitedProductDetailPage'
 import { InvitedProductDetailPageV2 } from './InvitedProductDetailPageV2'
 import { InvitedProductDetailPageV3 } from './InvitedProductDetailPageV3'
@@ -15,10 +16,12 @@ import { ProductDetailPageV3Multi } from './ProductDetailPageV3Multi'
 import { InvitedCheckoutPage } from './InvitedCheckoutPage'
 import { InvitedCheckoutPageV2 } from './InvitedCheckoutPageV2'
 import { InvitedCheckoutPageV3 } from './InvitedCheckoutPageV3'
+import { InvitedCheckoutPageV4 } from './InvitedCheckoutPageV4'
 import { InvitedConfirmationPage } from './InvitedConfirmationPage'
 import { InvitedConfirmationPageV2 } from './InvitedConfirmationPageV2'
 import { InvitedConfirmationPageV3 } from './InvitedConfirmationPageV3'
 import { XcelSplitConfirmationPage } from './XcelSplitConfirmationPage'
+import { useInviteV4 } from '@/data/inviteV4Modals'
 import { XcelQrInvitePage } from './XcelQrInvitePage'
 import { XcelQrInvitePageV3 } from './XcelQrInvitePageV3'
 import {
@@ -72,7 +75,9 @@ export function QrInviteRoute() {
 
 export function InviteEmailRoute() {
   const version = useInviteFlowVersion()
-  if (version === 'v3') return <InviteEmailPageV3 />
+  /* V4's letter is the agency invitation; `invite-v4-modals` picks it. */
+  const v4 = useInviteV4()
+  if (version === 'v3') return v4 ? <InviteEmailPageV4 /> : <InviteEmailPageV3 />
   return version === 'v2' ? <InviteEmailPageV2 /> : <InviteEmailPage />
 }
 
@@ -91,7 +96,9 @@ export function InvitedProductDetailRoute() {
 
 export function InvitedCheckoutRoute() {
   const version = useInviteFlowVersion()
-  if (version === 'v3') return <InvitedCheckoutPageV3 />
+  /* V4's checkout is the live page's; `invite-v4-modals` picks it. */
+  const v4 = useInviteV4()
+  if (version === 'v3') return v4 ? <InvitedCheckoutPageV4 /> : <InvitedCheckoutPageV3 />
   return version === 'v2' ? <InvitedCheckoutPageV2 /> : <InvitedCheckoutPage />
 }
 
