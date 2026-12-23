@@ -421,7 +421,7 @@ export function AtlasHeader({
   )
 }
 
-/** 80px circle: the learner's photo, else their initials on the tint. */
+/** 80px circle: the learner's photo, else their initials. */
 function AtlasHeaderAvatar({ user }: { user: AtlasHeaderUser }) {
   const box = { width: 80, height: 80, marginBottom: 8, borderRadius: '50%', flex: 'none' } as const
   if (user.photoUrl) return <img src={user.photoUrl} alt="" style={{ ...box, display: 'block', objectFit: 'cover' }} />
@@ -440,11 +440,13 @@ function AtlasHeaderAvatar({ user }: { user: AtlasHeaderUser }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: 24,
+        /* The Profile card's `Avatar`, at 80 (2026-12-23, Afsana: "match it"). */
+        fontSize: 29,
         lineHeight: '32px',
-        fontWeight: 600,
-        color: 'var(--atlas-hdr-navy)',
-        background: 'var(--atlas-hdr-tint)',
+        fontWeight: 700,
+        letterSpacing: '0.02em',
+        color: 'var(--color-primary-900)',
+        background: 'var(--color-primary-200)',
       }}
     >
       {initials}
