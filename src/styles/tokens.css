@@ -8377,6 +8377,43 @@ a.cre-library-card-title::after {
   --color-xcel-red-hover: #bd373a;
   --color-xcel-close: #757575;
   --color-xcel-text: #3a3a3a;
+  /* INVITE FLOW V4's MODALS — 2026-12-17, Afsana: the accessibility pass on
+     the Revised eCommerce Designs page, Invite & Purchase tab, built into the
+     flow (`inviteFlowV4.css`, `VerifyEmailModalV4`). Taken from that page's
+     After designs: the red and its hover, the blue focus ring, the error red,
+     the text, the field edges, the placeholder, the read-only field, the
+     disabled button, the links. */
+  --color-inv4-red: #9a1b1e;
+  --color-inv4-red-hover: #7d1619;
+  --color-inv4-focus: #0a5a9c;
+  --color-inv4-error: #b42318;
+  --color-inv4-text: #141d26;
+  --color-inv4-body: #3a3a3a;
+  --color-inv4-muted: #4a5563;
+  --color-inv4-edge: #6b7b8d;
+  --color-inv4-edge-hover: #4a5563;
+  --color-inv4-placeholder: #5f6b78;
+  --color-inv4-readonly-fill: #f4f7fa;
+  --color-inv4-readonly-edge: #9aa7b4;
+  --color-inv4-disabled-fill: #e4e7eb;
+  --color-inv4-disabled-text: #6b7280;
+  --color-inv4-link: #035793;
+  --color-inv4-link-hover: #023c66;
+  --color-inv4-sent-fill: #cce7d7;
+  --color-inv4-sent-edge: #99cfaf;
+  --color-inv4-sent-text: #005221;
+  --color-inv4-info-fill: #e8f1fa;
+  --color-inv4-info-edge: #9ec3e6;
+  /* Rows 05–16 (2026-12-23): the wrong-password alert, the Caps Lock and
+     "Fair" brown, the picked line of authority, a hovered state, the empty
+     strength bar, the modals' grey close. */
+  --color-inv4-alert-fill: #fef3f2;
+  --color-inv4-alert-edge: #f4a7a3;
+  --color-inv4-warning: #8a4b00;
+  --color-inv4-pick: #00539a;
+  --color-inv4-hover-fill: #ececec;
+  --color-inv4-track: #d9d9d9;
+  --color-inv4-close: #757575;
   --color-e2e-summary: #f5f2ee;
   --color-e2e-detail-row: rgb(221 221 221 / 0.3);
   --color-e2e-header-shadow: rgb(0 0 0 / 0.1);

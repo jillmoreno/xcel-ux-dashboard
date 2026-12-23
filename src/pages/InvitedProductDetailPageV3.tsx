@@ -24,6 +24,9 @@ import { E2E_COURSE_TITLE_SHORT, E2E_ORIGINAL_PRICE, E2E_PARTNER_NAME, E2E_PARTN
 import { PARTNER_HEADER_HEIGHT, PartnerHeader } from '@/components/e2e/PartnerHeader'
 import { CourseChoiceFields } from '@/components/e2e/CourseChoiceFields'
 import { CourseChoiceCard } from '@/components/e2e/CourseChoiceCard'
+import { CourseChoiceCardV4 } from '@/components/e2e/CourseChoiceV4'
+import { useInviteV4 } from '@/data/inviteV4Modals'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 import { CHOOSE_BODY, CHOOSE_TITLE, GATE_ON } from '@/components/e2e/courseChoiceStyles'
 import { matchState } from '@/data/inviteFlowsV3'
 import { TopoBackground } from '@/components/e2e/TopoBackground'
@@ -516,7 +519,7 @@ export function InvitedProductDetailPageV3() {
       <footer style={FOOTER}>
         <div style={FOOTER_MAIN}>
           <div style={FOOTER_BRAND}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={FOOTER_LOGO} />
+            <InviteXcelLogo style={FOOTER_LOGO} newHeight={78} />
             <ul style={SOCIAL}>
               <li>
                 <img src="/brand/e2e-linkedin.svg" alt="XCEL on LinkedIn" width={24} height={24} style={{ display: 'block' }} />
@@ -1127,6 +1130,7 @@ function ChooseCourseScreen({
   partner: boolean
   onChoose: (state: string, lineOfAuthority: FinderLineOfAuthority) => void
 }) {
+  const v4 = useInviteV4()
   return (
     <div style={{ ...PAGE, display: 'flex', flexDirection: 'column' }}>
       <StandaloneBrowserChrome />
@@ -1145,7 +1149,11 @@ function ChooseCourseScreen({
         <TopoBackground entrance />
         {/* The card is `CourseChoiceCard`, shared with Eric's product page's
             Change state/line of authority dialog (2026-11-18). */}
-        <CourseChoiceCard idPrefix="v3-choose" onChoose={onChoose} />
+        {v4 ? (
+          <CourseChoiceCardV4 idPrefix="v4-choose" onChoose={onChoose} />
+        ) : (
+          <CourseChoiceCard idPrefix="v3-choose" onChoose={onChoose} />
+        )}
       </section>
     </div>
   )

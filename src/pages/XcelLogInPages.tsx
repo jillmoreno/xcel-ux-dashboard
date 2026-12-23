@@ -20,6 +20,7 @@ import {
   useEndToEndDemoParams,
   useEndToEndPageChrome,
 } from './endToEndDemo'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 import './inviteFlow.css'
 
 /**
@@ -226,7 +227,7 @@ export function XcelOcdExistingLogInPage() {
         }}
       >
         <section aria-label="OnCourse Direct log in" style={LIVE_CARD}>
-          <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LIVE_LOGO} />
+          <InviteXcelLogo style={LIVE_LOGO} newHeight={56} />
           <div style={LIVE_FIELDS}>
             {error ? (
               <p id="live-error" role="alert" style={LIVE_ERROR}>
@@ -337,7 +338,7 @@ function OcdFrame({ children }: { children: ReactNode }) {
       <StandaloneBrowserChrome />
       <main style={OCD_MAIN}>
         <section aria-label="Log in" style={OCD_CARD}>
-          <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={OCD_LOGO} />
+          <InviteXcelLogo style={OCD_LOGO} newHeight={56} />
           {children}
         </section>
       </main>

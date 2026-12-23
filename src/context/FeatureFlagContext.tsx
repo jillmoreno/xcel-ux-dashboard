@@ -4269,6 +4269,30 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'invite-v4-modals',
+    /* INVITE FLOW V4's MODALS — 2026-12-17, Afsana. The accessibility pass
+       drawn on the Revised eCommerce Designs page (Invite & Purchase tab),
+       built into V3's flow: Open Sans, visible focus rings, buttons that stay
+       on and say what is missing when pressed, "Send new code", and the rest
+       row by row. On: the V4 copies (`VerifyEmailModalV4`, `inviteFlowV4.css`)
+       draw at V3's call sites. Off: V3's own modals, untouched — the original
+       files are never edited, per the switches rule.
+
+       A boolean beside `invite-flow-version` rather than a `v4` there: every
+       other V3 screen (the product page, the cart, the header, the start page,
+       the flow lists) asks `=== 'v3'`, and a fourth version would have had to
+       teach each of them that v4 is v3 too. This swaps only the modals.
+
+       ⚠ ON ON feat/invite-flow-v3, OFF ON MAIN until Ship decides it. */
+    surface: 'design',
+    group: 'Navigation',
+    label: 'Invite modals V4 (accessibility pass)',
+    description:
+      'Invite Flow V3 draws its modals from the accessibility pass on the Revised eCommerce Designs page: Open Sans, visible focus rings, buttons that explain what is missing, and Send new code. Off: V3’s own modals.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     /* COPIED FROM `erics-atlas-primary` @ c9ec0ca2 (2026-11-17, Afsana: "after
        a user clicks the purchase CTA on any of the variations … have it
        continue our remaining checkout/invite logic"). Eric's flag, verbatim but

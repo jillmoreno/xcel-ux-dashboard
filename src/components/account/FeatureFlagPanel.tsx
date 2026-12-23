@@ -251,6 +251,8 @@ const REBRAND_FLAGS = [
   'invite-v3-model',
   'invite-v3-flow-b2b',
   'invite-v3-eric-pdp',
+  /* Invite Flow V4's modals — the accessibility pass, 2026-12-17. */
+  'invite-v4-modals',
   'pdp-products',
   'invite-v3-flow-b2c',
   'invite-v3-cart',
