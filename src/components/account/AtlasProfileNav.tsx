@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { BookLight, ClipboardListLight, FileCertificateLight, HouseLight } from '@/icons'
+import type { CSSProperties } from 'react'
 import type { AccountSectionId } from './accountSections'
+import { useProfileNavRows } from './profileNavRows'
 
 /**
  * THE PROFILE PAGES' LEFT NAV (2026-11-19, Eric) — first Figma "Atlas UX Design" 754:2026 ("Profile Nav"), then reworked
@@ -16,15 +16,8 @@ import type { AccountSectionId } from './accountSections'
  *
  * The four pages are the learner profile dropdown's, in its order and with its labels. ⚠ THE ICONS ARE THE FIGMA FILE'S
  * GLYPHS (house, book, file-certificate, clipboard-list) in admin's Light weight; they read like Quick Links' rather than
- * the pages' own. `PROFILE_NAV_ROWS` is the one place to change them.
+ * the pages' own. `profileNavRows.tsx` is the one place to change them.
  */
-export const PROFILE_NAV_ROWS: readonly { id: AccountSectionId; label: string; icon: ReactNode }[] = [
-  { id: 'profile', label: 'Profile', icon: <HouseLight size={16} aria-hidden /> },
-  { id: 'notifications', label: 'Notifications', icon: <BookLight size={16} aria-hidden /> },
-  { id: 'transcripts', label: 'Certificates & Transcript', icon: <FileCertificateLight size={16} aria-hidden /> },
-  { id: 'purchases', label: 'My Purchases', icon: <ClipboardListLight size={16} aria-hidden /> },
-]
-
 const SHOW_TITLE: boolean = true
 /** The rule under the title — added and removed 2026-11-19 (Eric). */
 const SHOW_RULE: boolean = false
@@ -40,6 +33,7 @@ export function AtlasProfileNav({
   onSelect: (id: AccountSectionId) => void
   style?: CSSProperties
 }) {
+  const rows = useProfileNavRows()
   return (
     /* THE COLUMN and THE NAV IN IT (2026-11-19, Eric: "on vertical scroll stop the left nav … when it reaches the top"). The
        column carries the fill and the right rule down the whole page; the nav inside it pins under the header. One
@@ -55,7 +49,7 @@ export function AtlasProfileNav({
         </>
       ) : null}
       <nav aria-label="My Account" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {PROFILE_NAV_ROWS.map(({ id, label, icon }) => (
+        {rows.map(({ id, label, icon }) => (
           <button
             key={id}
             type="button"

@@ -7,6 +7,7 @@ import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsP
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { NotificationsProvider } from '@/context/NotificationsContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
+import { Bell, BookLight, HouseLight, User } from '@/icons'
 
 /**
  * THE PROFILE PAGES' NAV TITLED BY THE PAGE (2026-11-30, Jillienne: the pages
@@ -73,6 +74,28 @@ describe('the nav titled by the page', () => {
       renderSection(`section=${section}`)
       expect(screen.getByTestId('account-nav-title').textContent).toBe(label)
     }
+  })
+
+  /* 2026-12-23, Afsana: the bell for Notifications, "profile should also be the person icon not the home". */
+  it('draws the person for Profile and the bell for Notifications — flag off, the house and the book', () => {
+    const glyph = (icon: React.ReactNode) => {
+      const { container, unmount } = render(<>{icon}</>)
+      const d = container.querySelector('path')!.getAttribute('d')
+      unmount()
+      return d
+    }
+    const rowGlyph = (name: string) =>
+      within(nav()).getByRole('button', { name }).querySelector('path')!.getAttribute('d')
+    const [person, bell, house, book] = [<User />, <Bell />, <HouseLight />, <BookLight />].map(glyph)
+    expect(new Set([person, bell, house, book]).size).toBe(4)
+
+    renderSection('section=purchases')
+    expect(rowGlyph('Profile')).toBe(person)
+    expect(rowGlyph('Notifications')).toBe(bell)
+    cleanup()
+    renderSection('section=purchases&ff=account-keycloak-change-password:off')
+    expect(rowGlyph('Profile')).toBe(house)
+    expect(rowGlyph('Notifications')).toBe(book)
   })
 
   it('keeps the four rows, the current one marked', () => {

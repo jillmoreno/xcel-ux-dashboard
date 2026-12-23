@@ -9,7 +9,7 @@ import { AtlasHeader } from './AtlasHeader'
 import { AtlasNotificationsMenu } from '@/components/notifications/AtlasNotificationsMenu'
 import { END_TO_END_VERSION } from '@/pages/endToEndDemo'
 import { ATLAS_HOME_REFRESH } from './atlasHomeRefresh'
-import { Bell, BookRegular, CircleInfoRegular, ClipboardListCheckRegular, FileCertificateRegular, FileText, HouseBlankRegular, LogOut, PenFieldRegular, Receipt, User } from '@/icons'
+import { Bell, BookRegular, CircleInfoRegular, ClipboardListCheckRegular, ClipboardListLight, FileCertificateLight, FileCertificateRegular, FileText, HouseBlankRegular, LogOut, PenFieldRegular, Receipt, User } from '@/icons'
 import { ATLAS_OPEN_PARAM } from '@/components/compass/AtlasJourneyLinksCard'
 import { useMyCoursesCount } from '@/components/compass/useMyCoursesCount'
 import { GET_LICENSED_STEPS } from '@/data/nyProducerRequirements'
@@ -60,8 +60,8 @@ export function AtlasHeaderConnected({
   // The phone menu as the desktop's items (2026-12-01) — `atlas-phone-menu-desktop-items`.
   const phoneDesktopItems = useFeatureFlag('atlas-phone-menu-desktop-items').enabled
   const atlasAdmin = useFeatureFlag('atlas-admin').enabled
-  /* Initials, not the photo, as on the Profile card (2026-12-23, Afsana). Off: the photo. */
-  const initialsOnly = useFeatureFlag('account-keycloak-change-password').enabled
+  /* Initials, not the photo, as on the Profile card, and the left menu's icons (2026-12-23, Afsana). Off: the photo. */
+  const accountFlag = useFeatureFlag('account-keycloak-change-password').enabled
   /* The profile menu's links in Quick Links' hover, with the account pages'
      Quick Links layout (2026-11-03). */
   const quickLinksMenu = useAtlasAccountPages()
@@ -131,8 +131,8 @@ export function AtlasHeaderConnected({
         myCoursesLink,
         { label: 'Profile', icon: <User size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'profile'))) },
         { label: 'Notifications', icon: <Bell size={18} />, count: unread, onSelect: () => navigate(shell((n) => n.set('section', 'notifications'))) },
-        { label: 'Certificates & Transcript', icon: <FileText size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
-        { label: 'My Purchases', icon: <Receipt size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'purchases'))) },
+        { label: 'Certificates & Transcript', icon: accountFlag ? <FileCertificateLight size={18} /> : <FileText size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
+        { label: 'My Purchases', icon: accountFlag ? <ClipboardListLight size={18} /> : <Receipt size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'purchases'))) },
         { label: 'Logout', icon: <LogOut size={18} />, onSelect: () => {} },
       ]
     : [
@@ -172,7 +172,7 @@ export function AtlasHeaderConnected({
            another's address, in the menu that identifies who is signed in.
            Still hardcoded: the account model has no email. */
         email: 'jordan.navarro@gmail.com',
-        photoUrl: initialsOnly ? undefined : (avatarOverride ?? user.avatarUrl),
+        photoUrl: accountFlag ? undefined : (avatarOverride ?? user.avatarUrl),
       }}
       notificationCount={unread}
       notificationsMenu={<AtlasNotificationsMenu />}
