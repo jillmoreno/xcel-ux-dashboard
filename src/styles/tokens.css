@@ -8415,6 +8415,11 @@ a.cre-library-card-title::after {
   --color-inv4-hover-fill: #ececec;
   --color-inv4-track: #d9d9d9;
   --color-inv4-close: #757575;
+  /* The Reset your password page (2026-12-23): its ground, and the card's
+     edge and faint shadow. */
+  --color-inv4-page: #eef2f6;
+  --color-inv4-card-edge: #d5dee7;
+  --color-inv4-card-shadow: rgb(20 29 38 / 0.06);
   /* The badge on a well-formed email — 4:1 on white (2026-12-23). */
   --color-inv4-valid: #3e8e55;
   --color-e2e-summary: #f5f2ee;

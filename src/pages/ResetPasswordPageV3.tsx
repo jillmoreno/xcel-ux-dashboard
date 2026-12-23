@@ -1,6 +1,8 @@
 import { useEffect, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ResetPasswordCardV3 } from '@/components/e2e/VerifyEmailModalV3'
+import { ResetPasswordCardV4 } from '@/components/e2e/ResetPasswordCardV4'
+import { useInviteV4 } from '@/data/inviteV4Modals'
 import { E2E_LEARNER_EMAIL } from '@/pages/endToEndDemo'
 import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 
@@ -17,14 +19,29 @@ import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
  *
  * `?email=` carries the address the link was sent to; the demo learner's
  * otherwise.
+ *
+ * With `invite-v4-modals` on (2026-12-23, Afsana) it is Reset · 01 of the
+ * Revised eCommerce and Identity Designs page: no header strip, the logo in
+ * the card, `ResetPasswordCardV4`.
  */
 export function ResetPasswordPageV3() {
   const [params] = useSearchParams()
+  const v4 = useInviteV4()
   const email = params.get('email')?.trim() || E2E_LEARNER_EMAIL
 
   useEffect(() => {
     document.title = 'Reset your password | XCEL'
   }, [])
+
+  if (v4) {
+    return (
+      <div style={{ ...PAGE, background: 'var(--color-inv4-page)' }}>
+        <main style={MAIN}>
+          <ResetPasswordCardV4 email={email} />
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div style={PAGE}>

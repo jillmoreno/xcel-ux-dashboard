@@ -346,3 +346,22 @@
 .cre-inv4-contact.cre-inv4-contact.cre-inv4-contact:hover {
   text-decoration-line: underline !important;
 }
+
+/* ── a card on a page of its own: Reset your password ───────────────────── */
+
+.cre-inv4-page-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 520px;
+  max-width: 100%;
+  padding: 40px;
+  border: 1px solid var(--color-inv4-card-edge);
+  border-radius: 14px;
+  background: var(--color-fixed-light);
+  box-shadow: 0 1px 3px var(--color-inv4-card-shadow);
+}
+@media (max-width: 480px) {
+  .cre-inv4-page-card {
+    padding: 24px;
+  }
+}

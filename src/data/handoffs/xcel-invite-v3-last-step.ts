@@ -10,6 +10,10 @@ import type { PrototypeFeature } from '../prototypeFeatures'
  * Home (it was "Taking you to your course…" until 2026-11-11). The modals before it are their own row,
  * `xcel-invite-v3-checkout-modals`.
  *
+ * ⚠ UPDATED FOR V4 ON 2026-12-23 (Afsana): both cards and the hold as
+ * `invite-v4-modals` draws them, and every route below pins that flag. The
+ * receipt is the same with it on or off.
+ *
  * ⚠ ATLAS LEARNER HOME IS A LINK, NOT A COMPONENT. It is an existing page with
  * its own handoffs; this one only says the learner lands there with the course
  * at 0%.
@@ -23,7 +27,7 @@ const feature: PrototypeFeature = {
   devStatus: 'not-ready',
   surface: 'invite',
   owner: 'Afsana',
-  lastUpdated: '2026-11-25T19:38:22Z',
+  lastUpdated: '2026-12-23T21:10:04Z',
   accent: 'gold',
   icon: 'flag',
   brands: ['xcel'],
@@ -36,12 +40,12 @@ const feature: PrototypeFeature = {
     {
       label: 'Version B — Finish setting up your account',
       note: 'A learner new to Atlas. The hidden corner bottom-right of the card fills a valid password into both fields; Confirm opens Setting up your account…, which lands on Atlas learner Home after four seconds (demo timing); a click outside closes it first (demo only).',
-      to: '/end-to-end-demo/confirmation?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:qr,invite-v3-email-account:no-atlas',
+      to: '/end-to-end-demo/confirmation?demo=1&ff=invite-flow-version:v3,invite-v4-modals:on,invite-v3-model:b2b,invite-v3-flow-b2b:qr,invite-v3-email-account:no-atlas',
     },
     {
       label: 'Version A — Start learning',
       note: 'A learner whose email already has Atlas. Start Course opens Setting up your account….',
-      to: '/end-to-end-demo/confirmation?demo=1&ff=invite-flow-version:v3,invite-v3-model:b2b,invite-v3-flow-b2b:qr,invite-v3-email-account:atlas',
+      to: '/end-to-end-demo/confirmation?demo=1&ff=invite-flow-version:v3,invite-v4-modals:on,invite-v3-model:b2b,invite-v3-flow-b2b:qr,invite-v3-email-account:atlas',
     },
     {
       label: 'Atlas learner Home — where the learner lands',
@@ -50,6 +54,7 @@ const feature: PrototypeFeature = {
     },
   ],
   featureFlags: [
+    { id: 'invite-v4-modals', label: 'Invite modals, checkout and email V4', note: 'On for everything described here, and pinned on in every Live Preview route. With it off, the prototype does not match this handoff.' },
     { id: 'invite-v3-flow-b2b', label: 'Invite flow', note: 'Direct Email or QR Code. Both end the same way, by Email belongs to.' },
     { id: 'invite-v3-email-account', label: 'Email belongs to', note: 'On Direct Email, QR Code and the OCD flows: Atlas account → Start learning; No Atlas account → Finish setting up your account.' },
   ],
@@ -70,7 +75,7 @@ const feature: PrototypeFeature = {
           'The XCEL header, then two halves: the order receipt on the left and, on the right over the topographic background, the Last step card. The card is one of two versions.',
         variants: [
           { name: 'Version A — Start learning', when: 'The learner’s email has an Atlas account (they logged in during checkout).' },
-          { name: 'Version B — Finish setting up your account', when: 'The email has no Atlas account (they verified it with a one-time code).', why: 'A learner new to Atlas has no way back in without a password, so setting one is the last thing the purchase asks.' },
+          { name: 'Version B — Finish setting up your account', when: 'The email has no Atlas account (they gave their name during checkout, after a one-time code on QR Code and B2C).', why: 'A learner new to Atlas has no way back in without a password, so setting one is the last thing the purchase asks.' },
         ],
         ctas: [],
         statesMatrix: [],
@@ -127,8 +132,10 @@ const feature: PrototypeFeature = {
         order: 3,
         name: 'Last step — Start learning',
         tabLabel: 'Start learning',
-        location: 'The page’s right half, version A — src/pages/InvitedConfirmationPageV3.tsx.',
-        summary: 'Eyebrow "Last step", heading "Start learning", a short rule, "Begin your learning journey today." and Start Course.',
+        badge: 'UPDATED',
+        badgeDate: '2026-12-23',
+        location: 'The page’s right half, version A — src/components/e2e/LastStepCardV4.tsx (StartLearningCardV4).',
+        summary: 'Eyebrow "Last step", heading "Start learning", "Begin your learning journey today." and Start Course.',
         variants: [{ name: 'Ready', when: 'Always, on version A.' }],
         ctas: [{ name: 'Start Course', does: 'Opens Setting up your account….' }],
         statesMatrix: [],
@@ -138,14 +145,19 @@ const feature: PrototypeFeature = {
             { role: 'Card', token: '--color-fixed-light' },
             { role: 'Card shadow', token: '--color-e2e-form-shadow' },
             { role: 'Eyebrow', token: '--color-xcel-brick-600' },
-            { role: 'Heading font', token: '--font-e2e-avenir (Avenir Heavy, 800)' },
-            { role: 'Body', token: '--color-xcel-text' },
-            { role: 'Button — fill, hover', token: '--color-xcel-brick, --color-xcel-red-hover' },
+            { role: 'Heading and body text', token: '--color-inv4-body' },
+            { role: 'Button — fill, hover', token: '--color-inv4-red, --color-inv4-red-hover' },
+            { role: 'Focus ring', token: '--color-inv4-focus' },
+            { role: 'Font', token: '--font-body' },
           ],
-          responsive: ['Card 440px wide, padding 32px (2026-11-25), 16px between blocks. Eyebrow 11px; heading Avenir Heavy 24px / 28px (the serif until 2026-11-25); body 14px / 21px in the modals’ text colour (grey until 2026-11-25); button Avenir Medium 16px / 24px with padding 12px 20px, XCEL red with the lighter red on hover.'],
+          states: ['Start Course: XCEL red, darker red on hover; a 2px white gap and a 3px blue ring on keyboard focus.'],
+          responsive: [
+            'Card 440px wide, never wider than its half of the page; padding 32px, 6px corners, 20px between blocks. No rule under the heading.',
+            'Type is Open Sans: eyebrow 11px bold uppercase; heading 24px / 28px bold; body 14px / 21px. Button full width, 52px tall, 8px corners, 16px / 24px semibold.',
+          ],
           sources: [
             'The final prototype is the source of truth — the second Live Preview route.',
-            'Implemented in src/pages/InvitedConfirmationPageV3.tsx.',
+            'Implemented in src/components/e2e/LastStepCardV4.tsx.',
           ],
         },
       },
@@ -155,48 +167,63 @@ const feature: PrototypeFeature = {
         order: 4,
         name: 'Last step — Finish setting up your account',
         tabLabel: 'Create password',
-        location: 'The page’s right half, version B — src/pages/InvitedConfirmationPageV3.tsx, src/components/e2e/InvitePasswordChecklistV3.tsx, src/data/invitePasswordRulesV3.ts.',
+        badge: 'UPDATED',
+        badgeDate: '2026-12-23',
+        location: 'The page’s right half, version B — src/components/e2e/LastStepCardV4.tsx (FinishSetupCardV4), src/components/e2e/InvitePasswordChecklistV4.tsx, src/data/invitePasswordRulesV3.ts.',
         summary:
           'Eyebrow "Last step", heading "Finish setting up your account", then "Create a password to set up your account for" the email, in bold. A password field; a strength meter and "Password must:" with seven rules; a confirm password field; and Confirm.',
         variants: [
-          { name: 'Empty', when: 'On arrival. No rule is met; Confirm is off.' },
+          { name: 'Empty', when: 'On arrival. No rule is met; Confirm is on.' },
           { name: 'Typing', when: 'Each rule ticks as it is met, and the meter fills — Weak, Fair, Good, Strong.' },
-          { name: 'Passwords don’t match', when: 'Confirm Password has something in it and differs from the password. "Passwords do not match." appears under it; the field keeps its usual outline.', why: 'It waits for the second field to have something in it, so the learner is not told off before they have typed.' },
-          { name: 'Ready', when: 'All seven rules are met and both fields match. Confirm turns on.' },
+          { name: 'Caps Lock is on', when: 'Caps Lock is on while the learner types in the Password field. A warning icon and "Caps Lock is on" show under it, and go when it is turned off or the field loses focus. Confirm password does not show it.', why: 'The characters are hidden, so the learner cannot see that they are all capitals.' },
+          { name: 'No password entered', when: 'Confirm is pressed with the Password field empty. Red edge, "Enter a password." under it, and focus goes to it.', why: 'Confirm says what is missing, rather than sitting grey without a reason.' },
+          { name: 'Requirements not met', when: 'Confirm is pressed with a password that misses a rule. Red edge and focus goes to the field, with no message: the unticked rules say what is missing. It clears once every rule is met.' },
+          { name: 'Password not re-entered', when: 'Confirm is pressed with a good password and Confirm password empty. Red edge, "Re-enter your password." under it, and focus goes to it.' },
+          { name: 'Passwords don’t match', when: 'Confirm is pressed with a good password and a different one in Confirm password. Red edge, "Passwords do not match." under it, and focus goes to it. It clears once they match.', why: 'It waits for Confirm, so the learner is not told off while still typing.' },
+          { name: 'Ready', when: 'All seven rules are met and both fields match.' },
         ],
         ctas: [
-          { name: 'Password eye', does: 'Shows or hides the password. Always shown. Keycloak’s eye, as on Change Password in Account Details: an outline round a hollow ring, no pupil; open while hidden, slashed once shown.' },
-          { name: 'Confirm Password eye', does: 'Shows or hides the confirmation. Always shown. Keycloak’s eye, as on Change Password in Account Details: an outline round a hollow ring, no pupil; open while hidden, slashed once shown.' },
-          { name: 'Confirm', does: 'Off until all seven rules are met and both fields match. Then creates the account and opens Setting up your account….' },
+          { name: 'Password eye', does: 'Shows or hides the password. Always shown. Open while hidden, slashed once shown.' },
+          { name: 'Confirm password eye', does: 'Shows or hides the confirmation. Always shown. Open while hidden, slashed once shown.' },
+          { name: 'Confirm', does: 'Always on. If something is missing or wrong it marks the field and moves focus there, the password first, then the confirmation. Otherwise it creates the account and opens Setting up your account….' },
         ],
         statesMatrix: [
           { question: 'What are the seven rules?', answer: 'Be 9–15 characters; include a number; an uppercase letter; a lowercase letter; one of !@#$%^&*._-; use only those special characters; be different from email.' },
-          { question: 'What if the password contains a character that is not allowed?', answer: 'The "use only the following special characters" rule stays unticked and Confirm stays off.' },
-          { question: 'What if the password is the email?', answer: '"Be different from email" stays unticked and Confirm stays off. The comparison ignores case.' },
+          { question: 'What if the password contains a character that is not allowed?', answer: 'The "use only the following special characters" rule stays unticked, and Confirm puts a red edge on the field instead of creating the account.' },
+          { question: 'What if the password is the email?', answer: '"Be different from email" stays unticked, and Confirm puts a red edge on the field instead of creating the account. The comparison ignores case.' },
           { question: 'What if creating the account fails after Confirm?', answer: 'Not decided — see Questions.' },
         ],
         edgeCases: [
-          'The email is the one verified at checkout, in bold in the line under the heading, so the learner can see which account they are setting up. A long address wraps rather than widening the card.',
+          'The email is the one given at checkout, in bold in the line under the heading, so the learner can see which account they are setting up. A long address wraps rather than widening the card.',
           'Demo only: a hidden corner at the card’s bottom-right fills a valid password into both fields.',
         ],
         designSpec: {
           tokens: [
-            { role: 'Line under the heading', token: '--color-xcel-text' },
-            { role: 'Email in that line (bold)', token: '--color-text-primary' },
-            { role: 'Field', token: '--color-e2e-field' },
-            { role: 'Field border', token: '--color-e2e-form-outline' },
-            { role: 'Rule met', token: '--color-success-700' },
-            { role: 'Rule pending', token: '--color-text-secondary' },
-            { role: 'Meter — weak / fair', token: '--color-error-600, --color-warning-600' },
-            { role: 'Mismatch text', token: '--color-error-600' },
-            { role: 'Confirm, on — fill, hover', token: '--color-xcel-brick, --color-xcel-red-hover' },
-            { role: 'Confirm, off', token: '--color-e2e-form-locked' },
+            { role: 'Line under the heading', token: '--color-inv4-body' },
+            { role: 'Email in that line (bold), field names and text', token: '--color-inv4-text' },
+            { role: 'Field — fill, border', token: '--color-fixed-light, --color-inv4-edge' },
+            { role: 'Placeholder', token: '--color-inv4-placeholder' },
+            { role: 'Focus edge and ring', token: '--color-inv4-focus' },
+            { role: 'Error edge and text', token: '--color-inv4-error' },
+            { role: 'Caps Lock warning', token: '--color-inv4-warning' },
+            { role: 'Rule — met, pending', token: '--color-inv4-sent-text, --color-inv4-muted' },
+            { role: 'Meter — empty, weak, fair', token: '--color-inv4-track, --color-inv4-error, --color-inv4-warning' },
+            { role: 'Meter — good and strong', token: '--color-inv4-sent-text' },
+            { role: 'Confirm — fill, hover', token: '--color-inv4-red, --color-inv4-red-hover' },
+            { role: 'Font', token: '--font-body' },
           ],
-          states: ['Confirm: disabled (grey) until ready, then XCEL red, the lighter red on hover.'],
-          responsive: ['The same 440px card as Start learning. Field names "Password *" and "Confirm Password *" as on the modals: Avenir Heavy 14px / 19px in the text colour (2026-11-25; 11px uppercase grey before). Fields 14px, mismatch line 13px / 18px.'],
+          states: [
+            'Field focus: a 2px blue edge, then a 2px white gap and a 3px blue ring outside it. Error: a 2px red edge.',
+            'Confirm: never grey. Darker red on hover, the blue ring on keyboard focus.',
+          ],
+          responsive: [
+            'The same 440px card, type and button as Start learning.',
+            'Field names 14px / 19px semibold. Fields 48px tall, 8px corners, text 15px; the eye is a 36px target. Error line 13px / 18px.',
+            'Meter 6px tall. Rules 13px / 20px, 4px apart.',
+          ],
           sources: [
             'The final prototype is the source of truth — the first Live Preview route.',
-            'Implemented in src/pages/InvitedConfirmationPageV3.tsx, with the rules in src/data/invitePasswordRulesV3.ts.',
+            'Implemented in src/components/e2e/LastStepCardV4.tsx and src/components/e2e/InvitePasswordChecklistV4.tsx, with the rules in src/data/invitePasswordRulesV3.ts.',
           ],
         },
       },
@@ -206,7 +233,7 @@ const feature: PrototypeFeature = {
         order: 5,
         name: 'Setting up your account…',
         tabLabel: 'Setting up your account',
-        location: 'Over the page, after Start Course or Confirm — src/components/e2e/TakingYouToCourseDialog.tsx, and its four-second timer in src/pages/InvitedConfirmationPageV3.tsx.',
+        location: 'Over the page, after Start Course or Confirm — src/components/e2e/LoadingDialogV4.tsx, and its four-second timer in src/pages/InvitedConfirmationPageV3.tsx.',
         summary:
           'The XCEL logo over the spinner and "Setting up your account…", after both Start Course and Confirm. In the product it holds until the account is set up, then lands the learner on Atlas learner Home with the course at 0%. The prototype’s four seconds is demo timing only.',
         variants: [
@@ -227,10 +254,10 @@ const feature: PrototypeFeature = {
             { role: 'Scrim', token: '--color-e2e-scrim' },
             { role: 'Spinner', token: '--color-xcel-brick-600' },
           ],
-          responsive: ['460px modal, padding 32px 32px 44px, 28px between logo and spinner. Spinner 48px, logo 132 × 42.'],
+          responsive: ['460px modal, padding 32px 32px 44px, 28px between logo and spinner. Spinner 48px, logo 56px tall.'],
           sources: [
             'The final prototype is the source of truth — the first two Live Preview routes.',
-            'Implemented in src/components/e2e/TakingYouToCourseDialog.tsx.',
+            'Implemented in src/components/e2e/LoadingDialogV4.tsx.',
           ],
         },
       },
@@ -249,7 +276,12 @@ const feature: PrototypeFeature = {
         },
         {
           question: 'What must a password meet?',
-          decision: 'Seven rules under "Password must:", a strength meter, and a confirm field. Confirm stays off until every rule is met and both fields match.',
+          decision: 'Seven rules under "Password must:", a strength meter, and a confirm field. The account is not created until every rule is met and both fields match.',
+          status: 'Decided',
+        },
+        {
+          question: 'Is Confirm ever grey?',
+          decision: 'No. It stays on and, when pressed, marks what to fix and moves focus there; a grey button gives no reason.',
           status: 'Decided',
         },
         {
