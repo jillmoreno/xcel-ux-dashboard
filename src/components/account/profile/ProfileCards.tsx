@@ -35,7 +35,7 @@ export function AccountDetailsCard({
 }) {
   const { user, brand } = useAccount()
   /* No Username (2026-12-23, Afsana: "remove username"). Off: as before. */
-  const hideUsername = useFeatureFlag('account-keycloak-change-password').enabled
+  const accountFlag = useFeatureFlag('account-keycloak-change-password').enabled
   const [editOpen, setEditOpen] = useState(false)
   /* Lifted so a saved email shows on the card immediately — the same
      local-and-non-persistent pattern `InterestsCard` uses below. Re-seeded when
@@ -54,7 +54,8 @@ export function AccountDetailsCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Avatar
             initials={user.initials}
-            imageUrl={user.avatarUrl}
+            /* Initials, not the photo (2026-12-23, Afsana). Off: the photo. */
+            imageUrl={accountFlag ? undefined : user.avatarUrl}
             size={60}
             alt={`${user.firstName} ${user.lastName}`}
           />
@@ -79,7 +80,7 @@ export function AccountDetailsCard({
         <div aria-hidden style={dividerStyle} />
 
         <div style={fieldGroupStyle}>
-          {hideUsername ? null : <ProfileField label="Username" value={data.username} valueWeight="semibold" />}
+          {accountFlag ? null : <ProfileField label="Username" value={data.username} valueWeight="semibold" />}
           <ProfileField label="Email" value={email} />
           <ProfileField label="Password" value={data.passwordMask} valueWeight="semibold" />
         </div>

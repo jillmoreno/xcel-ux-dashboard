@@ -83,6 +83,8 @@ export function AtlasAdminLayout() {
      signed in. */
   const { user: account } = useAccount()
   const { avatarOverride } = useProfileAvatar()
+  /* Initials, not the photo, as in the learner's header (2026-12-23, Afsana). Off: the photo. */
+  const initialsOnly = useFeatureFlag('account-keycloak-change-password').enabled
 
   // Every page the admin opens is a product event (Portal analytics).
   useEffect(() => {
@@ -115,7 +117,7 @@ export function AtlasAdminLayout() {
       <div ref={headerRef} style={{ position: 'sticky', top: 0, zIndex: 40 }}>
       <AtlasHeader
         current={null}
-        user={{ name: `${account.firstName} ${account.lastName}`, email: 'jordan.navarro@gmail.com', photoUrl: avatarOverride ?? account.avatarUrl }}
+        user={{ name: `${account.firstName} ${account.lastName}`, email: 'jordan.navarro@gmail.com', photoUrl: initialsOnly ? undefined : (avatarOverride ?? account.avatarUrl) }}
         notificationCount={3}
         courses={[]}
         showCourses={false}

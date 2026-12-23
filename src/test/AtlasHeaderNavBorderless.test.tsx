@@ -62,6 +62,24 @@ describe('the header nav without an outline', () => {
   })
 })
 
+/* 2026-12-23, Afsana: the account menu's picture is the initials, as on the Profile card. */
+describe('the account menu’s picture', () => {
+  const openMenu = () =>
+    fireEvent.click(screen.getByRole('button', { name: /^Account menu for/ }), { detail: 1 })
+
+  it('is the learner’s initials', () => {
+    renderConnected()
+    openMenu()
+    expect(screen.getByText('JN')).toBeTruthy()
+  })
+
+  it('off, is the photo', () => {
+    renderConnected('&ff=account-keycloak-change-password:off')
+    openMenu()
+    expect(screen.queryByText('JN')).toBeNull()
+  })
+})
+
 describe('the phone menu lists the desktop’s items (2026-12-01)', () => {
   const labels = () => [...document.querySelectorAll('.cre-quick-link-label')].map((l) => l.getAttribute('data-label'))
 

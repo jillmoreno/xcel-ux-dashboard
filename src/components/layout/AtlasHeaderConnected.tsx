@@ -60,6 +60,8 @@ export function AtlasHeaderConnected({
   // The phone menu as the desktop's items (2026-12-01) — `atlas-phone-menu-desktop-items`.
   const phoneDesktopItems = useFeatureFlag('atlas-phone-menu-desktop-items').enabled
   const atlasAdmin = useFeatureFlag('atlas-admin').enabled
+  /* Initials, not the photo, as on the Profile card (2026-12-23, Afsana). Off: the photo. */
+  const initialsOnly = useFeatureFlag('account-keycloak-change-password').enabled
   /* The profile menu's links in Quick Links' hover, with the account pages'
      Quick Links layout (2026-11-03). */
   const quickLinksMenu = useAtlasAccountPages()
@@ -170,7 +172,7 @@ export function AtlasHeaderConnected({
            another's address, in the menu that identifies who is signed in.
            Still hardcoded: the account model has no email. */
         email: 'jordan.navarro@gmail.com',
-        photoUrl: avatarOverride ?? user.avatarUrl,
+        photoUrl: initialsOnly ? undefined : (avatarOverride ?? user.avatarUrl),
       }}
       notificationCount={unread}
       notificationsMenu={<AtlasNotificationsMenu />}
