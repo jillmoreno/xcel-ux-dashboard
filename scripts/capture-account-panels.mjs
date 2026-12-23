@@ -12,6 +12,9 @@
  *   public/account-panels-screens/<panel>/NN-<state>.png
  *   public/account-panels-screens/manifest.json
  *
+ * Update Email Address came off on 2026-12-23: the panel no longer offers it
+ * (Afsana, 2026-12-18).
+ *
  * The manifest has `/invite-v3`'s shape (`InviteV3ScreensGallery`), kind
  * `panel`, so the two galleries read alike.
  *
@@ -75,7 +78,6 @@ const PANELS = [
      which shows it over the panel. */
   { id: 'reset-your-password', title: 'Reset your password' },
   { id: 'check-your-email', title: 'Check your email' },
-  { id: 'update-email-address', title: 'Update Email Address' },
 ]
 const SHOTS = Object.fromEntries(PANELS.map((p) => [p.id, []]))
 
@@ -118,7 +120,10 @@ async function main() {
   {
     const { context, page } = await open(browser, 'password')
     const P = 'update-password'
-    await shot(page, P, 'Empty — Save Password disabled')
+    await shot(page, P, 'Empty')
+    await page.getByRole('button', { name: 'Save Password' }).click()
+    await page.mouse.move(0, 0)
+    await shot(page, P, 'Save Password pressed, empty')
     await type(page, 'Current Password', 'OldPass1!')
     await type(page, 'New Password', 'weak')
     await shot(page, P, 'Weak new password — rules unmet')
@@ -128,7 +133,7 @@ async function main() {
     await type(page, 'Confirm New Password', 'NewPass12?')
     await shot(page, P, 'Passwords do not match')
     await type(page, 'Confirm New Password', 'NewPass12!')
-    await shot(page, P, 'All rules met — Save Password enabled')
+    await shot(page, P, 'All rules met')
     await page.getByLabel('Show New Password').click()
     await shot(page, P, 'New password shown (eye toggled)')
     await context.close()
@@ -148,19 +153,18 @@ async function main() {
     const reset = page.getByRole('dialog', { name: 'Reset your password' })
     await reset.waitFor()
     await shot(page, R, 'Over Update Password', page)
-    await shot(page, R, 'Empty — Send reset link disabled', reset)
-    await page.getByLabel(/^Email/).fill('jordan.navarro@')
-    await shot(page, R, 'Invalid email address', reset)
-    await page.getByLabel(/^Email/).fill('jordan.navarro@gmail.com')
-    await shot(page, R, 'Valid — Send reset link enabled', reset)
-    await page.getByRole('button', { name: 'Send reset link' }).click()
+    await shot(page, R, 'Email pre-filled, read-only', reset)
+    await reset.getByRole('button', { name: 'Send reset link' }).click()
+    await page.mouse.move(0, 0)
+    await shot(page, R, 'Sending', reset)
+    await page.clock.runFor(2100)
     const C = 'check-your-email'
     const check = page.getByRole('dialog', { name: 'Check your email' })
     await check.waitFor()
     /* The click on Send reset link leaves the pointer where Resend link
        draws, which would picture it in its hover colour. */
     await page.mouse.move(0, 0)
-    await shot(page, C, 'Sent — Resend link waits, with the countdown', check)
+    await shot(page, C, 'Reset link sent, wait counting down', check)
     /* A second at a time: each tick's re-render sets the next timeout, so
        one long jump moves the countdown by only a second. */
     for (let i = 0; i < 31; i++) {
@@ -168,24 +172,11 @@ async function main() {
       await page.waitForTimeout(20)
     }
     await shot(page, C, 'Resend link available', check)
-    await context.close()
-  }
-  /* 3 · Update Email Address. */
-  {
-    const { context, page } = await open(browser, 'email')
-    const E = 'update-email-address'
-    await shot(page, E, 'Empty — Save Email disabled')
-    await type(page, 'New Email Address', 'jordan.navarro@')
-    await page.getByLabel('Confirm New Email Address', { exact: true }).focus()
-    await shot(page, E, 'Invalid email address')
-    await type(page, 'New Email Address', 'jordan.navarro@gmail.com')
-    await page.getByLabel('Confirm New Email Address', { exact: true }).focus()
-    await shot(page, E, 'Same as the current email')
-    await type(page, 'New Email Address', 'jordan.n@outlook.com')
-    await type(page, 'Confirm New Email Address', 'jordan.n@outlook.co')
-    await shot(page, E, 'Emails do not match')
-    await type(page, 'Confirm New Email Address', 'jordan.n@outlook.com')
-    await shot(page, E, 'Valid — Save Email enabled')
+    await check.getByRole('button', { name: 'Resend link' }).click()
+    await page.mouse.move(0, 0)
+    await shot(page, C, 'Resending', check)
+    await page.clock.runFor(1300)
+    await shot(page, C, 'Link resent', check)
     await context.close()
   }
 

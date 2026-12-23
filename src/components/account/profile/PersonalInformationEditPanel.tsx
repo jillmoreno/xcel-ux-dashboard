@@ -45,7 +45,7 @@ type Props = {
  * name rides inside `name`, between the first word and the last.
  *
  * ⚠ ONE ADDRESS, CURRENT HOME ADDRESS (2026-12-23, Afsana: "Instead of billing
- * address, we will only have Current Home Address"), with Street Address Line 2
+ * address, we will only have Current Home Address"), with a second street line
  * and a State dropdown. Behind `account-keycloak-change-password`; off is
  * Billing and Shipping as they stood. It is stored under `billing`, which
  * Purchases' receipts read, and `shipping` is left as it was. Line 2 rides
@@ -190,18 +190,29 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           value={form[which].line1}
           onChange={(v) => setAddress(which, 'line1', v)}
           placeholder="Street address"
+          autoComplete="address-line1"
           invalid={invalid}
           describedBy={describedBy}
           revised={accountFlag}
         />
       ))}
       {accountFlag ? (
-        <Field label="Street Address Line 2 (Optional)" htmlFor={`${id}-${prefix}-line2`} revised>
+        /* The label says what goes here, so no placeholder has to (2026-12-23,
+           Afsana): a placeholder is gone once you type. */
+        <Field
+          label={
+            <>
+              Apartment, Building, etc. <span style={{ fontWeight: 400 }}>(Optional)</span>
+            </>
+          }
+          htmlFor={`${id}-${prefix}-line2`}
+          revised
+        >
           <TextInput
             id={`${id}-${prefix}-line2`}
             value={form[which].line2}
             onChange={(v) => setAddress(which, 'line2', v)}
-            placeholder="Apartment, building, etc."
+            autoComplete="address-line2"
             revised
             optional
           />
@@ -213,6 +224,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           value={form[which].city}
           onChange={(v) => setAddress(which, 'city', v)}
           placeholder="City"
+          autoComplete="address-level2"
           invalid={invalid}
           describedBy={describedBy}
           revised={accountFlag}
@@ -246,6 +258,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           value={form[which].postal}
           onChange={(v) => setAddress(which, 'postal', v)}
           placeholder="Postal code"
+          autoComplete="postal-code"
           invalid={invalid}
           describedBy={describedBy}
           revised={accountFlag}
@@ -342,7 +355,9 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           ))}
 
           <fieldset style={groupStyle}>
-            <legend style={legendStyle}>{accountFlag ? 'Current Home Address' : 'Billing Address'}</legend>
+            <legend style={accountFlag ? { ...legendStyle, fontSize: 16, lineHeight: '24px' } : legendStyle}>
+              {accountFlag ? 'Current Home Address' : 'Billing Address'}
+            </legend>
             {addressFields('billing', 'b')}
           </fieldset>
 
