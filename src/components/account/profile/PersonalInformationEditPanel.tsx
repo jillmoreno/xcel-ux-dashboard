@@ -5,7 +5,8 @@ import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { Toast } from '@/components/ui/Toast'
 import { Checkbox } from '@/components/ui/Checkbox'
 import type { AccountProfile, PostalAddress } from '@/data/accountProfileFixtures'
-import { Field, InlineError, PanelFooter, TextInput } from './profileFormBits'
+import { US_STATE_OPTIONS, toStateCode } from '@/data/usStateCodes'
+import { Field, InlineError, PanelFooter, SelectInput, TextInput } from './profileFormBits'
 import { panelBodyStyle } from './profileFormStyles'
 
 /**
@@ -41,8 +42,16 @@ type Props = {
  * receipts and the Profile card read those. So the form splits on open and
  * joins on save: `toForm` and `fromForm`, at the bottom of this file. A middle
  * name rides inside `name`, between the first word and the last.
+ *
+ * ⚠ ONE ADDRESS, CURRENT HOME ADDRESS (2026-12-23, Afsana: "Instead of billing
+ * address, we will only have Current Home Address"), with Street Address Line 2
+ * and a State dropdown. Behind `account-keycloak-change-password`; off is
+ * Billing and Shipping as they stood. It is stored under `billing`, which
+ * Purchases' receipts read, and `shipping` is left as it was. Line 2 rides
+ * inside `line1` after its first comma ("1472 Timberlane Road, #78"), so the
+ * saved shape still does not change.
  */
-type Address = { line1: string; city: string; state: string; postal: string }
+type Address = { line1: string; line2: string; city: string; state: string; postal: string }
 type Form = {
   first: string
   middle: string
@@ -55,7 +64,6 @@ type Form = {
 
 export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: Props) {
   const id = useId()
-  const [form, setForm] = useState<Form>(() => toForm(data))
   const [sameAsBilling, setSameAsBilling] = useState(false)
   const [toastOpen, setToastOpen] = useState(false)
   /* Two changes ride Edit Account Details' flag, the one switch this branch's
@@ -63,6 +71,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
      Changes is always active — a click on a form that is not ready shows the
      errors instead of saving. Off is the panel as it stood. */
   const accountFlag = useFeatureFlag('account-keycloak-change-password').enabled
+  const [form, setForm] = useState<Form>(() => toForm(data, accountFlag))
   /* Save was clicked on a form that was not ready: from then on each empty
      required field says so, and clears as it is filled. */
   const [tried, setTried] = useState(false)
@@ -76,7 +85,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     setWasOpen(open)
     if (open) {
       setTried(false)
-      setForm(toForm(data))
+      setForm(toForm(data, accountFlag))
       /* Re-derive rather than reset to false: reopening on a profile whose two
          addresses already match should show the box ticked, or the learner has
          to notice the duplication themselves. */
@@ -96,7 +105,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
 
   /* What Save would write — the shipping address follows billing when the box
      is ticked. */
-  const next: Personal = fromForm(sameAsBilling ? { ...form, shipping: { ...form.billing } } : form)
+  const next: Personal = fromForm(!accountFlag && sameAsBilling ? { ...form, shipping: { ...form.billing } } : form)
 
   /* ⚠ OFF UNTIL SOMETHING CHANGES (2026-12-14, Afsana: "disable it until
      something changes"). The sheet opens filled with the saved details, so the
@@ -123,12 +132,12 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     filled(form.dateOfBirth) &&
     filled(form.phone) &&
     addressFilled(form.billing) &&
-    (sameAsBilling || addressFilled(form.shipping))
+    (accountFlag || sameAsBilling || addressFilled(form.shipping))
   const canSave = changed && ready
 
   /* The required-field message, once Save has been tried — null otherwise. */
   const requiredError = (value: string, what: string, locked = false) =>
-    accountFlag && tried && !locked && !filled(value) ? `Enter your ${what}.` : null
+    accountFlag && tried && !locked && !filled(value) ? `${what === 'state' ? 'Select' : 'Enter'} your ${what}.` : null
 
   const save = () => {
     console.info('account:update-personal-information')
@@ -185,6 +194,18 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           revised={accountFlag}
         />
       ))}
+      {accountFlag ? (
+        <Field label="Street Address Line 2 (Optional)" htmlFor={`${id}-${prefix}-line2`} revised>
+          <TextInput
+            id={`${id}-${prefix}-line2`}
+            value={form[which].line2}
+            onChange={(v) => setAddress(which, 'line2', v)}
+            placeholder="Apartment, building, etc."
+            revised
+            optional
+          />
+        </Field>
+      ) : null}
       {required(`${id}-${prefix}-city`, 'City', form[which].city, 'city', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-city`}
@@ -196,7 +217,16 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           revised={accountFlag}
         />
       ))}
-      {required(`${id}-${prefix}-state`, 'State', form[which].state, 'state', (invalid, describedBy) => (
+      {required(`${id}-${prefix}-state`, 'State', form[which].state, 'state', (invalid, describedBy) => accountFlag ? (
+        <SelectInput
+          id={`${id}-${prefix}-state`}
+          value={form[which].state}
+          onChange={(v) => setAddress(which, 'state', v)}
+          options={US_STATE_OPTIONS}
+          invalid={invalid}
+          describedBy={describedBy}
+        />
+      ) : (
         <TextInput
           id={`${id}-${prefix}-state`}
           value={form[which].state}
@@ -309,10 +339,11 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           ))}
 
           <fieldset style={groupStyle}>
-            <legend style={legendStyle}>Billing Address</legend>
+            <legend style={legendStyle}>{accountFlag ? 'Current Home Address' : 'Billing Address'}</legend>
             {addressFields('billing', 'b')}
           </fieldset>
 
+          {accountFlag ? null : (
           <fieldset style={groupStyle}>
             <legend style={legendStyle}>Shipping Address</legend>
             <Checkbox
@@ -327,6 +358,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
                 unticking reveals whatever was in the fields before. */}
             {!sameAsBilling && addressFields('shipping', 's')}
           </fieldset>
+          )}
         </div>
 
         {/* Cancel first, Save Changes on the right (2026-12-14, Afsana: "swap the
@@ -375,21 +407,35 @@ function splitAddress(a: PostalAddress): Address {
   const at = a.cityState.lastIndexOf(',')
   const city = at < 0 ? a.cityState.trim() : a.cityState.slice(0, at).trim()
   const state = at < 0 ? '' : a.cityState.slice(at + 1).trim()
-  return { line1: a.line1, city, state, postal: a.postal }
+  return { line1: a.line1, line2: '', city, state, postal: a.postal }
+}
+
+/** The home address: line 2 comes out of `line1` at its first comma, and the
+ *  state becomes its two-letter code, which is what the dropdown holds. */
+function splitHomeAddress(a: PostalAddress): Address {
+  const split = splitAddress(a)
+  const at = a.line1.indexOf(',')
+  return {
+    ...split,
+    line1: at < 0 ? a.line1 : a.line1.slice(0, at).trim(),
+    line2: at < 0 ? '' : a.line1.slice(at + 1).trim(),
+    state: toStateCode(split.state),
+  }
 }
 
 function joinAddress(a: Address): PostalAddress {
   const city = a.city.trim()
   const state = a.state.trim()
-  return { line1: a.line1, cityState: city && state ? `${city}, ${state}` : city || state, postal: a.postal }
+  const line2 = a.line2.trim()
+  return { line1: line2 ? `${a.line1.trim()}, ${line2}` : a.line1, cityState: city && state ? `${city}, ${state}` : city || state, postal: a.postal }
 }
 
-function toForm(p: Personal): Form {
+function toForm(p: Personal, homeAddress: boolean): Form {
   return {
     ...splitName(p.name),
     dateOfBirth: p.dateOfBirth,
     phone: p.phone,
-    billing: splitAddress(p.billing),
+    billing: homeAddress ? splitHomeAddress(p.billing) : splitAddress(p.billing),
     shipping: splitAddress(p.shipping),
   }
 }
