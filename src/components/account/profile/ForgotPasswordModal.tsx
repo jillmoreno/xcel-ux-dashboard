@@ -1,323 +1,244 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Button } from '@/components/ui/Button'
-import { X } from '@/icons'
-import { looksLikeEmail } from '@/data/inviteFlows'
-import '@/pages/inviteFlow.css'
+import { CircleCheckSolid } from '@/icons'
 
 /**
- * FORGOT PASSWORD?, FROM UPDATE PASSWORD (2026-11-20, Afsana). The invite
- * flow V3's two reset screens — "Reset your password" (enter email) and
- * "Check your email" — copied from `LoginStep` in `VerifyEmailModalV3` on
- * `feat/invite-flow-v3`, words and layout as they are there, with ONE change:
- * the buttons are Atlas's (`ui/Button`, `--color-action`), not the checkout's
- * brick. A copy, so it will not follow V3's later edits.
+ * FORGOT PASSWORD?, FROM UPDATE PASSWORD. Two screens in one modal, drawn to
+ * the Revised eCommerce and Identity Designs page, "Reset your password page"
+ * tab (2026-12-23, Afsana): Reset 03 "Reset your password", then Reset 04
+ * "Check your email". Until then it was a copy of the invite flow V3's pair
+ * in Atlas's button blue (2026-11-20); the design's buttons are XCEL red.
  *
- * What is NOT brought over: the demo fill corner, and the click-through to
- * `ResetPasswordPageV3` (that page lives on the invite branch).
+ * ONE DIFFERENCE FROM THE DESIGN: NO "BACK TO LOG IN" (2026-12-23, Afsana,
+ * "just for this branch"). The learner is already signed in and only wants to
+ * change their password, so there is no log-in to go back to. The ✕ and Escape
+ * are the way out, back to Update Password.
  *
- * NO "BACK TO SIGN IN" (2026-11-20, Afsana). V3 has it on both steps; here the
- * learner is already signed in to Atlas and only wants to change their
- * password, so there is no sign-in to go back to. The ✕ (and Escape) is the
- * way out, back to Update Password.
+ * THE EMAIL IS ALREADY IN, READ-ONLY (2026-12-23, Afsana). The learner is
+ * signed in, so the address and the account are both known: Send reset link
+ * always opens Check your email. The design's typed-in states and its blue
+ * "If an account exists…" notice cannot happen here and are not built.
  *
  * It sits over the Sheet, so it takes Escape first (a window capture
- * listener) — otherwise one key would close the modal and the panel under it.
+ * listener), otherwise one key would close the modal and the panel under it.
  */
-export function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
-  const [email, setEmail] = useState('')
+export function ForgotPasswordModal({ accountEmail, onClose }: { accountEmail: string; onClose: () => void }) {
   const [sent, setSent] = useState(false)
-  const [linkWait, setLinkWait] = useState(0)
-  const inputRef = useRef<HTMLInputElement | null>(null)
+  const markSent = useCallback(() => setSent(true), [])
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    inputRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopImmediatePropagation()
-      e.stopPropagation()
-      onClose()
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation()
+        e.stopPropagation()
+        onClose()
+        return
+      }
+      /* Tab stays in the modal. */
+      if (e.key !== 'Tab' || !dialogRef.current) return
+      const stops = [...dialogRef.current.querySelectorAll<HTMLElement>('*')].filter((el) =>
+        el.matches('button:not(:disabled), input'),
+      )
+      const first = stops[0]
+      const last = stops[stops.length - 1]
+      const at = document.activeElement
+      const outside = !dialogRef.current.contains(at)
+      if (e.shiftKey ? at === first || outside || at === document.getElementById(TITLE_ID) : at === last || outside) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first)?.focus()
+      }
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
-  /* Resend link waits after every send, the first included — V3's rule. */
-  useEffect(() => {
-    if (linkWait <= 0) return
-    const t = window.setTimeout(() => setLinkWait((s) => s - 1), 1000)
-    return () => window.clearTimeout(t)
-  }, [linkWait])
-  const canResend = linkWait <= 0
-
-  const valid = looksLikeEmail(email)
-  const badEmail = email.trim() !== '' && !valid
-
   return createPortal(
-    /* `cre-account-actions` is what makes `--color-action` Atlas's blue on the
-       Profile surface (tokens.css). Portalled to <body>, the modal is outside
-       the panel's copy of it, so it opts in itself — without it the buttons
-       come out the XCEL brick. */
-    <div className="cre-account-actions" style={SCRIM}>
-      <div role="dialog" aria-modal="true" aria-labelledby="forgot-password-title" style={MODAL}>
-        {/* ✕ on both steps (2026-11-20, Afsana) — V3's modals have none. */}
-        <button type="button" aria-label="Close" style={CLOSE} onClick={onClose}>
-          <X size={18} aria-hidden />
+    <div className="cre-reset-scrim">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={TITLE_ID}
+        aria-describedby={LEAD_ID}
+        className="cre-reset"
+      >
+        <button type="button" aria-label="Close" className="cre-reset-close" onClick={onClose}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
         </button>
-        {sent ? (
-          <div style={BODY}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
-            <div style={HEAD}>
-              <h2 id="forgot-password-title" style={TITLE}>
-                Check your email
-              </h2>
-              <div aria-hidden style={RULE} />
-              <p style={LEAD}>
-                We sent a password reset link to <strong style={{ fontWeight: 800 }}>{email.trim()}</strong>. Follow
-                the instructions in the email to reset your password. Be sure to check your spam or junk folders.
-              </p>
-            </div>
-            <div style={ACTIONS}>
-              <Button
-                variant="primary"
-                disabled={!canResend}
-                aria-disabled={!canResend}
-                style={CTA}
-                onClick={() => setLinkWait(RESEND_LINK_AFTER_S)}
-              >
-                Resend link
-              </Button>
-              {canResend ? null : (
-                <p role="timer" aria-live="off" style={NOTE}>
-                  You can resend the link in {formatCountdown(linkWait)}
-                </p>
-              )}
-            </div>
-          </div>
-        ) : (
-          <form
-            style={BODY}
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!valid) return
-              setSent(true)
-              setLinkWait(RESEND_LINK_AFTER_S)
-            }}
-          >
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
-            <div style={HEAD}>
-              <h2 id="forgot-password-title" style={TITLE}>
-                Reset your password
-              </h2>
-              <div aria-hidden style={RULE} />
-              <p style={LEAD}>Enter your email and we’ll send you a link to reset your password.</p>
-            </div>
-            <div style={FIELD_AND_ERROR}>
-              <label htmlFor="forgot-password-email" style={FIELD_GROUP}>
-                <span style={FIELD_LABEL}>
-                  Email <span aria-hidden>*</span>
-                </span>
-                <input
-                  ref={inputRef}
-                  id="forgot-password-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  aria-invalid={badEmail}
-                  aria-describedby={badEmail ? 'forgot-password-invalid' : undefined}
-                  className="cre-e2e-input cre-e2e-input-v3"
-                  style={FIELD}
-                />
-              </label>
-              {badEmail ? (
-                <p id="forgot-password-invalid" role="alert" style={INVALID}>
-                  Please enter a valid email address
-                </p>
-              ) : null}
-            </div>
-            <div style={ACTIONS}>
-              <Button type="submit" variant="primary" disabled={!valid} aria-disabled={!valid} style={CTA}>
-                Send reset link
-              </Button>
-              {/* Need help? Contact us — in place of V3's "Forgot Email?" and its
-                  paragraph (2026-11-23, Afsana). Centred, no rule above it;
-                  "Contact us" in the XCEL red, to the public contact page, in
-                  a new tab. */}
-              <p style={HELP}>
-                Need help?{' '}
-                <a href={CONTACT_US_URL} target="_blank" rel="noopener noreferrer" style={HELP_LINK}>
-                  Contact us
-                </a>
-              </p>
-            </div>
-          </form>
-        )}
+        {sent ? <CheckYourEmail email={accountEmail} /> : <ResetYourPassword email={accountEmail} onSent={markSent} />}
       </div>
     </div>,
     document.body,
   )
 }
 
-/* V3's demo wait (`RESEND_LINK_AFTER_S`); the real one is Keycloak's. */
+/** Reset 03, "Email pre-filled, read-only". The field can still be reached by
+ *  Tab and is read out. */
+function ResetYourPassword({ email, onSent }: { email: string; onSent: () => void }) {
+  const [sending, setSending] = useState(false)
+
+  useEffect(() => {
+    if (!sending) return
+    const timer = window.setTimeout(onSent, SENDING_MS)
+    return () => window.clearTimeout(timer)
+  }, [sending, onSent])
+
+  return (
+    <form
+      className="cre-reset-body"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        setSending(true)
+      }}
+    >
+      <Head title="Reset your password">Enter your email and we’ll send you a link to reset your password.</Head>
+      <div className="cre-reset-group">
+        <label htmlFor="forgot-password-email">Email</label>
+        <input id="forgot-password-email" type="email" value={email} readOnly className="cre-reset-field" />
+      </div>
+      <SendButton type="submit" sending={sending}>
+        Send reset link
+      </SendButton>
+      <Spoken>{sending ? 'Sending' : ''}</Spoken>
+    </form>
+  )
+}
+
+/** Reset 04. Resend link waits after every send, the first included. */
+function CheckYourEmail({ email }: { email: string }) {
+  const [wait, setWait] = useState(RESEND_LINK_AFTER_S)
+  const [sending, setSending] = useState(false)
+  const [resent, setResent] = useState(false)
+
+  useEffect(() => {
+    if (wait <= 0) return
+    const timer = window.setTimeout(() => setWait((s) => s - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [wait])
+
+  useEffect(() => {
+    if (!sending) return
+    const timer = window.setTimeout(() => {
+      setSending(false)
+      setResent(true)
+      setWait(RESEND_LINK_AFTER_S)
+    }, RESENDING_MS)
+    return () => window.clearTimeout(timer)
+  }, [sending])
+
+  return (
+    <div className="cre-reset-body">
+      <Head
+        title="Check your email"
+        banner={
+          resent ? (
+            <p className="cre-reset-banner">
+              <CircleCheckSolid size={16} aria-hidden style={{ flex: 'none' }} />
+              <span>A new link has been sent.</span>
+            </p>
+          ) : null
+        }
+      >
+        We sent a password reset link to <strong>{email}</strong>. Follow the instructions in the email to reset your
+        password. Be sure to check your spam or junk folders.
+      </Head>
+      <div className="cre-reset-actions">
+        <SendButton
+          type="button"
+          sending={sending}
+          disabled={wait > 0}
+          onClick={() => {
+            setResent(false)
+            setSending(true)
+          }}
+        >
+          Resend link
+        </SendButton>
+        {wait > 0 ? (
+          <p role="timer" aria-live="off" className="cre-reset-wait">
+            You can resend the link in {formatCountdown(wait)}
+          </p>
+        ) : null}
+      </div>
+      <Spoken>
+        {sending
+          ? 'Sending'
+          : wait <= 0
+            ? 'You can now resend the link.'
+            : resent
+              ? 'A new link has been sent.'
+              : ''}
+      </Spoken>
+    </div>
+  )
+}
+
+/** Logo, title and lead. Each screen opens with focus on its title, so a
+ *  screen reader starts at the top. */
+function Head({ title, banner, children }: { title: string; banner?: ReactNode; children: ReactNode }) {
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    titleRef.current?.focus()
+  }, [])
+  return (
+    <>
+      <img src="/brand/xcel-logo-new.svg" alt="XCEL Insurance Training by Colibri" className="cre-reset-logo" />
+      <div className="cre-reset-head">
+        {/* Colour inline: tokens.css paints every h1–h4 with the brand's ink. */}
+        <h2 ref={titleRef} id={TITLE_ID} tabIndex={-1} style={{ color: 'var(--reset-body)' }}>
+          {title}
+        </h2>
+        {banner}
+        <p id={LEAD_ID} className="cre-reset-lead">
+          {children}
+        </p>
+      </div>
+    </>
+  )
+}
+
+/** The red button. While sending it keeps its red, shows a spinner and cannot
+ *  be pressed again; grey is only for a wait. */
+function SendButton({
+  sending,
+  disabled,
+  children,
+  ...button
+}: { sending: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...button} className="cre-reset-cta" disabled={sending || disabled} aria-busy={sending || undefined}>
+      {sending ? (
+        <>
+          <span className="cre-reset-spin" aria-hidden />
+          Sending…
+        </>
+      ) : (
+        children
+      )}
+    </button>
+  )
+}
+
+function Spoken({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" aria-live="polite" className="sr-only">
+      {children}
+    </p>
+  )
+}
+
+const TITLE_ID = 'forgot-password-title'
+const LEAD_ID = 'forgot-password-lead'
+
+/* The demo's stand-ins for the system's answer and its wait. */
+const SENDING_MS = 2000
+const RESENDING_MS = 1200
 const RESEND_LINK_AFTER_S = 30
 
 function formatCountdown(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-}
-
-/* ─── Styles: V3's, verbatim, except the buttons ───────────────────────── */
-
-const SCRIM: CSSProperties = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 1000,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: 24,
-  background: 'var(--color-e2e-scrim)',
-}
-
-const MODAL: CSSProperties = {
-  boxSizing: 'border-box',
-  position: 'relative',
-  width: 460,
-  maxWidth: 'calc(100vw - 48px)',
-  maxHeight: '100%',
-  overflowY: 'auto',
-  padding: '36px 36px 32px',
-  background: 'var(--color-fixed-light)',
-  boxShadow: '0 10px 30px var(--color-e2e-form-shadow)',
-  borderRadius: 8,
-}
-
-const CLOSE: CSSProperties = {
-  position: 'absolute',
-  top: 12,
-  right: 12,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 32,
-  height: 32,
-  padding: 0,
-  border: 'none',
-  borderRadius: 'var(--radius-md)',
-  background: 'transparent',
-  color: 'var(--color-text-secondary)',
-  cursor: 'pointer',
-}
-
-const BODY: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 20, width: '100%', margin: 0 }
-
-const LOGO: CSSProperties = { display: 'block', width: 132, height: 42, objectFit: 'contain', alignSelf: 'center' }
-
-const HEAD: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 8 }
-
-const TITLE: CSSProperties = {
-  margin: 0,
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontWeight: 800,
-  fontSize: 22,
-  lineHeight: '30px',
-  color: 'var(--color-text-primary)',
-}
-
-const RULE: CSSProperties = { width: '22%', height: 2, borderRadius: 1, background: '#dcdcdc', margin: '2px 0 4px' }
-
-const LEAD: CSSProperties = {
-  margin: 0,
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontSize: 14,
-  lineHeight: '21px',
-  color: 'var(--color-text-primary)',
-}
-
-const FIELD_AND_ERROR: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6 }
-
-const FIELD_GROUP: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }
-
-const FIELD_LABEL: CSSProperties = {
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontWeight: 800,
-  fontSize: 14,
-  lineHeight: '19px',
-  color: 'var(--color-text-primary)',
-}
-
-const FIELD: CSSProperties = {
-  boxSizing: 'border-box',
-  display: 'block',
-  width: '100%',
-  height: 38,
-  padding: '0 10px',
-  borderRadius: 4,
-  background: 'var(--color-e2e-field)',
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontSize: 14,
-  color: 'var(--color-text-primary)',
-  border: '1px solid var(--color-e2e-card-outline)',
-}
-
-const INVALID: CSSProperties = {
-  margin: 0,
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontSize: 12,
-  lineHeight: '16px',
-  color: 'var(--color-error-600)',
-}
-
-const NOTE: CSSProperties = {
-  margin: 0,
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontSize: 13,
-  lineHeight: '18px',
-  color: 'var(--color-text-secondary)',
-}
-
-const CONTACT_US_URL = 'https://www.xcelsolutions.com/contact-us'
-
-const HELP: CSSProperties = {
-  alignSelf: 'stretch',
-  margin: 0,
-  textAlign: 'center',
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontSize: 14,
-  lineHeight: '21px',
-  color: 'var(--color-text-primary)',
-}
-
-const HELP_LINK: CSSProperties = {
-  fontWeight: 800,
-  color: 'var(--color-xcel-brick)',
-  textDecoration: 'none',
-}
-
-const ACTIONS: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  gap: 14,
-  paddingTop: 4,
-}
-
-/* V3's button SHAPE — full width, 12×26, Avenir 800 at 15 — on Atlas's
-   `Button`, which brings the colours: `--color-action` fill for primary, an
-   action-coloured outline for secondary, and Atlas's grey when disabled. */
-const CTA: CSSProperties = {
-  alignSelf: 'stretch',
-  width: '100%',
-  height: 'auto',
-  boxSizing: 'border-box',
-  padding: '12px 26px',
-  borderRadius: 3,
-  fontFamily: 'var(--font-e2e-avenir)',
-  fontWeight: 800,
-  fontSize: 15,
-  lineHeight: 'normal',
-  letterSpacing: '0.02em',
 }

@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, FileText, HouseRegular, LogOut, Receipt, User } from '@/icons'
 import { AtlasHeaderMenu, AtlasHeaderMenuDivider, AtlasHeaderMenuItem } from './AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from './atlasHeaderBadge'
+import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import './atlasHeader.css'
 
 /**
@@ -130,6 +131,7 @@ export function AtlasHeader({
    *  the menu opens empty; it is only drawn at the Mobile breakpoint. */
   phoneLinks?: { label: string; icon?: ReactNode; count?: number | null; onSelect: () => void }[]
 }) {
+  const newLogo = useFeatureFlag('atlas-new-xcel-logo').enabled
   const trail = quickLinksMenu ? <AngleRightRegular size={13} aria-hidden /> : undefined
   const navPill = outlinedNav ? `cre-atlas-hdr-pill cre-atlas-hdr-pill--nav${navOutline ? '' : ' cre-atlas-hdr-pill--borderless'}` : 'cre-atlas-hdr-pill'
   /* With `outlinedNav` each button carries its 12 FA Regular icon before the label (Figma 754:1964) — house for Home, book
@@ -185,8 +187,13 @@ export function AtlasHeader({
         <a {...go(links.logo ? 'logo' : 'home')} className="cre-atlas-hdr-logo" aria-label="XCEL Insurance Training by Colibri — home" style={{ display: 'flex', flex: 'none' }}>
           {/* The lockup the header has drawn since 2026-09-09. For five days (2026-11-19, Eric) a Design-bar control,
               `atlas-header-logo`, offered Figma 757:2138's new logo beside it; retired 2026-11-24 (Jillienne: "remove this
-              flag") with Old the winner — `public/brand/xcel-logo-new.svg` stays, with an Archive row. */}
-          <img src="/brand/xcel-logo.webp" alt="" width={110} height={40} style={{ display: 'block' }} />
+              flag") with Old the winner. Back as `atlas-new-xcel-logo` (2026-12-23, Afsana: "update the logo on the top left to
+              the new logo as well"), at Eric's size: 110 wide, 1 lower than centred. */}
+          {newLogo ? (
+            <img src="/brand/xcel-logo-new.svg" alt="" width={110} height={49.65} style={{ display: 'block', position: 'relative', top: 1 }} />
+          ) : (
+            <img src="/brand/xcel-logo.webp" alt="" width={110} height={40} style={{ display: 'block' }} />
+          )}
         </a>
 
         <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 32 }}>

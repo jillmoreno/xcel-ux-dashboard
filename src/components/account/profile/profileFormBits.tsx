@@ -24,7 +24,7 @@ export function Field({
   children,
   revised,
 }: {
-  label: string
+  label: ReactNode
   htmlFor: string
   children: ReactNode
   /** The Revised eCommerce Designs' field states (2026-12-18) — `.cre-acct-*`
@@ -54,6 +54,7 @@ export function TextInput({
   revised,
   readOnly,
   optional,
+  autoComplete,
 }: {
   id: string
   value: string
@@ -69,6 +70,8 @@ export function TextInput({
   readOnly?: boolean
   /** Not asked for, so not announced as required. */
   optional?: boolean
+  /** What the browser may fill in, e.g. `address-line2`. */
+  autoComplete?: string
 }) {
   if (revised) {
     return (
@@ -82,6 +85,7 @@ export function TextInput({
         aria-required={readOnly || optional ? undefined : 'true'}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
+        autoComplete={autoComplete}
         className="cre-acct-field"
       />
     )

@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-23",
+  "capturedAt": "2026-12-23",
   "components": [
     {
       "id": "edit-account-details",
@@ -21,32 +21,37 @@
       "flows": [],
       "states": [
         {
-          "file": "update-password/01-empty-save-password-disabled.png",
-          "state": "Empty — Save Password disabled",
+          "file": "update-password/01-empty.png",
+          "state": "Empty",
           "seenIn": []
         },
         {
-          "file": "update-password/02-weak-new-password-rules-unmet.png",
+          "file": "update-password/02-save-password-pressed-empty.png",
+          "state": "Save Password pressed, empty",
+          "seenIn": []
+        },
+        {
+          "file": "update-password/03-weak-new-password-rules-unmet.png",
           "state": "Weak new password — rules unmet",
           "seenIn": []
         },
         {
-          "file": "update-password/03-new-password-same-as-current.png",
+          "file": "update-password/04-new-password-same-as-current.png",
           "state": "New password same as current",
           "seenIn": []
         },
         {
-          "file": "update-password/04-passwords-do-not-match.png",
+          "file": "update-password/05-passwords-do-not-match.png",
           "state": "Passwords do not match",
           "seenIn": []
         },
         {
-          "file": "update-password/05-all-rules-met-save-password-enabled.png",
-          "state": "All rules met — Save Password enabled",
+          "file": "update-password/06-all-rules-met.png",
+          "state": "All rules met",
           "seenIn": []
         },
         {
-          "file": "update-password/06-new-password-shown-eye-toggled.png",
+          "file": "update-password/07-new-password-shown-eye-toggled.png",
           "state": "New password shown (eye toggled)",
           "seenIn": []
         }
@@ -64,18 +69,13 @@
           "seenIn": []
         },
         {
-          "file": "reset-your-password/02-empty-send-reset-link-disabled.png",
-          "state": "Empty — Send reset link disabled",
+          "file": "reset-your-password/02-email-pre-filled-read-only.png",
+          "state": "Email pre-filled, read-only",
           "seenIn": []
         },
         {
-          "file": "reset-your-password/03-invalid-email-address.png",
-          "state": "Invalid email address",
-          "seenIn": []
-        },
-        {
-          "file": "reset-your-password/04-valid-send-reset-link-enabled.png",
-          "state": "Valid — Send reset link enabled",
+          "file": "reset-your-password/03-sending.png",
+          "state": "Sending",
           "seenIn": []
         }
       ]
@@ -87,46 +87,23 @@
       "flows": [],
       "states": [
         {
-          "file": "check-your-email/01-sent-resend-link-waits-with-the-countdown.png",
-          "state": "Sent — Resend link waits, with the countdown",
+          "file": "check-your-email/01-reset-link-sent-wait-counting-down.png",
+          "state": "Reset link sent, wait counting down",
           "seenIn": []
         },
         {
           "file": "check-your-email/02-resend-link-available.png",
           "state": "Resend link available",
           "seenIn": []
-        }
-      ]
-    },
-    {
-      "id": "update-email-address",
-      "title": "Update Email Address",
-      "kind": "panel",
-      "flows": [],
-      "states": [
+        },
         {
-          "file": "update-email-address/01-empty-save-email-disabled.png",
-          "state": "Empty — Save Email disabled",
+          "file": "check-your-email/03-resending.png",
+          "state": "Resending",
           "seenIn": []
         },
         {
-          "file": "update-email-address/02-invalid-email-address.png",
-          "state": "Invalid email address",
-          "seenIn": []
-        },
-        {
-          "file": "update-email-address/03-same-as-the-current-email.png",
-          "state": "Same as the current email",
-          "seenIn": []
-        },
-        {
-          "file": "update-email-address/04-emails-do-not-match.png",
-          "state": "Emails do not match",
-          "seenIn": []
-        },
-        {
-          "file": "update-email-address/05-valid-save-email-enabled.png",
-          "state": "Valid — Save Email enabled",
+          "file": "check-your-email/04-link-resent.png",
+          "state": "Link resent",
           "seenIn": []
         }
       ]

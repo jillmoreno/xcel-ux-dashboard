@@ -13,6 +13,8 @@ import { AccountPanelsScreensGallery } from './AccountPanelsScreensGallery'
  * bar, no demo or design controls, no link out (2026-11-19, Afsana). The
  * pictures are `AccountPanelsScreensGallery`'s.
  *
+ * Update Email Address came off on 2026-12-23: the product stopped offering it.
+ *
  * ⚠ `?capture=` IS THE CAPTURE SCRIPT'S, not a reviewer's. With
  * `?capture=choose|password|email` the page draws
  * only the product's `AccountDetailsEditPanel`, open on that step, for
@@ -46,8 +48,8 @@ export function AccountPanelsReviewPage() {
         <header style={{ display: 'grid', gap: 8 }}>
           <h1 style={TITLE}>Account settings panels</h1>
           <p style={LEAD}>
-            Edit Account Details, Update Password (with its Forgot password? modals) and Update Email Address — each
-            panel and its states, once. Click one to see it full size.
+            Edit Account Details and Update Password, with its Forgot password? modals — each panel and its states,
+            once. Click one to see it full size.
           </p>
         </header>
         <AccountPanelsScreensGallery />
