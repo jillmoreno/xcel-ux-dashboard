@@ -25,6 +25,7 @@ import { XcelLoadingStatus } from '@/components/e2e/XcelLoadingStatus'
 import { useV3DialogLayer } from '@/components/e2e/useV3DialogLayer'
 import { InvitePasswordChecklistV3 } from '@/components/e2e/InvitePasswordChecklistV3'
 import { meetsInvitePasswordRulesV3 } from '@/data/invitePasswordRulesV3'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 import '@/pages/inviteFlow.css'
 
 /**
@@ -144,7 +145,7 @@ export function VerifyEmailModalV3({
             }}
             noValidate
           >
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+            <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
             <div style={HEAD}>
               <h2 id="verify-email-title" style={M_TITLE}>
                 Enter your email to continue
@@ -224,7 +225,7 @@ export function VerifyEmailModalV3({
           />
         ) : (
           <div style={SIGNING_IN}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+            <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
             <XcelLoadingStatus message="Signing you in" size={SIGNING_SPINNER} textStyle={M_LEAD} />
           </div>
         )}
@@ -341,7 +342,7 @@ function CodeStep({
     >
       {/* The XCEL mark over the heading, to make it read as official
           (2026-11-03, Afsana). */}
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
       <div style={HEAD}>
         <h2 id="verify-email-title" style={M_TITLE}>
           Verify your email
@@ -465,7 +466,7 @@ const VERIFIED_HOLD_MS = 2000
 function EmailVerified() {
   return (
     <div style={VERIFIED} role="status">
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
       <span aria-hidden style={VERIFIED_RING}>
         {/* The light icon, stroked heavier to match the reference. */}
         <Check size={24} style={{ stroke: 'currentColor', strokeWidth: 28 }} />
@@ -516,7 +517,7 @@ function NameStep({
       }}
       noValidate
     >
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
       <div style={HEAD}>
         <h2 id="verify-email-title" style={M_TITLE}>
           Enter your name to continue
@@ -679,7 +680,7 @@ function LoginStep({
             sign in — the Log In flow's since 2026-11-20, every flow's since
             2026-11-23 (Afsana). */}
         <V3CardBack onBack={() => setRequesting(false)} />
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+        <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
         <div style={HEAD}>
           <h2 id="verify-email-title" style={M_TITLE}>
             Reset your password
@@ -743,7 +744,7 @@ function LoginStep({
       >
         {/* ← Back in place of Back to sign in (2026-11-23, Afsana). */}
         <V3CardBack onBack={() => setResetSent(false)} />
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+        <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
         <div style={HEAD}>
           <h2 id="verify-email-title" style={M_TITLE}>
             Check your email
@@ -801,7 +802,7 @@ function LoginStep({
       noValidate
     >
       {onBack ? <V3CardBack onBack={onBack} /> : null}
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
       <div style={HEAD}>
         <h2 id="verify-email-title" style={M_TITLE}>
           {title}
@@ -1616,7 +1617,7 @@ export function V3CardSubmit({ ready, children }: { ready: boolean; children: Re
 export function V3CardSigningIn() {
   return (
     <div style={SIGNING_IN}>
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={CODE_LOGO} />
+      <InviteXcelLogo style={CODE_LOGO} newHeight={56} />
       <XcelLoadingStatus message="Signing you in" size={SIGNING_SPINNER} />
     </div>
   )

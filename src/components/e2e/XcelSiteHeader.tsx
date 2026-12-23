@@ -8,6 +8,7 @@ import { INVITE_LOA_PARAM, INVITE_STATE_PARAM } from '@/data/inviteMissingDetail
 import { LOG_IN_PATHS, useInviteFlowV3 } from '@/data/inviteFlowsV3'
 import { INVITE_FLOW_VERSION_FLAG, resolveInviteFlowVersion } from '@/data/inviteFlowVersions'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 
 /**
  * XCELSOLUTIONS.COM'S HEADER — 2026-10-22, with the guest journey's public
@@ -135,7 +136,7 @@ export function XcelSiteHeader({
       </div>
 
       <header style={NAV}>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={NAV_LOGO} />
+        <InviteXcelLogo style={NAV_LOGO} newHeight={56} />
         <div ref={navRef} style={NAV_LINKS}>
           <div style={{ position: 'relative' }}>
             <button

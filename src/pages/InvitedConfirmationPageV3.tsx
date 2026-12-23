@@ -30,6 +30,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { StandaloneBrowserChrome } from '@/components/layout/BrowserChromeBar'
 import { PartnerHeader } from '@/components/e2e/PartnerHeader'
 import { TopoBackground } from '@/components/e2e/TopoBackground'
+import { FinishSetupCardV4, StartLearningCardV4 } from '@/components/e2e/LastStepCardV4'
+import { LoadingDialogV4 } from '@/components/e2e/LoadingDialogV4'
+import { useInviteV4 } from '@/data/inviteV4Modals'
 import { TakingYouToCourseDialog } from '@/components/e2e/TakingYouToCourseDialog'
 import { InvitePasswordChecklistV3 } from '@/components/e2e/InvitePasswordChecklistV3'
 import { PasswordEyeV3 } from '@/components/e2e/PasswordEyeV3'
@@ -59,6 +62,8 @@ import './inviteFlow.css'
 export function InvitedConfirmationPageV3() {
   useEndToEndDemoParams()
   useEndToEndPageChrome('Thank you for your order | XCEL')
+  /* The accessibility pass's cards in place of V3's (2026-12-23). */
+  const v4 = useInviteV4()
   const [params] = useSearchParams()
   const ending = inviteEndingV3(useInviteFlowV3())
   /* The address the code came back from, when the flow verified one; the demo
@@ -128,6 +133,13 @@ export function InvitedConfirmationPageV3() {
 
         <section aria-labelledby="sign-in" style={STAGE}>
           <TopoBackground entrance />
+          {v4 ? (
+            ending === 'create-password' ? (
+              <FinishSetupCardV4 email={learnerEmail} onDone={() => setSigningIn(true)} />
+            ) : (
+              <StartLearningCardV4 onStart={() => setSigningIn(true)} />
+            )
+          ) : (
           <div style={CARD}>
             <p style={CARD_EYEBROW}>Last step</p>
             {ending === 'create-password' ? (
@@ -236,12 +248,17 @@ export function InvitedConfirmationPageV3() {
               </>
             )}
           </div>
+          )}
         </section>
       </main>
       {/* "Setting up your account" — 2026-11-11, Afsana: it replaced "Taking
           you to your course" after both Confirm and Start Course. */}
       {signingIn ? (
-        <TakingYouToCourseDialog message="Setting up your account" onClose={() => setSigningIn(false)} />
+        v4 ? (
+          <LoadingDialogV4 message="Setting up your account" onClose={() => setSigningIn(false)} />
+        ) : (
+          <TakingYouToCourseDialog message="Setting up your account" onClose={() => setSigningIn(false)} />
+        )
       ) : null}
     </div>
   )

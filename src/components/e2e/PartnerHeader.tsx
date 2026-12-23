@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { E2E_PARTNER_NAME } from '@/pages/endToEndDemo'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 
 /**
  * THE END-TO-END DEMO'S PARTNER HEADER — Figma "Atlas UX Design" 420:2023,
@@ -41,7 +42,7 @@ export function PartnerHeader({
           <p style={TEXT}>Official Partner of</p>
         </>
       ) : null}
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+      <InviteXcelLogo style={LOGO} newHeight={48} />
     </header>
   )
 }

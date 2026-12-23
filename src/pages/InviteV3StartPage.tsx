@@ -19,6 +19,7 @@ import { INVITE_FLOW_VERSION_FLAG } from '@/data/inviteFlowVersions'
 import { INVITE_LOA_PARAM, INVITE_STATE_PARAM } from '@/data/inviteMissingDetails'
 import { CART_PACKAGE_PARAM } from '@/data/xcelCourseFinder'
 import { InviteV3ScreensGallery } from './InviteV3ScreensGallery'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 import './inviteFlow.css'
 
 /**
@@ -77,7 +78,7 @@ export function InviteV3StartPage() {
   return (
     <div style={PAGE}>
       <main style={tab === 'flows' ? COLUMN : { ...COLUMN, maxWidth: 1120 }}>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+        <InviteXcelLogo style={LOGO} newHeight={56} />
         <header style={{ display: 'grid', gap: 8 }}>
           <h1 style={TITLE}>Invite &amp; purchase flow</h1>
           <p style={LEAD}>

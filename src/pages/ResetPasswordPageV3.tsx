@@ -2,6 +2,7 @@ import { useEffect, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ResetPasswordCardV3 } from '@/components/e2e/VerifyEmailModalV3'
 import { E2E_LEARNER_EMAIL } from '@/pages/endToEndDemo'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
 
 /**
  * RESET YOUR PASSWORD — THE PAGE THE EMAIL'S LINK OPENS. 2026-11-19, Afsana:
@@ -28,7 +29,7 @@ export function ResetPasswordPageV3() {
   return (
     <div style={PAGE}>
       <header style={HEADER}>
-        <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={HEADER_LOGO} />
+        <InviteXcelLogo style={HEADER_LOGO} newHeight={48} />
       </header>
       <main style={MAIN}>
         <ResetPasswordCardV3 email={email} />

@@ -1,4 +1,7 @@
 import { CourseChoiceDialog } from '@/components/e2e/CourseChoiceCard'
+import { CourseChoiceDialogV4 } from '@/components/e2e/CourseChoiceV4'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
+import { useInviteV4 } from '@/data/inviteV4Modals'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { E2E_ORIGINAL_PRICE, E2E_PARTNER_NAME, E2E_PARTNER_PRICE, useEndToEndDemoParams } from './endToEndDemo'
@@ -121,6 +124,8 @@ function useEvenLines(ref: React.RefObject<HTMLElement | null>, content = '') {
 type PackageId = 'premier' | 'standard'
 
 export function ProductDetailPageV3Multi() {
+  /* The accessibility pass's modal in place of V3's (2026-12-23). */
+  const ChoiceDialog = useInviteV4() ? CourseChoiceDialogV4 : CourseChoiceDialog
   const navigate = useNavigate()
   const [params] = useSearchParams()
   useEndToEndDemoParams()
@@ -517,7 +522,7 @@ export function ProductDetailPageV3Multi() {
           your state and line of authority" (`CourseChoiceDialog`), on the
           current choice. */}
       {optionsOpen ? (
-        <CourseChoiceDialog
+        <ChoiceDialog
           initial={{ state: place, lineOfAuthority: line }}
           onChoose={(state, lineOfAuthority) => {
             setPlace(state)
@@ -1255,7 +1260,7 @@ export function ProductDetailPageV3Multi() {
       <footer style={FOOTER}>
         <div style={FOOTER_MAIN}>
           <div style={FOOTER_BRAND}>
-            <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={FOOTER_LOGO} />
+            <InviteXcelLogo style={FOOTER_LOGO} newHeight={78} />
             <ul style={SOCIAL}>
               <li>
                 <img src="/brand/e2e-linkedin.svg" alt="XCEL on LinkedIn" width={24} height={24} style={{ display: 'block' }} />

@@ -40,7 +40,13 @@ import {
  * endings (`InvitedConfirmationPageV3`).
  */
 
-function renderAt(path: string, ff: string) {
+function renderAt(path: string, flags: string) {
+  /* These are V3's own modals: `invite-v4-modals` (on on this branch) would
+     swap in the accessibility pass's copies, which `InviteModalsV4.test.tsx`
+     covers. Pinned off unless a test names it. */
+  /* Before any `&…` a test tacks on (`&partner=no`), so it joins `ff`. */
+  const [ffPart, ...rest] = flags.split('&')
+  const ff = flags.includes('invite-v4-modals') ? flags : [`${ffPart},invite-v4-modals:off`, ...rest].join('&')
   /* `?ff=` is read from `window.location.search`, not the router — set both. */
   window.history.replaceState({}, '', `${path}?ff=${ff}`)
   return render(

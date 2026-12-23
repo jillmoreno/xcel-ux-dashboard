@@ -1,0 +1,341 @@
+/*
+ * INVITE FLOW V4's MODALS — 2026-12-17, Afsana.
+ *
+ * The accessibility pass drawn on the Revised eCommerce Designs page
+ * (Invite & Purchase tab), built into the flow behind `invite-v4-modals`.
+ * What only a stylesheet can do lives here — the focus rings, the hover,
+ * the red edge an error gives a field, the read-only field — so the
+ * components stay plain. Open Sans throughout (Afsana, 2026-12-17: "switch
+ * to Open Sans"), not V3's Avenir.
+ *
+ * The rings are the page's: a 2px blue edge on the field, then a white 2px
+ * gap and a 3px blue ring outside it, so a keyboard user can always see
+ * where they are (WCAG 2.4.7). Every value is a `--color-inv4-*` token.
+ */
+
+.cre-inv4 {
+  font-family: var(--font-body);
+  color: var(--color-inv4-body);
+}
+
+/* ── fields ─────────────────────────────────────────────────────────────── */
+
+.cre-inv4-field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--color-fixed-light);
+  border: 1px solid var(--color-inv4-edge);
+  font: 400 15px var(--font-body);
+  color: var(--color-inv4-text);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.cre-inv4-field::placeholder {
+  color: var(--color-inv4-placeholder);
+  opacity: 1;
+}
+.cre-inv4-field:hover {
+  border-color: var(--color-inv4-edge-hover);
+}
+.cre-inv4-field:focus {
+  border: 2px solid var(--color-inv4-focus);
+  padding: 0 13px;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-inv4-focus);
+}
+.cre-inv4-field[aria-invalid='true'] {
+  border: 2px solid var(--color-inv4-error);
+  padding: 0 13px;
+}
+.cre-inv4-field[aria-invalid='true']:focus {
+  border-color: var(--color-inv4-error);
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-inv4-focus);
+}
+/* Read-only — the invited address on Direct Email: lighter fill and edge,
+   still readable and reachable by Tab. */
+.cre-inv4-field[readonly] {
+  background: var(--color-inv4-readonly-fill);
+  border: 1px solid var(--color-inv4-readonly-edge);
+  color: var(--color-inv4-muted);
+  padding: 0 14px;
+  cursor: default;
+}
+.cre-inv4-field[readonly]:focus {
+  border: 2px solid var(--color-inv4-focus);
+  padding: 0 13px;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-inv4-focus);
+}
+/* Room for the password eye. */
+.cre-inv4-field.has-eye,
+.cre-inv4-field.has-eye:focus,
+.cre-inv4-field.has-eye[readonly] {
+  padding-right: 52px;
+}
+
+/* Room for the state field's search mark. */
+.cre-inv4-field.has-search,
+.cre-inv4-field.has-search:focus,
+.cre-inv4-field.has-search[aria-invalid='true'] {
+  padding-right: 40px;
+}
+
+/* The code boxes: 54 × 66, the digit large. An error is a red line along
+   the bottom of each box, not a red edge. */
+.cre-inv4-field.cre-inv4-code {
+  width: 54px;
+  height: 66px;
+  padding: 0;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+}
+.cre-inv4-field.cre-inv4-code:focus,
+.cre-inv4-field.cre-inv4-code[aria-invalid='true'] {
+  padding: 0;
+}
+.cre-inv4-field.cre-inv4-code[aria-invalid='true'] {
+  border: 1px solid var(--color-inv4-edge);
+  box-shadow: inset 0 -2px 0 var(--color-inv4-error);
+}
+.cre-inv4-field.cre-inv4-code[aria-invalid='true']:focus {
+  border: 2px solid var(--color-inv4-focus);
+  box-shadow:
+    inset 0 -2px 0 var(--color-inv4-error),
+    0 0 0 2px var(--color-fixed-light),
+    0 0 0 5px var(--color-inv4-focus);
+}
+
+/* ── buttons ────────────────────────────────────────────────────────────── */
+
+.cre-inv4-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-inv4-red);
+  color: var(--color-fixed-light);
+  font: 600 16px/24px var(--font-body);
+  cursor: pointer;
+}
+.cre-inv4-cta:hover:not(:disabled) {
+  background: var(--color-inv4-red-hover);
+}
+.cre-inv4-cta:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-inv4-focus);
+}
+/* Busy ("Checking…", "Verifying…") keeps the red; only the cursor says wait. */
+.cre-inv4-cta[aria-busy='true'] {
+  background: var(--color-inv4-red);
+  cursor: progress;
+}
+.cre-inv4-cta:disabled:not([aria-busy='true']) {
+  background: var(--color-inv4-disabled-fill);
+  color: var(--color-inv4-disabled-text);
+  cursor: not-allowed;
+}
+
+.cre-inv4-spin {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: var(--color-fixed-light);
+  animation: cre-inv4-spin 0.8s linear infinite;
+}
+@keyframes cre-inv4-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cre-inv4-spin {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ── links: blue, underlined, at least 24px tall ────────────────────────── */
+
+.cre-inv4-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font: 400 14px/24px var(--font-body);
+  color: var(--color-inv4-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.cre-inv4-link:hover {
+  color: var(--color-inv4-link-hover);
+}
+.cre-inv4-link:focus-visible {
+  outline: 3px solid var(--color-inv4-focus);
+  outline-offset: 2px;
+}
+
+/* Need help? Contact us — red and bold, underlined on hover. */
+.cre-inv4-contact {
+  border-radius: 2px;
+  color: var(--color-inv4-red);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cre-inv4-contact:hover {
+  color: var(--color-xcel-brick-600);
+  text-decoration: underline;
+}
+.cre-inv4-contact:focus-visible {
+  outline: 3px solid var(--color-inv4-focus);
+  outline-offset: 2px;
+}
+
+/* ── the outlined second button: Back to log in ─────────────────────────── */
+
+.cre-inv4-cta2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  margin-top: -8px;
+  border: 1px solid var(--color-inv4-red);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-inv4-red);
+  font: 600 16px/24px var(--font-body);
+  cursor: pointer;
+}
+.cre-inv4-cta2:hover:not(:disabled) {
+  border-color: var(--color-inv4-red-hover);
+  color: var(--color-inv4-red-hover);
+}
+.cre-inv4-cta2:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-inv4-focus);
+}
+.cre-inv4-cta2:disabled {
+  border-color: var(--color-inv4-disabled-fill);
+  background: var(--color-inv4-disabled-fill);
+  color: var(--color-inv4-disabled-text);
+  cursor: not-allowed;
+}
+
+/* ── the password eye: a 36px target ────────────────────────────────────── */
+
+.cre-inv4-eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-inv4-muted);
+  cursor: pointer;
+}
+.cre-inv4-eye:hover:not(:disabled) {
+  background: var(--color-inv4-readonly-fill);
+}
+.cre-inv4-eye:focus-visible {
+  outline: 3px solid var(--color-inv4-focus);
+}
+
+/* ── a modal's ✕, and the small "i" ─────────────────────────────────────── */
+
+.cre-inv4-close,
+.cre-inv4-help {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.cre-inv4-close {
+  position: absolute;
+  border-radius: 4px;
+  color: var(--color-inv4-close);
+}
+.cre-inv4-close:hover {
+  color: var(--color-inv4-body);
+}
+.cre-inv4-help {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--color-inv4-body);
+  cursor: help;
+}
+.cre-inv4-close:focus-visible,
+.cre-inv4-help:focus-visible {
+  outline: 3px solid var(--color-inv4-focus);
+}
+
+/* ── state list and line-of-authority pills ─────────────────────────────── */
+
+.cre-inv4-option {
+  padding: 8px 10px;
+  font: 400 14px/19px var(--font-body);
+  color: var(--color-inv4-text);
+  cursor: pointer;
+}
+.cre-inv4-option:hover,
+.cre-inv4-option.is-active {
+  background: var(--color-inv4-hover-fill);
+}
+.cre-inv4-option[aria-selected='true'] {
+  font-weight: 700;
+}
+
+.cre-inv4-pill {
+  padding: 8px 14px;
+  border: 1px solid var(--color-inv4-edge);
+  border-radius: 999px;
+  background: var(--color-fixed-light);
+  font: 600 13px/18px var(--font-body);
+  color: var(--color-inv4-text);
+  cursor: pointer;
+}
+.cre-inv4-pill.is-bad {
+  border-color: var(--color-inv4-error);
+}
+.cre-inv4-pill[aria-checked='true'] {
+  border-color: var(--color-inv4-pick);
+  background: var(--color-inv4-pick);
+  color: var(--color-fixed-light);
+}
+.cre-inv4-pill:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-inv4-focus);
+}
+
+/* ⚠ UNDERLINED, AGAINST THE APP-WIDE RULE. `tokens.css` takes the underline
+   off every link and button in the app (2026-11-18, Eric) with `!important`.
+   These modals' design asks for blue AND underlined, so a link does not rest
+   on colour alone (Afsana, 2026-12). The class is tripled to outrank that
+   rule; nothing outside the V4 modals is touched. */
+.cre-inv4-link.cre-inv4-link.cre-inv4-link,
+.cre-inv4-contact.cre-inv4-contact.cre-inv4-contact:hover {
+  text-decoration-line: underline !important;
+}
