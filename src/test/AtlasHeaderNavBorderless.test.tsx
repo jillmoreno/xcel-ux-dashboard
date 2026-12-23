@@ -6,6 +6,7 @@ import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext
 import { NotificationsProvider } from '@/context/NotificationsContext'
 import { AtlasHeader } from '@/components/layout/AtlasHeader'
 import { AtlasHeaderConnected } from '@/components/layout/AtlasHeaderConnected'
+import { PROFILE_NAV_ROWS } from '@/components/account/profileNavRows'
 
 /**
  * THE HEADER'S NAV PILLS WITHOUT THEIR OUTLINE (2026-12-01, Jillienne: "remove
@@ -77,6 +78,44 @@ describe('the account menu’s picture', () => {
     renderConnected('&ff=account-keycloak-change-password:off')
     openMenu()
     expect(screen.queryByText('JN')).toBeNull()
+  })
+})
+
+/* 2026-12-23, Afsana: "match the icon on the left menu". */
+describe('Certificates & Transcripts and My Purchases take the left menu’s icons', () => {
+  const pathIn = (el: Element) => el.querySelector('path')!.getAttribute('d')
+  const leftMenu = (id: string) => {
+    const { container, unmount } = render(<>{PROFILE_NAV_ROWS.find((r) => r.id === id)!.icon}</>)
+    const d = pathIn(container)
+    unmount()
+    return d
+  }
+  const menuRow = (name: string) => pathIn(screen.getByRole('menuitem', { name }))
+  // Compared in JS: jsdom's selector engine finds nothing for a quoted `&`.
+  const phoneRow = (label: string) =>
+    pathIn(
+      [...document.querySelectorAll('.cre-quick-link-label')]
+        .find((l) => l.getAttribute('data-label')?.startsWith(label))!
+        .closest('[role="menuitem"], a, button')!,
+    )
+
+  it('in the account menu — flag off, its own', () => {
+    const [certs, purchases] = [leftMenu('transcripts'), leftMenu('purchases')]
+    for (const [query, same] of [['', true], ['&ff=account-keycloak-change-password:off', false]] as const) {
+      cleanup()
+      renderConnected(query)
+      fireEvent.click(screen.getByRole('button', { name: /^Account menu for/ }), { detail: 1 })
+      expect(menuRow('Certificates & Transcripts') === certs).toBe(same)
+      expect(menuRow('My Purchases') === purchases).toBe(same)
+    }
+  })
+
+  it('in the phone menu', () => {
+    const [certs, purchases] = [leftMenu('transcripts'), leftMenu('purchases')]
+    renderConnected('&version=jill-atlas-main')
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(phoneRow('Certificates & Transcript')).toBe(certs)
+    expect(phoneRow('My Purchases')).toBe(purchases)
   })
 })
 
