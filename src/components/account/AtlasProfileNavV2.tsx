@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { PROFILE_NAV_ROWS } from './AtlasProfileNav'
+import { useProfileNavRows } from './profileNavRows'
 import type { AccountSectionId } from './accountSections'
 
 /**
@@ -47,7 +47,8 @@ export function AtlasProfileNavV2({
   phone?: boolean
   style?: CSSProperties
 }) {
-  const current = PROFILE_NAV_ROWS.find((r) => r.id === active)
+  const rows = useProfileNavRows()
+  const current = rows.find((r) => r.id === active)
   const label = current?.label ?? 'My Account'
   return (
     /* The column stretches with the page; the title and the list pin under the header as the original's do. */
@@ -71,7 +72,7 @@ export function AtlasProfileNavV2({
         </h1>
         {phone ? null : (
         <nav aria-label="My Account" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {PROFILE_NAV_ROWS.map(({ id, label, icon }) => (
+          {rows.map(({ id, label, icon }) => (
             <button
               key={id}
               type="button"

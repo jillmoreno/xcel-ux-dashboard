@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, FileText, HouseRegular, LogOut, Receipt, User } from '@/icons'
+import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, ClipboardListLight, FileCertificateLight, FileText, HouseRegular, LogOut, Receipt, User } from '@/icons'
 import { AtlasHeaderMenu, AtlasHeaderMenuDivider, AtlasHeaderMenuItem } from './AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from './atlasHeaderBadge'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
@@ -132,6 +132,8 @@ export function AtlasHeader({
   phoneLinks?: { label: string; icon?: ReactNode; count?: number | null; onSelect: () => void }[]
 }) {
   const newLogo = useFeatureFlag('atlas-new-xcel-logo').enabled
+  /* Certificates & Transcripts and My Purchases take the Profile pages' left-menu icons (2026-12-23, Afsana). */
+  const leftMenuIcons = useFeatureFlag('account-keycloak-change-password').enabled
   const trail = quickLinksMenu ? <AngleRightRegular size={13} aria-hidden /> : undefined
   const navPill = outlinedNav ? `cre-atlas-hdr-pill cre-atlas-hdr-pill--nav${navOutline ? '' : ' cre-atlas-hdr-pill--borderless'}` : 'cre-atlas-hdr-pill'
   /* With `outlinedNav` each button carries its 12 FA Regular icon before the label (Figma 754:1964) — house for Home, book
@@ -362,11 +364,11 @@ export function AtlasHeader({
                   <AtlasHeaderMenuItem trailing={trail} href={to('notifications')} onSelect={pick('notifications')} icon={<Bell size={18} />}>
                     Notifications
                   </AtlasHeaderMenuItem>
-                  <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={<FileText size={18} />}>
+                  <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={leftMenuIcons ? <FileCertificateLight size={18} /> : <FileText size={18} />}>
                     {/* "Certificates & Transcript" since 2026-11-19 (Eric), the Quick Links row's name for the same table. */}
                     Certificates &amp; Transcripts
                   </AtlasHeaderMenuItem>
-                  <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={<Receipt size={18} />}>
+                  <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={leftMenuIcons ? <ClipboardListLight size={18} /> : <Receipt size={18} />}>
                     My Purchases
                   </AtlasHeaderMenuItem>
                 </>
