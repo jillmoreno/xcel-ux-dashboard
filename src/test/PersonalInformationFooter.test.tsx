@@ -356,9 +356,9 @@ describe('Edit Personal Information', () => {
     render(
       <PersonalInformationEditPanel open onClose={() => {}} data={profileFor('xcel', false).personal} onSaved={() => (saved += 1)} />,
     )
-    const postal = screen.getByLabelText('Postal Code')
+    const postal = screen.getByLabelText('Zip/Postal Code')
     const type = (value: string) => fireEvent.change(postal, { target: { value } })
-    const message = () => screen.queryByText('Enter a 5-digit postal code')
+    const message = () => screen.queryByText('Enter a 5-digit zip/postal code')
     type('12')
     expect(message()).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
@@ -367,12 +367,23 @@ describe('Edit Personal Information', () => {
       type(bad)
       expect(message(), bad).toBeTruthy()
     }
+    type('')
+    expect(message()).toBeNull()
+    expect(screen.getByText('Enter your zip/postal code')).toBeTruthy()
     type('28754')
     expect(message()).toBeNull()
     type('05654-1234')
     expect(message()).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
     expect(saved).toBe(1)
+  })
+
+  /* 2026-12-24, Afsana: a placeholder that only repeats the label comes off. */
+  it('has no placeholder on Street Address Line 1, City or Zip/Postal Code', () => {
+    render(<PersonalInformationEditPanel open onClose={() => {}} data={profileFor('xcel', false).personal} onSaved={() => {}} />)
+    for (const label of ['Street Address Line 1', 'City', 'Zip/Postal Code']) {
+      expect((screen.getByLabelText(label) as HTMLInputElement).placeholder, label).toBe('')
+    }
   })
 
   it('does not need a middle name', () => {
