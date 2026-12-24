@@ -319,6 +319,62 @@ describe('Edit Personal Information', () => {
     expect(saved).toBe('1-225-556-0000')
   })
 
+  /* 2026-12-24, Afsana: "shouldn't it show up after they select the date too?" */
+  it('asks for a date of birth in the past as soon as the date is picked, and does not save it', () => {
+    let saved = 0
+    render(
+      <PersonalInformationEditPanel open onClose={() => {}} data={profileFor('xcel', false).personal} onSaved={() => (saved += 1)} />,
+    )
+    const dob = screen.getByLabelText('Date of Birth')
+    const pick = (value: string) => fireEvent.change(dob, { target: { value } })
+    const message = () => screen.queryByText('Enter a date of birth in the past')
+    const iso = (days: number) => {
+      const d = new Date()
+      d.setDate(d.getDate() + days)
+      return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    }
+    expect(message()).toBeNull()
+    for (const bad of [iso(0), iso(1), '2080-05-16']) {
+      pick(bad)
+      expect(message(), bad).toBeTruthy()
+      expect(dob.getAttribute('aria-invalid')).toBe('true')
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe(0)
+    pick(iso(-1))
+    expect(message()).toBeNull()
+    pick('')
+    expect(message()).toBeNull()
+    expect(screen.getByText('Enter your date of birth')).toBeTruthy()
+    pick('1981-05-16')
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe(1)
+  })
+
+  it('asks for a 5-digit postal code on Save, ZIP+4 allowed', () => {
+    let saved = 0
+    render(
+      <PersonalInformationEditPanel open onClose={() => {}} data={profileFor('xcel', false).personal} onSaved={() => (saved += 1)} />,
+    )
+    const postal = screen.getByLabelText('Postal Code')
+    const type = (value: string) => fireEvent.change(postal, { target: { value } })
+    const message = () => screen.queryByText('Enter a 5-digit postal code')
+    type('12')
+    expect(message()).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe(0)
+    for (const bad of ['1234', 'abcde', '123456', '05654-12']) {
+      type(bad)
+      expect(message(), bad).toBeTruthy()
+    }
+    type('28754')
+    expect(message()).toBeNull()
+    type('05654-1234')
+    expect(message()).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe(1)
+  })
+
   it('does not need a middle name', () => {
     const data = profileFor('xcel', false).personal
     render(<PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />)

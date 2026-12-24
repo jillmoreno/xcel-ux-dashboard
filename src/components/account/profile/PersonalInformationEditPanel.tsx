@@ -134,18 +134,27 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   const ready =
     (namesLocked || (filled(form.first) && filled(form.last))) &&
     filled(form.dateOfBirth) &&
+    !(accountFlag && isTodayOrLater(form.dateOfBirth)) &&
     (accountFlag ? isTenDigitPhone(form.phone) : filled(form.phone)) &&
     addressFilled(form.billing) &&
+    (!accountFlag || isUsPostalCode(form.billing.postal)) &&
     (accountFlag || sameAsBilling || addressFilled(form.shipping))
   const canSave = changed && ready
 
-  /* Once Save has been tried — null otherwise. The phone number is the one
-     field whose value is checked too (2026-12-24, Afsana). */
+  /* Once Save has been tried — null otherwise. Three fields have their value
+     checked too (2026-12-24, Afsana): the phone number and postal code on Save,
+     since a half-typed one is not a mistake yet; the date of birth as soon as
+     the date is in, since a date field has no value until it is complete. */
   const requiredError = (value: string, what: string, locked = false) =>
     accountFlag && tried && !locked && !filled(value) ? `${what === 'state' ? 'Select' : 'Enter'} your ${what}` : null
 
   const phoneError =
     accountFlag && tried && filled(form.phone) && !isTenDigitPhone(form.phone) ? 'Enter a 10-digit phone number' : null
+
+  const dobError =
+    accountFlag && isTodayOrLater(form.dateOfBirth) ? 'Enter a date of birth in the past' : null
+  const postalError = (value: string) =>
+    accountFlag && tried && filled(value) && !isUsPostalCode(value) ? 'Enter a 5-digit postal code' : null
 
   const save = () => {
     console.info('account:update-personal-information')
@@ -273,7 +282,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           describedBy={describedBy}
           revised={accountFlag}
         />
-      ))}
+      ), false, postalError(form[which].postal))}
     </div>
   )
 
@@ -349,7 +358,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               describedBy={describedBy}
               revised={accountFlag}
             />
-          ))}
+          ), false, dobError)}
 
           {required(`${id}-phone`, 'Phone Number', form.phone, 'phone number', (invalid, describedBy) =>
             accountFlag ? (
@@ -498,6 +507,20 @@ function fromForm(f: Form, usPhone: boolean): Personal {
 }
 
 /* ─── date plumbing ────────────────────────────────────────────────────── */
+
+/** Today or a later day, on the learner's own calendar. */
+function isTodayOrLater(display: string): boolean {
+  const iso = toDateInputValue(display)
+  if (!iso) return false
+  const now = new Date()
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+  return iso >= today
+}
+
+/** Five digits, or ZIP+4 ("05654-1234"). */
+function isUsPostalCode(value: string): boolean {
+  return /^\d{5}(-?\d{4})?$/.test(value.trim())
+}
 
 const PHONE_PUNCTUATION = /[\s().+-]/g
 
