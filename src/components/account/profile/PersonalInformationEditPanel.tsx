@@ -184,7 +184,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
 
   const addressFields = (which: 'billing' | 'shipping', prefix: string) => (
     <div style={groupFieldsStyle}>
-      {required(`${id}-${prefix}-line1`, 'Street Address', form[which].line1, 'street address', (invalid, describedBy) => (
+      {required(`${id}-${prefix}-line1`, accountFlag ? 'Street Address Line 1' : 'Street Address', form[which].line1, 'street address', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-line1`}
           value={form[which].line1}
@@ -197,12 +197,12 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
         />
       ))}
       {accountFlag ? (
-        /* The label says what goes here, so no placeholder has to (2026-12-23,
-           Afsana): a placeholder is gone once you type. */
+        /* Numbered lines, with the examples as the placeholder (2026-12-24,
+           Afsana). The label still names the field once something is typed. */
         <Field
           label={
             <>
-              Apartment, Building, etc. <span style={{ fontWeight: 400 }}>(Optional)</span>
+              Street Address Line 2 <span style={{ fontWeight: 400 }}>(Optional)</span>
             </>
           }
           htmlFor={`${id}-${prefix}-line2`}
@@ -212,6 +212,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
             id={`${id}-${prefix}-line2`}
             value={form[which].line2}
             onChange={(v) => setAddress(which, 'line2', v)}
+            placeholder="Apartment, Building, etc."
             autoComplete="address-line2"
             revised
             optional
