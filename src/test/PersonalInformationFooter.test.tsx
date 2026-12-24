@@ -114,7 +114,7 @@ describe('Edit Personal Information', () => {
     expect(save().disabled).toBe(true)
     expect(screen.getByText('Billing Address')).toBeTruthy()
     expect(screen.getByText('Shipping Address')).toBeTruthy()
-    expect(screen.queryByLabelText('Apartment, Building, etc. (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('Street Address Line 2 (Optional)')).toBeNull()
     const name = screen.getByLabelText('Legal First Name') as HTMLInputElement
     expect(name.classList.contains('cre-acct-field')).toBe(false)
     fireEvent.change(name, { target: { value: `${name.value}a` } })
@@ -146,11 +146,11 @@ describe('Edit Personal Information', () => {
     expect(screen.getByRole('group', { name: 'Current Home Address' })).toBeTruthy()
     expect(screen.queryByText('Billing Address')).toBeNull()
     expect(screen.queryByText('Shipping Address')).toBeNull()
-    expect((screen.getByLabelText('Street Address') as HTMLInputElement).value).toBe('1472 Timberlane Road')
-    const line2 = screen.getByLabelText('Apartment, Building, etc. (Optional)') as HTMLInputElement
+    expect((screen.getByLabelText('Street Address Line 1') as HTMLInputElement).value).toBe('1472 Timberlane Road')
+    const line2 = screen.getByLabelText('Street Address Line 2 (Optional)') as HTMLInputElement
     expect(line2.value).toBe('#78')
     expect(line2.getAttribute('aria-required')).toBeNull()
-    expect(line2.placeholder).toBe('')
+    expect(line2.placeholder).toBe('Apartment, Building, etc.')
     expect(screen.getByText('(Optional)').style.fontWeight).toBe('400')
     expect(line2.autocomplete).toBe('address-line2')
     const state = screen.getByLabelText('State') as HTMLInputElement
