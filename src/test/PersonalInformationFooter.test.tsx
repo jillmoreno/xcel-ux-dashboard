@@ -45,16 +45,15 @@ describe('Edit Personal Information', () => {
     const save = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
     expect(save().disabled).toBe(false)
     const phone = screen.getByLabelText('Phone Number') as HTMLInputElement
-    const was = phone.value
     fireEvent.change(phone, { target: { value: '' } })
-    expect(screen.queryByText('Enter your phone number.')).toBeNull()
+    expect(screen.queryByText('Enter your phone number')).toBeNull()
     fireEvent.click(save())
     expect(saved).toBe(0)
     expect(closed).toBe(0)
-    expect(screen.getByText('Enter your phone number.')).toBeTruthy()
+    expect(screen.getByText('Enter your phone number')).toBeTruthy()
     expect(phone.getAttribute('aria-invalid')).toBe('true')
-    fireEvent.change(phone, { target: { value: `${was}1` } })
-    expect(screen.queryByText('Enter your phone number.')).toBeNull()
+    fireEvent.change(phone, { target: { value: '1-225-556-0000' } })
+    expect(screen.queryByText('Enter your phone number')).toBeNull()
     fireEvent.click(save())
     expect(saved).toBe(1)
   })
@@ -81,7 +80,7 @@ describe('Edit Personal Information', () => {
     }
     fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
-    expect(screen.getByText('Enter your phone number.').classList.contains('cre-acct-err')).toBe(true)
+    expect(screen.getByText('Enter your phone number').classList.contains('cre-acct-err')).toBe(true)
   })
 
   /* 2026-12-18, Afsana: "make the legal first name, legal middle name, and
@@ -203,7 +202,7 @@ describe('Edit Personal Information', () => {
     fireEvent.change(state, { target: { value: '' } })
     fireEvent.blur(state)
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
-    expect(screen.getByText('Select your state.')).toBeTruthy()
+    expect(screen.getByText('Select your state')).toBeTruthy()
   })
 
   it('asks for a state when the saved one is not recognised', () => {
@@ -217,7 +216,7 @@ describe('Edit Personal Information', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
-    expect(screen.getByText('Select your state.')).toBeTruthy()
+    expect(screen.getByText('Select your state')).toBeTruthy()
   })
 
   it('the Profile card shows the one address too', () => {
@@ -271,6 +270,53 @@ describe('Edit Personal Information', () => {
       </FeatureFlagProvider>,
     )
     expect(off.container.querySelector('img')).toBeTruthy()
+  })
+
+  /* 2026-12-24, Afsana: short of 10 digits, then Save Changes → "Enter a 10-digit phone number". */
+  it('asks for a 10-digit phone number on Save, and clears as it is fixed', () => {
+    let saved = 0
+    render(
+      <PersonalInformationEditPanel open onClose={() => {}} data={profileFor('xcel', false).personal} onSaved={() => (saved += 1)} />,
+    )
+    const phone = screen.getByLabelText('Phone Number')
+    const type = (value: string) => fireEvent.change(phone, { target: { value } })
+    const message = () => screen.queryByText('Enter a 10-digit phone number')
+    type('225-556')
+    expect(message()).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe(0)
+    expect(message()).toBeTruthy()
+    expect(phone.getAttribute('aria-invalid')).toBe('true')
+    for (const bad of ['225-556-555', 'abc', '225-556-55555', '225-556-555x']) {
+      type(bad)
+      expect(message(), bad).toBeTruthy()
+    }
+    for (const good of ['2255565556', '(225) 556-5556', '+1 225.556.5556']) {
+      type(good)
+      expect(message(), good).toBeNull()
+    }
+    type('')
+    expect(message()).toBeNull()
+    expect(screen.getByText('Enter your phone number')).toBeTruthy()
+    type('(225) 556-0000')
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe(1)
+  })
+
+  /* 2026-12-24, Afsana's mock: "US +1", a divider, then the number. */
+  it('sets US +1 inside the phone field, and saves the number as the profile writes it', () => {
+    let saved = ''
+    render(
+      <PersonalInformationEditPanel open onClose={() => {}} data={profileFor('xcel', false).personal} onSaved={(p) => (saved = p.phone)} />,
+    )
+    const phone = screen.getByLabelText('Phone Number') as HTMLInputElement
+    expect(phone.value).toBe('225-556-5556')
+    expect(phone.placeholder).toBe('999-999-9999')
+    const code = screen.getByText('US +1')
+    expect(phone.getAttribute('aria-describedby')?.split(' ')).toContain(code.id)
+    fireEvent.change(phone, { target: { value: '(225) 556 0000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(saved).toBe('1-225-556-0000')
   })
 
   it('does not need a middle name', () => {

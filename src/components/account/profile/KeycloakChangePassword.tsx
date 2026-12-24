@@ -82,18 +82,19 @@ export function KeycloakChangePassword({
      as it is fixed, and the cursor goes to the first. Before a click the
      errors stay as they were — only what is being typed. */
   const [tried, setTried] = useState(false)
-  const currentError = tried && current.length === 0 ? 'Enter your current password.' : null
+  const currentError = tried && current.length === 0 ? 'Enter your current password' : null
   const nextError = sameAsCurrent
-    ? 'Your new password must be different from your current password.'
+    ? 'Your new password must be different from your current password'
     : tried && next.length === 0
-      ? 'Enter a new password.'
-      : tried && !meetsRules
-        ? 'Your new password does not meet the requirements below.'
-        : null
+      ? 'Enter a new password'
+      : null
+  /* Rules not met: the red edge and the cursor, no line of its own (2026-12-24,
+     Afsana) — the checklist under the field already says which are missing. */
+  const nextInvalid = nextError != null || (tried && !meetsRules)
   const confirmError = confirmMismatch
-    ? 'Both passwords must match.'
+    ? 'Both passwords must match'
     : tried && confirm.length === 0
-      ? 'Confirm your new password.'
+      ? 'Confirm your new password'
       : null
 
   const submit = () => {
@@ -161,7 +162,7 @@ export function KeycloakChangePassword({
             value={next}
             onChange={setNext}
             autoComplete="new-password"
-            invalid={nextError != null}
+            invalid={nextInvalid}
             describedBy={`${id}-new-rules ${id}-new-error`}
           />
           <p id={`${id}-new-error`} role="alert" aria-live="polite" className="cre-acct-err">

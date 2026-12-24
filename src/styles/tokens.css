@@ -9239,6 +9239,30 @@ button.cre-admin-side-row {
   color: var(--color-acct-field-placeholder);
 }
 
+/* The phone number: the country code inside on the left, a divider, then the number. */
+.cre-acct-tel {
+  position: relative;
+}
+.cre-acct-tel .cre-acct-field {
+  padding-left: 88px;
+}
+.cre-acct-tel .cre-acct-field:is(:focus, [aria-invalid='true']) {
+  padding-left: 87px;
+}
+.cre-acct-tel-code {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  box-sizing: border-box;
+  width: 76px;
+  height: 24px;
+  border-right: 1px solid var(--color-acct-field-readonly-edge);
+  font: 400 15px/24px var(--font-body);
+  text-align: center;
+  color: var(--color-acct-field-readonly-text);
+  pointer-events: none;
+}
+
 /* Password fields: room for the eye inside on the right. */
 .cre-acct-pw {
   position: relative;
