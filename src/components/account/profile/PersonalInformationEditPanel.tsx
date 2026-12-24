@@ -82,8 +82,11 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
      session's half-edited form for a frame before replacing it, and trips
      `react-hooks/set-state-in-effect`. */
   const [wasOpen, setWasOpen] = useState(open)
-  if (open !== wasOpen) {
+  /* The flag too: the phone number and address are split differently each way. */
+  const [wasFlag, setWasFlag] = useState(accountFlag)
+  if (open !== wasOpen || accountFlag !== wasFlag) {
     setWasOpen(open)
+    setWasFlag(accountFlag)
     if (open) {
       setTried(false)
       setForm(toForm(data, accountFlag))
@@ -106,7 +109,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
 
   /* What Save would write — the shipping address follows billing when the box
      is ticked. */
-  const next: Personal = fromForm(!accountFlag && sameAsBilling ? { ...form, shipping: { ...form.billing } } : form)
+  const next: Personal = fromForm(!accountFlag && sameAsBilling ? { ...form, shipping: { ...form.billing } } : form, accountFlag)
 
   /* ⚠ OFF UNTIL SOMETHING CHANGES (2026-12-14, Afsana: "disable it until
      something changes"). The sheet opens filled with the saved details, so the
@@ -131,14 +134,18 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   const ready =
     (namesLocked || (filled(form.first) && filled(form.last))) &&
     filled(form.dateOfBirth) &&
-    filled(form.phone) &&
+    (accountFlag ? isTenDigitPhone(form.phone) : filled(form.phone)) &&
     addressFilled(form.billing) &&
     (accountFlag || sameAsBilling || addressFilled(form.shipping))
   const canSave = changed && ready
 
-  /* The required-field message, once Save has been tried — null otherwise. */
+  /* Once Save has been tried — null otherwise. The phone number is the one
+     field whose value is checked too (2026-12-24, Afsana). */
   const requiredError = (value: string, what: string, locked = false) =>
-    accountFlag && tried && !locked && !filled(value) ? `${what === 'state' ? 'Select' : 'Enter'} your ${what}.` : null
+    accountFlag && tried && !locked && !filled(value) ? `${what === 'state' ? 'Select' : 'Enter'} your ${what}` : null
+
+  const phoneError =
+    accountFlag && tried && filled(form.phone) && !isTenDigitPhone(form.phone) ? 'Enter a 10-digit phone number' : null
 
   const save = () => {
     console.info('account:update-personal-information')
@@ -164,7 +171,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     save()
   }
 
-  /* A text field that shows its required-field error once Save has been tried. */
+  /* A text field that shows its error once Save has been tried. */
   const required = (
     fieldId: string,
     label: string,
@@ -172,8 +179,10 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     what: string,
     input: (invalid: boolean, describedBy: string | undefined) => ReactNode,
     locked = false,
+    /** Shown when the field is filled but its value is not usable. */
+    valueError: string | null = null,
   ) => {
-    const error = requiredError(value, what, locked)
+    const error = requiredError(value, what, locked) ?? valueError
     return (
       <Field label={label} htmlFor={fieldId} revised={accountFlag}>
         {input(error != null, error ? `${fieldId}-error` : undefined)}
@@ -342,18 +351,37 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
             />
           ))}
 
-          {required(`${id}-phone`, 'Phone Number', form.phone, 'phone number', (invalid, describedBy) => (
-            <TextInput
-              id={`${id}-phone`}
-              type="tel"
-              value={form.phone}
-              onChange={(v) => setField('phone', v)}
-              placeholder="Phone number"
-              invalid={invalid}
-              describedBy={describedBy}
-              revised={accountFlag}
-            />
-          ))}
+          {required(`${id}-phone`, 'Phone Number', form.phone, 'phone number', (invalid, describedBy) =>
+            accountFlag ? (
+              /* "US +1" set inside the field (2026-12-24, Afsana's mock). It is
+                 read out with the field, and is not part of what is typed. */
+              <div className="cre-acct-tel">
+                <span id={`${id}-phone-code`} className="cre-acct-tel-code">
+                  US +1
+                </span>
+                <TextInput
+                  id={`${id}-phone`}
+                  type="tel"
+                  value={form.phone}
+                  onChange={(v) => setField('phone', v)}
+                  placeholder="999-999-9999"
+                  autoComplete="tel-national"
+                  invalid={invalid}
+                  describedBy={[`${id}-phone-code`, describedBy].filter(Boolean).join(' ')}
+                  revised
+                />
+              </div>
+            ) : (
+              <TextInput
+                id={`${id}-phone`}
+                type="tel"
+                value={form.phone}
+                onChange={(v) => setField('phone', v)}
+                placeholder="Phone number"
+                invalid={invalid}
+                describedBy={describedBy}
+              />
+            ), false, phoneError)}
 
           <fieldset style={groupStyle}>
             <legend style={accountFlag ? { ...legendStyle, fontSize: 16, lineHeight: '24px' } : legendStyle}>
@@ -453,23 +481,39 @@ function toForm(p: Personal, homeAddress: boolean): Form {
   return {
     ...splitName(p.name),
     dateOfBirth: p.dateOfBirth,
-    phone: p.phone,
+    phone: homeAddress ? nationalPhone(p.phone) : p.phone,
     billing: homeAddress ? splitHomeAddress(p.billing) : splitAddress(p.billing),
     shipping: splitAddress(p.shipping),
   }
 }
 
-function fromForm(f: Form): Personal {
+function fromForm(f: Form, usPhone: boolean): Personal {
   return {
     name: [f.first, f.middle, f.last].map((w) => w.trim()).filter(Boolean).join(' '),
     dateOfBirth: f.dateOfBirth,
-    phone: f.phone,
+    phone: usPhone && isTenDigitPhone(f.phone) ? `1-${nationalPhone(f.phone)}` : f.phone,
     billing: joinAddress(f.billing),
     shipping: joinAddress(f.shipping),
   }
 }
 
 /* ─── date plumbing ────────────────────────────────────────────────────── */
+
+const PHONE_PUNCTUATION = /[\s().+-]/g
+
+/** Ten digits however they are punctuated, with or without the leading 1 the
+ *  profile stores ("1-225-556-5556"). */
+function isTenDigitPhone(value: string): boolean {
+  return /^1?\d{10}$/.test(value.replace(PHONE_PUNCTUATION, ''))
+}
+
+/** The number without its country code, as "225-556-5556": the field already
+ *  says US +1. Anything that is not ten digits is left as it is. */
+function nationalPhone(value: string): string {
+  if (!isTenDigitPhone(value)) return value
+  const d = value.replace(PHONE_PUNCTUATION, '').slice(-10)
+  return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`
+}
 
 /**
  * The card displays `5/16/1980`; `<input type="date">` speaks only `1980-05-16`.
