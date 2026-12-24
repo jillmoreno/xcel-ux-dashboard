@@ -154,7 +154,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   const dobError =
     accountFlag && isTodayOrLater(form.dateOfBirth) ? 'Enter a date of birth in the past' : null
   const postalError = (value: string) =>
-    accountFlag && tried && filled(value) && !isUsPostalCode(value) ? 'Enter a 5-digit postal code' : null
+    accountFlag && tried && filled(value) && !isUsPostalCode(value) ? 'Enter a 5-digit zip/postal code' : null
 
   const save = () => {
     console.info('account:update-personal-information')
@@ -207,7 +207,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           id={`${id}-${prefix}-line1`}
           value={form[which].line1}
           onChange={(v) => setAddress(which, 'line1', v)}
-          placeholder="Street address"
+          placeholder={accountFlag ? undefined : 'Street address'}
           autoComplete="address-line1"
           invalid={invalid}
           describedBy={describedBy}
@@ -242,7 +242,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           id={`${id}-${prefix}-city`}
           value={form[which].city}
           onChange={(v) => setAddress(which, 'city', v)}
-          placeholder="City"
+          placeholder={accountFlag ? undefined : 'City'}
           autoComplete="address-level2"
           invalid={invalid}
           describedBy={describedBy}
@@ -271,12 +271,12 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           revised={accountFlag}
         />
       ))}
-      {required(`${id}-${prefix}-postal`, 'Postal Code', form[which].postal, 'postal code', (invalid, describedBy) => (
+      {required(`${id}-${prefix}-postal`, accountFlag ? 'Zip/Postal Code' : 'Postal Code', form[which].postal, 'zip/postal code', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-postal`}
           value={form[which].postal}
           onChange={(v) => setAddress(which, 'postal', v)}
-          placeholder="Postal code"
+          placeholder={accountFlag ? undefined : 'Postal code'}
           autoComplete="postal-code"
           invalid={invalid}
           describedBy={describedBy}
