@@ -129,7 +129,7 @@ describe('Edit Personal Information', () => {
     expect((screen.getByLabelText('Legal First Name') as HTMLInputElement).value).toBe('Jordan')
     expect((screen.getByLabelText('Legal Last Name') as HTMLInputElement).value).toBe('Navarro')
     expect((screen.getAllByLabelText('City')[0] as HTMLInputElement).value).toBe('Mars Hill')
-    expect((screen.getAllByLabelText('State')[0] as HTMLInputElement).value).toBe('North Carolina')
+    expect((screen.getAllByLabelText('State/Province')[0] as HTMLInputElement).value).toBe('North Carolina')
     fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '1-225-556-0000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
     expect(saved!.name).toBe('Jordan Navarro')
@@ -152,7 +152,7 @@ describe('Edit Personal Information', () => {
     expect(line2.placeholder).toBe('Apartment, Building, etc.')
     expect(screen.getByText('(Optional)').style.fontWeight).toBe('400')
     expect(line2.autocomplete).toBe('address-line2')
-    const state = screen.getByLabelText('State') as HTMLInputElement
+    const state = screen.getByLabelText('State/Province') as HTMLInputElement
     expect(state.value).toBe('North Carolina')
     fireEvent.click(state)
     expect(screen.getAllByRole('option')).toHaveLength(51)
@@ -171,7 +171,7 @@ describe('Edit Personal Information', () => {
     let closed = 0
     const data = profileFor('xcel', false).personal
     render(<PersonalInformationEditPanel open onClose={() => (closed += 1)} data={data} onSaved={() => {}} />)
-    const state = screen.getByLabelText('State') as HTMLInputElement
+    const state = screen.getByLabelText('State/Province') as HTMLInputElement
     const names = () => screen.queryAllByRole('option').map((o) => o.textContent)
     /* Reaching it by Tab does not open it; an arrow does, on the picked state. */
     fireEvent.focus(state)
@@ -202,7 +202,56 @@ describe('Edit Personal Information', () => {
     fireEvent.change(state, { target: { value: '' } })
     fireEvent.blur(state)
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
-    expect(screen.getByText('Select your state')).toBeTruthy()
+    expect(screen.getByText('Select your state/province')).toBeTruthy()
+  })
+
+  /* 2026-12-28, Afsana: a Country field above City, which filters State/Province. */
+  it('Country sits above City, and picks the state list and the postal code', () => {
+    const data = profileFor('xcel', false).personal
+    let saved: typeof data | null = null
+    const panel = (personal: typeof data) => (
+      <PersonalInformationEditPanel open onClose={() => {}} data={personal} onSaved={(p) => (saved = p)} />
+    )
+    const { unmount } = render(panel(data))
+    const labels = [...screen.getByRole('group', { name: 'Current Home Address' }).querySelectorAll('label')].map((l) => l.textContent)
+    expect(labels).toEqual(['Street Address Line 1', 'Street Address Line 2 (Optional)', 'Country', 'City', 'State/Province', 'Zip/Postal Code'])
+    const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement
+    const pick = (label: string, option: string) => {
+      fireEvent.click(field(label))
+      fireEvent.click(screen.getByRole('option', { name: option }))
+    }
+    const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(field('Country').value).toBe('United States')
+    /* The same country again changes nothing. */
+    pick('Country', 'United States')
+    expect([field('State/Province').value, field('Zip/Postal Code').value]).toEqual(['North Carolina', '05654'])
+    /* Emptied: it asks, and the address is still there. */
+    fireEvent.change(field('Country'), { target: { value: '' } })
+    fireEvent.blur(field('Country'))
+    save()
+    expect(saved).toBeNull()
+    expect(screen.getByText('Select your country')).toBeTruthy()
+    expect(field('Zip/Postal Code').value).toBe('05654')
+    /* Canada: the state and zip go, the street and city stay. */
+    pick('Country', 'Canada')
+    expect([field('State/Province').value, field('Zip/Postal Code').value]).toEqual(['', ''])
+    expect([field('Street Address Line 1').value, field('City').value]).toEqual(['1472 Timberlane Road', 'Mars Hill'])
+    fireEvent.click(field('State/Province'))
+    expect(screen.getAllByRole('option')).toHaveLength(13)
+    /* 2026-12-28, Afsana: "Yukon Territory", not "Yukon". */
+    expect(screen.getByRole('option', { name: 'Yukon Territory' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('option', { name: 'Ontario' }))
+    fireEvent.change(field('Zip/Postal Code'), { target: { value: '05654' } })
+    save()
+    expect(saved).toBeNull()
+    expect(screen.getByText('Enter a zip/postal code like K1A 0B1')).toBeTruthy()
+    fireEvent.change(field('Zip/Postal Code'), { target: { value: 'K1A 0B1' } })
+    save()
+    expect(saved!.billing).toEqual({ line1: '1472 Timberlane Road, #78', cityState: 'Mars Hill, ON', postal: 'K1A 0B1' })
+    /* Reopened on that address, it is Canada again. */
+    unmount()
+    render(panel(saved!))
+    expect([field('Country').value, field('State/Province').value]).toEqual(['Canada', 'Ontario'])
   })
 
   it('asks for a state when the saved one is not recognised', () => {
@@ -216,7 +265,7 @@ describe('Edit Personal Information', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
-    expect(screen.getByText('Select your state')).toBeTruthy()
+    expect(screen.getByText('Select your state/province')).toBeTruthy()
   })
 
   it('the Profile card shows the one address too', () => {
@@ -225,6 +274,21 @@ describe('Edit Personal Information', () => {
     expect(screen.getByText('1472 Timberlane Road, #78')).toBeTruthy()
     expect(screen.queryByText('Billing Address')).toBeNull()
     expect(screen.queryByText('Shipping Address')).toBeNull()
+  })
+
+  /* 2026-12-28, Afsana: the country is the address's last line. */
+  it('the Profile card ends the address with its country, and follows a save', () => {
+    render(<PersonalInformationCard data={profileFor('xcel', false).personal} />)
+    expect(screen.getByText('05654').nextElementSibling?.textContent).toBe('United States')
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Personal Information' }))
+    for (const [label, option] of [['Country', 'Canada'], ['State/Province', 'Ontario']]) {
+      fireEvent.click(screen.getByLabelText(label))
+      fireEvent.click(screen.getByRole('option', { name: option }))
+    }
+    /* Chi: X1X1X1, so no space is fine too. */
+    fireEvent.change(screen.getByLabelText('Zip/Postal Code'), { target: { value: 'K1A0B1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(screen.getByText('K1A0B1').nextElementSibling?.textContent).toBe('Canada')
   })
 
   /* 2026-12-23, Afsana: "in the account details card: remove username". */

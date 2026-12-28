@@ -17,6 +17,7 @@ import { supportsMembership, useAccount } from '@/context/AccountContext'
 import { useMotivation } from '@/context/MotivationContext'
 import { MotivationalStatementPanel } from '@/components/membership/MotivationalStatementPanel'
 import type { AccountProfile } from '@/data/accountProfileFixtures'
+import { countryNameOf } from '@/data/usStateCodes'
 import { ProfileCard, ProfileField } from './ProfileCard'
 /* Still used by Membership Plan and Interests below — Account Details and
    Personal Information graduated to real panels on 2026-09-30. */
@@ -146,6 +147,8 @@ export function PersonalInformationCard({ data }: { data: AccountProfile['person
                 <div>{personal.billing.line1}</div>
                 <div>{personal.billing.cityState}</div>
                 <div>{personal.billing.postal}</div>
+                {/* The country last, as on an envelope (2026-12-28, Afsana). */}
+                {homeAddressOnly ? <div>{countryNameOf(personal.billing.cityState)}</div> : null}
               </>
             }
           />

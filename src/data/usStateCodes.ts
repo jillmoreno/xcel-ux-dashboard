@@ -54,8 +54,49 @@ export const US_STATE_OPTIONS: readonly { value: string; label: string }[] = [
   { value: 'WY', label: 'Wyoming' },
 ]
 
-/** "NC" or "North Carolina" → "NC"; anything unrecognised → '' (unpicked). */
+/** Canada's ten provinces and three territories (2026-12-28, Afsana). No code
+ *  here is also a US state's, so a saved "Toronto, ON" says its own country. */
+export const CA_PROVINCE_OPTIONS: readonly { value: string; label: string }[] = [
+  { value: 'AB', label: 'Alberta' },
+  { value: 'BC', label: 'British Columbia' },
+  { value: 'MB', label: 'Manitoba' },
+  { value: 'NB', label: 'New Brunswick' },
+  { value: 'NL', label: 'Newfoundland and Labrador' },
+  { value: 'NT', label: 'Northwest Territories' },
+  { value: 'NS', label: 'Nova Scotia' },
+  { value: 'NU', label: 'Nunavut' },
+  { value: 'ON', label: 'Ontario' },
+  { value: 'PE', label: 'Prince Edward Island' },
+  { value: 'QC', label: 'Quebec' },
+  { value: 'SK', label: 'Saskatchewan' },
+  { value: 'YT', label: 'Yukon Territory' },
+]
+
+export const COUNTRY_OPTIONS: readonly { value: string; label: string }[] = [
+  { value: 'US', label: 'United States' },
+  { value: 'CA', label: 'Canada' },
+]
+
+/** The states or provinces of a country; none until one is picked. */
+export function regionOptions(country: string): readonly { value: string; label: string }[] {
+  if (country === 'US') return US_STATE_OPTIONS
+  return country === 'CA' ? CA_PROVINCE_OPTIONS : []
+}
+
+/** Which country a state or province code is in. US when there is no code. */
+export function countryOfRegion(code: string): string {
+  return CA_PROVINCE_OPTIONS.some((o) => o.value === code) ? 'CA' : 'US'
+}
+
+/** "Mars Hill, NC" → "United States": the country's name for a saved address. */
+export function countryNameOf(cityState: string): string {
+  const code = countryOfRegion(toStateCode(cityState.slice(cityState.lastIndexOf(',') + 1)))
+  return COUNTRY_OPTIONS.find((o) => o.value === code)?.label ?? ''
+}
+
+/** "NC" or "North Carolina" → "NC", "ON" or "Ontario" → "ON"; anything
+ *  unrecognised → '' (unpicked). */
 export function toStateCode(state: string): string {
   const t = state.trim().toLowerCase()
-  return US_STATE_OPTIONS.find((o) => o.value.toLowerCase() === t || o.label.toLowerCase() === t)?.value ?? ''
+  return [...US_STATE_OPTIONS, ...CA_PROVINCE_OPTIONS].find((o) => o.value.toLowerCase() === t || o.label.toLowerCase() === t)?.value ?? ''
 }
