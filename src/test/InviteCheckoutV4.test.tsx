@@ -54,7 +54,8 @@ describe('Invite checkout V4 — student information', () => {
       'First name *',
       'Last name *',
       'Email *',
-      'Street address *',
+      'Street Address Line 1 *',
+      'Street Address Line 2 (Optional)',
       'Country *',
       'State/Province *',
       'City *',
@@ -65,7 +66,10 @@ describe('Invite checkout V4 — student information', () => {
     const home = student().getByRole('heading', { name: 'Current Home Address' })
     const follows = Node.DOCUMENT_POSITION_FOLLOWING
     expect(student().getByLabelText('Email *').compareDocumentPosition(home) & follows).toBeTruthy()
-    expect(home.compareDocumentPosition(student().getByLabelText('Street address *')) & follows).toBeTruthy()
+    expect(home.compareDocumentPosition(student().getByLabelText('Street Address Line 1 *')) & follows).toBeTruthy()
+    const line2 = student().getByLabelText('Street Address Line 2 (Optional)')
+    expect(line2).toHaveAttribute('placeholder', 'Apartment, Building, etc.')
+    expect(line2).not.toHaveAttribute('aria-required')
     expect(student().getByText('This is the address you verified. Your account will be created with it.')).toBeInTheDocument()
   })
 
@@ -74,7 +78,7 @@ describe('Invite checkout V4 — student information', () => {
     renderAt(GUEST, `${CART}&verified=1`)
     await user.click(save(student()))
     for (const [label, error] of [
-      ['Street address *', 'Address required'],
+      ['Street Address Line 1 *', 'Address required'],
       ['State/Province *', 'State/Province required'],
       ['City *', 'City required'],
       ['Zip/Postal Code *', 'Zip code required'],
@@ -83,7 +87,7 @@ describe('Invite checkout V4 — student information', () => {
       expect(student().getByLabelText(label)).toBeInvalid()
       expect(student().getByLabelText(label)).toHaveAccessibleDescription(error)
     }
-    expect(student().getByLabelText('Street address *')).toHaveFocus()
+    expect(student().getByLabelText('Street Address Line 1 *')).toHaveFocus()
     await user.keyboard('88 Harbour Way')
     expect(student().queryByText('Address required')).not.toBeInTheDocument()
     expect(student().getByText('City required')).toBeInTheDocument()
@@ -105,7 +109,7 @@ describe('Invite checkout V4 — student information', () => {
       '555 010 0199',
     ])
     await user.click(student().getByRole('button', { name: 'Edit student information' }))
-    expect(student().getByLabelText('Street address *')).toHaveFocus()
+    expect(student().getByLabelText('Street Address Line 1 *')).toHaveFocus()
     expect(student().getByLabelText('City *')).toHaveValue('Tampa')
     expect(section('2. Payment')).toHaveAttribute('inert')
   })

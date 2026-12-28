@@ -724,12 +724,16 @@ function PersonFields({
         {text('last', 'Last name', 'family-name', nameLocked)}
       </div>
       {children}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {text('street', 'Street address', 'address-line1')}
+      {/* Two titled lines (2026-12-28, Afsana); live has one title over both. */}
+      {text('street', 'Street Address Line 1', 'address-line1')}
+      <div style={FIELD_GROUP}>
+        <label htmlFor={`${idPrefix}-line2`} style={LABEL}>
+          Street Address Line 2 <span style={{ fontWeight: 400 }}>(Optional)</span>
+        </label>
         <input
+          id={`${idPrefix}-line2`}
           type="text"
-          aria-label="Apartment, building, etc. (optional)"
-          placeholder="(Optional) Apartment, Building, etc."
+          placeholder="Apartment, Building, etc."
           autoComplete="address-line2"
           value={value.line2}
           onChange={(e) => onChange({ ...value, line2: e.target.value })}
