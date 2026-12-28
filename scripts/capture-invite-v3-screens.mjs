@@ -44,13 +44,22 @@
  *         node scripts/capture-invite-v3-screens.mjs --only=direct-email,qr \
  *           --title="Select your state and line of authority" [baseUrl]
  *
+ * ⚠ V4 SINCE 2026-12-28 (Afsana) — the four checkout flows are walked with
+ * `invite-v4-modals` on. The Log In flow is walked with it off, since its
+ * pictures are kept as they were. So the checkout set is re-taken with all
+ * four flows named, which dates the run anew, drops its retired components
+ * and leaves Log In's pictures and their date alone:
+ *
+ *         node scripts/capture-invite-v3-screens.mjs \
+ *           --only=direct-email,qr,xcel-signed-out,xcel-signed-in [baseUrl]
+ *
  * Playwright is not a repo dependency. This resolves `playwright-core` from
  * the npx cache (the same copy `npx playwright` installs), or from
  * PLAYWRIGHT_CORE if set to a module path.
  *
  * The flows run in REAL TIME — the holds (Email verified, Signing you in,
  * Placing your order, Signing you out, Setting up your account) are timers in
- * the app, so a full run takes a few minutes.
+ * the app — so four walks run at a time, each in a browser context of its own.
  */
 import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
@@ -110,6 +119,7 @@ function startUrl(flowId, { account = null, cart = null, product = null, logIn =
   const model = b2c ? 'b2c' : 'b2b'
   const ff = [
     'invite-flow-version:v3',
+    `invite-v4-modals:${logIn ? 'off' : 'on'}`,
     `invite-v3-model:${model}`,
     `invite-v3-flow-${model}:${flowId}`,
     ...(account ? [`invite-v3-email-account:${account}`] : []),
@@ -180,14 +190,14 @@ const SAME_FOR_BOTH_MODELS = new Set(['Reset your password (page)', 'Start learn
 /* Cards drawn on a page rather than in a dialog, cropped to the card. */
 const CARD_TITLES = ['Select your state and line of authority', 'Finish setting up your account']
 
-/* Every shot of the run, in walk order, before it is grouped. */
-const ALL_SHOTS = []
-/* Which flow and variant is walking — set by `main` before each run. */
-let CURRENT = { flow: '', variant: '', model: '' }
+/* Which flow and variant a browser context is walking, and its shots in walk
+   order — kept per context, since walks run side by side. */
+const RECORDS = new WeakMap()
 
 class Walk {
   constructor(page) {
     this.page = page
+    this.record = RECORDS.get(page.context())
     this.hashes = new Set()
   }
 
@@ -208,7 +218,14 @@ class Walk {
     const named = card ? this.page.locator(card).first() : null
     if (named && (await named.count())) {
       kind = 'card'
-      buf = await named.screenshot(shotOpts)
+      /* An open list can hang below its card; take that in too. */
+      const list = this.page.locator('[role=listbox]:visible').first()
+      const [a, b] = [await named.boundingBox(), (await list.count()) ? await list.boundingBox() : null]
+      const below = b ? b.y + b.height + 12 - (a.y + a.height) : 0
+      buf =
+        below > 0
+          ? await this.page.screenshot({ ...shotOpts, clip: { ...a, height: a.height + below } })
+          : await named.screenshot(shotOpts)
     } else if (!fullPage && (await dialog.count())) {
       kind = 'modal'
       buf = await dialog.screenshot(shotOpts)
@@ -236,8 +253,9 @@ class Walk {
       return
     }
     this.hashes.add(hash)
-    ALL_SHOTS.push({ buf, hash, title, state, kind, ...CURRENT })
-    console.log(`   ${kind.padEnd(5)} ${title} · ${state}${fullPage ? ' (full page)' : ''}`)
+    const { shots, flow, variant, model } = this.record
+    shots.push({ buf, hash, title, state, kind, flow, variant, model })
+    console.log(`   [${flow} · ${variant}] ${kind.padEnd(5)} ${title} · ${state}${fullPage ? ' (full page)' : ''}`)
   }
 
   btn(name, { exact = true, scope = null } = {}) {
@@ -278,268 +296,257 @@ async function go(page, url) {
 
 /* ---------- shared stretches of the walks ---------- */
 
-/** The code check, from "Enter your email to continue" (already open). */
-async function codeCheck(w, { email = null, emailStates = false, wrongCode = true } = {}) {
-  const p = w.page
-  const ask = w.dialog('Enter your email to continue')
-  await w.waitDialog('Enter your email to continue')
-  const field = ask.getByLabel(/^Email\s*\*?$/)
-  if (emailStates) {
-    await w.shot('Enter your email to continue', 'Empty, Continue disabled')
-    await field.fill('sam@example')
-    await w.shot('Enter your email to continue', 'Invalid email address')
-    await field.fill(email ?? 'sam@example.com')
-    await w.shot('Enter your email to continue', 'Filled')
-  } else if ((await field.inputValue()) === '') {
-    await field.fill(email ?? 'sam@example.com')
-    await w.shot('Enter your email to continue', 'Filled')
-  } else {
-    await w.shot('Enter your email to continue', 'Pre-filled with the invited address')
-  }
-  await w.click('Continue', { scope: ask })
-  await w.waitDialog('Verify your email')
-  const verify = w.dialog('Verify your email')
-  await w.shot('Verify your email', 'Empty code, countdown running')
-  await verify.getByLabel('Digit 1 of 6').click()
-  if (wrongCode) {
-    /* Every state of the code step (2026-11-23, Afsana: "ensure the verify
-       your email screenshots cover all the states"): the attempts counted
-       down, the expired code, Resend code once the ten minutes are up, and
-       the code resent. */
-    const wrong = async (state) => {
-      await verify.getByLabel('Digit 1 of 6').click()
-      await p.keyboard.type('000000')
-      await w.click('Confirm', { scope: verify })
-      if (state) await w.shot('Verify your email', state)
+/** Caps Lock on while typing in a password field, and off again. */
+const capsOn = (field) =>
+  field.evaluate((e) => e.dispatchEvent(new KeyboardEvent('keydown', { key: 'O', bubbles: true, modifierCapsLock: true })))
+const capsOff = (field) =>
+  field.evaluate((e) => e.dispatchEvent(new KeyboardEvent('keyup', { key: 'CapsLock', bubbles: true })))
+
+/** "Enter your email to continue" (already open): filled and locked for a
+ *  Direct Email learner, typed by everyone else. `states`: the errors too. */
+async function emailStep(w, { email, states = false, quiet = false } = {}) {
+  const TITLE = 'Enter your email to continue'
+  await w.waitDialog(TITLE)
+  const ask = w.dialog(TITLE)
+  const field = ask.getByLabel('Email', { exact: true })
+  const shot = (state, opts) => (quiet ? null : w.shot(TITLE, state, opts))
+  if ((await field.inputValue()) !== '') await shot('Filled in and locked — the invited address')
+  else {
+    if (states) {
+      await shot('Empty')
+      await w.click('Continue', { scope: ask })
+      await shot('Nothing entered, Continue pressed')
+      await field.fill('jordan@')
+      await w.click('Continue', { scope: ask })
+      await shot('Invalid email address')
     }
-    /* An expired code is a used attempt too, so it sits second: wrong (4
-       left), expired (3 left), wrong, wrong (1 left). Not a fifth: what
-       follows it is not designed (2026-11-23, Afsana). */
-    await wrong('Wrong code — 4 attempts left')
-    await verify.getByLabel('Digit 1 of 6').click()
-    await p.keyboard.type('999999')
+    await field.fill(email)
+    await shot('Valid email address')
+  }
+  await w.click('Continue', { scope: ask, wait: 0 })
+  await shot('Checking…', { settle: 100 })
+}
+
+/** The email, then the code. `wrongCode`: every state of the code step
+ *  (2026-11-23, Afsana: "ensure the verify your email screenshots cover all
+ *  the states"). */
+async function codeCheck(w, { emailStates = false, wrongCode = true } = {}) {
+  const p = w.page
+  const TITLE = 'Verify your email'
+  await emailStep(w, { email: 'sam@example.com', states: emailStates })
+  await w.waitDialog(TITLE)
+  const verify = w.dialog(TITLE)
+  await w.shot(TITLE, 'Empty, countdown running')
+  if (wrongCode) {
     await w.click('Confirm', { scope: verify })
-    await w.shot('Verify your email', 'Expired code — 3 attempts left')
-    await wrong(null)
-    await wrong('Wrong code — 1 attempt left')
-    /* The ten minutes, skipped: the countdown reads a deadline, so a clock
-       moved on lands on Resend code. */
+    await w.shot(TITLE, 'Digits missing, Confirm pressed')
+    const enter = async (code, state) => {
+      /* Box by box: the last code is still in them. */
+      for (let i = 0; i < 6; i++) await verify.getByLabel(`Digit ${i + 1} of 6`).fill(code[i])
+      await w.click('Confirm', { scope: verify, wait: 1700 })
+      if (state) await w.shot(TITLE, state)
+    }
+    /* An expired code is a used attempt too, so it sits second. Not a fifth:
+       what follows it is not designed (2026-11-23, Afsana). */
+    await enter('000000', 'Wrong code — 4 attempts left')
+    await enter('999999', 'Expired code — 3 attempts left')
+    await enter('000000', null)
+    await enter('000000', 'Wrong code — 1 attempt left')
+    /* A fresh start, then the ten minutes skipped: the countdown reads a
+       deadline, so a clock moved on lands on Send new code. */
+    await p.reload({ waitUntil: 'networkidle' })
+    await emailStep(w, { email: 'sam@example.com', quiet: true })
+    await w.waitDialog(TITLE)
     await p.clock.install()
     await p.clock.fastForward('10:01')
-    await p.waitForTimeout(1500)
-    /* Empty boxes, so the picture is the state and not the last code. */
-    for (let i = 6; i >= 1; i--) await verify.getByLabel(`Digit ${i} of 6`).fill('')
-    await p.mouse.click(5, 5)
-    await w.shot('Verify your email', 'Ten minutes up — Resend code available')
-    await w.click('Resend code', { scope: verify })
-    await w.shot('Verify your email', 'Code resent — banner, countdown restarted')
-    await verify.getByLabel('Digit 1 of 6').click()
+    await verify.getByRole('button', { name: 'Send new code' }).waitFor()
+    await w.shot(TITLE, 'Ten minutes up — Send new code')
+    await w.click('Send new code', { scope: verify })
+    await w.shot(TITLE, 'New code sent — banner, countdown restarted')
   }
+  await verify.getByLabel('Digit 1 of 6').click()
   await p.keyboard.type('111111')
-  await w.shot('Verify your email', 'Code entered, Confirm enabled')
-  await w.click('Confirm', { scope: verify, wait: 150 })
+  await w.shot(TITLE, 'Code entered')
+  await w.click('Confirm', { scope: verify, wait: 0 })
+  await w.shot(TITLE, 'Verifying…', { settle: 100 })
   await w.waitDialog('Email verified')
   await w.shot('Email verified', 'Hold — continuing', { settle: 100 })
 }
 
-/** The name step a new learner gets after the code. */
+/** The name step a new learner gets after the code — or, on Direct Email,
+ *  straight after the email. */
 async function nameStep(w) {
-  await w.waitDialog('Enter your name to continue', 8000)
-  const d = w.dialog('Enter your name to continue')
-  await w.shot('Enter your name to continue', 'Empty, Continue disabled')
-  await d.getByLabel(/First name/).fill('Jordan')
-  await d.getByLabel(/Last name/).fill('Navarro')
-  await w.shot('Enter your name to continue', 'Filled')
+  const TITLE = 'Enter your name to continue'
+  await w.waitDialog(TITLE)
+  const d = w.dialog(TITLE)
+  await w.shot(TITLE, 'Empty')
   await w.click('Continue', { scope: d })
-  await w.waitDialogGone('Enter your name to continue')
+  await w.shot(TITLE, 'Nothing entered, Continue pressed')
+  await d.getByLabel('Legal first name').fill('Jordan')
+  await d.getByLabel('Legal last name').fill('Navarro')
+  await w.shot(TITLE, 'Filled')
+  await w.click('Continue', { scope: d })
+  await w.waitDialogGone(TITLE)
 }
 
-/** The log-in widget a learner with Atlas gets. `withEmailField`: the Direct Email log-in shows the address in a field. */
-async function loginCheck(w, { fromEmailAsk = false, prefilled = false, email = 'jordan@example.com', forgot = true, brief = false, waitResend = false } = {}) {
+/** The email, then the log-in a learner with Atlas gets. `states`: the email
+ *  step's errors and the log-in's, lockout included; `forgot`: the password
+ *  reset; `waitResend`: its 30 seconds, in real time — once a run is enough. */
+async function loginCheck(w, { states = true, forgot = true, waitResend = false } = {}) {
   const p = w.page
-  /* Direct Email with Atlas: the email step opens filled with the invited
-     address, then Log in (2026-11-18). */
-  if (prefilled) {
-    const ask = w.dialog('Enter your email to continue')
-    await w.waitDialog('Enter your email to continue')
-    const field = ask.getByLabel(/^Email\s*\*?$/)
-    await w.shot('Enter your email to continue', 'Pre-filled with the invited address')
-    const was = await field.inputValue()
-    await field.fill('jordan@')
-    await w.shot('Enter your email to continue', 'Invalid email address')
-    await field.fill(was)
-    await w.click('Continue', { scope: ask })
-  } else if (fromEmailAsk) {
-    const ask = w.dialog('Enter your email to continue')
-    await w.waitDialog('Enter your email to continue')
-    const field = ask.getByLabel(/^Email\s*\*?$/)
-    if (!brief) {
-      await w.shot('Enter your email to continue', 'Empty, Continue disabled')
-      await field.fill('jordan@')
-      await w.shot('Enter your email to continue', 'Invalid email address')
-    }
-    await field.fill(email)
-    await w.shot('Enter your email to continue', 'Filled')
-    await w.click('Continue', { scope: ask })
-  }
-  await w.waitDialog('Log in to continue')
-  const d = w.dialog('Log in to continue')
-  await w.shot('Log in to continue', 'Empty password, Log in disabled')
-  const emailField = d.getByLabel(/^Email\s*\*?$/)
-  /* Direct Email's log-in field is locked since 2026-11-18 — nothing to type. */
-  if ((await emailField.count()) && (await emailField.isEditable())) {
-    const was = await emailField.inputValue()
-    await emailField.fill('jordan@')
-    await w.shot('Log in to continue', 'Invalid email address')
-    await emailField.fill(was)
-  }
-  const pw = d.getByLabel(/^Password/)
-  if (!brief) {
-    await pw.fill('wrong')
+  const TITLE = 'Log in to continue'
+  const email = 'jordan@example.com'
+  const d = w.dialog(TITLE)
+  const pw = d.getByLabel('Password', { exact: true })
+  await emailStep(w, { email, states })
+  await w.waitDialog(TITLE)
+  await w.shot(TITLE, 'Empty')
+  if (states) {
     await w.click('Log in', { scope: d })
-    await w.shot('Log in to continue', 'Wrong password')
+    await w.shot(TITLE, 'No password, Log in pressed')
+    await pw.fill('Navarro')
+    await capsOn(pw)
+    await w.shot(TITLE, 'Caps Lock is on')
+    await capsOff(pw)
+    await pw.fill('wrong')
+    const names = { 1: 'Wrong password — 4 attempts left', 4: 'Wrong password — last attempt', 5: 'Account temporarily locked' }
+    for (let i = 1; i <= 5; i++) {
+      await w.click('Log in', { scope: d })
+      if (names[i]) await w.shot(TITLE, names[i])
+    }
+    /* Locked for fifteen minutes, so start again. */
+    await p.reload({ waitUntil: 'networkidle' })
+    await emailStep(w, { email, quiet: true })
+    await w.waitDialog(TITLE)
   }
   if (forgot) {
+    /* Its heading is the reset page's too, so it is filed under its own name. */
+    const ASK = 'Reset your password — enter email'
     await w.click('Forgot password?', { scope: d })
-    /* Forgot password? asks for the address first (2026-11-19, Afsana). Its
-       heading is "Reset your password", the same as the new-password step's,
-       so it is filed under its own name. */
     await w.waitDialog('Reset your password')
     const ask = w.dialog('Reset your password')
-    await w.shot('Reset your password — enter email', 'Empty, Send reset link disabled')
-    await ask.getByLabel(/^Email/).fill('jordan@example')
-    await w.shot('Reset your password — enter email', 'Invalid email address')
-    await ask.getByLabel(/^Email/).fill(email)
-    await w.shot('Reset your password — enter email', 'Filled, Send reset link enabled')
-    await w.click('Send reset link', { scope: ask })
+    await w.shot(ASK, 'Email filled in and locked')
+    await w.click('Send reset link', { scope: ask, wait: 0 })
+    await w.shot(ASK, 'Sending…', { settle: 100 })
     await w.waitDialog('Check your email')
-    await w.shot('Check your email', 'Reset link sent, Resend link counting down')
+    const sent = w.dialog('Check your email')
+    await w.shot('Check your email', 'Link sent, Resend link counting down')
     if (waitResend) {
-      /* The 30-second wait is real time; once per run is enough. */
-      await w.dialog('Check your email').getByRole('button', { name: 'Resend link' }).waitFor()
       await p.waitForFunction(
         () => ![...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.trim() === 'Resend link')?.disabled,
         null,
         { timeout: 40000 },
       )
       await w.shot('Check your email', 'Resend link available')
+      await w.click('Resend link', { scope: sent })
+      await sent.getByText('A new link has been sent.').first().waitFor()
+      await w.shot('Check your email', 'New link sent')
     }
     /* The email's link opens Reset your password on a PAGE of its own, in a
-       new tab (2026-11-19, Afsana) — this tab stays on Check your email.
-       Captured whole, header and grey ground included. */
+       new tab (2026-11-19, Afsana) — this tab stays on Check your email. */
     const [tab] = await Promise.all([
       p.context().waitForEvent('page'),
-      w.dialog('Check your email').getByText(/We sent a password reset link/).click(),
+      sent.getByText(/We sent a password reset link/).click(),
     ])
     await tab.waitForLoadState('networkidle')
-    const rw = new Walk(tab)
-    const r = tab.getByRole('region', { name: 'Reset your password' })
-    await r.waitFor()
-    await rw.shot('Reset your password (page)', 'Empty, Reset password disabled')
-    await r.locator('#reset-password').fill('Navarro#2027')
-    await r.getByLabel(/^Confirm New Password/).fill('Navarro#20')
-    await rw.shot('Reset your password (page)', 'Passwords do not match')
-    await r.getByLabel(/^Confirm New Password/).fill('Navarro#2027')
-    await rw.shot('Reset your password (page)', 'Filled, Reset password enabled')
-    await rw.click('Reset password', { scope: r })
-    await rw.shot('Reset your password (page)', 'Password reset')
+    await resetPage(tab)
     await tab.close()
-    /* ← Back, top left, since 2026-11-23 (was Back to sign in). */
-    await w.click('Back', { scope: w.dialog('Check your email') })
-    await w.waitDialog('Log in to continue')
+    await w.click('Back to log in', { scope: sent })
+    await w.waitDialog(TITLE)
   }
-  await w.dialog('Log in to continue').getByLabel(/^Password/).fill('Navarro#2027')
-  await w.shot('Log in to continue', 'Password entered')
-  await w.click('Log in', { scope: w.dialog('Log in to continue'), wait: 150 })
-  await w.waitDialog('Signing you in')
-  await w.shot('Signing you in', 'Hold', { settle: 100 })
-  await w.waitDialogGone('Signing you in')
+  await pw.fill('Navarro#2027')
+  await w.shot(TITLE, 'Password entered')
+  await w.click('Log in', { scope: d, wait: 0 })
+  await w.shot(TITLE, 'Logging in…', { settle: 100 })
+  await w.waitDialogGone(TITLE)
 }
 
-/** The checkout from wherever it stands to Place your order. */
-async function checkout(w, { label = 'Secure Checkout', places = true, arrival = 'After the email check', brief = false } = {}) {
+/** Reset your password, on its own page — captured whole. */
+async function resetPage(tab) {
+  const w = new Walk(tab)
+  const TITLE = 'Reset your password (page)'
+  const pw = tab.locator('#reset-password')
+  const confirm = tab.locator('#reset-confirm')
+  const press = () => w.click('Reset password')
+  await pw.waitFor()
+  await w.shot(TITLE, 'Empty')
+  await press()
+  await w.shot(TITLE, 'Nothing entered, Reset password pressed')
+  /* Again from the start, so its errors are not in the next one. */
+  await tab.reload({ waitUntil: 'networkidle' })
+  await pw.fill('Navarro')
+  await capsOn(pw)
+  await w.shot(TITLE, 'Caps Lock is on')
+  await capsOff(pw)
+  await confirm.fill('Navarro#20')
+  await press()
+  await w.shot(TITLE, 'Requirements not met')
+  await pw.fill('Navarro#2027')
+  await press()
+  await w.shot(TITLE, 'Passwords do not match')
+  await confirm.fill('Navarro#2027')
+  await w.shot(TITLE, 'Filled')
+  await w.click('Reset password', { wait: 0 })
+  await w.shot(TITLE, 'Resetting…', { settle: 100 })
+  await tab.getByText('Your password has been successfully reset!').waitFor()
+  await w.shot(TITLE, 'Password reset')
+}
+
+/** The checkout, start to Place your order. Its own pictures are not kept
+ *  (EXCLUDED), so it is only walked. */
+async function checkout(w) {
   const p = w.page
+  const details = p.getByRole('button', { name: 'Fill in the demo learner’s details' })
+  await p.getByRole('heading', { name: 'Order summary' }).waitFor()
   await p.waitForTimeout(500)
-  await w.scrollTop()
-  await w.shot(label, arrival)
-  const demo = w.btn(/demo learner’s details/i, { exact: false })
-  const street = p.getByRole('textbox', { name: /^Street Address\*?$/ }).first()
-  const empty = (await street.count()) ? (await street.inputValue()) === '' : false
-  if (empty) {
-    const save = w.btn('Save and continue')
-    if ((await save.count()) && (await save.isEnabled())) {
-      await save.click()
-      await p.waitForTimeout(400)
-      await w.center(save)
-      if (!brief) await w.shot(label, 'Save and continue with required fields empty')
-    }
-    if ((await demo.count()) && (await demo.isVisible())) {
-      await demo.click()
-      await p.waitForTimeout(400)
-      await w.scrollTop()
-      if (!brief) await w.shot(label, 'Student information filled')
-    }
+  if (await details.count()) {
+    await details.click()
+    await w.click('Save & Continue')
   }
-  const save = w.btn('Save and continue')
-  if ((await save.count()) && (await save.isEnabled())) {
-    await save.scrollIntoViewIfNeeded()
-    await save.click()
-    await p.waitForTimeout(500)
-  }
-  const fill = p.getByRole('button', { name: /click to fill/i })
-  if (await fill.count()) {
-    await w.center(fill)
-    if (!brief) await w.shot(label, 'Payment — card form empty')
-    const n = await fill.count()
-    for (let i = 0; i < n; i++) {
-      await fill.nth(i).click({ timeout: 1500 }).catch(() => {})
-      await p.waitForTimeout(300)
-    }
-    /* No "card filled" shot: the demo fill leaves the fields looking the
-       same, so it would be the empty form again with one button enabled. */
-    await p.waitForTimeout(600)
-    const confirm = w.btn('Confirm Payment Method')
-    await confirm.scrollIntoViewIfNeeded()
-    await confirm.click()
-    await p.waitForTimeout(500)
-  }
-  await w.scrollTop()
-  await w.shot(label, 'Ready to place the order')
-  if (!brief) await w.shot(label, 'Ready to place the order — full page', { fullPage: true })
-  const place = w.btn('Place your order')
-  await place.scrollIntoViewIfNeeded()
-  await place.click()
-  await p.waitForTimeout(150)
-  if (!places) {
-    await p.waitForTimeout(800)
-    await w.shot(label, 'Place your order clicked — stays on the checkout')
-    return
-  }
+  await w.click('Fill in a test card')
+  await p.getByRole('button', { name: 'Save & Continue' }).last().click()
+  await w.click('Place your order', { wait: 0 })
   await w.waitDialog('Placing your order')
   await w.shot('Placing your order', 'Hold', { settle: 100 })
   await p.waitForURL(/\/confirmation/, { timeout: 15000 })
-  await p.waitForTimeout(800)
 }
 
 /** The ending: Create password (new learner) or Start learning (has Atlas). */
-async function ending(w, { atlas, brief = false }) {
+async function ending(w, { atlas }) {
   const p = w.page
+  await p.locator('#sign-in').waitFor()
+  await p.waitForTimeout(2500)
   await w.scrollTop()
   if (!atlas) {
-    /* Each state twice: the card, cropped, and the whole screen (FINISH_PAGE). */
-    const both = async (state) => {
-      await w.shot('Finish setting up your account', state)
-      await w.shot(FINISH_PAGE, state, { fullPage: true })
+    const TITLE = 'Finish setting up your account'
+    const pw = p.locator('#last-step-password')
+    const confirm = p.locator('#last-step-confirm')
+    /* The card, cropped; `page` takes the whole screen too (FINISH_PAGE). */
+    const shot = async (state, { page = false } = {}) => {
+      await w.shot(TITLE, state, { card: 'section[aria-labelledby=sign-in] .cre-inv4' })
+      if (page) await w.shot(FINISH_PAGE, state, { fullPage: true })
     }
-    await both('Empty, Confirm disabled')
-    await p.getByPlaceholder('Enter password...', { exact: true }).fill('Navarro#2026')
-    await p.getByPlaceholder('Re-enter password...', { exact: true }).fill('Navarro#20')
-    if (!brief) await both('Passwords do not match')
-    await p.getByPlaceholder('Re-enter password...', { exact: true }).fill('Navarro#2026')
-    await both('Filled, Confirm enabled')
+    const press = () => w.click('Confirm')
+    await shot('Empty', { page: true })
+    await press()
+    await shot('Nothing entered, Confirm pressed')
+    await pw.fill('Navarro')
+    await capsOn(pw)
+    await shot('Caps Lock is on')
+    await capsOff(pw)
+    await press()
+    await shot('Requirements not met')
+    await pw.fill('Navarro#2026')
+    await press()
+    await shot('Password not re-entered')
+    await confirm.fill('Navarro#20')
+    await press()
+    await shot('Passwords do not match', { page: true })
+    await confirm.fill('Navarro#2026')
+    await shot('Filled', { page: true })
     await w.click('Confirm', { wait: 300 })
   } else {
-    await w.shot('Start learning', 'Ready to start the course')
+    await w.shot('Start learning', 'Ready to start the course', { fullPage: true })
     await w.click('Start Course', { wait: 300 })
   }
   await w.waitDialog('Setting up your account')
@@ -578,12 +585,13 @@ async function directEmail(page, account) {
   await productPage(w, await pdpTitle(page), 'Products: Standard')
   await w.click(/^Purchase standard/i, { exact: false, wait: 900 })
   if (atlas) {
-    await loginCheck(w, { prefilled: true, waitResend: true })
+    await loginCheck(w, { waitResend: true })
   } else {
-    await codeCheck(w)
+    /* No code: the invitation already went to that address (2026-12-23). */
+    await emailStep(w)
     await nameStep(w)
   }
-  await checkout(w, { arrival: atlas ? 'After Log in — filled from the account' : 'After the code — empty' })
+  await checkout(w)
   await ending(w, { atlas })
   return w
 }
@@ -612,10 +620,15 @@ async function directEmailProducts(page) {
         await field.fill('Tex')
         await page.waitForTimeout(300)
         await w.shot(name.trim(), 'State list filtered while typing')
+        await d.getByRole('button', { name: 'Continue' }).click()
+        await w.shot(name.trim(), 'No state chosen, Continue pressed')
+        await field.fill('')
+        await field.fill('Tex')
+        await page.waitForTimeout(300)
         await d.getByRole('option', { name: 'Texas', exact: true }).first().click({ timeout: 5000 })
         await d.getByRole('radio', { name: 'Life', exact: true }).first().click({ timeout: 5000 })
         await page.waitForTimeout(300)
-        await w.shot(name.trim(), 'Changed, Continue enabled')
+        await w.shot(name.trim(), 'Changed')
         await d.getByRole('button', { name: 'Continue' }).click()
         await page.waitForTimeout(600)
         await w.shot(`${await pdpTitle(page)}`, 'After Continue — Texas Life')
@@ -627,9 +640,9 @@ async function directEmailProducts(page) {
 
 /** The line of authority's tooltip, open — hovered, then let go (2026-11-23,
  *  Afsana: its hover state was not captured). */
-async function loaTooltip(w, title, scope) {
+async function loaTooltip(w, title, scope, card = null) {
   await scope.getByRole('button', { name: 'What is a line of authority?' }).first().hover()
-  await w.shot(title, 'Line of authority tooltip on hover')
+  await w.shot(title, 'Line of authority tooltip on hover', { card })
   await w.page.mouse.move(0, 0)
   await w.page.waitForTimeout(200)
 }
@@ -637,36 +650,43 @@ async function loaTooltip(w, title, scope) {
 async function qr(page, account) {
   const atlas = account === 'atlas'
   const w = new Walk(page)
-  await go(page, startUrl('qr', { account, product: 'standard' }))
-  await w.shot('QR code', 'Partner’s QR code')
-  await page.getByRole('button', { name: /Scan the code|QR code for/ }).first().click()
-  await page.waitForTimeout(900)
   const title = 'Select your state and line of authority'
-  await page.getByRole('heading', { name: title }).waitFor()
-  await w.shot(title, 'Empty, Continue disabled')
-  await loaTooltip(w, title, page)
+  const card = 'form.cre-inv4'
+  const scan = async () => {
+    await go(page, startUrl('qr', { account, product: 'standard' }))
+    await page.getByRole('button', { name: /Scan the code|QR code for/ }).first().click()
+    await page.getByRole('heading', { name: title }).waitFor()
+    await page.waitForTimeout(900)
+  }
+  await scan()
+  await w.shot(title, 'Empty', { card })
+  await w.click('Continue')
+  await w.shot(title, 'Nothing chosen, Continue pressed', { card })
+  /* Again from the start, so the errors are not in the rest. */
+  await scan()
+  await loaTooltip(w, title, page, card)
   const state = page.getByRole('combobox', { name: /State/ })
   await state.click()
   await page.waitForTimeout(300)
-  await w.shot(title, 'State dropdown open')
+  await w.shot(title, 'State dropdown open', { card })
   await state.fill('Flor')
   await page.waitForTimeout(300)
-  await w.shot(title, 'State filtered while typing')
+  await w.shot(title, 'State filtered while typing', { card })
   await page.getByRole('listbox').getByRole('option', { name: 'Florida' }).click()
   await page.waitForTimeout(300)
-  await w.shot(title, 'State chosen, line of authority not yet')
+  await w.shot(title, 'State chosen, line of authority not yet', { card })
   await page.getByRole('radio', { name: 'Life and Health' }).click()
-  await w.shot(title, 'Filled, Continue enabled')
+  await w.shot(title, 'Filled', { card })
   await w.click('Continue', { wait: 1000 })
   await productPage(w, await pdpTitle(page), 'Products: Standard')
   await w.click(/^Purchase standard/i, { exact: false, wait: 900 })
   if (atlas) {
-    await loginCheck(w, { fromEmailAsk: true })
+    await loginCheck(w)
   } else {
     await codeCheck(w, { emailStates: true })
     await nameStep(w)
   }
-  await checkout(w, { arrival: atlas ? 'After Log in — filled from the account' : 'After the code — empty' })
+  await checkout(w)
   await ending(w, { atlas })
   return w
 }
@@ -705,15 +725,13 @@ async function b2c(page, flowId, cart, account, slug) {
   await page.waitForURL(/\/checkout/, { timeout: 10000 })
   await page.waitForTimeout(800)
   if (atlas) {
-    await loginCheck(w, { fromEmailAsk: true, forgot: cart === 'targeted', brief: cart === 'mixed' })
+    await loginCheck(w, { forgot: cart === 'targeted', states: cart === 'targeted' })
   } else {
     await codeCheck(w, { emailStates: cart === 'targeted', wrongCode: cart === 'targeted' })
     await nameStep(w)
   }
-  /* A mixed cart walks the targeted cart's checkout once the item is dropped —
-     its validation and card states are the targeted walk's, so skip them. */
-  await checkout(w, { brief: cart === 'mixed', arrival: atlas ? 'After Log in — filled from the account' : 'After the code — empty' })
-  await ending(w, { atlas, brief: cart === 'mixed' })
+  await checkout(w)
+  await ending(w, { atlas })
   return w
 }
 
@@ -864,6 +882,10 @@ function group(shots) {
     c.states.push({ state: s.state, model, buf: s.buf, seenIn: [where] })
   }
   for (const c of components.values()) {
+    /* The first walk's email is already filled in, so it reaches Checking…
+       before any walk has shown the empty field. It reads last. */
+    const checking = c.states.findIndex((st) => st.state === 'Checking…')
+    if (checking >= 0) c.states.push(...c.states.splice(checking, 1))
     /* Decide every name first, then rename — renaming as it goes left the
        second model's states unnamed. */
     const both = c.states.map((st) => Boolean(st.model) && c.states.some((o) => o !== st && o.state === st.state))
@@ -889,11 +911,19 @@ async function main() {
     console.error(`capture-invite-v3-screens: no flow "${ONLY.join(',')}".`)
     process.exit(1)
   }
-  for (const flow of plan) {
-    for (const v of flow.variants) {
-      console.log(`\n${flow.id} / ${v.slug}`)
-      CURRENT = { flow: flow.label, variant: v.label, model: flow.model === 'b2c' ? 'B2C' : 'B2B2C' }
+  const runs = plan.flatMap((flow) =>
+    flow.variants.map((v) => ({
+      id: `${flow.id}/${v.slug}`,
+      run: v.run,
+      record: { flow: flow.label, variant: v.label, model: flow.model === 'b2c' ? 'B2C' : 'B2B2C', shots: [] },
+    })),
+  )
+  const queue = [...runs]
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const { id, run, record } = next
       const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 })
+      RECORDS.set(context, record)
       /* The pictures are of the flow, not of which flow it is — the stand-alone
          walk's light blue banner (`InviteFlowBanner`) is hidden on every page
          (2026-11-18, Afsana: "the pictures do not need to include the banner"). */
@@ -909,25 +939,38 @@ async function main() {
         else document.addEventListener('DOMContentLoaded', hide)
       })
       const page = await context.newPage()
+      page.setDefaultTimeout(20000)
       try {
-        await v.run(page)
+        await run(page)
       } catch (e) {
-        console.error(`   ! ${flow.id}/${v.slug} stopped: ${e.message.split('\n')[0]}`)
-        failures.push(`${flow.id}/${v.slug}: ${e.message.split('\n')[0]}`)
+        const why = e.message.split('\n').slice(0, 3).join(' | ')
+        console.error(`   ! ${id} stopped: ${why}`)
+        failures.push(`${id}: ${why}`)
       }
       await context.close()
     }
   }
+  await Promise.all([worker(), worker(), worker(), worker()])
   await browser.close()
+  /* A walk that stopped is missing states, and writing would drop their
+     pictures — so nothing is written. */
+  if (failures.length) {
+    console.error(`\n${failures.length} walk(s) stopped early, nothing written:\n  ${failures.join('\n  ')}`)
+    process.exit(1)
+  }
+  /* In plan order, whichever walk finished first. */
+  const allShots = runs.flatMap((r) => r.record.shots)
 
   const folder = { modal: 'modals', card: 'cards', page: 'pages' }
   const manifestPath = path.join(OUT, 'manifest.json')
+  /* Every checkout flow and nothing else: the whole Invite & Purchase set. */
+  const checkoutSet = Boolean(ONLY) && !TITLES && PLAN.every((f) => (f.id === 'xcel-log-in') !== ONLY.includes(f.id))
   const today = new Date().toISOString().slice(0, 10)
   /* A fresh folder each full run: old files would otherwise linger. `--only`
      keeps the folder and clears just the components it re-captures. */
   const previous = PARTIAL && fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null
   if (!PARTIAL && fs.existsSync(OUT)) fs.rmSync(OUT, { recursive: true })
-  const shots = (TITLES ? ALL_SHOTS.filter((s) => TITLES.includes(s.title)) : ALL_SHOTS).filter(kept)
+  const shots = (TITLES ? allShots.filter((s) => TITLES.includes(s.title)) : allShots).filter(kept)
   if (TITLES && !shots.length) {
     console.error(`capture-invite-v3-screens: no shots of "${TITLES.join('", "')}" — nothing written.`)
     process.exit(1)
@@ -942,31 +985,34 @@ async function main() {
       fs.writeFileSync(path.join(OUT, file), st.buf)
       return { file, state: st.state, seenIn: st.seenIn }
     })
-    return tagged({ id: `${c.kind}-${id}`, title: c.title, kind: c.kind, flows: c.flows, states, ...(PARTIAL ? { capturedAt: today } : {}) })
+    return tagged({ id: `${c.kind}-${id}`, title: c.title, kind: c.kind, flows: c.flows, states, ...(PARTIAL && !checkoutSet ? { capturedAt: today } : {}) })
   })
   /* Merged: the earlier run's components, with these replacing any of the
      same id IN ITS PLACE, so the Screens tab's order does not move, and new
      ones after — the run's own date unchanged, since the rest are its. */
+  /* The checkout set taken whole also drops what no walk reaches any more. */
+  const logInLabel = PLAN.find((f) => f.id === 'xcel-log-in').label
+  const retired = (c) =>
+    checkoutSet && !captured.some((n) => n.id === c.id) && !c.flows.every((f) => f === logInLabel)
+  const gone = (c) => !kept(c) || retired(c)
   if (previous) {
-    for (const c of previous.components.filter((c) => !kept(c))) {
+    for (const c of previous.components.filter(gone)) {
       const dir = path.join(OUT, folder[c.kind], c.id.replace(/^(modal|card|page)-/, ''))
       if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true })
     }
   }
   const components = previous
     ? [
-        ...previous.components.filter(kept).map((c) => captured.find((n) => n.id === c.id) ?? tagged(c)),
+        ...previous.components
+          .filter((c) => !gone(c))
+          .map((c) => captured.find((n) => n.id === c.id) ?? tagged(checkoutSet ? { ...c, capturedAt: c.capturedAt ?? previous.capturedAt } : c)),
         ...captured.filter((n) => !previous.components.some((c) => c.id === n.id)),
       ]
     : captured
-  const capturedAt = previous?.capturedAt ?? today
+  const capturedAt = checkoutSet ? today : (previous?.capturedAt ?? today)
   fs.writeFileSync(manifestPath, JSON.stringify({ capturedAt, components }, null, 2) + '\n')
   const count = components.reduce((n, c) => n + c.states.length, 0)
   console.log(`\n${components.length} components, ${count} states → ${path.relative(ROOT, manifestPath)}`)
-  if (failures.length) {
-    console.error(`\n${failures.length} walk(s) stopped early:\n  ${failures.join('\n  ')}`)
-    process.exitCode = 1
-  }
 }
 
 await main()

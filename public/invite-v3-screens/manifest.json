@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-25",
+  "capturedAt": "2026-12-28",
   "components": [
     {
       "id": "modal-enter-your-email-to-continue",
@@ -13,42 +13,71 @@
       ],
       "states": [
         {
-          "file": "modals/enter-your-email-to-continue/01-pre-filled-with-the-invited-address.png",
-          "state": "Pre-filled with the invited address",
+          "file": "modals/enter-your-email-to-continue/01-filled-in-and-locked-the-invited-address.png",
+          "state": "Filled in and locked — the invited address",
           "seenIn": [
             "Direct Email · No Atlas account",
             "Direct Email · Has Atlas account"
           ]
         },
         {
-          "file": "modals/enter-your-email-to-continue/02-invalid-email-address.png",
+          "file": "modals/enter-your-email-to-continue/02-empty.png",
+          "state": "Empty",
+          "seenIn": [
+            "QR Code · No Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/enter-your-email-to-continue/03-nothing-entered-continue-pressed.png",
+          "state": "Nothing entered, Continue pressed",
+          "seenIn": [
+            "QR Code · No Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/enter-your-email-to-continue/04-invalid-email-address.png",
           "state": "Invalid email address",
           "seenIn": [
+            "QR Code · No Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/enter-your-email-to-continue/05-valid-email-address.png",
+          "state": "Valid email address",
+          "seenIn": [
+            "QR Code · No Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/enter-your-email-to-continue/06-checking.png",
+          "state": "Checking…",
+          "seenIn": [
+            "Direct Email · No Atlas account",
             "Direct Email · Has Atlas account",
-            "QR Code · No Atlas account",
-            "QR Code · Has Atlas account",
-            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
-            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
-          ]
-        },
-        {
-          "file": "modals/enter-your-email-to-continue/03-empty-continue-disabled.png",
-          "state": "Empty, Continue disabled",
-          "seenIn": [
-            "QR Code · No Atlas account",
-            "QR Code · Has Atlas account",
-            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
-            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
-          ]
-        },
-        {
-          "file": "modals/enter-your-email-to-continue/04-filled.png",
-          "state": "Filled",
-          "seenIn": [
             "QR Code · No Atlas account",
             "QR Code · Has Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
@@ -68,17 +97,15 @@
       "title": "Verify your email",
       "kind": "modal",
       "flows": [
-        "Direct Email",
         "QR Code",
         "Not signed into XCEL (OCD)",
         "Signed into XCEL (OCD)"
       ],
       "states": [
         {
-          "file": "modals/verify-your-email/01-empty-code-countdown-running.png",
-          "state": "Empty code, countdown running",
+          "file": "modals/verify-your-email/01-empty-countdown-running.png",
+          "state": "Empty, countdown running",
           "seenIn": [
-            "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Not signed into XCEL (OCD) · Mixed · No Atlas account",
@@ -87,60 +114,74 @@
           ]
         },
         {
-          "file": "modals/verify-your-email/02-wrong-code-4-attempts-left.png",
+          "file": "modals/verify-your-email/02-digits-missing-confirm-pressed.png",
+          "state": "Digits missing, Confirm pressed",
+          "seenIn": [
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account"
+          ]
+        },
+        {
+          "file": "modals/verify-your-email/03-wrong-code-4-attempts-left.png",
           "state": "Wrong code — 4 attempts left",
           "seenIn": [
-            "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Signed into XCEL (OCD) · Targeted only · No Atlas account"
           ]
         },
         {
-          "file": "modals/verify-your-email/03-expired-code-3-attempts-left.png",
+          "file": "modals/verify-your-email/04-expired-code-3-attempts-left.png",
           "state": "Expired code — 3 attempts left",
           "seenIn": [
-            "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Signed into XCEL (OCD) · Targeted only · No Atlas account"
           ]
         },
         {
-          "file": "modals/verify-your-email/04-wrong-code-1-attempt-left.png",
+          "file": "modals/verify-your-email/05-wrong-code-1-attempt-left.png",
           "state": "Wrong code — 1 attempt left",
           "seenIn": [
-            "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Signed into XCEL (OCD) · Targeted only · No Atlas account"
           ]
         },
         {
-          "file": "modals/verify-your-email/05-ten-minutes-up-resend-code-available.png",
-          "state": "Ten minutes up — Resend code available",
+          "file": "modals/verify-your-email/06-ten-minutes-up-send-new-code.png",
+          "state": "Ten minutes up — Send new code",
           "seenIn": [
-            "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Signed into XCEL (OCD) · Targeted only · No Atlas account"
           ]
         },
         {
-          "file": "modals/verify-your-email/06-code-resent-banner-countdown-restarted.png",
-          "state": "Code resent — banner, countdown restarted",
+          "file": "modals/verify-your-email/07-new-code-sent-banner-countdown-restarted.png",
+          "state": "New code sent — banner, countdown restarted",
           "seenIn": [
-            "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Signed into XCEL (OCD) · Targeted only · No Atlas account"
           ]
         },
         {
-          "file": "modals/verify-your-email/07-code-entered-confirm-enabled.png",
-          "state": "Code entered, Confirm enabled",
+          "file": "modals/verify-your-email/08-code-entered.png",
+          "state": "Code entered",
           "seenIn": [
-            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        },
+        {
+          "file": "modals/verify-your-email/09-verifying.png",
+          "state": "Verifying…",
+          "seenIn": [
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Not signed into XCEL (OCD) · Mixed · No Atlas account",
@@ -155,7 +196,6 @@
       "title": "Email verified",
       "kind": "modal",
       "flows": [
-        "Direct Email",
         "QR Code",
         "Not signed into XCEL (OCD)",
         "Signed into XCEL (OCD)"
@@ -165,7 +205,6 @@
           "file": "modals/email-verified/01-hold-continuing.png",
           "state": "Hold — continuing",
           "seenIn": [
-            "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
             "Not signed into XCEL (OCD) · Mixed · No Atlas account",
@@ -187,8 +226,8 @@
       ],
       "states": [
         {
-          "file": "modals/enter-your-name-to-continue/01-empty-continue-disabled.png",
-          "state": "Empty, Continue disabled",
+          "file": "modals/enter-your-name-to-continue/01-empty.png",
+          "state": "Empty",
           "seenIn": [
             "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
@@ -199,7 +238,19 @@
           ]
         },
         {
-          "file": "modals/enter-your-name-to-continue/02-filled.png",
+          "file": "modals/enter-your-name-to-continue/02-nothing-entered-continue-pressed.png",
+          "state": "Nothing entered, Continue pressed",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        },
+        {
+          "file": "modals/enter-your-name-to-continue/03-filled.png",
           "state": "Filled",
           "seenIn": [
             "Direct Email · No Atlas account",
@@ -255,8 +306,8 @@
       ],
       "states": [
         {
-          "file": "cards/finish-setting-up-your-account/01-empty-confirm-disabled.png",
-          "state": "Empty, Confirm disabled",
+          "file": "cards/finish-setting-up-your-account/01-empty.png",
+          "state": "Empty",
           "seenIn": [
             "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
@@ -267,18 +318,68 @@
           ]
         },
         {
-          "file": "cards/finish-setting-up-your-account/02-passwords-do-not-match.png",
+          "file": "cards/finish-setting-up-your-account/02-nothing-entered-confirm-pressed.png",
+          "state": "Nothing entered, Confirm pressed",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        },
+        {
+          "file": "cards/finish-setting-up-your-account/03-caps-lock-is-on.png",
+          "state": "Caps Lock is on",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        },
+        {
+          "file": "cards/finish-setting-up-your-account/04-requirements-not-met.png",
+          "state": "Requirements not met",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        },
+        {
+          "file": "cards/finish-setting-up-your-account/05-password-not-re-entered.png",
+          "state": "Password not re-entered",
+          "seenIn": [
+            "Direct Email · No Atlas account",
+            "QR Code · No Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
+          ]
+        },
+        {
+          "file": "cards/finish-setting-up-your-account/06-passwords-do-not-match.png",
           "state": "Passwords do not match",
           "seenIn": [
             "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · No Atlas account"
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
           ]
         },
         {
-          "file": "cards/finish-setting-up-your-account/03-filled-confirm-enabled.png",
-          "state": "Filled, Confirm enabled",
+          "file": "cards/finish-setting-up-your-account/07-filled.png",
+          "state": "Filled",
           "seenIn": [
             "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
@@ -333,8 +434,8 @@
       ],
       "states": [
         {
-          "file": "modals/log-in-to-continue/01-empty-password-log-in-disabled.png",
-          "state": "Empty password, Log in disabled",
+          "file": "modals/log-in-to-continue/01-empty.png",
+          "state": "Empty",
           "seenIn": [
             "Direct Email · Has Atlas account",
             "QR Code · Has Atlas account",
@@ -345,8 +446,8 @@
           ]
         },
         {
-          "file": "modals/log-in-to-continue/02-wrong-password.png",
-          "state": "Wrong password",
+          "file": "modals/log-in-to-continue/02-no-password-log-in-pressed.png",
+          "state": "No password, Log in pressed",
           "seenIn": [
             "Direct Email · Has Atlas account",
             "QR Code · Has Atlas account",
@@ -355,7 +456,47 @@
           ]
         },
         {
-          "file": "modals/log-in-to-continue/03-password-entered.png",
+          "file": "modals/log-in-to-continue/03-caps-lock-is-on.png",
+          "state": "Caps Lock is on",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/log-in-to-continue/04-wrong-password-4-attempts-left.png",
+          "state": "Wrong password — 4 attempts left",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/log-in-to-continue/05-wrong-password-last-attempt.png",
+          "state": "Wrong password — last attempt",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/log-in-to-continue/06-account-temporarily-locked.png",
+          "state": "Account temporarily locked",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/log-in-to-continue/07-password-entered.png",
           "state": "Password entered",
           "seenIn": [
             "Direct Email · Has Atlas account",
@@ -365,9 +506,20 @@
             "Signed into XCEL (OCD) · Targeted only · Has Atlas account",
             "Signed into XCEL (OCD) · Mixed · Has Atlas account"
           ]
+        },
+        {
+          "file": "modals/log-in-to-continue/08-logging-in.png",
+          "state": "Logging in…",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Not signed into XCEL (OCD) · Mixed · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Mixed · Has Atlas account"
+          ]
         }
-      ],
-      "capturedAt": "2026-12-07"
+      ]
     },
     {
       "id": "modal-reset-your-password-enter-email",
@@ -381,8 +533,8 @@
       ],
       "states": [
         {
-          "file": "modals/reset-your-password-enter-email/01-empty-send-reset-link-disabled.png",
-          "state": "Empty, Send reset link disabled",
+          "file": "modals/reset-your-password-enter-email/01-email-filled-in-and-locked.png",
+          "state": "Email filled in and locked",
           "seenIn": [
             "Direct Email · Has Atlas account",
             "QR Code · Has Atlas account",
@@ -391,18 +543,8 @@
           ]
         },
         {
-          "file": "modals/reset-your-password-enter-email/02-invalid-email-address.png",
-          "state": "Invalid email address",
-          "seenIn": [
-            "Direct Email · Has Atlas account",
-            "QR Code · Has Atlas account",
-            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
-          ]
-        },
-        {
-          "file": "modals/reset-your-password-enter-email/03-filled-send-reset-link-enabled.png",
-          "state": "Filled, Send reset link enabled",
+          "file": "modals/reset-your-password-enter-email/02-sending.png",
+          "state": "Sending…",
           "seenIn": [
             "Direct Email · Has Atlas account",
             "QR Code · Has Atlas account",
@@ -425,8 +567,8 @@
       ],
       "states": [
         {
-          "file": "modals/check-your-email/01-reset-link-sent-resend-link-counting-down.png",
-          "state": "Reset link sent, Resend link counting down",
+          "file": "modals/check-your-email/01-link-sent-resend-link-counting-down.png",
+          "state": "Link sent, Resend link counting down",
           "seenIn": [
             "Direct Email · Has Atlas account",
             "QR Code · Has Atlas account",
@@ -437,6 +579,13 @@
         {
           "file": "modals/check-your-email/02-resend-link-available.png",
           "state": "Resend link available",
+          "seenIn": [
+            "Direct Email · Has Atlas account"
+          ]
+        },
+        {
+          "file": "modals/check-your-email/03-new-link-sent.png",
+          "state": "New link sent",
           "seenIn": [
             "Direct Email · Has Atlas account"
           ]
@@ -456,8 +605,8 @@
       ],
       "states": [
         {
-          "file": "pages/reset-your-password-page/01-empty-reset-password-disabled.png",
-          "state": "Empty, Reset password disabled",
+          "file": "pages/reset-your-password-page/01-empty.png",
+          "state": "Empty",
           "seenIn": [
             "Direct Email · Has Atlas account",
             "QR Code · Has Atlas account",
@@ -466,7 +615,37 @@
           ]
         },
         {
-          "file": "pages/reset-your-password-page/02-passwords-do-not-match.png",
+          "file": "pages/reset-your-password-page/02-nothing-entered-reset-password-pressed.png",
+          "state": "Nothing entered, Reset password pressed",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "pages/reset-your-password-page/03-caps-lock-is-on.png",
+          "state": "Caps Lock is on",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "pages/reset-your-password-page/04-requirements-not-met.png",
+          "state": "Requirements not met",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "pages/reset-your-password-page/05-passwords-do-not-match.png",
           "state": "Passwords do not match",
           "seenIn": [
             "Direct Email · Has Atlas account",
@@ -476,8 +655,8 @@
           ]
         },
         {
-          "file": "pages/reset-your-password-page/03-filled-reset-password-enabled.png",
-          "state": "Filled, Reset password enabled",
+          "file": "pages/reset-your-password-page/06-filled.png",
+          "state": "Filled",
           "seenIn": [
             "Direct Email · Has Atlas account",
             "QR Code · Has Atlas account",
@@ -486,7 +665,17 @@
           ]
         },
         {
-          "file": "pages/reset-your-password-page/04-password-reset.png",
+          "file": "pages/reset-your-password-page/07-resetting.png",
+          "state": "Resetting…",
+          "seenIn": [
+            "Direct Email · Has Atlas account",
+            "QR Code · Has Atlas account",
+            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · Has Atlas account"
+          ]
+        },
+        {
+          "file": "pages/reset-your-password-page/08-password-reset.png",
           "state": "Password reset",
           "seenIn": [
             "Direct Email · Has Atlas account",
@@ -497,31 +686,6 @@
         }
       ],
       "tag": "Keycloak (Atlas) account only"
-    },
-    {
-      "id": "modal-signing-you-in",
-      "title": "Signing you in",
-      "kind": "modal",
-      "flows": [
-        "Direct Email",
-        "QR Code",
-        "Not signed into XCEL (OCD)",
-        "Signed into XCEL (OCD)"
-      ],
-      "states": [
-        {
-          "file": "modals/signing-you-in/01-hold.png",
-          "state": "Hold",
-          "seenIn": [
-            "Direct Email · Has Atlas account",
-            "QR Code · Has Atlas account",
-            "Not signed into XCEL (OCD) · Targeted only · Has Atlas account",
-            "Not signed into XCEL (OCD) · Mixed · Has Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · Has Atlas account",
-            "Signed into XCEL (OCD) · Mixed · Has Atlas account"
-          ]
-        }
-      ]
     },
     {
       "id": "page-finish-setting-up-your-account-page",
@@ -535,8 +699,8 @@
       ],
       "states": [
         {
-          "file": "pages/finish-setting-up-your-account-page/01-empty-confirm-disabled.png",
-          "state": "Empty, Confirm disabled",
+          "file": "pages/finish-setting-up-your-account-page/01-empty.png",
+          "state": "Empty",
           "seenIn": [
             "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
@@ -553,12 +717,14 @@
             "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
             "Not signed into XCEL (OCD) · Targeted only · No Atlas account",
-            "Signed into XCEL (OCD) · Targeted only · No Atlas account"
+            "Not signed into XCEL (OCD) · Mixed · No Atlas account",
+            "Signed into XCEL (OCD) · Targeted only · No Atlas account",
+            "Signed into XCEL (OCD) · Mixed · No Atlas account"
           ]
         },
         {
-          "file": "pages/finish-setting-up-your-account-page/03-filled-confirm-enabled.png",
-          "state": "Filled, Confirm enabled",
+          "file": "pages/finish-setting-up-your-account-page/03-filled.png",
+          "state": "Filled",
           "seenIn": [
             "Direct Email · No Atlas account",
             "QR Code · No Atlas account",
@@ -568,8 +734,7 @@
             "Signed into XCEL (OCD) · Mixed · No Atlas account"
           ]
         }
-      ],
-      "capturedAt": "2026-12-01"
+      ]
     },
     {
       "id": "page-start-learning",
@@ -626,8 +791,15 @@
           ]
         },
         {
-          "file": "modals/select-your-state-and-line-of-authority/04-changed-continue-enabled.png",
-          "state": "Changed, Continue enabled",
+          "file": "modals/select-your-state-and-line-of-authority/04-no-state-chosen-continue-pressed.png",
+          "state": "No state chosen, Continue pressed",
+          "seenIn": [
+            "Direct Email · Products"
+          ]
+        },
+        {
+          "file": "modals/select-your-state-and-line-of-authority/05-changed.png",
+          "state": "Changed",
           "seenIn": [
             "Direct Email · Products"
           ]
@@ -643,15 +815,23 @@
       ],
       "states": [
         {
-          "file": "cards/select-your-state-and-line-of-authority/01-empty-continue-disabled.png",
-          "state": "Empty, Continue disabled",
+          "file": "cards/select-your-state-and-line-of-authority/01-empty.png",
+          "state": "Empty",
           "seenIn": [
             "QR Code · No Atlas account",
             "QR Code · Has Atlas account"
           ]
         },
         {
-          "file": "cards/select-your-state-and-line-of-authority/02-line-of-authority-tooltip-on-hover.png",
+          "file": "cards/select-your-state-and-line-of-authority/02-nothing-chosen-continue-pressed.png",
+          "state": "Nothing chosen, Continue pressed",
+          "seenIn": [
+            "QR Code · No Atlas account",
+            "QR Code · Has Atlas account"
+          ]
+        },
+        {
+          "file": "cards/select-your-state-and-line-of-authority/03-line-of-authority-tooltip-on-hover.png",
           "state": "Line of authority tooltip on hover",
           "seenIn": [
             "QR Code · No Atlas account",
@@ -659,7 +839,7 @@
           ]
         },
         {
-          "file": "cards/select-your-state-and-line-of-authority/03-state-dropdown-open.png",
+          "file": "cards/select-your-state-and-line-of-authority/04-state-dropdown-open.png",
           "state": "State dropdown open",
           "seenIn": [
             "QR Code · No Atlas account",
@@ -667,7 +847,7 @@
           ]
         },
         {
-          "file": "cards/select-your-state-and-line-of-authority/04-state-filtered-while-typing.png",
+          "file": "cards/select-your-state-and-line-of-authority/05-state-filtered-while-typing.png",
           "state": "State filtered while typing",
           "seenIn": [
             "QR Code · No Atlas account",
@@ -675,7 +855,7 @@
           ]
         },
         {
-          "file": "cards/select-your-state-and-line-of-authority/05-state-chosen-line-of-authority-not-yet.png",
+          "file": "cards/select-your-state-and-line-of-authority/06-state-chosen-line-of-authority-not-yet.png",
           "state": "State chosen, line of authority not yet",
           "seenIn": [
             "QR Code · No Atlas account",
@@ -683,8 +863,8 @@
           ]
         },
         {
-          "file": "cards/select-your-state-and-line-of-authority/06-filled-continue-enabled.png",
-          "state": "Filled, Continue enabled",
+          "file": "cards/select-your-state-and-line-of-authority/07-filled.png",
+          "state": "Filled",
           "seenIn": [
             "QR Code · No Atlas account",
             "QR Code · Has Atlas account"
@@ -793,7 +973,8 @@
             "Log In · No account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-11-25"
     },
     {
       "id": "card-log-in-alternative-to-log-in-to-continue",
@@ -865,7 +1046,8 @@
           ]
         }
       ],
-      "tag": "Keycloak (Atlas) account only"
+      "tag": "Keycloak (Atlas) account only",
+      "capturedAt": "2026-11-25"
     },
     {
       "id": "page-ocd-log-in-page-existing-design",
@@ -906,7 +1088,8 @@
             "Log In · No account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-11-25"
     }
   ]
 }
