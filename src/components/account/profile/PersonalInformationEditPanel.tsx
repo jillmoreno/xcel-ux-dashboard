@@ -177,7 +177,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   const postalError = ({ postal, country }: Address) =>
     accountFlag && tried && filled(postal) && filled(country) && !isPostalCode(postal, country)
       ? country === 'CA'
-        ? 'Enter a zip/postal code like K1A 0B1'
+        ? 'Enter a valid postal code (e.g., A1B 2C3, A1B2C3, A1B)'
         : 'Enter a 5-digit zip/postal code'
       : null
 
@@ -560,10 +560,11 @@ function isTodayOrLater(display: string): boolean {
   return iso >= today
 }
 
-/** US: five digits, or ZIP+4 ("05654-1234"). Canada: "K1A 0B1", the space
- *  optional and either case. */
+/** US: five digits, or ZIP+4 ("05654-1234"). Canada: "A1B 2C3", the space
+ *  optional and either case, or the first half alone ("A1B"): the three
+ *  forms Magento's own message lists (2026-12-28, Afsana). */
 function isPostalCode(value: string, country: string): boolean {
-  return (country === 'CA' ? /^[a-z]\d[a-z][ -]?\d[a-z]\d$/i : /^\d{5}(-?\d{4})?$/).test(value.trim())
+  return (country === 'CA' ? /^[a-z]\d[a-z]([ -]?\d[a-z]\d)?$/i : /^\d{5}(-?\d{4})?$/).test(value.trim())
 }
 
 const PHONE_PUNCTUATION = /[\s().+-]/g

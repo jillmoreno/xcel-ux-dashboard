@@ -244,7 +244,13 @@ describe('Edit Personal Information', () => {
     fireEvent.change(field('Zip/Postal Code'), { target: { value: '05654' } })
     save()
     expect(saved).toBeNull()
-    expect(screen.getByText('Enter a zip/postal code like K1A 0B1')).toBeTruthy()
+    const wrongPostal = 'Enter a valid postal code (e.g., A1B 2C3, A1B2C3, A1B)'
+    expect(screen.getByText(wrongPostal)).toBeTruthy()
+    /* Every form the message lists is one the field takes; part of one is not. */
+    for (const [value, ok] of [['A1B 2C3', true], ['A1B2C3', true], ['A1B', true], ['A1B 2', false]] as const) {
+      fireEvent.change(field('Zip/Postal Code'), { target: { value } })
+      expect(screen.queryByText(wrongPostal) === null).toBe(ok)
+    }
     fireEvent.change(field('Zip/Postal Code'), { target: { value: 'K1A 0B1' } })
     save()
     expect(saved!.billing).toEqual({ line1: '1472 Timberlane Road, #78', cityState: 'Mars Hill, ON', postal: 'K1A 0B1' })
