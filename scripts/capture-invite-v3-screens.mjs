@@ -715,7 +715,7 @@ async function b2c(page, flowId, cart, account, slug) {
     await notice.waitFor()
     const name = ((await notice.getAttribute('aria-label')) || (await notice.locator('h1,h2,h3').first().textContent()) || '1 item in your cart is not supported').trim()
     await w.shot(name, 'Notice over the cart')
-    await w.click('Proceed to checkout', { wait: 400 })
+    await w.click('Proceed', { wait: 400 })
   }
   if (signedIn) {
     await w.waitDialog('Signing you out')

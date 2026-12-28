@@ -389,8 +389,10 @@ describe('rows 14, 15 and 16 — the cart’s modals', () => {
     render(<UnsupportedItemDialogV4 items={['New York Life and Health Flashcards']} onProceed={onProceed} onCancel={() => {}} />)
     const d = screen.getByRole('dialog', { name: '1 item in your cart is not supported' })
     expect(d).toHaveFocus()
-    expect(d).toHaveAccessibleDescription(/New York Life and Health Flashcards/)
-    await user.click(screen.getByRole('button', { name: 'Proceed to checkout' }))
+    expect(d).toHaveAccessibleDescription(
+      /^To support an ongoing platform update, the following will be removed from your cart if you proceed: New York Life and Health Flashcards/,
+    )
+    await user.click(screen.getByRole('button', { name: 'Proceed' }))
     expect(onProceed).toHaveBeenCalledOnce()
   })
 

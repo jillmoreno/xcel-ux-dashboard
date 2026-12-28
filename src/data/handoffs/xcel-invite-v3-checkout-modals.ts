@@ -30,7 +30,7 @@ const feature: PrototypeFeature = {
   devStatus: 'not-ready',
   surface: 'invite',
   owner: 'Afsana',
-  lastUpdated: '2026-12-23T21:10:04Z',
+  lastUpdated: '2026-12-28T18:54:30Z',
   accent: 'gold',
   icon: 'flag',
   brands: ['xcel'],
@@ -62,7 +62,7 @@ const feature: PrototypeFeature = {
     },
     {
       label: 'Signed into XCEL (OCD), mixed cart — partner code, not supported, signing you out',
-      note: 'Click Checkout on the cart: Partner code? → No → 1 item in your cart is not supported → Proceed to checkout → Signing you out… → the new Atlas checkout.',
+      note: 'Click Checkout on the cart: Partner code? → No → 1 item in your cart is not supported → Proceed → Signing you out… → the new Atlas checkout.',
       to: '/end-to-end-demo/cart?demo=1&ff=invite-flow-version:v3,invite-v4-modals:on,invite-v3-model:b2c,invite-v3-flow-b2c:xcel-signed-in,invite-v3-cart:mixed&lstate=Arizona&loa=Health&pkg=premier',
     },
     {
@@ -481,13 +481,13 @@ const feature: PrototypeFeature = {
         tabLabel: 'Not supported',
         location: 'Over the cart on the two OCD flows, after No to the partner code, when the cart mixes supported and unsupported SKUs. src/components/e2e/XcelModalsV4.tsx — UnsupportedItemDialogV4.',
         summary:
-          'XCEL’s own modal (2026-11-24): the heading in the ruled header with the ✕, then "To support an ongoing platform update, the following will be removed from your cart if you continue to checkout:", the unsupported items listed by name in bold, and Proceed to checkout, centred.',
+          'XCEL’s own modal (2026-11-24): the heading in the ruled header with the ✕, then "To support an ongoing platform update, the following will be removed from your cart if you proceed:", the unsupported items listed by name in bold, and Proceed, centred.',
         variants: [
           { name: 'One item', when: 'One unsupported item. Heading: "1 item in your cart is not supported".' },
           { name: 'Several items', when: 'More than one. Heading: "2 items in your cart are not supported", and so on; each item listed.', detail: 'The prototype’s carts only ever hold one unsupported item, so this state has no picture — it is the One item modal with the heading pluralised and a line per item.' },
         ],
         ctas: [
-          { name: 'Proceed to checkout', does: 'Removes the unsupported items from the cart and continues with the supported ones only: Signing you out… if signed into XCEL (OCD), otherwise straight to the new Atlas checkout.' },
+          { name: 'Proceed', does: 'Removes the unsupported items from the cart and continues with the supported ones only: Signing you out… if signed into XCEL (OCD), otherwise straight to the new Atlas checkout.' },
           { name: '✕', does: 'Closes and leaves the cart as it was. Escape and a click outside the card do the same.' },
         ],
         statesMatrix: [
@@ -502,12 +502,12 @@ const feature: PrototypeFeature = {
             { role: 'Text', token: '--color-inv4-body' },
             { role: '✕ — rest, hover', token: '--color-inv4-close, --color-inv4-body' },
             { role: 'Focus ring', token: '--color-inv4-focus' },
-            { role: 'Proceed to checkout — fill, hover', token: '--color-inv4-red, --color-inv4-red-hover' },
+            { role: 'Proceed — fill, hover', token: '--color-inv4-red, --color-inv4-red-hover' },
             { role: 'Font', token: '--font-body' },
           ],
           responsive: [
             'XCEL’s own modal, measured from the live “Select your state” modal (2026-11-24): 560px wide, 5px corners, shadow 0 0 12px 2px at 35%. Header 18px 30px 15px with a 1px rule under it; title Open Sans 18px / 27px bold. The ✕ is a 14px glyph in a 36px target, 14px from the top and 18px from the right. Content 20px 30px 30px, 18px / 27px.',
-            'The sentence, 12px to the bulleted list (bold), 30px to Proceed to checkout — centred, sized to its words, 30px either side.',
+            'The sentence, 12px to the bulleted list (bold), 30px to Proceed — centred, sized to its words, 30px either side.',
             'Button: the checkout modals’ — 52px tall, 8px corners, Open Sans 16px / 24px semibold, white on XCEL red, darker red on hover; a 2px white gap and a 3px blue ring on keyboard focus.',
           ],
           sources: [
@@ -584,7 +584,7 @@ const feature: PrototypeFeature = {
           status: 'Decided',
         },
         {
-          question: 'What does Proceed to checkout do to a mixed cart?',
+          question: 'What does Proceed do to a mixed cart?',
           decision: 'Removes the unsupported items and continues with the supported ones only. The ✕ leaves the cart untouched.',
           status: 'Decided',
         },
@@ -626,7 +626,7 @@ const feature: PrototypeFeature = {
         {
           question: 'After a signed-in XCEL (OCD) learner is signed out, how should Enter your email to continue behave?',
           decision:
-            'Open. This is only the Signed into XCEL (OCD) flow, at the moment the learner is signed out and continues into the new Atlas checkout — reached either by (1) No to the partner code, then 1 item in your cart is not supported, then Proceed to checkout; or (2) No to the partner code after Checkout with every item a supported SKU. Signing you out… follows in both, then the new checkout. What comes after the email is settled: the one-time code if it has no Atlas account, Log in if it does. What is open is the email step: should it appear at all, or go straight to the code or Log in with their XCEL email? If it appears, should the email be pre-filled? If pre-filled, should it be locked? This matters most for learners with XCEL history — active entitlements, passed or failed courses — so that history and the new Atlas account stay on one identity for migration. The prototype asks for the email with nothing filled in. Not covered: Not signed into XCEL (OCD) and the other B2C flows, where nobody is signed out and the learner types their own email.',
+            'Open. This is only the Signed into XCEL (OCD) flow, at the moment the learner is signed out and continues into the new Atlas checkout — reached either by (1) No to the partner code, then 1 item in your cart is not supported, then Proceed; or (2) No to the partner code after Checkout with every item a supported SKU. Signing you out… follows in both, then the new checkout. What comes after the email is settled: the one-time code if it has no Atlas account, Log in if it does. What is open is the email step: should it appear at all, or go straight to the code or Log in with their XCEL email? If it appears, should the email be pre-filled? If pre-filled, should it be locked? This matters most for learners with XCEL history — active entitlements, passed or failed courses — so that history and the new Atlas account stay on one identity for migration. The prototype asks for the email with nothing filled in. Not covered: Not signed into XCEL (OCD) and the other B2C flows, where nobody is signed out and the learner types their own email.',
           status: 'Needs weigh-in',
           owner: 'Jill and Engineering',
         },

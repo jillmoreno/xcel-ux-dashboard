@@ -1166,7 +1166,7 @@ describe('Invite Flow V3 — not signed into XCEL (OCD)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
     await userEvent.click(screen.getByRole('button', { name: /^no$/i }))
     expect(screen.getByRole('dialog', { name: /not supported/ })).toHaveTextContent('New York Life and Health Flashcards')
-    await userEvent.click(screen.getByRole('button', { name: 'Proceed to checkout' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Proceed' }))
     expect(screen.queryByRole('dialog', { name: 'Signing you out' })).not.toBeInTheDocument()
     expect(screen.getByText('Checkout page')).toBeInTheDocument()
     expect(screen.getByTestId('where').textContent).toContain('dropped=1')
@@ -1455,7 +1455,7 @@ describe('Invite Flow V3 — signed into XCEL (OCD)', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Checkout' }))
       await userEvent.click(screen.getByRole('button', { name: /^no$/i }))
-      await userEvent.click(screen.getByRole('button', { name: 'Proceed to checkout' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Proceed' }))
       await expectSignedOutToCheckout()
     } finally {
       vi.useRealTimers()

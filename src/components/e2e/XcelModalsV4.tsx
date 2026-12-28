@@ -139,8 +139,7 @@ export function UnsupportedItemDialogV4({
     >
       <div id="unsupported-v4-body">
         <p style={{ ...TEXT, marginBottom: 12 }}>
-          To support an ongoing platform update, the following will be removed from your cart if you continue to
-          checkout:
+          To support an ongoing platform update, the following will be removed from your cart if you proceed:
         </p>
         <ul style={ITEMS}>
           {items.map((name) => (
@@ -149,7 +148,7 @@ export function UnsupportedItemDialogV4({
         </ul>
       </div>
       <button type="button" className="cre-inv4-cta" style={PROCEED} onClick={onProceed}>
-        Proceed to checkout
+        Proceed
       </button>
     </XcelModalV4>
   )
