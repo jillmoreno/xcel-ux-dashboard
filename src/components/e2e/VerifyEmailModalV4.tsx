@@ -393,7 +393,15 @@ function CodeStep({
   }
 
   const onKey = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && digits[i] === '' && i > 0) {
+    if (verifying) return
+    if (/^[0-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      /* A typed digit always REPLACES the box and moves on (2026-12-28).
+         Left to the browser it was added beside the old one when the caret
+         was not selecting it, and typing the digit already there fired no
+         change at all, so a new code over a wrong one came out garbled. */
+      e.preventDefault()
+      setDigit(i, e.key)
+    } else if (e.key === 'Backspace' && digits[i] === '' && i > 0) {
       e.preventDefault()
       setDigits((prev) => {
         const next = [...prev]
@@ -402,8 +410,10 @@ function CodeStep({
       })
       inputs.current[i - 1]?.focus()
     } else if (e.key === 'ArrowLeft' && i > 0) {
+      e.preventDefault()
       inputs.current[i - 1]?.focus()
     } else if (e.key === 'ArrowRight' && i < VERIFICATION_CODE_LENGTH - 1) {
+      e.preventDefault()
       inputs.current[i + 1]?.focus()
     }
   }
@@ -505,6 +515,8 @@ function CodeStep({
               onKeyDown={(e) => onKey(i, e)}
               onPaste={(e) => onPaste(i, e)}
               onFocus={(e) => e.target.select()}
+              /* A click on the box that already has focus drops the selection. */
+              onClick={(e) => e.currentTarget.select()}
               aria-invalid={invalid ? true : undefined}
               aria-describedby={invalid ? 'code-invalid' : undefined}
               className="cre-inv4-field cre-inv4-code"

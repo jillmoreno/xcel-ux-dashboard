@@ -187,6 +187,28 @@ describe('Invite modals V4 — row 02, Verify your email', () => {
     expect(within(dialog).getByLabelText('Digit 1 of 6')).toHaveFocus()
   })
 
+  it('replaces the old code when a new one is typed over it, wherever the caret is', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderAt(QR)
+    const dialog = await toCodeStep(user)
+    const boxes = within(dialog).getAllByRole<HTMLInputElement>('textbox')
+    const code = () => boxes.map((b) => b.value).join('')
+    await user.click(boxes[0])
+    await user.keyboard('999999')
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+
+    /* The caret beside the old digit, as a click on the focused box leaves it. */
+    boxes[0].setSelectionRange(1, 1)
+    await user.keyboard('123456')
+    expect(code()).toBe('123456')
+
+    /* A digit that matches the one already there still moves on. */
+    await user.click(boxes[0])
+    await user.keyboard('193556')
+    expect(code()).toBe('193556')
+  })
+
   it('shows Verifying… with the boxes read-only, then Email verified takes focus (row 03)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
