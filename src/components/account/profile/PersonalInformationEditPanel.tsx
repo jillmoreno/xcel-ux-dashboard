@@ -5,7 +5,7 @@ import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { Toast } from '@/components/ui/Toast'
 import { Checkbox } from '@/components/ui/Checkbox'
 import type { AccountProfile, PostalAddress } from '@/data/accountProfileFixtures'
-import { US_STATE_OPTIONS, toStateCode } from '@/data/usStateCodes'
+import { COUNTRY_OPTIONS, countryOfRegion, regionOptions, toStateCode } from '@/data/usStateCodes'
 import { Field, InlineError, PanelFooter, TextInput } from './profileFormBits'
 import { ComboboxInput } from './ComboboxInput'
 import { panelBodyStyle } from './profileFormStyles'
@@ -51,8 +51,12 @@ type Props = {
  * Purchases' receipts read, and `shipping` is left as it was. Line 2 rides
  * inside `line1` after its first comma ("1472 Timberlane Road, #78"), so the
  * saved shape still does not change.
+ *
+ * ⚠ COUNTRY, ABOVE CITY (2026-12-28, Afsana), picks which list State/Province
+ * offers and which postal code is accepted. It is not saved: the state or
+ * province code already says which country it is in.
  */
-type Address = { line1: string; line2: string; city: string; state: string; postal: string }
+type Address = { line1: string; line2: string; country: string; city: string; state: string; postal: string }
 type Form = {
   first: string
   middle: string
@@ -107,6 +111,23 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   const setAddress = (which: 'billing' | 'shipping', key: keyof Address, value: string) =>
     setForm((f) => ({ ...f, [which]: { ...f[which], [key]: value } }))
 
+  /* A new country clears a state or postal code that is not one of its own;
+     the street and city stay. An emptied country clears nothing. */
+  const setCountry = (country: string) =>
+    setForm((f) => {
+      const a = f.billing
+      if (country === '') return { ...f, billing: { ...a, country } }
+      return {
+        ...f,
+        billing: {
+          ...a,
+          country,
+          state: regionOptions(country).some((o) => o.value === a.state) ? a.state : '',
+          postal: isPostalCode(a.postal, country) ? a.postal : '',
+        },
+      }
+    })
+
   /* What Save would write — the shipping address follows billing when the box
      is ticked. */
   const next: Personal = fromForm(!accountFlag && sameAsBilling ? { ...form, shipping: { ...form.billing } } : form, accountFlag)
@@ -137,7 +158,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     !(accountFlag && isTodayOrLater(form.dateOfBirth)) &&
     (accountFlag ? isTenDigitPhone(form.phone) : filled(form.phone)) &&
     addressFilled(form.billing) &&
-    (!accountFlag || isUsPostalCode(form.billing.postal)) &&
+    (!accountFlag || (filled(form.billing.country) && isPostalCode(form.billing.postal, form.billing.country))) &&
     (accountFlag || sameAsBilling || addressFilled(form.shipping))
   const canSave = changed && ready
 
@@ -146,15 +167,19 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
      since a half-typed one is not a mistake yet; the date of birth as soon as
      the date is in, since a date field has no value until it is complete. */
   const requiredError = (value: string, what: string, locked = false) =>
-    accountFlag && tried && !locked && !filled(value) ? `${what === 'state' ? 'Select' : 'Enter'} your ${what}` : null
+    accountFlag && tried && !locked && !filled(value) ? `${what === 'state/province' || what === 'country' ? 'Select' : 'Enter'} your ${what}` : null
 
   const phoneError =
     accountFlag && tried && filled(form.phone) && !isTenDigitPhone(form.phone) ? 'Enter a 10-digit phone number' : null
 
   const dobError =
     accountFlag && isTodayOrLater(form.dateOfBirth) ? 'Enter a date of birth in the past' : null
-  const postalError = (value: string) =>
-    accountFlag && tried && filled(value) && !isUsPostalCode(value) ? 'Enter a 5-digit zip/postal code' : null
+  const postalError = ({ postal, country }: Address) =>
+    accountFlag && tried && filled(postal) && filled(country) && !isPostalCode(postal, country)
+      ? country === 'CA'
+        ? 'Enter a zip/postal code like K1A 0B1'
+        : 'Enter a 5-digit zip/postal code'
+      : null
 
   const save = () => {
     console.info('account:update-personal-information')
@@ -237,6 +262,20 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           />
         </Field>
       ) : null}
+      {accountFlag
+        ? required(`${id}-${prefix}-country`, 'Country', form[which].country, 'country', (invalid, describedBy) => (
+            <ComboboxInput
+              id={`${id}-${prefix}-country`}
+              value={form[which].country}
+              onChange={setCountry}
+              options={COUNTRY_OPTIONS}
+              label="Countries"
+              emptyText="No countries match."
+              invalid={invalid}
+              describedBy={describedBy}
+            />
+          ))
+        : null}
       {required(`${id}-${prefix}-city`, 'City', form[which].city, 'city', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-city`}
@@ -249,14 +288,16 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           revised={accountFlag}
         />
       ))}
-      {required(`${id}-${prefix}-state`, 'State', form[which].state, 'state', (invalid, describedBy) => accountFlag ? (
+      {required(`${id}-${prefix}-state`, accountFlag ? 'State/Province' : 'State', form[which].state, 'state/province', (invalid, describedBy) => accountFlag ? (
         <ComboboxInput
           id={`${id}-${prefix}-state`}
           value={form[which].state}
           onChange={(v) => setAddress(which, 'state', v)}
-          options={US_STATE_OPTIONS}
-          label="States"
-          emptyText="No states match."
+          options={regionOptions(form[which].country)}
+          label={form[which].country === 'CA' ? 'Provinces' : 'States'}
+          emptyText={
+            form[which].country === '' ? 'Select a country first.' : form[which].country === 'CA' ? 'No provinces match.' : 'No states match.'
+          }
           invalid={invalid}
           describedBy={describedBy}
         />
@@ -282,7 +323,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           describedBy={describedBy}
           revised={accountFlag}
         />
-      ), false, postalError(form[which].postal))}
+      ), false, postalError(form[which]))}
     </div>
   )
 
@@ -463,7 +504,7 @@ function splitAddress(a: PostalAddress): Address {
   const at = a.cityState.lastIndexOf(',')
   const city = at < 0 ? a.cityState.trim() : a.cityState.slice(0, at).trim()
   const state = at < 0 ? '' : a.cityState.slice(at + 1).trim()
-  return { line1: a.line1, line2: '', city, state, postal: a.postal }
+  return { line1: a.line1, line2: '', country: '', city, state, postal: a.postal }
 }
 
 /** The home address: line 2 comes out of `line1` at its first comma, and the
@@ -471,11 +512,13 @@ function splitAddress(a: PostalAddress): Address {
 function splitHomeAddress(a: PostalAddress): Address {
   const split = splitAddress(a)
   const at = a.line1.indexOf(',')
+  const state = toStateCode(split.state)
   return {
     ...split,
+    country: countryOfRegion(state),
     line1: at < 0 ? a.line1 : a.line1.slice(0, at).trim(),
     line2: at < 0 ? '' : a.line1.slice(at + 1).trim(),
-    state: toStateCode(split.state),
+    state,
   }
 }
 
@@ -517,9 +560,10 @@ function isTodayOrLater(display: string): boolean {
   return iso >= today
 }
 
-/** Five digits, or ZIP+4 ("05654-1234"). */
-function isUsPostalCode(value: string): boolean {
-  return /^\d{5}(-?\d{4})?$/.test(value.trim())
+/** US: five digits, or ZIP+4 ("05654-1234"). Canada: "K1A 0B1", the space
+ *  optional and either case. */
+function isPostalCode(value: string, country: string): boolean {
+  return (country === 'CA' ? /^[a-z]\d[a-z][ -]?\d[a-z]\d$/i : /^\d{5}(-?\d{4})?$/).test(value.trim())
 }
 
 const PHONE_PUNCTUATION = /[\s().+-]/g
