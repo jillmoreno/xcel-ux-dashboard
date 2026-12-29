@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="component:title" content="The pacing card">
 <meta name="component:summary" content="The column left of the steps on Atlas Home — will you make your dates?">
-<meta name="component:date" content="2026-12-14">
+<meta name="component:date" content="2026-12-29">
 <style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>The pacing card — component</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -169,9 +169,9 @@ th{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:upper
   </div>
   <div class="meta">
     <span><b>Component</b> pacing-card</span>
-    <span><b>Built from</b> AtlasPaceDatesColumn.tsx · paceDateStatus.ts · AtlasCourseProgressDial</span>
-    <span><b>Controls</b> Pace status, Progress, Expires · demo bar</span>
-    <span><b>Current as of</b> 2026-12-14, through feat/atlas-pacing-finished-trim</span>
+    <span><b>Built from</b> AtlasPaceDatesColumnV2.tsx · paceKpis.ts · paceDateStatus.ts · AtlasCourseProgressDial</span>
+    <span><b>Controls</b> Pace status, Progress, Expires · demo bar. Pace column: planner KPIs · design controls</span>
+    <span><b>Current as of</b> 2026-12-29, through feat/atlas-home-pace-kpi</span>
   </div>
 </header>
 
@@ -195,17 +195,20 @@ th{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:upper
 <section id="now">
   <div class="sechead">
     <p class="eyebrow">01 · How it works now</p>
-    <h2>A status, a countdown, a pace and a goal</h2>
-    <p class="note">The column has no controls. Everything in it is a readout, in this order:</p>
+    <h2>A status, the time to a goal date, a pace and a finish</h2>
+    <p class="note">The column has no controls. Everything in it is a readout, in this order. Each figure is one row: an eyebrow, an icon, a hairline, the figure.</p>
   </div>
   <div class="rows">
-    <div class="panel"><h4>Status chip</h4><p class="note">Which date the learner misses first at the rate they are going: access, a booked exam or their goal. Red for access and the exam, amber for the goal.</p></div>
-    <div class="panel"><h4>Projected finish</h4><p class="note">A day count and a date: today + ceil(work left ÷ weekly rate × 7). Not the plan’s finish date.</p></div>
-    <div class="panel"><h4>Your current pace</h4><p class="note">Accelerated, Steady or Relaxed, read off the rate against the goal (±5%), with the rate beside it. Below it: “Your goal is 3.5 hours a week.”</p></div>
-    <div class="panel"><h4>Your goal date</h4><p class="note">By default, the day access ends. Under it: early, late or right on it. Late is red.</p></div>
-    <div class="panel"><h4>Performance score</h4><p class="note">One line at the foot, under a rule. The old readiness card is gone from this Home.</p></div>
+    <div class="panel"><h4>Status pill</h4><p class="note">Which date the learner misses first at the rate they are going: access, a booked exam or their goal. Red for access and the exam, amber for the goal and for cutting it close, blue for ahead, green for on track and finished, grey before they start.</p></div>
+    <div class="panel"><h4>Time to your goal date</h4><p class="note">First and largest. A day count with the date under it: “6 days”, “May 17”. “Today” on the day, “7 days over” once it has gone. Decided by the goal date alone; it does not read the pill.</p></div>
+    <div class="panel"><h4>Your current pace</h4><p class="note">The learner’s rate spelled out, to five minutes: “15 hours 5 minutes a week”. “Not started” with nothing logged. No Accelerated, Steady or Relaxed name, and no line under it.</p></div>
+    <div class="panel"><h4>Projected finish</h4><p class="note">A date only: today + ceil(work left ÷ weekly rate × 7). With nothing logged, projected at the plan’s rate.</p></div>
+    <div class="panel"><h4>Performance score</h4><p class="note">One line at the foot, under a rule. Not part of the pace verdict.</p></div>
   </div>
-  <p class="note" style="margin-top:18px; max-width:72ch">The progress ring is not in the card. It sits in the course head, beside the title, and that is the only one on the page.</p>
+  <p class="note" style="margin-top:18px; max-width:72ch"><b>The goal date is set for the learner:</b> ten days after their access began, and the plan is the one that reaches it. It is always inside the access window: never before the day access began, never after the day it ends. Nothing on Home changes it. The Course Access band above the column still prints the day access ends.</p>
+  <p class="note" style="margin-top:10px; max-width:72ch">The prototype has no real access-start date, so it reads the start off progress: a learner at 36% is taken to be four of the ten days in. A demo learner who keeps the plan is therefore always on track, and “days over” needs a real date to appear.</p>
+  <p class="note" style="margin-top:10px; max-width:72ch">The progress ring is not in the card. It sits in the course head, beside the title, and that is the only one on the page.</p>
+  <p class="note" style="margin-top:10px; max-width:72ch">The 11 December column is still in the build behind a switch: <code>atlas-home-pacing-kpis</code> off (“Pace column: planner KPIs” on the design controls) draws Projected finish, the named pace and a goal date that is the day access ends, with Cutting It Close at seven days.</p>
 </section>
 
 <section id="rule">
@@ -214,14 +217,14 @@ th{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:upper
     <h2>Checked in this order. The first one that matches wins.</h2>
   </div>
   <ol class="rule-list">
-    <li><b>Finished:</b> coursework is at 100%. No chip, no Projected finish, no goal row. The card opens on <em>What’s next</em>, then the Performance score.</li>
-    <li><b>Not Started:</b> there is no rate yet. The finish is projected at a suggested Steady pace.</li>
-    <li><b>Your Access Will Run Out</b> (red): the projection lands after access ends.</li>
-    <li><b>You Will Miss Your Exam</b> (red): an exam is booked and the projection lands after it.</li>
-    <li><b>Cutting It Close</b> (amber): an exam is booked and the projection lands fewer than 7 days before it.</li>
-    <li><b>Behind Your Goal Date</b> (amber): the projection lands after the goal. You only see this when the goal is earlier than access.</li>
-    <li><b>Ahead of Schedule:</b> the rate is above the plan’s.</li>
-    <li><b>You Are On Track:</b> everything else.</li>
+    <li><b>Congrats, you finished!</b> (green): coursework is at 100%. A different card: the pill, <em>Time left to practice</em> counted to the day access ends, and one sentence.</li>
+    <li><b>Not started</b> (grey): there is no rate yet. The finish is projected at the plan’s rate, so it lands on the goal date.</li>
+    <li><b>Your access will run out</b> (red): the projection lands after access ends.</li>
+    <li><b>You will miss your exam</b> (red): an exam is booked and the projection lands after it.</li>
+    <li><b>Cutting it close</b> (amber): an exam is booked and the projection lands fewer than 3 days before it.</li>
+    <li><b>Behind your goal date</b> (amber): the projection lands after the goal. A slow rate reaches this while still inside access.</li>
+    <li><b>Ahead of schedule</b> (blue): the rate is above the plan’s.</li>
+    <li><b>You are on track</b> (green): everything else.</li>
   </ol>
 </section>
 
@@ -234,10 +237,10 @@ th{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:upper
   <table>
     <thead><tr><th>Stage</th><th>The card</th><th>Set by</th></tr></thead>
     <tbody>
-      <tr><td>Not started · 0%</td><td>Not Started, projected at Steady.</td><td>feat/atlas-home-pacing</td></tr>
-      <tr><td>In progress</td><td>The full rule above.</td><td>feat/atlas-home-pacing</td></tr>
-      <tr><td>At the exam door, in the exam, awaiting affidavit</td><td>Coursework is at 100%, so it opens on <em>What’s next</em>. No chip, no Projected finish, no goal row.</td><td>feat/atlas-affidavit-stages, then feat/atlas-pacing-finished-trim</td></tr>
-      <tr><td>Complete</td><td>The same as the row above.</td><td>feat/atlas-pacing-finished-trim</td></tr>
+      <tr><td>Not started · 0%</td><td>Not started. Ten days to the goal date, and the finish lands on it.</td><td>feat/atlas-home-pace-kpi</td></tr>
+      <tr><td>In progress</td><td>The full rule above, in three figures.</td><td>feat/atlas-home-pacing, then feat/atlas-home-pace-kpi</td></tr>
+      <tr><td>At the exam door, in the exam, awaiting affidavit</td><td>Coursework is at 100%, so it is the finished card: “Congrats, you finished!”, Time left to practice, one sentence. No goal date, pace or projected finish.</td><td>feat/atlas-affidavit-stages, then feat/atlas-home-pace-kpi</td></tr>
+      <tr><td>Complete</td><td>The same as the row above. After access ends the figure reads “Access ended”.</td><td>feat/atlas-home-pace-kpi</td></tr>
       <tr><td>Access expired</td><td>The column is hidden.</td><td>feat/atlas-home-pacing</td></tr>
     </tbody>
   </table>
@@ -258,9 +261,9 @@ th{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:upper
 <section id="open">
   <div class="sechead">
     <p class="eyebrow">05 · Still open</p>
-    <h2>One question</h2>
+    <h2>Nothing open</h2>
   </div>
-  <div class="panel" style="max-width:72ch"><p><b>Is seven days the right width for Cutting It Close?</b> It is the only guess in the rule. If it is dropped, one status goes away and nothing else changes. For now: seven. Jill decides.</p></div>
+  <div class="panel" style="max-width:72ch"><p>The one question this page carried, the width of Cutting it close, was answered on 2026-12-29: three days. The switch back to the 11 December column is still in the build; retiring it is a later ship’s decision.</p></div>
 </section>
 
 <p class="foot">Component page · pacing-card. Only Ship rewrites “How it works now”: when a branch that names this component ships, its notes are merged into this page on <code>main</code>. On a branch, the branch’s notes are the proposed change. The build is the real thing; if the two disagree, believe the build.</p>
