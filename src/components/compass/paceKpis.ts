@@ -1,4 +1,4 @@
-import { dateFromIso, daysBetween, formatPaceDateLong } from '@/lib/studyPace'
+import { dateFromIso, daysBetween, formatPaceDateLong, isoPlusDays } from '@/lib/studyPace'
 import { formatKeyDate, type PaceDateStatus, type PaceDateStatusKey } from './paceDateStatus'
 
 /**
@@ -31,10 +31,11 @@ import { formatKeyDate, type PaceDateStatus, type PaceDateStatusKey } from './pa
  *     state exam here"), so the line would say it twice a hand's width apart.
  *   - THE OPTIONS. Home has no Change plan to open (2026-12-11, "remove the
  *     options section").
- *   - THE TEN-DAY GOAL. V4 sets the goal date ten days after access began and
- *     gives the learner the 28-hour week that reaches it. This Home's goal is
- *     still the day access ends, and its plan is still `studyPace`'s. That is
- *     a change to the model, not to the card, and it is not made here.
+ *
+ * ⚠ THE TEN-DAY GOAL CROSSED TOO, the same day (Jillienne: "yes, use the
+ * ten-day goal date on Home, but keep the access ends date in the top part").
+ * See `tenDayGoal` below. The Course Access band above the column still
+ * prints the day access ends; this column no longer counts to it.
  */
 export type PaceKpiTone = 'green' | 'blue' | 'amber' | 'red' | 'grey'
 
@@ -99,6 +100,60 @@ export function paceRateParts(minsPerWeek: number): { n: string; w: string }[] {
   return parts
 }
 
+/**
+ * V4'S GOAL DATE: TEN DAYS AFTER ACCESS BEGAN, and the plan that reaches it —
+ * 2026-12-29. On the planner: "The goal date is set for the learner. It is ten
+ * days after their access began", and "A new learner's plan is the one that
+ * reaches the goal date, not Steady".
+ *
+ * ⚠ THE DAY ACCESS BEGAN IS SCENARIO DATA, NOT A FIXTURE. This Home holds the
+ * day access ENDS (the Expires control, or the card's own date) and nothing
+ * about when it began, so the start is read off the Progress control: a
+ * learner at 36% is taken to be four of the ten days in, which is the
+ * planner's own V4 learner ("enrolled four days ago"). The moment a real
+ * enrolment date reaches the page it goes in as `accessStartIso` and the
+ * derivation below is skipped.
+ *
+ * ⚠ SO A LEARNER WHO KEEPS THE PLAN IS ALWAYS ON TRACK, and behind, ahead and
+ * the rest are reached the way they already were — Pace standing and Pace
+ * status on the demo bar, which scale the rate. What changed is that Behind
+ * your goal date is now reachable WITHOUT a scenario: the goal is no longer
+ * the day access ends, so a slow rate lands past it and still inside access.
+ *
+ * ⚠ NEVER PAST THE DAY ACCESS ENDS. With seven days of access the goal is
+ * seven days out, not ten.
+ */
+export const GOAL_DAYS = 10
+
+export function tenDayGoal(input: {
+  today: Date
+  /** Coursework done, 0–100. Only read when there is no `accessStartIso`. */
+  percent: number
+  /** Minutes of course work left. */
+  remainingMins: number
+  /** Whole days from today to the end of access, when there is one. */
+  accessDays?: number | null
+  accessStartIso?: string
+}): { accessStartIso: string; goalIso: string; goalDays: number; planDays: number; planMinsPerWeek: number } {
+  const { today, percent, remainingMins, accessDays } = input
+  const given = input.accessStartIso ? dateFromIso(input.accessStartIso) : null
+  /* At least one of the ten days is always left to a derived learner: nobody
+     is 100% of the way through a course they have not finished. */
+  const elapsed = given ? daysBetween(given, today) : Math.min(GOAL_DAYS - 1, Math.max(0, Math.round((percent / 100) * GOAL_DAYS)))
+  const uncapped = GOAL_DAYS - elapsed
+  const goalDays = accessDays != null && accessDays > 0 ? Math.min(uncapped, accessDays) : uncapped
+  /* A goal that has gone cannot be planned for; the plan is then the ten
+     days' own rate, and the projection says how far past the date it lands. */
+  const planDays = Math.max(1, goalDays)
+  return {
+    accessStartIso: isoPlusDays(today, -elapsed),
+    goalIso: isoPlusDays(today, goalDays),
+    goalDays,
+    planDays,
+    planMinsPerWeek: (Math.max(0, remainingMins) / planDays) * 7,
+  }
+}
+
 export const PACE_KPI_COPY = {
   goal: 'Time to your goal date',
   pace: 'Your current pace',
@@ -119,12 +174,16 @@ export function paceKpis(input: {
   accessIso?: string
   /** The same figure `paceDateStatus` was given. */
   observedMinsPerWeek: number
+  /** The count the Course Access band prints, so Time left to practice and
+   *  the band above it are one number. Calendar days when not given. */
+  accessDaysLeft?: number | null
 }): PaceKpis {
   const { status, today, goalIso, accessIso, observedMinsPerWeek } = input
   const base = { key: status.key, ...PILLS[status.key] }
 
   if (status.key === 'finished') {
-    const left = daysTo(today, accessIso)
+    const calendar = daysTo(today, accessIso)
+    const left = calendar != null && calendar > 0 && input.accessDaysLeft != null ? input.accessDaysLeft : calendar
     const date = accessIso ? formatKeyDate(accessIso) : ''
     const figure = left == null ? '' : left < 0 ? PACE_KPI_COPY.accessEnded : left === 0 ? PACE_KPI_COPY.today : plural(left, 'day', 'days')
     return {
