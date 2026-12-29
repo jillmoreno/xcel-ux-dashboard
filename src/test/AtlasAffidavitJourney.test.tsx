@@ -104,8 +104,8 @@ describe('the four steps', () => {
     /* The two optional purchases follow Prep Review from the course's start (2026-12-16, Eric). */
     expect(rows('Exam Prep')).toEqual([
       'Prep Review (23)',
-      'Flashcards (Optional Purchase)',
-      'On-demand Lecture Videos (Optional Purchase)',
+      'Flashcards (Optional)',
+      'On-demand Lecture Videos (Optional)',
       'State Exam Simulators (3)',
     ])
   })

@@ -5770,6 +5770,8 @@ a.cre-library-card-title::after {
   /* The Upsell band's ground: the course head's own fill (2026-12-10, Eric: "make the band color match the title card
      background color"), after trying #f2f3f1, #dee2db and #f8f0ed. A reference, so the two move together. */
   --color-atlas-upsell-ground: var(--color-primary-100);
+  /* Home Step 2's optional-purchase pills (Figma 875:484, 2026-12-29, Eric): the sage fill. */
+  --color-atlas-optional-ground: #dee2db;
   /* The OCD Login pop-up's field rule (2026-12-15, Eric), in the Revised eCommerce / Keycloak style. Its brick reads
      --color-xcel-brick. (The scrim, grey panel, ink and link blue of the first, xcelsolutions.com copy went with it.) */
   --color-ocd-login-field: #c4c4c4;
@@ -8399,6 +8401,16 @@ button.cre-admin-side-row {
 .cre-atlas-band-link:hover, .cre-atlas-band-link:focus-visible {
   color: var(--cre-link-hover-ink, var(--color-primary-700)) !important;
   text-decoration: underline !important;
+}
+
+/* Home Step 2's optional-purchase pills (2026-12-29): the fill a step darker under the pointer. */
+.cre-atlas-optional-pill {
+  background: var(--color-atlas-optional-ground);
+  color: var(--color-atlas-home-current-stop, var(--color-compass-page-button)); /* Prep Review's blue (Eric), was the design's sage */
+  transition: background-color 120ms ease;
+}
+.cre-atlas-optional-pill:hover, .cre-atlas-optional-pill:focus-visible {
+  background: color-mix(in srgb, var(--color-atlas-optional-ground) 92%, black);
 }
 
 /* The OCD Login pop-up's card: the Keycloak designs' 8 corner, not the Modal's 16. 2026-12-15.
