@@ -6971,36 +6971,6 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     ],
     page: 'dashboard-rebrand',
   },
-  /* KEYCLOAK'S CHANGE PASSWORD — 2026-11-12, Afsana. Update Password on the
-     Profile page's Edit Account Details sheet embeds Keycloak's Change
-     Password widget (`KeycloakChangePassword`) in place of the sheet's own
-     Update Password step, with the invite flow's strength bar and
-     "Password must:" rules under New Password.
-
-     ⚠ ONE ARM, NOT A CONTROL (2026-11-13, Afsana: "we do not need side
-     panel (current) and keycloak modal anymore"). It was briefly three arms
-     on the Design bar — side panel, modal, in panel — and in panel won, so
-     it is a plain switch off the bar: on is Keycloak's widget embedded in
-     the sheet, off is the sheet's step as it stood. ON on
-     feat/keycloak-change-password, per the Contributing guide's rule. */
-  {
-    key: 'account-keycloak-change-password',
-    group: 'Widgets',
-    label: 'Keycloak change password',
-    description:
-      'Profile → Edit Account Details → Update Password. On: the sheet moves to its Update Password step, as Update Email Address does, and embeds Keycloak\'s Change Password widget — Current, New and Confirm, each with a show/hide eye, the invite flow\'s strength bar and "Password must:" rules under New Password, then Cancel and Save Password. Off: the sheet\'s own Update Password step, as it stood.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
-  {
-    key: 'atlas-new-xcel-logo',
-    group: 'Widgets',
-    label: 'New XCEL logo in the Atlas header',
-    description:
-      'The logo at the top left of every Atlas page. On: the new XCEL logo (Figma "Atlas UX Design" 757:2138), as on the Forgot password? modal. Off: the logo the header has drawn since 2026-09-09.',
-    defaultEnabled: true,
-    page: 'dashboard-rebrand',
-  },
 ]
 
 /* ─── persistence ──────────────────────────────────────────────────── */

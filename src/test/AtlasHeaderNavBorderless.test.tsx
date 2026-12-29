@@ -73,12 +73,6 @@ describe('the account menu’s picture', () => {
     openMenu()
     expect(screen.getByText('JN')).toBeTruthy()
   })
-
-  it('off, is the photo', () => {
-    renderConnected('&ff=account-keycloak-change-password:off')
-    openMenu()
-    expect(screen.queryByText('JN')).toBeNull()
-  })
 })
 
 /* 2026-12-23, Afsana: "match the icon on the left menu". */
@@ -99,15 +93,12 @@ describe('Certificates & Transcript and My Purchases take the left menu’s icon
         .closest('[role="menuitem"], a, button')!,
     )
 
-  it('in the account menu, under the left menu’s name — flag off, its own', () => {
+  it('in the account menu, under the left menu’s name', () => {
     const [certs, purchases] = [leftMenu('transcripts'), leftMenu('purchases')]
-    for (const [query, same] of [['', true], ['&ff=account-keycloak-change-password:off', false]] as const) {
-      cleanup()
-      renderConnected(query)
-      fireEvent.click(screen.getByRole('button', { name: /^Account menu for/ }), { detail: 1 })
-      expect(menuRow(same ? 'Certificates & Transcript' : 'Certificates & Transcripts') === certs).toBe(same)
-      expect(menuRow('My Purchases') === purchases).toBe(same)
-    }
+    renderConnected()
+    fireEvent.click(screen.getByRole('button', { name: /^Account menu for/ }), { detail: 1 })
+    expect(menuRow('Certificates & Transcript')).toBe(certs)
+    expect(menuRow('My Purchases')).toBe(purchases)
   })
 
   it('in the phone menu', () => {

@@ -1,18 +1,11 @@
 import { useId, useState, type CSSProperties } from 'react'
-import { ArrowLeft, Check, Envelope, Lock, Plus, X } from '@/icons'
+import { ArrowLeft, Lock, X } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
 import { Toast } from '@/components/ui/Toast'
 import { ActionRow, ActionRowGroup } from '@/components/ui/ActionRow'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { KeycloakChangePassword } from './KeycloakChangePassword'
-import { Field, InlineError, PanelFooter, PasswordInput, TextInput } from './profileFormBits'
+import { Field, InlineError, PanelFooter, TextInput } from './profileFormBits'
 import { introTextStyle, panelBodyStyle } from './profileFormStyles'
-import {
-  PASSWORD_REQUIREMENTS,
-  PASSWORD_SUMMARY_MESSAGE,
-  meetsAllRequirements,
-  meetsSummarisedRules,
-} from './passwordRequirements'
 
 /**
  * The Account Details pencil — a hub-and-detail sheet replacing the blank
@@ -60,11 +53,6 @@ export function AccountDetailsEditPanel({
   const [step, setStep] = useState<Step>(initialStep)
   const [toast, setToast] = useState<{ title: string; body: string } | null>(null)
 
-  /* Keycloak's Change Password (2026-11-12, `account-keycloak-change-password`)
-     is the `password` step when on — embedded in the sheet the way Update
-     Email Address sits in it. Off is the step as it stood. */
-  const keycloakPassword = useFeatureFlag('account-keycloak-change-password').enabled
-
   /*
    * Reopening always starts at the chooser (or `initialStep`) — without this the sheet reopens on
    * whichever sub-step it was closed from, which looks like it never closed.
@@ -110,11 +98,7 @@ export function AccountDetailsEditPanel({
             type="button"
             aria-label={step === 'choose' ? 'Close Edit Account Details panel' : 'Back to Edit Account Details'}
             onClick={dismiss}
-            className={
-              keycloakPassword
-                ? 'cre-sheet-close cre-sheet-close--underline'
-                : 'cre-sheet-close'
-            }
+            className="cre-sheet-close cre-sheet-close--underline"
             style={closeButtonStyle}
           >
             {step === 'choose' ? <X size={14} aria-hidden /> : <ArrowLeft size={14} aria-hidden />}
@@ -127,8 +111,12 @@ export function AccountDetailsEditPanel({
         </header>
         <div aria-hidden style={{ height: 1, background: 'var(--color-border-subtle)' }} />
 
-        {step === 'choose' && <ChooserStep onPick={setStep} showEmail={!keycloakPassword} />}
-        {step === 'password' && keycloakPassword && (
+        {step === 'choose' && <ChooserStep onPick={setStep} />}
+        {/* Keycloak's Change Password (2026-11-12, Afsana), embedded in the
+            sheet the way Update Email Address sits in it. The sheet's own
+            `PasswordStep` went when `account-keycloak-change-password` was
+            retired, 2026-12-29 — Archive row `account-pages-before-keycloak`. */}
+        {step === 'password' && (
           <KeycloakChangePassword
             email={currentEmail}
             onCancel={onClose}
@@ -136,9 +124,6 @@ export function AccountDetailsEditPanel({
               closeWithToast({ title: 'Password updated', body: 'Your password has been changed.' })
             }
           />
-        )}
-        {step === 'password' && !keycloakPassword && (
-          <PasswordStep onCancel={onClose} onSaved={closeWithToast} />
         )}
         {step === 'email' && (
           <EmailStep
@@ -177,13 +162,13 @@ export function AccountDetailsEditPanel({
  * a detail line stacks natively and has room to say what each option does.
  */
 /*
- * ⚠ NO UPDATE EMAIL ADDRESS WITH KEYCLOAK ON (2026-12-14, Afsana: "in account
- * details, remove the 'update email address' option"). The row leaves the
- * chooser on `account-keycloak-change-password`'s on arm, so Update Password is
- * the one row. `EmailStep` below is kept and still reachable as a step —
- * `/account-panels` opens on it — and flag off is the chooser as it stood.
+ * ⚠ NO UPDATE EMAIL ADDRESS (2026-12-14, Afsana: "in account details, remove
+ * the 'update email address' option"). Update Password is the one row.
+ * `EmailStep` below is kept and still reachable as a step — `/account-panels`
+ * opens on it. The two-row chooser went with `account-keycloak-change-password`,
+ * retired 2026-12-29 — Archive row `account-pages-before-keycloak`.
  */
-function ChooserStep({ onPick, showEmail }: { onPick: (s: Step) => void; showEmail: boolean }) {
+function ChooserStep({ onPick }: { onPick: (s: Step) => void }) {
   return (
     <div style={panelBodyStyle}>
       <p style={introTextStyle}>What would you like to do?</p>
@@ -193,143 +178,10 @@ function ChooserStep({ onPick, showEmail }: { onPick: (s: Step) => void; showEma
           label="Update Password"
           detail="Change the password you sign in with"
           onClick={() => onPick('password')}
-          last={!showEmail}
+          last
         />
-        {showEmail && (
-          <ActionRow
-            Icon={Envelope}
-            label="Update Email Address"
-            detail="Update the email on your account"
-            onClick={() => onPick('email')}
-            last
-          />
-        )}
       </ActionRowGroup>
     </div>
-  )
-}
-
-/* ─── Step 2 · Update Password ─────────────────────────────────────────── */
-
-function PasswordStep({
-  onCancel,
-  onSaved,
-}: {
-  onCancel: () => void
-  onSaved: (toast: { title: string; body: string }) => void
-}) {
-  const id = useId()
-  const [current, setCurrent] = useState('')
-  const [next, setNext] = useState('')
-  const [confirm, setConfirm] = useState('')
-
-  const summaryOk = meetsSummarisedRules(next)
-  /* The inline error is for a password being TYPED, so it stays quiet on an
-     empty field — an error under a field nobody has touched is noise. */
-  const showSummaryError = next.length > 0 && !summaryOk
-  const confirmMismatch = confirm.length > 0 && confirm !== next
-
-  const canSave =
-    current.length > 0 && meetsAllRequirements(next, current) && confirm.length > 0 && confirm === next
-
-  const save = () => {
-    /* ⚠ NO VALUE, NOT EVEN MASKED OR LENGTH-BEARING. This is a prototype with
-       no backend; the stub exists to prove the action fired. Logging a length
-       or a mask would still be logging something about a secret. */
-    console.info('account:update-password')
-    onSaved({ title: 'Password updated', body: 'Your password has been changed.' })
-  }
-
-  return (
-    <>
-      <div style={panelBodyStyle}>
-        <p style={introTextStyle}>
-          Security experts generally recommend against reuse of passwords you use on other sites.
-        </p>
-
-        <Field label="Current Password" htmlFor={`${id}-current`}>
-          <PasswordInput
-            id={`${id}-current`}
-            label="Current Password"
-            value={current}
-            onChange={setCurrent}
-            placeholder="Current password"
-          />
-        </Field>
-
-        <button
-          type="button"
-          onClick={() => console.info('account:forgot-password')}
-          className="cre-link-action"
-          style={forgotLinkStyle}
-        >
-          <Lock size={14} aria-hidden />
-          Forgot password?
-        </button>
-
-        <div>
-          <Field label="New Password" htmlFor={`${id}-new`}>
-            <PasswordInput
-              id={`${id}-new`}
-              label="New Password"
-              value={next}
-              onChange={setNext}
-              placeholder="New password"
-              invalid={showSummaryError}
-              describedBy={`${id}-new-error`}
-            />
-          </Field>
-          <InlineError id={`${id}-new-error`} message={showSummaryError ? PASSWORD_SUMMARY_MESSAGE : null} />
-        </div>
-
-        <div>
-          <Field label="Confirm New Password" htmlFor={`${id}-confirm`}>
-            <PasswordInput
-              id={`${id}-confirm`}
-              label="Confirm New Password"
-              value={confirm}
-              onChange={setConfirm}
-              placeholder="Confirm new password"
-              invalid={confirmMismatch}
-              describedBy={`${id}-confirm-error`}
-            />
-          </Field>
-          <InlineError
-            id={`${id}-confirm-error`}
-            message={confirmMismatch ? 'Both passwords must match.' : null}
-          />
-        </div>
-
-        <div>
-          <h3 style={requirementsHeadingStyle}>Password Requirements</h3>
-          <ul style={requirementsListStyle}>
-            {PASSWORD_REQUIREMENTS.map((rule) => {
-              const met = rule.test(next, current)
-              return (
-                <li key={rule.id} style={{ ...requirementRowStyle, color: met ? 'var(--color-success-700)' : 'var(--color-text-secondary)' }}>
-                  {/* Icon AND colour AND the word itself: the icon swap is what
-                      carries this to a screen reader and to anyone who cannot
-                      separate the two tones, so neither signal is load-bearing
-                      alone. The state is also spelled out in the `aria-label`. */}
-                  <span aria-hidden style={requirementGlyphStyle}>
-                    {met ? (
-                      <Check size={14} />
-                    ) : (
-                      <Plus size={14} />
-                    )}
-                  </span>
-                  <span>
-                    {rule.label}
-                    <span className="cre-sr-only">{met ? ' — met' : ' — not yet met'}</span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </div>
-      <PanelFooter saveDisabled={!canSave} onSave={save} onCancel={onCancel} />
-    </>
   )
 }
 
@@ -456,54 +308,6 @@ const titleStyle: CSSProperties = {
   fontSize: 22,
   lineHeight: '28px',
   color: 'var(--color-text-primary)',
-}
-
-const forgotLinkStyle: CSSProperties = {
-  alignSelf: 'flex-start',
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  marginTop: -8,
-  background: 'transparent',
-  border: 'none',
-  padding: 0,
-  fontFamily: 'var(--font-body)',
-  fontSize: 13,
-  fontWeight: 600,
-  color: 'var(--color-action)',
-  cursor: 'pointer',
-}
-
-const requirementsHeadingStyle: CSSProperties = {
-  margin: '0 0 8px',
-  fontFamily: 'var(--font-body)',
-  fontWeight: 700,
-  fontSize: 13,
-  color: 'var(--color-text-primary)',
-}
-
-const requirementsListStyle: CSSProperties = {
-  margin: 0,
-  padding: 0,
-  listStyle: 'none',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 6,
-}
-
-const requirementRowStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: 8,
-  fontFamily: 'var(--font-body)',
-  fontSize: 13,
-  lineHeight: '18px',
-}
-
-const requirementGlyphStyle: CSSProperties = {
-  flex: 'none',
-  display: 'inline-flex',
-  marginTop: 1,
 }
 
 const currentEmailLabelStyle: CSSProperties = {

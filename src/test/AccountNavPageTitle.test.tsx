@@ -92,10 +92,8 @@ describe('the nav titled by the page', () => {
     renderSection('section=purchases')
     expect(rowGlyph('Profile')).toBe(person)
     expect(rowGlyph('Notifications')).toBe(bell)
-    cleanup()
-    renderSection('section=purchases&ff=account-keycloak-change-password:off')
-    expect(rowGlyph('Profile')).toBe(house)
-    expect(rowGlyph('Notifications')).toBe(book)
+    expect(rowGlyph('Profile')).not.toBe(house)
+    expect(rowGlyph('Notifications')).not.toBe(book)
   })
 
   it('keeps the four rows, the current one marked', () => {

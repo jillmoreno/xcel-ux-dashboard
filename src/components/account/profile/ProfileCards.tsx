@@ -1,4 +1,3 @@
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -35,8 +34,6 @@ export function AccountDetailsCard({
   isMember: boolean
 }) {
   const { user, brand } = useAccount()
-  /* No Username (2026-12-23, Afsana: "remove username"). Off: as before. */
-  const accountFlag = useFeatureFlag('account-keycloak-change-password').enabled
   const [editOpen, setEditOpen] = useState(false)
   /* Lifted so a saved email shows on the card immediately — the same
      local-and-non-persistent pattern `InterestsCard` uses below. Re-seeded when
@@ -55,8 +52,7 @@ export function AccountDetailsCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Avatar
             initials={user.initials}
-            /* Initials, not the photo (2026-12-23, Afsana). Off: the photo. */
-            imageUrl={accountFlag ? undefined : user.avatarUrl}
+            /* Initials, not the photo (2026-12-23, Afsana) — so no `imageUrl`. */
             size={60}
             alt={`${user.firstName} ${user.lastName}`}
           />
@@ -81,7 +77,7 @@ export function AccountDetailsCard({
         <div aria-hidden style={dividerStyle} />
 
         <div style={fieldGroupStyle}>
-          {accountFlag ? null : <ProfileField label="Username" value={data.username} valueWeight="semibold" />}
+          {/* No Username (2026-12-23, Afsana: "remove username"). */}
           <ProfileField label="Email" value={email} />
           <ProfileField label="Password" value={data.passwordMask} valueWeight="semibold" />
         </div>
@@ -121,8 +117,8 @@ function MembershipStatusPill({ isMember }: { isMember: boolean }) {
 
 export function PersonalInformationCard({ data }: { data: AccountProfile['personal'] }) {
   /* One address, Current Home Address, as the edit panel asks for (2026-12-23,
-     Afsana). Off: Billing and Shipping, as before. */
-  const homeAddressOnly = useFeatureFlag('account-keycloak-change-password').enabled
+     Afsana). Billing and Shipping went with `account-keycloak-change-password`,
+     retired 2026-12-29 — Archive row `account-pages-before-keycloak`. */
   const [editOpen, setEditOpen] = useState(false)
   /* The whole record lifts, not field by field — the panel saves them together
      and the card reads them together, so one piece of state keeps the two from
@@ -141,29 +137,17 @@ export function PersonalInformationCard({ data }: { data: AccountProfile['person
           <ProfileField label="Date of Birth" value={personal.dateOfBirth} />
           <ProfileField label="Phone Number" value={personal.phone} />
           <ProfileField
-            label={homeAddressOnly ? 'Current Home Address' : 'Billing Address'}
+            label="Current Home Address"
             value={
               <>
                 <div>{personal.billing.line1}</div>
                 <div>{personal.billing.cityState}</div>
                 <div>{personal.billing.postal}</div>
                 {/* The country last, as on an envelope (2026-12-28, Afsana). */}
-                {homeAddressOnly ? <div>{countryNameOf(personal.billing.cityState)}</div> : null}
+                <div>{countryNameOf(personal.billing.cityState)}</div>
               </>
             }
           />
-          {homeAddressOnly ? null : (
-          <ProfileField
-            label="Shipping Address"
-            value={
-              <>
-                <div>{personal.shipping.line1}</div>
-                <div>{personal.shipping.cityState}</div>
-                <div>{personal.shipping.postal}</div>
-              </>
-            }
-          />
-          )}
         </div>
       </ProfileCard>
       <PersonalInformationEditPanel

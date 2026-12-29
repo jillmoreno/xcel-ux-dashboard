@@ -10,8 +10,9 @@ import { introTextStyle, panelBodyStyle } from './profileFormStyles'
  * Edit Account Details sheet embeds Keycloak's Change Password widget as its
  * Update Password step, the way Update Email Address sits in the sheet: the
  * account's password lives in Keycloak, so the product hands the change to
- * Keycloak's widget rather than drawing a form of its own. Behind
- * `account-keycloak-change-password`; off is the sheet's own step, as it stood.
+ * Keycloak's widget rather than drawing a form of its own. It was behind
+ * `account-keycloak-change-password` until that flag was retired, 2026-12-29;
+ * the sheet's own step is Archive row `account-pages-before-keycloak`.
  *
  * ⚠ ONE ARM SINCE 2026-11-13 (Afsana: "we do not need side panel (current)
  * and keycloak modal anymore"). The control briefly offered a modal and the
@@ -22,7 +23,7 @@ import { introTextStyle, panelBodyStyle } from './profileFormStyles'
  * Under New Password sits `InvitePasswordChecklistV3`, the block a learner
  * sees the first time they set a password — one policy, drawn the same way
  * wherever a password is set. The sheet's older list (`passwordRequirements`)
- * is left alone; it is what the flag's off state still shows.
+ * is left in the repo, unreferenced since the flag was retired.
  *
  * ⚠ THE BUTTONS ARE THE DESIGN SYSTEM'S, not Keycloak's brick (2026-11-13,
  * Afsana: "match the established design system by jill … the update email

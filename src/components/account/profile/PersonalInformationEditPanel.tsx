@@ -1,9 +1,7 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { X } from '@/icons'
 import { Sheet } from '@/components/ui/Sheet'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { Toast } from '@/components/ui/Toast'
-import { Checkbox } from '@/components/ui/Checkbox'
 import type { AccountProfile, PostalAddress } from '@/data/accountProfileFixtures'
 import { COUNTRY_OPTIONS, countryOfRegion, regionOptions, toStateCode } from '@/data/usStateCodes'
 import { Field, InlineError, PanelFooter, TextInput } from './profileFormBits'
@@ -46,9 +44,10 @@ type Props = {
  *
  * ⚠ ONE ADDRESS, CURRENT HOME ADDRESS (2026-12-23, Afsana: "Instead of billing
  * address, we will only have Current Home Address"), with a second street line
- * and a State dropdown. Behind `account-keycloak-change-password`; off is
- * Billing and Shipping as they stood. It is stored under `billing`, which
- * Purchases' receipts read, and `shipping` is left as it was. Line 2 rides
+ * and a State dropdown. It is stored under `billing`, which Purchases'
+ * receipts read, and `shipping` is left as it was. The Billing and Shipping
+ * form went with `account-keycloak-change-password`, retired 2026-12-29 —
+ * Archive row `account-pages-before-keycloak`. Line 2 rides
  * inside `line1` after its first comma ("1472 Timberlane Road, #78"), so the
  * saved shape still does not change.
  *
@@ -69,14 +68,8 @@ type Form = {
 
 export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: Props) {
   const id = useId()
-  const [sameAsBilling, setSameAsBilling] = useState(false)
   const [toastOpen, setToastOpen] = useState(false)
-  /* Two changes ride Edit Account Details' flag, the one switch this branch's
-     account work has (2026-12-18, Afsana): Close underlines on hover, and Save
-     Changes is always active — a click on a form that is not ready shows the
-     errors instead of saving. Off is the panel as it stood. */
-  const accountFlag = useFeatureFlag('account-keycloak-change-password').enabled
-  const [form, setForm] = useState<Form>(() => toForm(data, accountFlag))
+  const [form, setForm] = useState<Form>(() => toForm(data))
   /* Save was clicked on a form that was not ready: from then on each empty
      required field says so, and clears as it is filled. */
   const [tried, setTried] = useState(false)
@@ -86,22 +79,11 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
      session's half-edited form for a frame before replacing it, and trips
      `react-hooks/set-state-in-effect`. */
   const [wasOpen, setWasOpen] = useState(open)
-  /* The flag too: the phone number and address are split differently each way. */
-  const [wasFlag, setWasFlag] = useState(accountFlag)
-  if (open !== wasOpen || accountFlag !== wasFlag) {
+  if (open !== wasOpen) {
     setWasOpen(open)
-    setWasFlag(accountFlag)
     if (open) {
       setTried(false)
-      setForm(toForm(data, accountFlag))
-      /* Re-derive rather than reset to false: reopening on a profile whose two
-         addresses already match should show the box ticked, or the learner has
-         to notice the duplication themselves. */
-      setSameAsBilling(
-        data.billing.line1 === data.shipping.line1 &&
-          data.billing.cityState === data.shipping.cityState &&
-          data.billing.postal === data.shipping.postal,
-      )
+      setForm(toForm(data))
     }
   }
 
@@ -128,54 +110,40 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
       }
     })
 
-  /* What Save would write — the shipping address follows billing when the box
-     is ticked. */
-  const next: Personal = fromForm(!accountFlag && sameAsBilling ? { ...form, shipping: { ...form.billing } } : form, accountFlag)
+  /* What Save would write. */
+  const next: Personal = fromForm(form)
 
-  /* ⚠ OFF UNTIL SOMETHING CHANGES (2026-12-14, Afsana: "disable it until
-     something changes"). The sheet opens filled with the saved details, so the
-     required-field check alone passed on open and Save Changes was live with
-     nothing to save. Compared against what Save would write, so editing a field
-     back to what it was turns Save off again, and ticking the shipping box
-     counts as a change only when it moves the shipping address. */
+  /* Compared against what Save would write, so editing a field back to what it
+     was counts as no change. */
   const changed = JSON.stringify(next) !== JSON.stringify(data)
 
-  /* Deliberately shallow: every field but the middle name must be filled, and
-     the shipping address too when it is not billing's. No format checks on the
-     address — this is a prototype, and a postal-code regex here would reject
-     half the world. */
   const filled = (v: string) => v.trim().length > 0
   const addressFilled = (a: Address) => filled(a.line1) && filled(a.city) && filled(a.state) && filled(a.postal)
   /* THE LEGAL NAMES ARE READ-ONLY (2026-12-18, Afsana: "make the legal first
      name, legal middle name, and legal last name field disabled" — drawn as the
      design's read-only, not disabled, her call the same day: still readable
      and reachable by Tab). A field the learner cannot change cannot be asked
-     of them, so with them locked they are not part of what Save checks. */
-  const namesLocked = accountFlag
+     of them, so they are not part of what Save checks. */
   const ready =
-    (namesLocked || (filled(form.first) && filled(form.last))) &&
     filled(form.dateOfBirth) &&
-    !(accountFlag && isTodayOrLater(form.dateOfBirth)) &&
-    (accountFlag ? isTenDigitPhone(form.phone) : filled(form.phone)) &&
+    !isTodayOrLater(form.dateOfBirth) &&
+    isTenDigitPhone(form.phone) &&
     addressFilled(form.billing) &&
-    (!accountFlag || (filled(form.billing.country) && isPostalCode(form.billing.postal, form.billing.country))) &&
-    (accountFlag || sameAsBilling || addressFilled(form.shipping))
-  const canSave = changed && ready
+    filled(form.billing.country) &&
+    isPostalCode(form.billing.postal, form.billing.country)
 
   /* Once Save has been tried — null otherwise. Three fields have their value
      checked too (2026-12-24, Afsana): the phone number and postal code on Save,
      since a half-typed one is not a mistake yet; the date of birth as soon as
      the date is in, since a date field has no value until it is complete. */
   const requiredError = (value: string, what: string, locked = false) =>
-    accountFlag && tried && !locked && !filled(value) ? `${what === 'state/province' || what === 'country' ? 'Select' : 'Enter'} your ${what}` : null
+    tried && !locked && !filled(value) ? `${what === 'state/province' || what === 'country' ? 'Select' : 'Enter'} your ${what}` : null
 
-  const phoneError =
-    accountFlag && tried && filled(form.phone) && !isTenDigitPhone(form.phone) ? 'Enter a 10-digit phone number' : null
+  const phoneError = tried && filled(form.phone) && !isTenDigitPhone(form.phone) ? 'Enter a 10-digit phone number' : null
 
-  const dobError =
-    accountFlag && isTodayOrLater(form.dateOfBirth) ? 'Enter a date of birth in the past' : null
+  const dobError = isTodayOrLater(form.dateOfBirth) ? 'Enter a date of birth in the past' : null
   const postalError = ({ postal, country }: Address) =>
-    accountFlag && tried && filled(postal) && filled(country) && !isPostalCode(postal, country)
+    tried && filled(postal) && filled(country) && !isPostalCode(postal, country)
       ? country === 'CA'
         ? 'Enter a valid postal code (e.g., A1B 2C3, A1B2C3, A1B)'
         : 'Enter a valid zip code (e.g., 12345-6789, 12345)'
@@ -188,8 +156,9 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     setToastOpen(true)
   }
 
-  /* Always active (flag on): not ready → show the errors and put the cursor in
-     the first one; ready but unchanged → nothing to save, so just close. */
+  /* Save Changes is always active: not ready → show the errors and put the
+     cursor in the first one; ready but unchanged → nothing to save, so just
+     close. */
   const attemptSave = () => {
     if (!ready) {
       setTried(true)
@@ -218,77 +187,71 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
   ) => {
     const error = requiredError(value, what, locked) ?? valueError
     return (
-      <Field label={label} htmlFor={fieldId} revised={accountFlag}>
+      <Field label={label} htmlFor={fieldId} revised>
         {input(error != null, error ? `${fieldId}-error` : undefined)}
-        {error ? <InlineError id={`${fieldId}-error`} message={error} revised={accountFlag} /> : null}
+        {error ? <InlineError id={`${fieldId}-error`} message={error} revised /> : null}
       </Field>
     )
   }
 
   const addressFields = (which: 'billing' | 'shipping', prefix: string) => (
     <div style={groupFieldsStyle}>
-      {required(`${id}-${prefix}-line1`, accountFlag ? 'Street Address Line 1' : 'Street Address', form[which].line1, 'street address', (invalid, describedBy) => (
+      {required(`${id}-${prefix}-line1`, 'Street Address Line 1', form[which].line1, 'street address', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-line1`}
           value={form[which].line1}
           onChange={(v) => setAddress(which, 'line1', v)}
-          placeholder={accountFlag ? undefined : 'Street address'}
           autoComplete="address-line1"
           invalid={invalid}
           describedBy={describedBy}
-          revised={accountFlag}
+          revised
         />
       ))}
-      {accountFlag ? (
-        /* Numbered lines, with the examples as the placeholder (2026-12-24,
-           Afsana). The label still names the field once something is typed. */
-        <Field
-          label={
-            <>
-              Street Address Line 2 <span style={{ fontWeight: 400 }}>(Optional)</span>
-            </>
-          }
-          htmlFor={`${id}-${prefix}-line2`}
+      {/* Numbered lines, with the examples as the placeholder (2026-12-24,
+          Afsana). The label still names the field once something is typed. */}
+      <Field
+        label={
+          <>
+            Street Address Line 2 <span style={{ fontWeight: 400 }}>(Optional)</span>
+          </>
+        }
+        htmlFor={`${id}-${prefix}-line2`}
+        revised
+      >
+        <TextInput
+          id={`${id}-${prefix}-line2`}
+          value={form[which].line2}
+          onChange={(v) => setAddress(which, 'line2', v)}
+          placeholder="Apartment, Building, etc."
+          autoComplete="address-line2"
           revised
-        >
-          <TextInput
-            id={`${id}-${prefix}-line2`}
-            value={form[which].line2}
-            onChange={(v) => setAddress(which, 'line2', v)}
-            placeholder="Apartment, Building, etc."
-            autoComplete="address-line2"
-            revised
-            optional
-          />
-        </Field>
-      ) : null}
-      {accountFlag
-        ? required(`${id}-${prefix}-country`, 'Country', form[which].country, 'country', (invalid, describedBy) => (
-            <ComboboxInput
-              id={`${id}-${prefix}-country`}
-              value={form[which].country}
-              onChange={setCountry}
-              options={COUNTRY_OPTIONS}
-              label="Countries"
-              emptyText="No countries match."
-              invalid={invalid}
-              describedBy={describedBy}
-            />
-          ))
-        : null}
+          optional
+        />
+      </Field>
+      {required(`${id}-${prefix}-country`, 'Country', form[which].country, 'country', (invalid, describedBy) => (
+        <ComboboxInput
+          id={`${id}-${prefix}-country`}
+          value={form[which].country}
+          onChange={setCountry}
+          options={COUNTRY_OPTIONS}
+          label="Countries"
+          emptyText="No countries match."
+          invalid={invalid}
+          describedBy={describedBy}
+        />
+      ))}
       {required(`${id}-${prefix}-city`, 'City', form[which].city, 'city', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-city`}
           value={form[which].city}
           onChange={(v) => setAddress(which, 'city', v)}
-          placeholder={accountFlag ? undefined : 'City'}
           autoComplete="address-level2"
           invalid={invalid}
           describedBy={describedBy}
-          revised={accountFlag}
+          revised
         />
       ))}
-      {required(`${id}-${prefix}-state`, accountFlag ? 'State/Province' : 'State', form[which].state, 'state/province', (invalid, describedBy) => accountFlag ? (
+      {required(`${id}-${prefix}-state`, 'State/Province', form[which].state, 'state/province', (invalid, describedBy) => (
         <ComboboxInput
           id={`${id}-${prefix}-state`}
           value={form[which].state}
@@ -301,27 +264,16 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
           invalid={invalid}
           describedBy={describedBy}
         />
-      ) : (
-        <TextInput
-          id={`${id}-${prefix}-state`}
-          value={form[which].state}
-          onChange={(v) => setAddress(which, 'state', v)}
-          placeholder="State"
-          invalid={invalid}
-          describedBy={describedBy}
-          revised={accountFlag}
-        />
       ))}
-      {required(`${id}-${prefix}-postal`, accountFlag ? 'Zip/Postal Code' : 'Postal Code', form[which].postal, 'zip/postal code', (invalid, describedBy) => (
+      {required(`${id}-${prefix}-postal`, 'Zip/Postal Code', form[which].postal, 'zip/postal code', (invalid, describedBy) => (
         <TextInput
           id={`${id}-${prefix}-postal`}
           value={form[which].postal}
           onChange={(v) => setAddress(which, 'postal', v)}
-          placeholder={accountFlag ? undefined : 'Postal code'}
           autoComplete="postal-code"
           invalid={invalid}
           describedBy={describedBy}
-          revised={accountFlag}
+          revised
         />
       ), false, postalError(form[which]))}
     </div>
@@ -341,7 +293,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
             type="button"
             aria-label="Close Edit Personal Information panel"
             onClick={onClose}
-            className={accountFlag ? 'cre-sheet-close cre-sheet-close--underline' : 'cre-sheet-close'}
+            className="cre-sheet-close cre-sheet-close--underline"
             style={closeButtonStyle}
           >
             <X size={14} aria-hidden />
@@ -360,19 +312,19 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               placeholder="Legal first name"
               invalid={invalid}
               describedBy={describedBy}
-              revised={accountFlag}
-              readOnly={namesLocked}
+              revised
+              readOnly
             />
-          ), namesLocked)}
+          ), true)}
 
-          <Field label="Legal Middle Name" htmlFor={`${id}-middle`} revised={accountFlag}>
+          <Field label="Legal Middle Name" htmlFor={`${id}-middle`} revised>
             <TextInput
               id={`${id}-middle`}
               value={form.middle}
               onChange={(v) => setField('middle', v)}
               placeholder="Legal middle name"
-              revised={accountFlag}
-              readOnly={namesLocked}
+              revised
+              readOnly
             />
           </Field>
 
@@ -384,10 +336,10 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               placeholder="Legal last name"
               invalid={invalid}
               describedBy={describedBy}
-              revised={accountFlag}
-              readOnly={namesLocked}
+              revised
+              readOnly
             />
-          ), namesLocked)}
+          ), true)}
 
           {required(`${id}-dob`, 'Date of Birth', form.dateOfBirth, 'date of birth', (invalid, describedBy) => (
             <TextInput
@@ -397,79 +349,43 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
               onChange={(v) => setField('dateOfBirth', fromDateInputValue(v))}
               invalid={invalid}
               describedBy={describedBy}
-              revised={accountFlag}
+              revised
             />
           ), false, dobError)}
 
-          {required(`${id}-phone`, 'Phone Number', form.phone, 'phone number', (invalid, describedBy) =>
-            accountFlag ? (
-              /* "US +1" set inside the field (2026-12-24, Afsana's mock). It is
-                 read out with the field, and is not part of what is typed. */
-              <div className="cre-acct-tel">
-                <span id={`${id}-phone-code`} className="cre-acct-tel-code">
-                  US +1
-                </span>
-                <TextInput
-                  id={`${id}-phone`}
-                  type="tel"
-                  value={form.phone}
-                  onChange={(v) => setField('phone', v)}
-                  placeholder="999-999-9999"
-                  autoComplete="tel-national"
-                  invalid={invalid}
-                  describedBy={[`${id}-phone-code`, describedBy].filter(Boolean).join(' ')}
-                  revised
-                />
-              </div>
-            ) : (
+          {required(`${id}-phone`, 'Phone Number', form.phone, 'phone number', (invalid, describedBy) => (
+            /* "US +1" set inside the field (2026-12-24, Afsana's mock). It is
+               read out with the field, and is not part of what is typed. */
+            <div className="cre-acct-tel">
+              <span id={`${id}-phone-code`} className="cre-acct-tel-code">
+                US +1
+              </span>
               <TextInput
                 id={`${id}-phone`}
                 type="tel"
                 value={form.phone}
                 onChange={(v) => setField('phone', v)}
-                placeholder="Phone number"
+                placeholder="999-999-9999"
+                autoComplete="tel-national"
                 invalid={invalid}
-                describedBy={describedBy}
+                describedBy={[`${id}-phone-code`, describedBy].filter(Boolean).join(' ')}
+                revised
               />
-            ), false, phoneError)}
+            </div>
+          ), false, phoneError)}
 
           <fieldset style={groupStyle}>
-            <legend style={accountFlag ? { ...legendStyle, fontSize: 16, lineHeight: '24px' } : legendStyle}>
-              {accountFlag ? 'Current Home Address' : 'Billing Address'}
-            </legend>
+            <legend style={legendStyle}>Current Home Address</legend>
             {addressFields('billing', 'b')}
           </fieldset>
-
-          {accountFlag ? null : (
-          <fieldset style={groupStyle}>
-            <legend style={legendStyle}>Shipping Address</legend>
-            <Checkbox
-              checked={sameAsBilling}
-              /* `Checkbox` hands back the DOM event, not a boolean. */
-              onChange={(e) => setSameAsBilling(e.target.checked)}
-              label="Same as billing address"
-            />
-            {/* Hidden, not disabled: a disabled copy of four fields the learner
-                is not using is four more things to read past. The values are
-                taken from billing at save time, so nothing typed here is lost —
-                unticking reveals whatever was in the fields before. */}
-            {!sameAsBilling && addressFields('shipping', 's')}
-          </fieldset>
-          )}
         </div>
 
         {/* Cancel first, Save Changes on the right (2026-12-14, Afsana: "swap the
             orders of the button (where primary needs to be on the right)"). */}
-        {/* Always active with the flag on (2026-12-18, Afsana: "save changes
-            should be in its active state") — reverses 2026-12-14's "disable it
-            until something changes"; a click on a form that is not ready shows
-            the errors. Off: on only once something changes, as before. */}
-        <PanelFooter
-          saveDisabled={accountFlag ? false : !canSave}
-          onSave={accountFlag ? attemptSave : save}
-          onCancel={onClose}
-          cancelFirst
-        />
+        {/* Always active (2026-12-18, Afsana: "save changes should be in its
+            active state") — reverses 2026-12-14's "disable it until something
+            changes"; a click on a form that is not ready shows the errors. */}
+        <PanelFooter saveDisabled={false} onSave={attemptSave} onCancel={onClose} cancelFirst />
         </div>
       </Sheet>
 
@@ -529,21 +445,21 @@ function joinAddress(a: Address): PostalAddress {
   return { line1: line2 ? `${a.line1.trim()}, ${line2}` : a.line1, cityState: city && state ? `${city}, ${state}` : city || state, postal: a.postal }
 }
 
-function toForm(p: Personal, homeAddress: boolean): Form {
+function toForm(p: Personal): Form {
   return {
     ...splitName(p.name),
     dateOfBirth: p.dateOfBirth,
-    phone: homeAddress ? nationalPhone(p.phone) : p.phone,
-    billing: homeAddress ? splitHomeAddress(p.billing) : splitAddress(p.billing),
+    phone: nationalPhone(p.phone),
+    billing: splitHomeAddress(p.billing),
     shipping: splitAddress(p.shipping),
   }
 }
 
-function fromForm(f: Form, usPhone: boolean): Personal {
+function fromForm(f: Form): Personal {
   return {
     name: [f.first, f.middle, f.last].map((w) => w.trim()).filter(Boolean).join(' '),
     dateOfBirth: f.dateOfBirth,
-    phone: usPhone && isTenDigitPhone(f.phone) ? `1-${nationalPhone(f.phone)}` : f.phone,
+    phone: isTenDigitPhone(f.phone) ? `1-${nationalPhone(f.phone)}` : f.phone,
     billing: joinAddress(f.billing),
     shipping: joinAddress(f.shipping),
   }
@@ -652,7 +568,8 @@ const legendStyle: CSSProperties = {
   marginBottom: 4,
   fontFamily: 'var(--font-body)',
   fontWeight: 700,
-  fontSize: 14,
+  fontSize: 16,
+  lineHeight: '24px',
   color: 'var(--color-text-primary)',
 }
 

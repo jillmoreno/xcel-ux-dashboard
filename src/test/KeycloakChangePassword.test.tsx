@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { FeatureFlagProvider, useFeatureFlags } from '@/context/FeatureFlagContext'
+import { FEATURE_FLAGS, FeatureFlagProvider, useFeatureFlags } from '@/context/FeatureFlagContext'
 import { AccountDetailsEditPanel } from '@/components/account/profile/AccountDetailsEditPanel'
 
 /**
@@ -90,9 +90,16 @@ describe('Keycloak change password', () => {
     expect(screen.queryByText('Update Email Address')).toBeNull()
   })
 
-  it('Update Email Address puts Cancel first and Save Email second (Keycloak off, where the row still is)', () => {
-    renderPanel({ 'account-keycloak-change-password': { enabled: false } })
-    fireEvent.click(screen.getByText('Update Email Address'))
+  /* The chooser has no row for it; the step is still there for `/account-panels`,
+     which opens the sheet on it. */
+  it('Update Email Address puts Cancel first and Save Email second (opened on its step)', () => {
+    render(
+      <MemoryRouter>
+        <FeatureFlagProvider>
+          <AccountDetailsEditPanel open onClose={() => {}} currentEmail={EMAIL} onEmailSaved={() => {}} initialStep="email" />
+        </FeatureFlagProvider>
+      </MemoryRouter>,
+    )
     const footer = screen.getByRole('button', { name: 'Save Email' }).closest('footer') as HTMLElement
     const labels = Array.from(footer.querySelectorAll('button')).map((b) => b.textContent)
     expect(labels).toEqual(['Cancel', 'Save Email'])
@@ -217,16 +224,20 @@ describe('Keycloak change password', () => {
     })
   })
 
-  it('off: the sheet\'s own Update Password step, as before', () => {
-    renderPanel({ 'account-keycloak-change-password': { enabled: false } })
+  /* `account-keycloak-change-password` was retired at the 2026-12-29 ship:
+     Keycloak's widget is the step. Archive row `account-pages-before-keycloak`. */
+  it('has no flag to turn it back: the sheet\'s own Update Password step is gone', () => {
+    expect(FEATURE_FLAGS.some((f) => f.key === 'account-keycloak-change-password')).toBe(false)
+    renderPanel()
     fireEvent.click(screen.getByText('Update Password'))
-    expect(screen.getByText('Password Requirements')).toBeTruthy()
+    expect(screen.queryByText('Password Requirements')).toBeNull()
+    expect(screen.getByText('Password must:')).toBeTruthy()
   })
   /* 2026-12-18, Afsana: "when a user hovers over 'x close', 'close' should be
      underlined". jsdom draws no :hover, so this pins the two halves the look
      rests on: the word in its own span, and the rule that underlines it
      overriding the app-wide no-underline block. */
-  it('on: Close underlines on hover — the word, not the ✕', () => {
+  it('Close underlines on hover — the word, not the ✕', () => {
     renderPanel()
     const close = screen.getByRole('button', { name: 'Close Edit Account Details panel' })
     expect(close.classList.contains('cre-sheet-close--underline')).toBe(true)
@@ -302,11 +313,5 @@ describe('Keycloak change password', () => {
     ]) {
       expect(css.includes(`${rule} {`), rule).toBe(true)
     }
-  })
-
-  it('off: Close keeps the app-wide look, no underline', () => {
-    renderPanel({ 'account-keycloak-change-password': { enabled: false } })
-    const close = screen.getByRole('button', { name: 'Close Edit Account Details panel' })
-    expect(close.classList.contains('cre-sheet-close--underline')).toBe(false)
   })
 })

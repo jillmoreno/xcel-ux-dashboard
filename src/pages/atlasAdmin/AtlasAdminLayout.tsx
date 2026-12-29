@@ -4,7 +4,6 @@ import { AngleRightRegular, BookOpen, Bell, Building, ChartSimple, CircleDollar,
 import { AtlasHeader } from '@/components/layout/AtlasHeader'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useAccount } from '@/context/AccountContext'
-import { useProfileAvatar } from '@/context/ProfileAvatarContext'
 import { ADMIN_BASE, useAdminStore } from './adminStore'
 import { BODY } from './adminStyles'
 
@@ -82,9 +81,7 @@ export function AtlasAdminLayout() {
      its email, the avatar), so switching modes changes the mode, not who is
      signed in. */
   const { user: account } = useAccount()
-  const { avatarOverride } = useProfileAvatar()
-  /* Initials, not the photo, as in the learner's header (2026-12-23, Afsana). Off: the photo. */
-  const initialsOnly = useFeatureFlag('account-keycloak-change-password').enabled
+  /* Initials, not the photo, as in the learner's header (2026-12-23, Afsana) — so no `photoUrl`. */
 
   // Every page the admin opens is a product event (Portal analytics).
   useEffect(() => {
@@ -117,7 +114,7 @@ export function AtlasAdminLayout() {
       <div ref={headerRef} style={{ position: 'sticky', top: 0, zIndex: 40 }}>
       <AtlasHeader
         current={null}
-        user={{ name: `${account.firstName} ${account.lastName}`, email: 'jordan.navarro@gmail.com', photoUrl: initialsOnly ? undefined : (avatarOverride ?? account.avatarUrl) }}
+        user={{ name: `${account.firstName} ${account.lastName}`, email: 'jordan.navarro@gmail.com' }}
         notificationCount={3}
         courses={[]}
         showCourses={false}

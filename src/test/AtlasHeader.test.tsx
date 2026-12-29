@@ -30,7 +30,7 @@ describe('AtlasHeader', () => {
     expect(screen.getByRole('button', { name: 'Notifications, 3 unread' })).toBeTruthy()
   })
 
-  /* 2026-12-23, Afsana. Behind `atlas-new-xcel-logo`, on by default. */
+  /* 2026-12-23, Afsana. `atlas-new-xcel-logo` chose it until the flag was retired, 2026-12-29. */
   it('draws the new XCEL logo', () => {
     renderHeader()
     const home = screen.getByRole('link', { name: 'XCEL Insurance Training by Colibri — home' })

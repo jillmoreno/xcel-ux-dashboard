@@ -4,14 +4,7 @@ import { PersonalInformationEditPanel } from '@/components/account/profile/Perso
 import { AccountProvider } from '@/context/AccountContext'
 import { AccountDetailsCard, PersonalInformationCard } from '@/components/account/profile/ProfileCards'
 import { profileFor } from '@/data/accountProfileFixtures'
-import { useEffect } from 'react'
-import { FeatureFlagProvider, useFeatureFlags } from '@/context/FeatureFlagContext'
-
-function FlagOff() {
-  const { setEnabled } = useFeatureFlags()
-  useEffect(() => setEnabled('account-keycloak-change-password', false), [setEnabled])
-  return null
-}
+import { FEATURE_FLAGS } from '@/context/FeatureFlagContext'
 
 /* 2026-12-14, Afsana: "for the edit personal information panel, swap the
    orders of the button (where primary needs to be on the right)" — the same
@@ -101,23 +94,17 @@ describe('Edit Personal Information', () => {
     expect(screen.queryByText(/Enter your legal/)).toBeNull()
   })
 
-  it('flag off: Save Changes stays off until something changes, as before', () => {
-    const data = profileFor('xcel', false).personal
+  /* The flag these pages rode, `account-keycloak-change-password`, was retired
+     at the 2026-12-29 ship: the revised form is the form. Archive row
+     `account-pages-before-keycloak`. */
+  it('has no flag to turn it back: the Billing and Shipping form is gone', () => {
+    expect(FEATURE_FLAGS.some((f) => f.key === 'account-keycloak-change-password')).toBe(false)
     render(
-      <FeatureFlagProvider>
-        <FlagOff />
-        <PersonalInformationEditPanel open onClose={() => {}} data={data} onSaved={() => {}} />
-      </FeatureFlagProvider>,
+      <PersonalInformationEditPanel open onClose={() => {}} data={profileFor('xcel', false).personal} onSaved={() => {}} />,
     )
-    const save = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
-    expect(save().disabled).toBe(true)
-    expect(screen.getByText('Billing Address')).toBeTruthy()
-    expect(screen.getByText('Shipping Address')).toBeTruthy()
-    expect(screen.queryByLabelText('Street Address Line 2 (Optional)')).toBeNull()
-    const name = screen.getByLabelText('Legal First Name') as HTMLInputElement
-    expect(name.classList.contains('cre-acct-field')).toBe(false)
-    fireEvent.change(name, { target: { value: `${name.value}a` } })
-    expect(save().disabled).toBe(false)
+    expect((screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement).disabled).toBe(false)
+    expect(screen.queryByText('Billing Address')).toBeNull()
+    expect(screen.queryByText('Shipping Address')).toBeNull()
   })
 
   it('asks for legal first, middle and last name, and City and State apart, and saves them joined', () => {
@@ -298,9 +285,9 @@ describe('Edit Personal Information', () => {
   })
 
   /* 2026-12-23, Afsana: "in the account details card: remove username". */
-  it('Account Details shows Email and Password, no Username — flag off brings it back', () => {
+  it('Account Details shows Email and Password, no Username', () => {
     const account = profileFor('xcel', false).account
-    const { unmount } = render(
+    render(
       <AccountProvider>
         <AccountDetailsCard data={account} isMember={false} />
       </AccountProvider>,
@@ -308,38 +295,18 @@ describe('Edit Personal Information', () => {
     expect(screen.getByText('Email')).toBeTruthy()
     expect(screen.getByText('Password')).toBeTruthy()
     expect(screen.queryByText('Username')).toBeNull()
-    unmount()
-    render(
-      <FeatureFlagProvider>
-        <FlagOff />
-        <AccountProvider>
-          <AccountDetailsCard data={account} isMember={false} />
-        </AccountProvider>
-      </FeatureFlagProvider>,
-    )
-    expect(screen.getByText('Username')).toBeTruthy()
   })
 
   /* 2026-12-23, Afsana: "change the profile picture to instead have their initials". */
-  it('Account Details shows the learner\'s initials, not a photo — flag off brings the photo back', () => {
+  it('Account Details shows the learner\'s initials, not a photo', () => {
     const account = profileFor('xcel', false).account
-    const { container, unmount } = render(
+    const { container } = render(
       <AccountProvider>
         <AccountDetailsCard data={account} isMember={false} />
       </AccountProvider>,
     )
     expect(screen.getByText('JN')).toBeTruthy()
     expect(container.querySelector('img')).toBeNull()
-    unmount()
-    const off = render(
-      <FeatureFlagProvider>
-        <FlagOff />
-        <AccountProvider>
-          <AccountDetailsCard data={account} isMember={false} />
-        </AccountProvider>
-      </FeatureFlagProvider>,
-    )
-    expect(off.container.querySelector('img')).toBeTruthy()
   })
 
   /* 2026-12-24, Afsana: short of 10 digits, then Save Changes → "Enter a 10-digit phone number". */

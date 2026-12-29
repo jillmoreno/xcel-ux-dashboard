@@ -1,8 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, ClipboardListLight, FileCertificateLight, FileText, HouseRegular, LogOut, Receipt, User } from '@/icons'
+import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, ClipboardListLight, FileCertificateLight, HouseRegular, LogOut, User } from '@/icons'
 import { AtlasHeaderMenu, AtlasHeaderMenuDivider, AtlasHeaderMenuItem } from './AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from './atlasHeaderBadge'
-import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import './atlasHeader.css'
 
 /**
@@ -131,10 +130,6 @@ export function AtlasHeader({
    *  the menu opens empty; it is only drawn at the Mobile breakpoint. */
   phoneLinks?: { label: string; icon?: ReactNode; count?: number | null; onSelect: () => void }[]
 }) {
-  const newLogo = useFeatureFlag('atlas-new-xcel-logo').enabled
-  /* Certificates & Transcript and My Purchases take the Profile pages' left-menu icons, and the first its name
-     (2026-12-23, Afsana). */
-  const accountFlag = useFeatureFlag('account-keycloak-change-password').enabled
   const trail = quickLinksMenu ? <AngleRightRegular size={13} aria-hidden /> : undefined
   const navPill = outlinedNav ? `cre-atlas-hdr-pill cre-atlas-hdr-pill--nav${navOutline ? '' : ' cre-atlas-hdr-pill--borderless'}` : 'cre-atlas-hdr-pill'
   /* With `outlinedNav` each button carries its 12 FA Regular icon before the label (Figma 754:1964) — house for Home, book
@@ -188,15 +183,11 @@ export function AtlasHeader({
         {/* `links.logo` when given, else Home — the End-to-End Demo's goes back to
             Invited Product Detail (2026-10-15). */}
         <a {...go(links.logo ? 'logo' : 'home')} className="cre-atlas-hdr-logo" aria-label="XCEL Insurance Training by Colibri — home" style={{ display: 'flex', flex: 'none' }}>
-          {/* The lockup the header has drawn since 2026-09-09. For five days (2026-11-19, Eric) a Design-bar control,
-              `atlas-header-logo`, offered Figma 757:2138's new logo beside it; retired 2026-11-24 (Jillienne: "remove this
-              flag") with Old the winner. Back as `atlas-new-xcel-logo` (2026-12-23, Afsana: "update the logo on the top left to
-              the new logo as well"), at Eric's size: 110 wide, 1 lower than centred. */}
-          {newLogo ? (
-            <img src="/brand/xcel-logo-new.svg" alt="" width={110} height={49.65} style={{ display: 'block', position: 'relative', top: 1 }} />
-          ) : (
-            <img src="/brand/xcel-logo.webp" alt="" width={110} height={40} style={{ display: 'block' }} />
-          )}
+          {/* Figma 757:2138's new XCEL logo, at Eric's size: 110 wide, 1 lower than centred. It was a Design-bar control for
+              five days (`atlas-header-logo`, 2026-11-19, retired 2026-11-24 with the old lockup the winner), came back as
+              `atlas-new-xcel-logo` (2026-12-23, Afsana), and that flag was retired at the 2026-12-29 ship with the new logo
+              the winner. The lockup drawn since 2026-09-09 is `/brand/xcel-logo.webp`, Archive row `atlas-header-old-logo`. */}
+          <img src="/brand/xcel-logo-new.svg" alt="" width={110} height={49.65} style={{ display: 'block', position: 'relative', top: 1 }} />
         </a>
 
         <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 32 }}>
@@ -365,11 +356,12 @@ export function AtlasHeader({
                   <AtlasHeaderMenuItem trailing={trail} href={to('notifications')} onSelect={pick('notifications')} icon={<Bell size={18} />}>
                     Notifications
                   </AtlasHeaderMenuItem>
-                  <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={accountFlag ? <FileCertificateLight size={18} /> : <FileText size={18} />}>
-                    {/* "Certificates & Transcript" since 2026-11-19 (Eric), the Quick Links row's name for the same table. */}
-                    {accountFlag ? 'Certificates & Transcript' : 'Certificates & Transcripts'}
+                  <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={<FileCertificateLight size={18} />}>
+                    {/* "Certificates & Transcript" since 2026-11-19 (Eric), the Quick Links row's name for the same table;
+                        this menu took the name and the Profile pages' left-menu icons on 2026-12-23 (Afsana). */}
+                    Certificates & Transcript
                   </AtlasHeaderMenuItem>
-                  <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={accountFlag ? <ClipboardListLight size={18} /> : <Receipt size={18} />}>
+                  <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={<ClipboardListLight size={18} />}>
                     My Purchases
                   </AtlasHeaderMenuItem>
                 </>

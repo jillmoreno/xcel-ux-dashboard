@@ -9080,7 +9080,7 @@ button.cre-admin-side-row {
 /* Edit Account Details: "Close" underlines on hover (2026-12-18, Afsana: "when a user hovers over 'x close', 'close'
    should be underlined"; and Back, on the Update Password step, the same day). The one exception to the app-wide no-underline rule above — it has to come after it and
    out-specify it, since both are !important. Only the word, not the ✕ or ←: the label is its own span. The modifier class is
-   set on Edit Account Details (Close, and Back on its steps) and on Edit Personal Information, with `account-keycloak-change-password` on
+   set on Edit Account Details (Close, and Back on its steps) and on Edit Personal Information
    (AccountDetailsEditPanel, PersonalInformationEditPanel). */
 .cre-sheet-close--underline:is(:hover, :focus-visible) .cre-sheet-close__label {
   text-decoration-line: underline !important;
@@ -9098,7 +9098,7 @@ button.cre-admin-side-row {
 /* ── ACCOUNT PANEL FIELDS (2026-12-18, Afsana) — the field states of the Revised eCommerce Designs page's "Components &
    states" tab (claude.ai artifact 28j6nW37yTHfV3PZ61jNhw, Fields), on Update Password and Edit Personal Information:
    empty, hover, focus, filled, error, error with focus, warning (Caps Lock), read-only, and the password eye's hidden /
-   shown. Behind `account-keycloak-change-password` (Update Password exists only with it on; Personal Information opts
+   shown. `account-keycloak-change-password` gated them until it was retired, 2026-12-29 (Personal Information opts
    in with `revised`). The same values as invite flow V4's `--color-inv4-*` (on feat/invite-flow-v3, not shipped) —
    kept under their own names so the two branches cannot collide in this file. If both ship, fold one into the other. */
 :root {
