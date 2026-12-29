@@ -25,10 +25,14 @@ afterEach(cleanup)
    card; the flag was decided ON and retired the same day, so the column this
    Home draws is `AtlasPaceDatesColumn` and the cases below read that. What
    each ring-card case became is noted at the case. */
+/* ⚠ ONE PIN AGAIN — 2026-12-29. `atlas-home-pacing-kpis` draws the planner's
+   V4 card in the column's place; these cases read the 11 December column's
+   "Your goal is N hours a week" line, which only the off arm prints. */
 function renderHome(style?: string) {
-  window.history.replaceState({}, '', style ? `/dashboard-rebrand?ff=dashboard-pace-style:${style}` : '/dashboard-rebrand')
+  const ff = ['atlas-home-pacing-kpis:off', style ? `dashboard-pace-style:${style}` : ''].filter(Boolean).join(',')
+  window.history.replaceState({}, '', `/dashboard-rebrand?ff=${ff}`)
   return render(
-    <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&version=jill-atlas-main${style ? `&ff=dashboard-pace-style:${style}` : ''}`]}>
+    <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&version=jill-atlas-main&ff=${ff}`]}>
       <AccountProvider>
         <FeatureFlagProvider>
           <LearningPathsPanelProvider>
