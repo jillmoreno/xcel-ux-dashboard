@@ -428,7 +428,7 @@ describe('Edit Personal Information', () => {
     )
     const postal = screen.getByLabelText('Zip/Postal Code')
     const type = (value: string) => fireEvent.change(postal, { target: { value } })
-    const message = () => screen.queryByText('Enter a 5-digit zip/postal code')
+    const message = () => screen.queryByText('Enter a valid zip code (e.g., 12345-6789, 12345)')
     type('12')
     expect(message()).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))

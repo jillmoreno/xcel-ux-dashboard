@@ -178,7 +178,7 @@ export function PersonalInformationEditPanel({ open, onClose, data, onSaved }: P
     accountFlag && tried && filled(postal) && filled(country) && !isPostalCode(postal, country)
       ? country === 'CA'
         ? 'Enter a valid postal code (e.g., A1B 2C3, A1B2C3, A1B)'
-        : 'Enter a 5-digit zip/postal code'
+        : 'Enter a valid zip code (e.g., 12345-6789, 12345)'
       : null
 
   const save = () => {
