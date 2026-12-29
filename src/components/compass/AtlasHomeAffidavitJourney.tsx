@@ -136,6 +136,7 @@ import { AtlasCourseProgressDial, AtlasPaceDatesColumn } from './AtlasPaceDatesC
 import { AtlasPaceDatesColumnV2 } from './AtlasPaceDatesColumnV2'
 import { paceKpis, tenDayGoal } from './paceKpis'
 import {
+  CLOSE_DAYS_KPI,
   exampleScoreFor,
   paceDateStatus,
   performanceBand,
@@ -1588,6 +1589,7 @@ export function AtlasHomeAffidavitJourney({
             planDays: pacingPlan.planDays,
             accessDays: accessCalendarDays,
             examDays: scenarioExam,
+            closeDays: paceKpisOn ? CLOSE_DAYS_KPI : undefined,
           })
   const pacingGoalIso = pacingPlan?.goalIso ?? ''
   const pacingStatus =
@@ -1602,6 +1604,8 @@ export function AtlasHomeAffidavitJourney({
           goalIso: pacingGoalIso,
           accessIso,
           examIso: examDate,
+          /* Three days on the KPI column (2026-12-29); seven on the old one. */
+          closeDays: paceKpisOn ? CLOSE_DAYS_KPI : undefined,
           /* The plan's own day, for the options. */
           planMinsPerDay: paceFit.minsPerNight,
           planDaysPerWeek: paceFit.nights,

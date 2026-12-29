@@ -120,8 +120,17 @@ export function paceRateParts(minsPerWeek: number): { n: string; w: string }[] {
  * your goal date is now reachable WITHOUT a scenario: the goal is no longer
  * the day access ends, so a slow rate lands past it and still inside access.
  *
- * ⚠ NEVER PAST THE DAY ACCESS ENDS. With seven days of access the goal is
- * seven days out, not ten.
+ * ⚠ ALWAYS INSIDE THE ACCESS WINDOW — 2026-12-29, Jillienne, answering "should
+ * the demo be able to show a goal date that has gone?": "no, the goal date
+ * should be within the Access Starts / Access Ends date range." So the goal
+ * is never before the day access began and never after the day it ends. With
+ * seven days of access the goal is seven days out, not ten; once access has
+ * ended the goal is the day it ended, not a date after it.
+ *
+ * ⚠ INSIDE THE WINDOW IS NOT THE SAME AS AHEAD OF TODAY. A real learner who
+ * enrolled three weeks ago, with access still running, is past a goal that
+ * sits inside their window, and reads "11 days over". The demo is given no
+ * control for that, on purpose: its start follows progress.
  */
 export const GOAL_DAYS = 10
 
@@ -141,7 +150,11 @@ export function tenDayGoal(input: {
      is 100% of the way through a course they have not finished. */
   const elapsed = given ? daysBetween(given, today) : Math.min(GOAL_DAYS - 1, Math.max(0, Math.round((percent / 100) * GOAL_DAYS)))
   const uncapped = GOAL_DAYS - elapsed
-  const goalDays = accessDays != null && accessDays > 0 ? Math.min(uncapped, accessDays) : uncapped
+  /* Clamped to [the day access began, the day it ends], both counted from
+     today. The end wins over the ten days; the start wins over a window that
+     closes before it opens, which only bad data can produce. */
+  const capped = accessDays != null ? Math.min(uncapped, accessDays) : uncapped
+  const goalDays = Math.max(-elapsed, capped)
   /* A goal that has gone cannot be planned for; the plan is then the ten
      days' own rate, and the projection says how far past the date it lands. */
   const planDays = Math.max(1, goalDays)

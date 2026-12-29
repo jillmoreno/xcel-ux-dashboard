@@ -7,7 +7,7 @@ import { LearningPathsPanelProvider } from '@/components/learning/LearningPathsP
 import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelContext'
 import { PlatformShell } from '@/components/layout/PlatformShell'
 import { clearExamDate } from '@/data/examDateStore'
-import { paceDateStatus, type PaceDateInput } from '@/components/compass/paceDateStatus'
+import { CLOSE_DAYS, CLOSE_DAYS_KPI, paceDateStatus, scenarioObservedMins, type PaceDateInput } from '@/components/compass/paceDateStatus'
 import { GOAL_DAYS, paceKpis, paceRateParts, tenDayGoal } from '@/components/compass/paceKpis'
 
 /**
@@ -116,6 +116,33 @@ describe('paceKpis — V4’s words for the status the dates give', () => {
   })
 })
 
+/* 2026-12-29, Jillienne: "cutting it close should be closer to 3 days." The
+   KPI column passes three; the 11 December column still reads seven. */
+describe('Cutting it close, at three days on the KPI column', () => {
+  /* The plan lands on October 2, ten days out, and the learner keeps it. */
+  const input = { today: TODAY, finished: false, planMinsPerWeek: 840, planDays: 10, observedMinsPerWeek: 840, goalIso: '2026-10-02', accessIso: '2026-10-22' }
+
+  it('is three, and the old column’s seven is not touched', () => {
+    expect(CLOSE_DAYS_KPI).toBe(3)
+    expect(CLOSE_DAYS).toBe(7)
+  })
+
+  it('is close with an exam two days after the finish, and not with one three days after', () => {
+    expect(paceDateStatus({ ...input, examIso: '2026-10-04', closeDays: CLOSE_DAYS_KPI }).key).toBe('close')
+    expect(paceDateStatus({ ...input, examIso: '2026-10-05', closeDays: CLOSE_DAYS_KPI }).key).toBe('ontrack')
+    /* The same exam is still close to the old column. */
+    expect(paceDateStatus({ ...input, examIso: '2026-10-05' }).key).toBe('close')
+  })
+
+  it('the demo bar’s Cutting It Close row still lands inside the narrower window', () => {
+    const dates = { planMinsPerWeek: 840, planDays: 10, accessDays: 30, examDays: 25 }
+    const at = (closeDays?: number) =>
+      paceDateStatus({ ...input, examIso: '2026-10-17', observedMinsPerWeek: scenarioObservedMins('close', { ...dates, closeDays }), closeDays }).key
+    expect(at(CLOSE_DAYS_KPI)).toBe('close')
+    expect(at()).toBe('close')
+  })
+})
+
 describe('tenDayGoal — V4’s goal date, and the plan that reaches it', () => {
   const goal = (over: Partial<Parameters<typeof tenDayGoal>[0]> = {}) => tenDayGoal({ today: TODAY, percent: 0, remainingMins: 1200, ...over })
 
@@ -141,6 +168,25 @@ describe('tenDayGoal — V4’s goal date, and the plan that reaches it', () => 
   it('never sets the goal past the day access ends', () => {
     expect(goal({ accessDays: 7 })).toMatchObject({ goalIso: '2026-09-29', goalDays: 7 })
     expect(goal({ accessDays: 30 }).goalDays).toBe(10)
+  })
+
+  /* 2026-12-29, Jillienne: "the goal date should be within the Access Starts
+     / Access Ends date range." */
+  it('keeps the goal inside the access window, at both ends', () => {
+    /* Access ended three days ago, five days into the ten: the goal is the
+       day it ended, not a date after it. */
+    expect(goal({ accessStartIso: '2026-09-17', accessDays: -3 })).toMatchObject({ goalIso: '2026-09-19', goalDays: -3, planDays: 1 })
+    /* Ends today: the goal is today. */
+    expect(goal({ accessDays: 0 })).toMatchObject({ goalIso: '2026-09-22', goalDays: 0 })
+    /* A window that closes before it opens: the goal is the day access began. */
+    expect(goal({ accessStartIso: '2026-09-20', accessDays: -5 })).toMatchObject({ goalIso: '2026-09-20', goalDays: -2 })
+    /* Inside the window is not ahead of today: a goal can still have gone
+       while access runs on. */
+    const gone = goal({ accessStartIso: '2026-09-05', accessDays: 13 })
+    expect(gone).toMatchObject({ accessStartIso: '2026-09-05', goalIso: '2026-09-15', goalDays: -7 })
+    for (const g of [goal(), goal({ percent: 99, accessDays: 1 }), goal({ percent: 50, accessDays: 2 }), gone]) {
+      expect(g.goalIso >= g.accessStartIso).toBe(true)
+    }
   })
 
   it('keeps a learner who keeps the plan on track, and puts a slower one behind — inside access', () => {
@@ -284,6 +330,14 @@ describe('the pacing Home, with the planner’s KPI card', () => {
     const score = screen.getByRole('region', { name: /^Performance score — / })
     expect(score).toHaveTextContent(/\d+%/)
     expect(screen.getByRole('region', { name: 'Study pace' }).contains(score)).toBe(false)
+  })
+
+  it('reaches Cutting it close from the demo bar’s row, on and off', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-scenario:close`)
+    expect(status()).toHaveAttribute('data-status', 'close')
+    cleanup()
+    renderHome(`${IN_PROGRESS},atlas-pace-scenario:close,atlas-home-pacing-kpis:off`)
+    expect(status()).toHaveAttribute('data-status', 'close')
   })
 
   it('goes back to the 11 December column with the flag off', () => {
