@@ -5399,6 +5399,21 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-previous-site-login-banner',
+    /* THE PREVIOUS SITE LOGIN BANNER (2026-12-29, Eric: "put it behind a flag") — `AtlasMyCoursesExtensionBand`, opposite
+       the My Courses title: "Don't see all your programs here?" and Login Here, which opens `/account-question` in a new
+       tab. Off, the header is the title and the crumb alone. */
+    surface: 'design',
+    versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:courses'],
+    group: 'Widgets',
+    label: 'Previous site login banner',
+    description:
+      'My Courses carries a band opposite its title for learners whose programs are still on the previous XCEL site, with a Login Here button that opens that site\u2019s account question in a new tab. Off, the band is not drawn.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-courses-card-affidavit',
     surfaces: ['atlas:courses'],
     /* THE MY COURSES CARD FOLLOWS THE AFFIDAVIT STAGE (2026-12-02, Jillienne:

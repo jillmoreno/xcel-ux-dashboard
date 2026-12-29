@@ -502,6 +502,8 @@ function PlatformShellBody() {
      step over, so the title is not indented and runs the page's width, as My Courses' and Certificates' do. */
   // …and back in that frame when the profile pages' own nav stands there instead (`atlas-account-profile-nav`, Figma 754:2026).
   const profileNavFlag = useFeatureFlag('atlas-account-profile-nav').enabled
+  // My Courses' band to the previous site's login (2026-12-29, Eric).
+  const previousSiteLoginBanner = useFeatureFlag('atlas-previous-site-login-banner').enabled
   const accountRailFrame = atlasAccountPage && (!atlasQuickLinksHidden || profileNavFlag)
   /* THE ACCOUNT PAGES IN ADMIN'S LAYOUT (2026-11-19, Eric: "the same format as the admin left nav … align the page content
      left as on the admin pages") — the full window, no centred section header; `AccountSection` draws the sidebar and the
@@ -1601,7 +1603,7 @@ function PlatformShellBody() {
               // …and 16 lower, so the crumb's top is Quick Links' top (2026-11-03).
               extraTop={e2eSectionIndent != null ? E2E_PAGE_DROP : undefined}
               // The Course Access band's style on My Courses, opposite the crumb and title (2026-12-10, Eric).
-              aside={active === 'courses' ? <AtlasMyCoursesExtensionBand /> : undefined}
+              aside={active === 'courses' && previousSiteLoginBanner ? <AtlasMyCoursesExtensionBand /> : undefined}
             />
           ) : (
           <SectionPageHeader

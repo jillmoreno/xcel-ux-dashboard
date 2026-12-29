@@ -281,6 +281,7 @@ const REBRAND_FLAGS = [
   'atlas-courses-card-style',
   'atlas-courses-card-prd-fields', // 2026-11-23 — the card to the My Courses PRD (section 3)
   'atlas-courses-from-library',
+  'atlas-previous-site-login-banner', // 2026-12-29 — My Courses' band to the previous site's login
   'atlas-courses-card-affidavit', // 2026-12-02 — the Home course's card follows the demo bar's Affidavit stage
   'atlas-courses-open-course',
   'atlas-certificates-card-style',

@@ -63,7 +63,8 @@ describe('every page carries its own controls', () => {
     /* The Old card / New card control was retired on 2026-12-02 with the new card decided; the same day the card gained
        its one remaining control — whether Home's course's card follows the demo bar's Affidavit stage. */
     const courses = onBar('jill-atlas-main', 'jill', 'atlas:courses')
-    expect(courses).toEqual(['atlas-courses-card-affidavit'])
+    /* …joined on 2026-12-29 by Eric's previous site login banner, on and off. */
+    expect(courses).toEqual(['atlas-previous-site-login-banner', 'atlas-courses-card-affidavit'])
   })
 
   it('Certificates & Transcript carries its empty-state toggle and nothing else', () => {
