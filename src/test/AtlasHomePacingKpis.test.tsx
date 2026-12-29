@@ -8,13 +8,13 @@ import { JumpBackInPanelProvider } from '@/components/dashboard/JumpBackInPanelC
 import { PlatformShell } from '@/components/layout/PlatformShell'
 import { clearExamDate } from '@/data/examDateStore'
 import { paceDateStatus, type PaceDateInput } from '@/components/compass/paceDateStatus'
-import { paceKpis, paceRateParts } from '@/components/compass/paceKpis'
+import { GOAL_DAYS, paceKpis, paceRateParts, tenDayGoal } from '@/components/compass/paceKpis'
 
 /**
  * THE PACE COLUMN AS THE PLANNER'S V4 KPI CARD — 2026-12-29,
  * `atlas-home-pacing-kpis`. The decisions are Compass's Study planner V4
- * (2026-12-28); this file pins the ones that crossed to Atlas Home, and the
- * three that deliberately did not.
+ * (2026-12-28); this file pins the ones that crossed to Atlas Home — the
+ * ten-day goal date among them — and the two that deliberately did not.
  *
  * ⚠ THE STATUS RULE IS NOT PINNED HERE. It is `paceDateStatus`'s, both
  * columns read it, and `PaceDateStatus.test.ts` owns it. What is pinned is
@@ -108,6 +108,47 @@ describe('paceKpis — V4’s words for the status the dates give', () => {
     expect(read({ finished: true, accessIso: '2026-09-20' }).practice?.figure).toBe('Access ended')
     expect(read({ finished: true, accessIso: undefined }).practice).toBeNull()
   })
+
+  it('counts Time left to practice the way the Course Access band does, when told its count', () => {
+    const input = { ...BASE, finished: true }
+    const k = paceKpis({ status: paceDateStatus(input), today: TODAY, goalIso: input.goalIso, accessIso: input.accessIso, observedMinsPerWeek: 0, accessDaysLeft: 115 })
+    expect(k.practice?.figure).toBe('115 days')
+  })
+})
+
+describe('tenDayGoal — V4’s goal date, and the plan that reaches it', () => {
+  const goal = (over: Partial<Parameters<typeof tenDayGoal>[0]> = {}) => tenDayGoal({ today: TODAY, percent: 0, remainingMins: 1200, ...over })
+
+  it('is ten days out on day one, with a plan that lands on it', () => {
+    const g = goal()
+    expect(GOAL_DAYS).toBe(10)
+    expect(g).toMatchObject({ accessStartIso: '2026-09-22', goalIso: '2026-10-02', goalDays: 10, planDays: 10 })
+    expect(g.planMinsPerWeek).toBeCloseTo(840)
+  })
+
+  it('reads the day access began off progress — 36% is four days in, the planner’s own learner', () => {
+    expect(goal({ percent: 36 })).toMatchObject({ accessStartIso: '2026-09-18', goalIso: '2026-09-28', goalDays: 6 })
+    /* Never the whole ten: an unfinished course has a day left to plan for. */
+    expect(goal({ percent: 99 }).goalDays).toBe(1)
+  })
+
+  it('takes a real enrolment date over the derived one, and lets the goal pass', () => {
+    expect(goal({ percent: 36, accessStartIso: '2026-09-20' })).toMatchObject({ goalIso: '2026-09-30', goalDays: 8 })
+    const gone = goal({ accessStartIso: '2026-09-05' })
+    expect(gone).toMatchObject({ goalIso: '2026-09-15', goalDays: -7, planDays: 1 })
+  })
+
+  it('never sets the goal past the day access ends', () => {
+    expect(goal({ accessDays: 7 })).toMatchObject({ goalIso: '2026-09-29', goalDays: 7 })
+    expect(goal({ accessDays: 30 }).goalDays).toBe(10)
+  })
+
+  it('keeps a learner who keeps the plan on track, and puts a slower one behind — inside access', () => {
+    const g = goal({ percent: 36, remainingMins: 2000, accessDays: 30 })
+    const input = { today: TODAY, finished: false, planMinsPerWeek: g.planMinsPerWeek, planDays: g.planDays, goalIso: g.goalIso, accessIso: '2026-10-22' }
+    expect(paceDateStatus({ ...input, observedMinsPerWeek: g.planMinsPerWeek }).key).toBe('ontrack')
+    expect(paceDateStatus({ ...input, observedMinsPerWeek: g.planMinsPerWeek * 0.7 }).key).toBe('goal')
+  })
 })
 
 const HOME = '?demo=1&version=jill-atlas-main'
@@ -156,7 +197,8 @@ describe('the pacing Home, with the planner’s KPI card', () => {
     expect(status()).toHaveAttribute('data-status', 'ontrack')
     expect(status()).toHaveTextContent('You are on track')
     expect(pace().getByText('Time to your goal date')).toBeInTheDocument()
-    expect(pace().getByText(/^\d+ days?$/)).toBeInTheDocument()
+    /* 36% is four of the ten days in. */
+    expect(pace().getByText('6 days')).toBeInTheDocument()
     /* The pace is one phrase to a screen reader, and has no name. */
     expect(pace().getByLabelText(/^\d+ hours?( \d+ minutes?)? a week$/)).toBeInTheDocument()
     expect(pace().queryByText('Steady')).not.toBeInTheDocument()
@@ -169,6 +211,7 @@ describe('the pacing Home, with the planner’s KPI card', () => {
     renderHome()
     expect(status()).toHaveAttribute('data-status', 'none')
     expect(pace().getAllByText('Not started')).toHaveLength(2)
+    expect(pace().getByText('10 days')).toBeInTheDocument()
     expect(kpiOrder()).toEqual(['goal', 'pace', 'finish'])
     expect(pace().queryByText(/Get started today/)).not.toBeInTheDocument()
   })
@@ -190,7 +233,22 @@ describe('the pacing Home, with the planner’s KPI card', () => {
     expect(pace().queryByText('Projected finish')).not.toBeInTheDocument()
   })
 
-  /* ⚠ THE THREE V4 DECISIONS THAT DID NOT CROSS — `paceKpis.ts` says why. If
+  it('reaches Behind your goal date from a slow rate alone — the goal is no longer the day access ends', () => {
+    renderHome(`${IN_PROGRESS},atlas-pace-standing:behind`)
+    expect(status()).toHaveAttribute('data-status', 'goal')
+    expect(status()).toHaveTextContent('Behind your goal date')
+  })
+
+  it('leaves the Course Access band on the day access ends', () => {
+    renderHome(IN_PROGRESS)
+    const on = screen.getByText(/^Ends on:/).parentElement?.textContent
+    cleanup()
+    renderHome(`${IN_PROGRESS},atlas-home-pacing-kpis:off`)
+    expect(screen.getByText(/^Ends on:/).parentElement?.textContent).toBe(on)
+    expect(on).toMatch(/Ends on:\d{2}\/\d{2}\/\d{4}/)
+  })
+
+  /* ⚠ THE TWO V4 DECISIONS THAT DID NOT CROSS — `paceKpis.ts` says why. If
      one is brought over, its case here is the one to invert. */
   it('⚠ draws no exam sentence — Step 3 beside it owns the exam', () => {
     renderHome(`${IN_PROGRESS},atlas-pace-scenario:exam`)

@@ -133,7 +133,7 @@ import { CompassExamCover } from './CompassExamCover'
 import { observedHoursFor, type PaceStanding } from './paceStanding'
 import { AtlasCourseProgressDial, AtlasPaceDatesColumn } from './AtlasPaceDatesColumn'
 import { AtlasPaceDatesColumnV2 } from './AtlasPaceDatesColumnV2'
-import { paceKpis } from './paceKpis'
+import { paceKpis, tenDayGoal } from './paceKpis'
 import {
   exampleScoreFor,
   paceDateStatus,
@@ -1529,40 +1529,58 @@ export function AtlasHomeAffidavitJourney({
    * sentence already does — so that control now sets an input and the status
    * falls out, rather than picking the status itself.
    */
-  /* ONE INPUT, TWO COLUMNS (2026-12-29). The rate and the goal date were
-     written inline in `paceDateStatus`'s call; the KPI column prints both, so
-     they are named here and handed to each. Nothing about them changed. */
+  /*
+   * THE PLAN AND THE GOAL THE STATUS IS MEASURED AGAINST — 2026-12-29.
+   *
+   * OFF (`atlas-home-pacing-kpis`), as it was: the plan is `paceFit`'s and
+   * the goal is the day access ends (2026-12-11, "the goal date will default
+   * to the access end date") — which made Behind Your Goal Date unreachable
+   * without the demo bar's row, whose goal is the day the plan lands.
+   *
+   * ON: V4's. The goal is ten days after access began and the plan is the
+   * one that reaches it (`tenDayGoal`, which also says where "began" comes
+   * from on a Home that holds no such date). Jillienne: "yes, use the ten-day
+   * goal date on Home, but keep the access ends date in the top part" — the
+   * Course Access band is not touched and `accessIso` still walls the status.
+   */
+  const pacingPlan = !paceFit
+    ? null
+    : paceKpisOn
+      ? tenDayGoal({
+          today,
+          percent: rung.percent,
+          remainingMins: (paceFit.minsPerWeek * paceFit.days) / 7,
+          accessDays: accessIso ? accessCalendarDays : null,
+        })
+      : {
+          planMinsPerWeek: paceFit.minsPerWeek,
+          planDays: paceFit.days,
+          goalIso: paceScenario === 'goal' || !accessIso ? paceFit.finishIso : accessIso,
+        }
   /* Nobody has a rate before they start — the same rule that keeps
      the standing sentence off the ring card at 0%. */
   const pacingObservedMins =
-    !paceFit || atZeroProgress
+    !pacingPlan || atZeroProgress
       ? 0
       : paceScenario === 'auto'
-        ? observedHoursFor(paceFit.minsPerWeek / 60, paceStanding) * 60
+        ? observedHoursFor(pacingPlan.planMinsPerWeek / 60, paceStanding) * 60
         : /* The demo bar's Pace status — the rate that reaches the row
              picked, measured against this page's own dates. */
           scenarioObservedMins(paceScenario, {
-            planMinsPerWeek: paceFit.minsPerWeek,
-            planDays: paceFit.days,
+            planMinsPerWeek: pacingPlan.planMinsPerWeek,
+            planDays: pacingPlan.planDays,
             accessDays: accessCalendarDays,
             examDays: scenarioExam,
           })
-  /* ⚠ THE GOAL DEFAULTS TO THE DAY ACCESS ENDS (2026-12-11, Jillienne:
-     "the goal date will default to the access end date"). Home has
-     nowhere to type one, so that default is the only goal there is.
-     ⚠ WHICH MEANS "BEHIND YOUR GOAL DATE" CANNOT BE REACHED BY
-     DEFAULT — past the goal is past access, and access is checked
-     first. The demo bar's own row for it stands for a learner who
-     SET an earlier goal: the day the plan lands. */
-  const pacingGoalIso = !paceFit ? '' : paceScenario === 'goal' || !accessIso ? paceFit.finishIso : accessIso
+  const pacingGoalIso = pacingPlan?.goalIso ?? ''
   const pacingStatus =
-    !pacingHome || expiryTier === 'expired' || !paceFit || !Number.isFinite(paceFit.minsPerWeek)
+    !pacingHome || expiryTier === 'expired' || !paceFit || !pacingPlan || !Number.isFinite(paceFit.minsPerWeek)
       ? null
       : paceDateStatus({
           today,
           finished: completedView || noStudyLeft,
-          planMinsPerWeek: paceFit.minsPerWeek,
-          planDays: paceFit.days,
+          planMinsPerWeek: pacingPlan.planMinsPerWeek,
+          planDays: pacingPlan.planDays,
           observedMinsPerWeek: pacingObservedMins,
           goalIso: pacingGoalIso,
           accessIso,
@@ -1586,14 +1604,14 @@ export function AtlasHomeAffidavitJourney({
   const pacingScoreLine = expiryTier === 'expired' ? null : { band: atZeroProgress ? 'Not Started' : performanceBand(pacingScore), percent: pacingScore }
   /*
    * WHICH COLUMN — `atlas-home-pacing-kpis`, 2026-12-29. On: the planner's V4
-   * KPI card (`AtlasPaceDatesColumnV2`), reading the SAME status through
-   * `paceKpis`. Off: the 11 December column, untouched. One status, one
-   * no-plan reason and one score go to whichever is drawn, so the two cannot
-   * disagree about where the learner stands — only about how to say it.
+   * KPI card (`AtlasPaceDatesColumnV2`), reading the status through
+   * `paceKpis`. Off: the 11 December column, untouched. One RULE either way
+   * (`paceDateStatus`); what differs is the goal and the plan it is handed —
+   * see `pacingPlan` — and how the answer is drawn.
    */
   const pacingColumn = paceKpisOn ? (
     <AtlasPaceDatesColumnV2
-      kpis={pacingStatus ? paceKpis({ status: pacingStatus, today, goalIso: pacingGoalIso, accessIso, observedMinsPerWeek: pacingObservedMins }) : null}
+      kpis={pacingStatus ? paceKpis({ status: pacingStatus, today, goalIso: pacingGoalIso, accessIso, observedMinsPerWeek: pacingObservedMins, accessDaysLeft: accessDays }) : null}
       noPace={pacingNoPace}
       score={pacingScoreLine}
     />

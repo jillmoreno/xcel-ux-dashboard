@@ -5067,9 +5067,11 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        `AtlasHomeAffidavitJourney`. The status rule is not forked: both read
        `paceDateStatus`.
 
-       ⚠ NOT PORTED, and `paceKpis.ts` says why for each: the exam sentence,
-       the options, and V4's ten-day goal date. ON on this branch, per the
-       flag rule.
+       ⚠ AND THE GOAL DATE IS V4'S when this is on: ten days after access
+       began, with the plan that reaches it (`tenDayGoal`). Off keeps the 11
+       December goal, the day access ends. The Course Access band is the same
+       either way. NOT PORTED, and `paceKpis.ts` says why: the exam sentence
+       and the options. ON on this branch, per the flag rule.
 
        ⚠ `surfaces: ['atlas:home']` — the column is on Home and nowhere else,
        so the control is too. An undeclared learner bar stays empty, which
@@ -5081,7 +5083,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Pace column: planner KPIs',
     description:
-      'The Home\u2019s pace column drawn as the Study planner\u2019s V4 card: Time to your goal date first with the date beside it, Your current pace as hours a week, Projected finish as a date, a stroke down the left in the status\u2019s colour, and \u201cCongrats, you finished!\u201d with Time left to practice once the course is done. Off draws the 11 December column: Projected finish, the named pace, then the goal date. The status itself is computed the same either way.',
+      'The Home\u2019s pace column drawn as the Study planner\u2019s V4 card: Time to your goal date first with the date beside it, Your current pace as hours a week, Projected finish as a date, a stroke down the left in the status\u2019s colour, and \u201cCongrats, you finished!\u201d with Time left to practice once the course is done. The goal date is the planner\u2019s too: ten days after access began, with the plan that reaches it; the Course Access band above still shows the day access ends. Off draws the 11 December column \u2014 Projected finish, the named pace, then a goal date that is the day access ends.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
