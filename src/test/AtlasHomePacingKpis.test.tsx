@@ -216,12 +216,29 @@ describe('the pacing Home, with the planner’s KPI card', () => {
     expect(pace().queryByText(/Get started today/)).not.toBeInTheDocument()
   })
 
-  it('carries the status’s colour down the edge', () => {
+  it('carries the status’s tone on the section — the pill shows it; there is no stroke', () => {
     renderHome(`${IN_PROGRESS},atlas-pace-scenario:access`)
     expect(screen.getByRole('region', { name: 'Study pace' })).toHaveAttribute('data-tone', 'red')
     cleanup()
     renderHome(`${IN_PROGRESS},atlas-pace-scenario:ahead`)
     expect(screen.getByRole('region', { name: 'Study pace' })).toHaveAttribute('data-tone', 'blue')
+    expect(screen.getByRole('region', { name: 'Study pace' }).style.borderLeftWidth).toBe('')
+  })
+
+  /* 2026-12-29, Jillienne: "the style is still consistent with the existing"
+     — V4's figures in the 11 December column's row: an icon beside each, and
+     a count's date as the small line under it. */
+  it('draws each figure as the old column’s row: an icon beside it, the date under a count', () => {
+    renderHome(IN_PROGRESS)
+    const region = screen.getByRole('region', { name: 'Study pace' })
+    for (const kpi of ['goal', 'pace', 'finish']) {
+      expect(region.querySelector(`[data-kpi="${kpi}"] svg`)).not.toBeNull()
+    }
+    const goal = region.querySelector('[data-kpi="goal"]') as HTMLElement
+    expect(within(goal).getByText('6 days').nextElementSibling).toHaveTextContent(/^[A-Z][a-z]+ \d+$/)
+    expect(within(goal).getByLabelText(/^6 days until your goal date, /)).toBeInTheDocument()
+    /* The pace takes the plain gauge, never a named pace's glyph. */
+    expect(region.querySelector('[data-kpi="pace"] [data-pace]')).toBeNull()
   })
 
   it('becomes the finished card at Complete: one figure and one sentence', () => {

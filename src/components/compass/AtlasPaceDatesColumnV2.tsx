@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { Bullseye, CalendarThin, GaugeLight } from '@/icons'
 import { ATLAS_SECTION_EYEBROW } from './atlasSectionEyebrow'
 import type { shortOnTime } from './paceDateStatus'
 import type { PaceKpiCount, PaceKpis, PaceKpiTone } from './paceKpis'
@@ -12,22 +13,29 @@ import type { PaceKpiCount, PaceKpis, PaceKpiTone } from './paceKpis'
  * read (`paceDateStatus`). What V4 changes is `paceKpis.ts`'s to say; this
  * file lays it out.
  *
- * WHAT IS DIFFERENT FROM THE 11 DECEMBER COLUMN
+ * ⚠ V4'S CONTENT IN THE 11 DECEMBER COLUMN'S STYLE (2026-12-29, Jillienne,
+ * with a picture of the old column: "i want to update so the style is still
+ * consistent with the existing"). The first cut drew V4's own narrow card:
+ * bare figures and a 4px stroke in the status's colour down the left. That
+ * read as a different component from the one it replaces. So:
+ *   - EVERY FIGURE IS THE OLD ROW: the eyebrow, a 34 icon, a hairline, the
+ *     figure. Same sizes, same 16 between rows, same rules.
+ *   - A COUNT'S DATE IS THE SMALL LINE UNDER IT, where the old column put
+ *     "June 5" under "25 days". V4 sets it beside the count after a dot;
+ *     with the icon back there is no room beside. It is the same fact, and
+ *     still the only thing under any figure — no sentence is.
+ *   - NO STROKE. The pill carries the status's colour, as it did. The tone
+ *     is still on the section (`data-tone`) for anyone who wants it back.
+ *
+ * WHAT IS STILL V4'S
  *   - THREE KPIs IN V4'S ORDER: Time to your goal date, Your current pace,
  *     Projected finish. It was Projected finish, pace, goal date.
- *   - A FIGURE STANDS ALONE. No icon and hairline beside it, no line under
- *     it. V4 took the lines off ("remove these"), and its narrow card is this
- *     shape exactly: each KPI under a rule.
- *   - THE COLOURED EDGE. A stroke down the left of the pill and the KPIs in
- *     the status's colour, so the verdict is on the whole card.
+ *   - The pace is the rate spelled out, with no Accelerated / Steady /
+ *     Relaxed name — so its icon is the plain gauge, never the pace glyphs.
  *   - FINISHED IS ITS OWN CARD: the pill, Time left to practice, a sentence.
  *
- * ⚠ THE PLANNER'S CARD IS A ROW; THIS IS A COLUMN, because the Home's layout
- * is — the steps sit beside it. V4 stacks its three under 520px of card and
- * this column is 232, so it is V4's own narrow form rather than a new one.
- *
  * ⚠ The Performance score at the foot is this Home's, not the planner's, and
- * is drawn as before, outside the edge: it is not part of the pace verdict.
+ * is drawn as before: it is not part of the pace verdict.
  */
 export function AtlasPaceDatesColumnV2({
   kpis,
@@ -45,20 +53,19 @@ export function AtlasPaceDatesColumnV2({
   return (
     <div style={COLUMN} data-testid="atlas-pace-kpis">
       {kpis || noPace ? (
-        <section aria-label="Study pace" data-tone={tone} style={{ ...PACE, borderLeftColor: EDGE[tone] }}>
+        <section aria-label="Study pace" data-tone={tone} style={PACE}>
           {kpis ? (
             <>
               <span data-testid="atlas-pace-status" data-status={kpis.key} style={{ ...PILL, ...PILL_TONE[kpis.tone] }}>
                 {kpis.pill}
               </span>
 
-              {kpis.goal ? <Count kpi="goal" count={kpis.goal} lead /> : null}
+              {kpis.goal ? <Count kpi="goal" count={kpis.goal} icon={<Bullseye size={30} aria-hidden />} lead /> : null}
 
               {kpis.pace ? (
                 <>
                   <span aria-hidden style={RULE} />
-                  <div data-kpi="pace" style={KPI}>
-                    <p style={EYEBROW}>{kpis.pace.eyebrow}</p>
+                  <Row kpi="pace" eyebrow={kpis.pace.eyebrow} icon={<GaugeLight size={33} aria-hidden />}>
                     {/* Read as one phrase — "5 hours 20 minutes a week" — not
                         as four separate pieces. */}
                     <p style={FIGURE_LINE} aria-label={kpis.pace.spoken}>
@@ -66,7 +73,7 @@ export function AtlasPaceDatesColumnV2({
                         <>
                           {kpis.pace.parts.map((p) => (
                             <span key={p.w} aria-hidden style={PART}>
-                              <span style={NUM}>{p.n}</span> <span style={UNIT}>{p.w}</span>
+                              <span style={FIGURE_MEDIUM}>{p.n}</span> <span style={UNIT}>{p.w}</span>
                             </span>
                           ))}
                           <span aria-hidden style={UNIT}>
@@ -74,32 +81,31 @@ export function AtlasPaceDatesColumnV2({
                           </span>
                         </>
                       ) : (
-                        <span aria-hidden style={WORDS}>
+                        <span aria-hidden style={FIGURE_MEDIUM}>
                           {kpis.pace.words}
                         </span>
                       )}
                     </p>
-                  </div>
+                  </Row>
                 </>
               ) : null}
 
               {kpis.finish ? (
                 <>
                   <span aria-hidden style={RULE} />
-                  <div data-kpi="finish" style={KPI}>
-                    <p style={EYEBROW}>{kpis.finish.eyebrow}</p>
+                  <Row kpi="finish" eyebrow={kpis.finish.eyebrow} icon={<CalendarThin size={34} aria-hidden />}>
                     <p style={FIGURE_LINE} aria-label={kpis.finish.spoken}>
-                      <span aria-hidden style={NUM}>
+                      <span aria-hidden style={FIGURE_MEDIUM}>
                         {kpis.finish.figure}
                       </span>
                     </p>
-                  </div>
+                  </Row>
                 </>
               ) : null}
 
               {/* ⚠ FINISHED: one figure and one sentence. The goal date, the
                   pace and the projection have nothing left to say. */}
-              {kpis.practice ? <Count kpi="practice" count={kpis.practice} lead /> : null}
+              {kpis.practice ? <Count kpi="practice" count={kpis.practice} icon={<CalendarThin size={34} aria-hidden />} lead /> : null}
               {kpis.line ? <p style={LINE}>{kpis.line}</p> : null}
             </>
           ) : noPace ? (
@@ -128,71 +134,94 @@ export function AtlasPaceDatesColumnV2({
   )
 }
 
-/** A count with its date beside it after a small dot: "6 days · SEPT 28". */
-function Count({ kpi, count, lead = false }: { kpi: string; count: PaceKpiCount; lead?: boolean }) {
+/** One figure row, the 11 December column's own: the eyebrow, then a 34 icon,
+ *  a hairline, and the figure. */
+function Row({ kpi, eyebrow, icon, children }: { kpi: string; eyebrow: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <div data-kpi={kpi} style={KPI}>
-      <p style={EYEBROW}>{count.eyebrow}</p>
-      <p style={FIGURE_LINE} aria-label={count.spoken}>
-        <span aria-hidden style={lead ? NUM_LEAD : NUM}>
+    <div data-kpi={kpi} style={BLOCK}>
+      <p style={EYEBROW}>{eyebrow}</p>
+      <div style={ICON_ROW}>
+        <span aria-hidden style={ICON}>
+          {icon}
+        </span>
+        <span aria-hidden style={ICON_RULE} />
+        <span style={STACK}>{children}</span>
+      </div>
+    </div>
+  )
+}
+
+/** "MAY 21" as the old column's note wrote a date: "May 21". */
+const noteCase = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase())
+
+/** A count over its date — "6 days", then "Sept 28" — as the old column drew
+ *  "25 days" over "June 5". One phrase to a screen reader. */
+function Count({ kpi, count, icon, lead = false }: { kpi: string; count: PaceKpiCount; icon: ReactNode; lead?: boolean }) {
+  return (
+    <Row kpi={kpi} eyebrow={count.eyebrow} icon={icon}>
+      <p style={COUNT_STACK} aria-label={count.spoken}>
+        <span aria-hidden style={lead ? FIGURE_LARGE : FIGURE_MEDIUM}>
           {count.figure}
         </span>
         {count.beside ? (
-          <>
-            <span aria-hidden style={DOT} />
-            <span aria-hidden style={BESIDE}>
-              {count.beside}
-            </span>
-          </>
+          <span aria-hidden style={NOTE}>
+            {noteCase(count.beside)}
+          </span>
         ) : null}
       </p>
-    </div>
+    </Row>
   )
 }
 
 const RULE_LINE = 'var(--color-border-subtle)'
 
+/* Every measure below is `AtlasPaceDatesColumn`'s, value for value. They are
+   repeated rather than imported because that file is not to be touched, and
+   it exports none of them. */
 const COLUMN: CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 16, paddingTop: 24 }
-/* The edge is the section's own left border, so it runs the height of the
-   pill and every KPI under it, however many there are. */
-const PACE: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 14,
-  paddingLeft: 16,
-  borderLeftWidth: 4,
-  borderLeftStyle: 'solid',
-}
-const KPI: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6 }
+const PACE: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16 }
+const BLOCK: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 11 }
 const SCORE: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 8 }
 const EYEBROW: CSSProperties = { ...ATLAS_SECTION_EYEBROW, textAlign: 'left' }
 const RULE: CSSProperties = { display: 'block', height: 1, background: RULE_LINE }
+const ICON_ROW: CSSProperties = { display: 'flex', alignItems: 'center', gap: 12 }
+const ICON: CSSProperties = {
+  display: 'inline-flex',
+  flexShrink: 0,
+  width: 34,
+  justifyContent: 'center',
+  alignSelf: 'flex-start',
+  marginTop: 3,
+  color: 'var(--color-compass-page-button)',
+}
+const ICON_RULE: CSSProperties = { alignSelf: 'stretch', width: 1, flexShrink: 0, margin: '3px 0', background: RULE_LINE }
+const STACK: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }
 
 const SERIF: CSSProperties = {
   fontFamily: 'var(--font-heading-serif)',
   fontFeatureSettings: '"lnum"',
   color: 'var(--color-text-primary)',
 }
-/* One line, wrapping where the column is too narrow for it: "12 hours 30
-   minutes a week" takes two lines here and one on the planner. */
-const FIGURE_LINE: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 7, rowGap: 2, margin: 0 }
-/* The time to the goal date is first and largest; the other two are one size
-   down — V4's own two sizes. */
-const NUM_LEAD: CSSProperties = { ...SERIF, fontSize: 34, lineHeight: '36px', letterSpacing: '-0.04em' }
-const NUM: CSSProperties = { ...SERIF, fontSize: 26, lineHeight: '30px', letterSpacing: '-0.03em' }
-const UNIT: CSSProperties = { ...SERIF, fontSize: 16, lineHeight: '22px', letterSpacing: '-0.01em' }
-const WORDS: CSSProperties = { ...SERIF, fontSize: 22, lineHeight: '30px', letterSpacing: '-0.03em' }
-const PART: CSSProperties = { display: 'inline-flex', alignItems: 'baseline', columnGap: 5, whiteSpace: 'nowrap' }
-const BESIDE: CSSProperties = { ...SERIF, fontSize: 15, lineHeight: '22px', letterSpacing: '0.01em', whiteSpace: 'nowrap' }
-const DOT: CSSProperties = { alignSelf: 'center', width: 4, height: 4, borderRadius: '50%', flexShrink: 0, background: 'var(--color-neutral-300)' }
-const LINE: CSSProperties = {
-  margin: 0,
+const FIGURE_LARGE: CSSProperties = { ...SERIF, fontSize: 34, lineHeight: '34px', letterSpacing: '-0.04em' }
+const FIGURE_MEDIUM: CSSProperties = { ...SERIF, fontSize: 22, lineHeight: '24px', letterSpacing: '-0.03em' }
+const NOTE: CSSProperties = {
   fontFamily: 'var(--font-body)',
-  fontSize: 12,
-  lineHeight: '17px',
+  fontSize: 11,
+  lineHeight: '15px',
   color: 'var(--color-text-secondary)',
 }
+/* The pace's small words — "hours", "minutes", "a week" — in the old pace
+   rate's size, beside the old pace figure's. */
+const UNIT: CSSProperties = { fontFamily: 'var(--font-body)', fontSize: 12, lineHeight: '15px', color: 'var(--color-text-secondary)' }
+/* One line, wrapping where the column is too narrow for it: "12 hours 30
+   minutes a week" takes two lines here and one on the planner. */
+const FIGURE_LINE: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6, rowGap: 2, margin: 0 }
+const COUNT_STACK: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 3, margin: 0 }
+const PART: CSSProperties = { display: 'inline-flex', alignItems: 'baseline', columnGap: 4, whiteSpace: 'nowrap' }
+const LINE: CSSProperties = { ...NOTE, margin: 0, fontSize: 12, lineHeight: '17px' }
 
+/* The old chip, except that it may wrap: "Your access will run out" is wider
+   than the column at the chip's tracking. */
 const PILL: CSSProperties = {
   display: 'inline-flex',
   alignSelf: 'flex-start',
@@ -218,12 +247,5 @@ const PILL_TONE: Record<PaceKpiTone, CSSProperties> = {
   red: { background: wash('--color-error-100', 35, 70), color: 'var(--color-error-600)' },
   grey: { background: wash('--color-neutral-100', 45, 100), color: 'var(--color-neutral-800)' },
 }
-const EDGE: Record<PaceKpiTone, string> = {
-  green: 'var(--color-success-700)',
-  blue: 'var(--color-info-blue-500)',
-  amber: 'var(--color-warning-800)',
-  red: 'var(--color-error-600)',
-  grey: 'var(--color-neutral-300)',
-}
 
-const SCORE_LINE: CSSProperties = { ...SERIF, fontSize: 22, lineHeight: '24px', letterSpacing: '-0.03em', margin: 0 }
+const SCORE_LINE: CSSProperties = { ...FIGURE_MEDIUM, margin: 0 }

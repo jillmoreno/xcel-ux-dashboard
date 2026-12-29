@@ -5101,7 +5101,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     group: 'Widgets',
     label: 'Pace column: planner KPIs',
     description:
-      'The Home\u2019s pace column drawn as the Study planner\u2019s V4 card: Time to your goal date first with the date beside it, Your current pace as hours a week, Projected finish as a date, a stroke down the left in the status\u2019s colour, and \u201cCongrats, you finished!\u201d with Time left to practice once the course is done. The goal date is the planner\u2019s too: ten days after access began, with the plan that reaches it; the Course Access band above still shows the day access ends. Off draws the 11 December column \u2014 Projected finish, the named pace, then a goal date that is the day access ends.',
+      'The Home\u2019s pace column drawn as the Study planner\u2019s V4 card: Time to your goal date first with the date under it, Your current pace as hours a week, Projected finish as a date \u2014 each in the 11 December column\u2019s own row, icon and hairline \u2014 and \u201cCongrats, you finished!\u201d with Time left to practice once the course is done. The goal date is the planner\u2019s too: ten days after access began, with the plan that reaches it; the Course Access band above still shows the day access ends. Off draws the 11 December column \u2014 Projected finish, the named pace, then a goal date that is the day access ends.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
