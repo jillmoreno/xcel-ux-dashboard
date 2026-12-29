@@ -33,7 +33,9 @@ beforeEach(clearExamDate)
    Home draws is `AtlasPaceDatesColumn` and the cases below read that. What
    each ring-card case became is noted at the case. */
 function renderHome(version = 'jill-atlas-main', ff = '') {
-  const pins = ff
+  /* ⚠ THE 11 DECEMBER COLUMN, since 2026-12-29 — see `atlas-home-pacing-kpis`.
+     The on arm is `AtlasHomePacingKpis.test.tsx`'s. */
+  const pins = ff ? `${ff},atlas-home-pacing-kpis:off` : '&ff=atlas-home-pacing-kpis:off'
   window.history.replaceState({}, '', `/dashboard-rebrand?demo=1&version=${version}${pins}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand?demo=1&version=${version}`]}>

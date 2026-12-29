@@ -32,8 +32,13 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+/* ⚠ PINNED TO THE 11 DECEMBER COLUMN — 2026-12-29. `atlas-home-pacing-kpis`
+   draws the planner's V4 KPI card in this column's place and is ON on its
+   branch; the cases below read `AtlasPaceDatesColumn`, which is the off arm
+   and untouched. The on arm is `AtlasHomePacingKpis.test.tsx`'s. */
+const OLD_COLUMN = 'atlas-home-pacing-kpis:off'
 function renderHome(ff = '') {
-  const query = `${HOME}${ff ? `&ff=${ff}` : ''}`
+  const query = `${HOME}&ff=${[OLD_COLUMN, ff].filter(Boolean).join(',')}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand${query}`]}>

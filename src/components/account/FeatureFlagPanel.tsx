@@ -232,6 +232,7 @@ const REBRAND_FLAGS = [
   'atlas-exam-date-step',
   // The demo bar's Pace status — which status the pacing column is walked to, 2026-12-11.
   'atlas-pace-scenario',
+  'atlas-home-pacing-kpis',
   'atlas-admin',
   'atlas-admin-left-nav',
   'atlas-admin-student-analysis',
