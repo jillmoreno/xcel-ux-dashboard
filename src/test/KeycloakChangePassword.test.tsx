@@ -208,6 +208,32 @@ describe('Keycloak change password', () => {
       closed()
     })
 
+    /* 2026-12-29, Afsana: "Yes, close them". */
+    it('a click outside closes only the modal, on both steps; one inside, or dragged out of it, does not', () => {
+      const click = (down: Element, up: Element, on: Element) => {
+        fireEvent.mouseDown(down)
+        fireEvent.mouseUp(up)
+        fireEvent.click(on)
+      }
+      const outside = () => dialog()!.parentElement!
+      const closed = () => {
+        expect(dialog()).toBeNull()
+        expect(screen.getByLabelText('Current Password')).toBeTruthy()
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Forgot password?' }))
+      }
+      click(dialog()!, dialog()!, dialog()!)
+      click(email(), outside(), outside())
+      expect(dialog()).not.toBeNull()
+      click(outside(), outside(), outside())
+      closed()
+      fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+      send()
+      wait(2000)
+      expect(modal().getByRole('heading', { name: 'Check your email' })).toBeTruthy()
+      click(outside(), outside(), outside())
+      closed()
+    })
+
     it('Tab stays in the modal', () => {
       button('Send reset link').focus()
       fireEvent.keyDown(document.activeElement!, { key: 'Tab' })

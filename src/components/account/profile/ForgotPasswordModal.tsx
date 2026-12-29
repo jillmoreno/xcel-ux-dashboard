@@ -11,8 +11,9 @@ import { CircleCheckSolid } from '@/icons'
  *
  * ONE DIFFERENCE FROM THE DESIGN: NO "BACK TO LOG IN" (2026-12-23, Afsana,
  * "just for this branch"). The learner is already signed in and only wants to
- * change their password, so there is no log-in to go back to. The ✕ and Escape
- * are the way out, back to Update Password.
+ * change their password, so there is no log-in to go back to. The ✕, Escape and
+ * a click outside the modal (2026-12-29, Afsana, as the panel behind it already
+ * does) are the way out, back to Update Password.
  *
  * THE EMAIL IS ALREADY IN, READ-ONLY (2026-12-23, Afsana). The learner is
  * signed in, so the address and the account are both known: Send reset link
@@ -26,6 +27,9 @@ export function ForgotPasswordModal({ accountEmail, onClose }: { accountEmail: s
   const [sent, setSent] = useState(false)
   const markSent = useCallback(() => setSent(true), [])
   const dialogRef = useRef<HTMLDivElement>(null)
+  /* A press that starts in the modal and ends outside it, as when selecting
+     the email, is not a click outside. */
+  const pressedOutside = useRef(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -54,7 +58,15 @@ export function ForgotPasswordModal({ accountEmail, onClose }: { accountEmail: s
   }, [onClose])
 
   return createPortal(
-    <div className="cre-reset-scrim">
+    <div
+      className="cre-reset-scrim"
+      onMouseDown={(e) => {
+        pressedOutside.current = e.target === e.currentTarget
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && pressedOutside.current) onClose()
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
