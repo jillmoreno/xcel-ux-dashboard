@@ -17,7 +17,7 @@ import { ReportingStatus } from './CertificateCard'
  *   facts     Category · Line of authority · hours · Mandatory/Elective, 11 / 13 secondary grey; then, at the right,
  *             "View Certificate ›" and "View Transcript ›" — Bold 11 Primary 500 text links with their Regular icons
  *
- * Secondary 100 fill, a 1px Secondary 200 outline, 24 in, 16 corners. Category is read off the record's profession
+ * 24 in, 16 corners, in My Courses' colours (CARD_ACTIVE / CARD_DONE below). Category is read off the record's profession
  * (Pre-Licensing → Licensing); Line of authority is the record's `lineOfAuthority`, and a fact with nothing to say is not
  * drawn. View Certificate opens the Certificate Details sheet, as clicking the card does; View Transcript opens the
  * transcripts page.
@@ -44,6 +44,11 @@ export function AtlasCertificateCardFigma({
   const open = () => onOpen?.(data.id)
   const badge = inProgress ? BADGES.progress : isAction ? BADGES.action : data.status === 'external' ? BADGES.external : BADGES.completed
   const BadgeIcon = badge.Icon
+  /* An in-progress card's rules in Primary 200, and its badge outlined in it (2026-11-18, Eric); a finished card keeps the
+     design's Secondary 200. */
+  const rule = inProgress ? 'var(--color-primary-200)' : 'var(--color-secondary-200)'
+  const headRule = { ...HEAD_RULE, background: rule }
+  const factRule = { ...FACT_RULE, background: rule }
 
   const head: ReactNode[] = []
   if (!inProgress) head.push(
@@ -94,10 +99,10 @@ export function AtlasCertificateCardFigma({
             }
           : undefined
       }
-      style={{ ...CARD, cursor: clickable ? 'pointer' : 'default' }}
+      style={{ ...CARD, ...(inProgress ? CARD_ACTIVE : CARD_DONE), cursor: clickable ? 'pointer' : 'default' }}
     >
-      <div style={HEADER}>
-        <span style={{ ...BADGE, background: badge.fill }}>
+      <div style={{ ...HEADER, borderTopColor: rule, borderBottomColor: rule }}>
+        <span style={{ ...BADGE, background: badge.fill, ...(inProgress ? { border: '1px solid var(--color-primary-200)' } : null) }}>
           <span aria-hidden style={{ display: 'inline-flex', justifyContent: 'center', width: 14 }}>
             <BadgeIcon size={13} aria-hidden />
           </span>
@@ -106,7 +111,7 @@ export function AtlasCertificateCardFigma({
         <div style={HEAD_RIGHT}>
           {head.map((node, i) => (
             <Fragment key={i}>
-              {i > 0 ? <span aria-hidden style={HEAD_RULE} /> : null}
+              {i > 0 ? <span aria-hidden style={headRule} /> : null}
               {node}
             </Fragment>
           ))}
@@ -118,7 +123,7 @@ export function AtlasCertificateCardFigma({
         <div style={FACTS_ROW}>
           {facts.map((node, i) => (
             <Fragment key={i}>
-              {i > 0 ? <span aria-hidden style={FACT_RULE} /> : null}
+              {i > 0 ? <span aria-hidden style={factRule} /> : null}
               {node}
             </Fragment>
           ))}
@@ -137,7 +142,7 @@ export function AtlasCertificateCardFigma({
               View Certificate
               <AngleRightRegular size={13} aria-hidden style={{ width: 5 }} />
             </button>
-            <span aria-hidden style={{ ...FACT_RULE, height: 16 }} />
+            <span aria-hidden style={{ ...factRule, height: 16 }} />
             <button
               type="button"
               className="cre-atlas-card-review"
@@ -189,11 +194,14 @@ const CARD: CSSProperties = {
   padding: 24,
   boxSizing: 'border-box',
   borderRadius: 16,
-  border: '1px solid var(--color-secondary-200)',
-  background: 'var(--color-secondary-100)',
   overflow: 'hidden',
   minWidth: 0,
 }
+/* My Courses' card colours (2026-11-18, Eric: "the same background card coloring … as the My Courses course cards"): a
+   course still under way on Primary 100 with no outline; a finished one stepped back to Secondary 100 with a 1 Primary 100
+   rule drawn inside its edge — `AtlasCourseCardFigma`'s CARD and CARD_DONE. The design's own Secondary 200 outline went. */
+const CARD_ACTIVE: CSSProperties = { background: 'var(--color-primary-100)' }
+const CARD_DONE: CSSProperties = { background: 'var(--color-secondary-100)', boxShadow: 'inset 0 0 0 1px var(--color-primary-100)' }
 /* Figma 740:1569 — the band: hairlines above and below, rounded on the left round the badge. */
 const HEADER: CSSProperties = {
   display: 'flex',
