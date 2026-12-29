@@ -2660,7 +2660,16 @@ function OptionalPurchaseRow({ name, last, onOpen }: { name: OptionalPurchase; l
         <LockRegular size={13} aria-hidden style={{ flex: 'none', width: 14, height: 13 }} />
         {/* Up 1 on the lock (2026-12-29, Eric) — the text alone, so the pill keeps its height. */}
         <span className="cre-atlas-journey-label" style={{ position: 'relative', top: -1, fontSize: 13, lineHeight: '18px', fontWeight: 600 }}>
-          {name} <span style={{ fontWeight: 400 }}>(Optional)</span>
+          {name}{' '}
+          {/* Reads "- Learn More »" under the pointer or keyboard focus — the words and the swap are in tokens.css
+              (2026-12-29, Eric). The double chevron is two of the registry's angle-right, set at angles-right's pitch. */}
+          <span style={{ fontWeight: 400 }}>
+            <span className="cre-atlas-optional-rest">(Optional)</span>
+            <span className="cre-atlas-optional-more">
+              <AngleRightRegular size={12} aria-hidden style={{ width: 6, height: 12, verticalAlign: '-1.5px' }} />
+              <AngleRightRegular size={12} aria-hidden style={{ width: 6, height: 12, marginLeft: -1.5, verticalAlign: '-1.5px' }} />
+            </span>
+          </span>
         </span>
       </button>
       {last ? null : (

@@ -8403,15 +8403,20 @@ button.cre-admin-side-row {
   text-decoration: underline !important;
 }
 
-/* Home Step 2's optional-purchase pills (2026-12-29): the fill a step darker under the pointer. */
+/* Home Step 2's optional-purchase pills (2026-12-29). On hover the lock and text darken, three steps up the ramp from
+   the resting Primary 500 — 600 could not be seen, then 700; the fill and the weight stay (Eric). */
 .cre-atlas-optional-pill {
   background: var(--color-atlas-optional-ground);
   color: var(--color-atlas-home-current-stop, var(--color-compass-page-button)); /* Prep Review's blue (Eric), was the design's sage */
-  transition: background-color 120ms ease;
+  transition: color 120ms ease;
 }
-.cre-atlas-optional-pill:hover, .cre-atlas-optional-pill:focus-visible {
-  background: color-mix(in srgb, var(--color-atlas-optional-ground) 92%, black);
-}
+.cre-atlas-optional-pill:hover, .cre-atlas-optional-pill:focus-visible { color: var(--color-primary-800); }
+/* …and "(Optional)" gives way to "- Learn More" and a double chevron (same day). The pill widens with it, so the resting
+   one keeps the design's fit. */
+.cre-atlas-optional-more { display: none; white-space: nowrap; }
+.cre-atlas-optional-more::before { content: '- Learn More\00a0'; }
+.cre-atlas-optional-pill:is(:hover, :focus-visible) .cre-atlas-optional-rest { display: none; }
+.cre-atlas-optional-pill:is(:hover, :focus-visible) .cre-atlas-optional-more { display: inline; }
 
 /* The OCD Login pop-up's card: the Keycloak designs' 8 corner, not the Modal's 16. 2026-12-15.
    ⚠ !important because the Modal sets it inline, and an inline style beats any selector. */
