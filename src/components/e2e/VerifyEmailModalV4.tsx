@@ -18,7 +18,7 @@ import {
 import { looksLikeEmail } from '@/data/inviteFlows'
 import { ArrowLeft, Check, CircleCheckSolid } from '@/icons'
 import { PasswordEyeV3 } from '@/components/e2e/PasswordEyeV3'
-import { BusyButton, PasswordFieldV4 } from '@/components/e2e/inviteV4Parts'
+import { BusyButton, CloseV4, PasswordFieldV4 } from '@/components/e2e/inviteV4Parts'
 import { keepTabInside } from '@/components/e2e/useDialogFocusV4'
 import { V3_EXPIRED_DEMO_CODE, V3_INVALID_DEMO_CODE, V3_WRONG_DEMO_PASSWORD } from '@/data/inviteFlowsV3'
 import { E2E_LEARNER_EMAIL, E2E_LEARNER_FIRST, E2E_LEARNER_LAST } from '@/pages/endToEndDemo'
@@ -305,17 +305,8 @@ export function VerifyEmailModalV4({
           </div>
         )}
         {step !== 'verified' && step !== 'signing-in' ? (
-          <button
-            type="button"
-            /* Not wired — see the note at the top. */
-            aria-label="Close"
-            className="cre-inv4-close"
-            style={MODAL_CLOSE}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
-              <path d="M4 4l16 16M20 4L4 20" />
-            </svg>
-          </button>
+          /* Not wired — see the note at the top. */
+          <CloseV4 />
         ) : null}
       </div>
     </div>,
@@ -1421,8 +1412,6 @@ const BODY: CSSProperties = {
   margin: 0,
 }
 
-const MODAL_CLOSE: CSSProperties = { top: 16, right: 16, width: 32, height: 32 }
-
 const VALID_MARK: CSSProperties = {
   position: 'absolute',
   right: 14,
@@ -1444,7 +1433,6 @@ const TITLE: CSSProperties = {
   lineHeight: '28px',
   color: 'var(--color-text-primary)',
 }
-
 
 /* Password reset's line: smaller than a title and not bold (2026-11-19,
    Afsana) — 16px regular, a step above the 14px body. */

@@ -19,6 +19,24 @@ export function FieldErrorV4({ id, children }: { id: string; children: ReactNode
   )
 }
 
+/** Every V4 modal's ✕ (2026-12-29, Afsana): a 24px icon in a 40px target,
+ *  8px from the corner. `inHeader` is for a modal with a ruled header, where
+ *  it sits 12px down so it lines up with the title. */
+export function CloseV4({ onClick, inHeader = false }: { onClick?: () => void; inHeader?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label="Close"
+      onClick={onClick}
+      className={inHeader ? 'cre-inv4-close is-in-header' : 'cre-inv4-close'}
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <path d="M5 5l14 14M19 5L5 19" />
+      </svg>
+    </button>
+  )
+}
+
 /** A full-width red button that turns into "Checking…" or "Sending…" with a
  *  spinner once pressed — `aria-busy`, and disabled so a second press does
  *  nothing. */

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { PartnerCodeAnswer } from '@/components/e2e/PartnerCodeAsk'
-import { SpokenSpinnerV4 } from '@/components/e2e/inviteV4Parts'
+import { CloseV4, SpokenSpinnerV4 } from '@/components/e2e/inviteV4Parts'
 import { keepTabInside, useDialogFocusV4 } from '@/components/e2e/useDialogFocusV4'
 import { useV3DialogLayer } from '@/components/e2e/useV3DialogLayer'
 import '@/pages/inviteFlowV4.css'
@@ -60,13 +60,7 @@ function XcelModalV4({
             {title}
           </h2>
         </header>
-        {onClose ? (
-          <button type="button" aria-label="Close" onClick={onClose} className="cre-inv4-close" style={CLOSE}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M5 5l14 14M19 5L5 19" />
-            </svg>
-          </button>
-        ) : null}
+        {onClose ? <CloseV4 onClick={onClose} inHeader /> : null}
         <div style={CONTENT}>{children}</div>
       </div>
     </div>,
@@ -205,8 +199,6 @@ const TITLE: CSSProperties = {
   lineHeight: '27px',
   color: 'var(--color-inv4-body)',
 }
-
-const CLOSE: CSSProperties = { top: 14, right: 18, width: 36, height: 36 }
 
 const CONTENT: CSSProperties = { padding: '20px 30px 30px' }
 

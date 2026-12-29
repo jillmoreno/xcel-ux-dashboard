@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { FieldErrorV4 } from '@/components/e2e/inviteV4Parts'
+import { CloseV4, FieldErrorV4 } from '@/components/e2e/inviteV4Parts'
 import { keepTabInside, useDialogFocusV4 } from '@/components/e2e/useDialogFocusV4'
 import { useV3DialogLayer } from '@/components/e2e/useV3DialogLayer'
 import { INVITE_STATES } from '@/data/inviteMissingDetails'
@@ -349,11 +349,7 @@ export function CourseChoiceDialogV4({
         onKeyDown={keepTabInside}
       >
         <CourseChoiceCardV4 idPrefix="course-choice-v4" initial={initial} onChoose={onChoose}>
-          <button type="button" aria-label="Close" onClick={onCancel} className="cre-inv4-close" style={CLOSE}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          <CloseV4 onClick={onCancel} />
         </CourseChoiceCardV4>
       </div>
     </div>,
@@ -460,5 +456,3 @@ const TIP_POINT: CSSProperties = {
   border: '5px solid transparent',
   borderTopColor: 'var(--color-inv4-body)',
 }
-
-const CLOSE: CSSProperties = { top: 12, right: 12, width: 32, height: 32 }

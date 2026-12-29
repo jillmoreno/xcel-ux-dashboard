@@ -90,7 +90,8 @@
             "Signed into XCEL (OCD) · Mixed · Has Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "modal-verify-your-email",
@@ -189,7 +190,8 @@
             "Signed into XCEL (OCD) · Mixed · No Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "modal-email-verified",
@@ -261,7 +263,8 @@
             "Signed into XCEL (OCD) · Mixed · No Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "modal-placing-your-order",
@@ -519,7 +522,8 @@
             "Signed into XCEL (OCD) · Mixed · Has Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "modal-reset-your-password-enter-email",
@@ -553,6 +557,7 @@
           ]
         }
       ],
+      "capturedAt": "2026-12-29",
       "tag": "Keycloak (Atlas) account only"
     },
     {
@@ -591,6 +596,7 @@
           ]
         }
       ],
+      "capturedAt": "2026-12-29",
       "tag": "Keycloak (Atlas) account only"
     },
     {
@@ -804,7 +810,8 @@
             "Direct Email · Products"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "card-select-your-state-and-line-of-authority",
@@ -870,7 +877,8 @@
             "QR Code · Has Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "modal-do-you-have-a-partner-code",
@@ -895,7 +903,8 @@
             "Signed into XCEL (OCD) · Mixed · Has Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "modal-1-item-in-your-cart-is-not-supported",
@@ -916,7 +925,8 @@
             "Signed into XCEL (OCD) · Mixed · Has Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-29"
     },
     {
       "id": "modal-signing-you-out",

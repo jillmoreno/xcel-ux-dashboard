@@ -281,11 +281,18 @@
 }
 .cre-inv4-close {
   position: absolute;
-  border-radius: 4px;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
   color: var(--color-inv4-close);
 }
+.cre-inv4-close.is-in-header {
+  top: 12px;
+}
 .cre-inv4-close:hover {
-  color: var(--color-inv4-body);
+  color: var(--color-inv4-text);
 }
 .cre-inv4-help {
   width: 24px;
@@ -297,6 +304,9 @@
 .cre-inv4-close:focus-visible,
 .cre-inv4-help:focus-visible {
   outline: 3px solid var(--color-inv4-focus);
+}
+.cre-inv4-close:focus-visible {
+  outline-offset: 2px;
 }
 
 /* ── state list and line-of-authority pills ─────────────────────────────── */
