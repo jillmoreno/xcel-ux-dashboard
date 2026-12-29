@@ -9367,26 +9367,28 @@ button.cre-admin-side-row {
 .cre-reset p {
   margin: 0;
 }
+/* 2026-12-29, Afsana: larger and darker, as the design page now draws it. */
 .cre-reset-close {
   position: absolute;
-  top: 14px;
-  right: 18px;
+  top: 8px;
+  right: 8px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: none;
-  color: #757575;
+  color: var(--reset-muted);
   cursor: pointer;
 }
 .cre-reset-close:hover {
-  color: var(--reset-body);
+  color: var(--reset-text);
 }
 .cre-reset-close:focus-visible {
   outline: 3px solid var(--reset-focus);
+  outline-offset: 2px;
 }
 .cre-reset-body {
   display: flex;

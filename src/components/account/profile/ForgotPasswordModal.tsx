@@ -64,7 +64,7 @@ export function ForgotPasswordModal({ accountEmail, onClose }: { accountEmail: s
         className="cre-reset"
       >
         <button type="button" aria-label="Close" className="cre-reset-close" onClick={onClose}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
         </button>
