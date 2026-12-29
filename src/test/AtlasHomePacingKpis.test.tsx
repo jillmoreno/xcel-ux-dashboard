@@ -105,7 +105,9 @@ describe('paceKpis — V4’s words for the status the dates give', () => {
     expect(k.finish).toBeNull()
     expect(k.practice).toMatchObject({ eyebrow: 'Time left to practice', figure: '116 days', beside: 'JAN 16' })
     expect(k.line).toBe('Keep practicing while you still have access to the course, and get ready for your state exam.')
-    expect(read({ finished: true, accessIso: '2026-09-20' }).practice?.figure).toBe('Access ended')
+    /* Access already gone: no figure. The Home hides the column then, so
+       there is no wording for it (2026-12-29). */
+    expect(read({ finished: true, accessIso: '2026-09-20' }).practice).toBeNull()
     expect(read({ finished: true, accessIso: undefined }).practice).toBeNull()
   })
 

@@ -176,7 +176,6 @@ export const PACE_KPI_COPY = {
   today: 'Today',
   over: 'over',
   notStarted: 'Not started',
-  accessEnded: 'Access ended',
   finishedLine: 'Keep practicing while you still have access to the course, and get ready for your state exam.',
 } as const
 
@@ -198,14 +197,19 @@ export function paceKpis(input: {
     const calendar = daysTo(today, accessIso)
     const left = calendar != null && calendar > 0 && input.accessDaysLeft != null ? input.accessDaysLeft : calendar
     const date = accessIso ? formatKeyDate(accessIso) : ''
-    const figure = left == null ? '' : left < 0 ? PACE_KPI_COPY.accessEnded : left === 0 ? PACE_KPI_COPY.today : plural(left, 'day', 'days')
+    /* ⚠ NO FIGURE ONCE ACCESS HAS ENDED (2026-12-29). It read "Access ended",
+       which nothing could draw: the Home hides this column when access has
+       expired. Jillienne, of that state: "if the proto cant show it...why are
+       we showing it?" A caller that does pass a date that has gone gets the
+       pill and the sentence, and no count. */
+    const figure = left == null || left < 0 ? '' : left === 0 ? PACE_KPI_COPY.today : plural(left, 'day', 'days')
     return {
       ...base,
       goal: null,
       pace: null,
       finish: null,
       practice:
-        left == null || !accessIso
+        left == null || left < 0 || !accessIso
           ? null
           : { eyebrow: PACE_KPI_COPY.practice, figure, beside: date, spoken: `${figure}, ${formatPaceDateLong(accessIso)}` },
       line: PACE_KPI_COPY.finishedLine,
