@@ -657,6 +657,11 @@
   font-size: 16px !important;
   line-height: 22px !important;
 }
+/* Step 2's optional purchases, Version 3: at 16 the name and its badge do not share a line, so the badge drops under it. */
+[data-home-bp='mobile'] .cre-atlas-optional-badge-row {
+  flex-wrap: wrap;
+  padding-bottom: 14px !important;
+}
 
 /* ⚠ THE PHONE'S SMALLEST TYPE IS 13px (2026-11-05, Eric's request), except
    the EYEBROWS — the letter-spaced capitals ("Current course", "Step 1",

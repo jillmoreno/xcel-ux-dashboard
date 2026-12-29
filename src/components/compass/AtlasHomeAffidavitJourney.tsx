@@ -114,7 +114,7 @@ import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
 import { AtlasFlashcardsProductModal, FLASHCARDS_PRODUCT, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
-import { CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
+import { BagShoppingPlusRegular, CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
 import { AtlasCourseProgressStates, type ProgressStage } from './AtlasCourseProgressStates'
 import type { NoPaceReason } from './noPaceMessage'
 /* ⚠ THE FORKED LADDER, not `atlasProgressLadder` — see the header. Seven
@@ -531,6 +531,8 @@ export function AtlasHomeAffidavitJourney({
   // Eric's working copy of the extension band, drawn under it (2026-12-10) — see `extensionBandWithAlt`.
   const extensionBandAlt = useFeatureFlag('atlas-extension-band-alt').enabled
   const paceCard = useFeatureFlag('atlas-pace-card').variant ?? 'ring'
+  // How Step 2 draws its two optional purchases — text, pill or badge (2026-12-29, Eric).
+  const optionalPurchaseLook = useFeatureFlag('atlas-optional-purchases').variant ?? 'v2'
   /* Eric's Figma pass on the ring card (592:457), from his breakpoints
      branch (2026-11-03) — a sibling, switched here by `atlas-pace-card-figma`;
      its panel takes 32 a side. */
@@ -2340,6 +2342,8 @@ export function AtlasHomeAffidavitJourney({
                         {purchases.map((name, j) => (
                           <OptionalPurchaseRow
                             key={name}
+                            look={optionalPurchaseLook}
+                            stop={stop}
                             name={name}
                             onOpen={() => setPurchaseOpen(name)}
                             last={examPrepStops.length === 1 && j === purchases.length - 1}
@@ -2486,6 +2490,7 @@ function JourneyRow({
   last,
   onOpen,
   progressDetail,
+  purchase = false,
 }: {
   stop: JourneyStop
   current: boolean
@@ -2512,6 +2517,8 @@ function JourneyRow({
   last: boolean
   onOpen?: () => void
   progressDetail?: { done?: number; total?: number; nextLabel: string; nextName: string }
+  /** An optional purchase, Version 1: the bag-shopping-plus where the ring would be. */
+  purchase?: boolean
 }) {
   if (current && progressDetail) {
     // "Pre-Licensing Lessons (42)" → the name, and 42 as the total.
@@ -2574,7 +2581,9 @@ function JourneyRow({
             because a row is in exactly one of those states. */}
         {/* ⚠ DONE OUTRANKS LOCKED. A finished course has nothing still shut,
             and a padlock beside a completed stop reads as a bug. */}
-        {done ? (
+        {purchase ? (
+          <BagShoppingPlusRegular size={13} aria-hidden style={PURCHASE_MARK} />
+        ) : done ? (
           <CircleCheckSolid size={14} aria-hidden style={DONE_MARK} />
         ) : expired ? (
           /* ⚠ ABOVE `current` AND `locked` BOTH. Expiry is the strongest
@@ -2619,7 +2628,8 @@ function JourneyRow({
           no `onOpen` — every other row, every other stage — this is the span
           it has always been. `cre-atlas-journey-label` rides on both, so the
           phone's own type scale reaches the button too. */}
-      {current && onOpen && !expired ? (
+      {/* An optional purchase's title is a link to its product pop-up — never current, so it needs its own way in. */}
+      {(current || purchase) && onOpen && !expired ? (
         <button
           type="button"
           className="cre-atlas-journey-label cre-atlas-journey-link"
@@ -2651,9 +2661,52 @@ function JourneyRow({
   )
 }
 
-/** An optional purchase in Step 2 — a sage pill in place of the stop's mark and label, the spine carrying on under its
- *  lock (Figma 875:484, 2026-12-29, Eric). The whole pill opens the product's pop-up. */
-function OptionalPurchaseRow({ name, last, onOpen }: { name: OptionalPurchase; last: boolean; onOpen: () => void }) {
+/** An optional purchase in Step 2, three ways — `atlas-optional-purchases` on the design bar (2026-12-29, Eric). Each opens
+ *  the product's pop-up.
+ *    v1 — text only: a journey row like its neighbours, a bag for its ring (2026-12-15).
+ *    v2 — a pill in place of the mark and label, the spine carrying on under its lock (Figma 875:484).
+ *    v3 — the bag and the name out on the page in sage, with "Optional - Learn More" in a badge (Figma 879:4562). */
+function OptionalPurchaseRow({
+  look,
+  stop,
+  name,
+  last,
+  onOpen,
+}: {
+  look: string
+  /** The row it follows, which v1 borrows its shape from. */
+  stop: JourneyStop
+  name: OptionalPurchase
+  last: boolean
+  onOpen: () => void
+}) {
+  if (look === 'v1') {
+    return (
+      <JourneyRow
+        stop={{ ...stop, id: `optional-${name}`, title: `${name} (Optional Purchase)`, status: 'not-started', locked: false }}
+        current={false}
+        purchase
+        onOpen={onOpen}
+        last={last}
+      />
+    )
+  }
+  if (look === 'v3') {
+    return (
+      <li className="cre-atlas-optional-row" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', minHeight: last ? 24 : 44 }}>
+        <span aria-hidden style={{ width: 14, flex: 'none', alignSelf: 'stretch', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, paddingTop: 5 }}>
+          <BagShoppingPlusRegular size={14} aria-hidden style={{ flex: 'none' }} />
+          {last ? null : <span style={SPINE} />}
+        </span>
+        <button type="button" className="cre-atlas-optional-badge-row" onClick={onOpen} style={OPTIONAL_BADGE_ROW}>
+          <span className="cre-atlas-journey-label" style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600 }}>{name}</span>{' '}
+          <span style={OPTIONAL_BADGE}>
+            Optional - <span style={{ fontWeight: 600 }}>Learn More</span>
+          </span>
+        </button>
+      </li>
+    )
+  }
   return (
     <li style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, paddingTop: 2 }}>
       <button type="button" className="cre-atlas-optional-pill" onClick={onOpen} style={OPTIONAL_PILL}>
@@ -3785,6 +3838,40 @@ const MARK_CURRENT: CSSProperties = {
    fourteen problems; the state is "closed", and the card's own line above
    is where the news is delivered once. */
 const EXPIRED_MARK: CSSProperties = { flex: 'none', color: 'var(--color-neutral-800)' }
+/* Version 1's bag, in the Home's icon colour (2026-12-15). */
+const PURCHASE_MARK: CSSProperties = {
+  width: 13,
+  height: 13,
+  flex: 'none',
+  color: 'var(--color-atlas-home-icon, var(--color-compass-page-button))',
+}
+/* Version 3 (Figma 879:4562): the name, 4, and a 24 badge. One line, and a little wider than the column on a desktop, as
+   designed; on the phone the badge drops under the name (home-breakpoints/mobile.css). */
+const OPTIONAL_BADGE_ROW: CSSProperties = {
+  ...BODY_TEXT,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: 'inherit',
+  cursor: 'pointer',
+  textAlign: 'left',
+  whiteSpace: 'nowrap',
+}
+const OPTIONAL_BADGE: CSSProperties = {
+  display: 'inline-block',
+  flex: 'none',
+  boxSizing: 'border-box',
+  height: 24,
+  padding: '2px 8px 4px',
+  borderRadius: 'var(--radius-pill)',
+  background: 'var(--color-primary-100)', // the "When is your exam?" box's fill (Eric), was the design's sage
+  fontSize: 13,
+  lineHeight: '18px',
+  fontWeight: 400,
+}
 /* The optional purchases' pill (Figma 876:3668): 24 tall, 8 / 12 in, 4 to the lock (the design's bag-shopping-plus until 2026-12-29, Eric). Its fill and ink are
    `.cre-atlas-optional-pill`, so the hover can reach them. */
 const OPTIONAL_PILL: CSSProperties = {

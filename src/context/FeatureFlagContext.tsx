@@ -3993,6 +3993,29 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-optional-purchases',
+    /* STEP 2'S TWO OPTIONAL PURCHASES, THREE WAYS (2026-12-29, Eric: "make a design control drop-down in the design control
+       header, and make this version version two, make the original version that was text only version one, and then add a
+       version three"). Flashcards and On-demand Lecture Videos on the affidavit-journey Home; `OptionalPurchaseRow` draws
+       all three. They are off the page while the Extension offer is on Upsell, whose band sells the same two, so the
+       control changes nothing there. */
+    surface: 'design',
+    versions: ['eric-atlas-e2e'],
+    surfaces: ['atlas:home'],
+    group: 'Widgets',
+    label: 'Optional purchases',
+    description:
+      'How Home\u2019s Step 2 draws Flashcards and On-demand Lecture Videos. V1: text only, a bag in place of the ring. V2 (default): a pale blue pill with a lock, reading \u201c- Learn More\u201d on hover. V3: the bag and name in sage with an \u201cOptional - Learn More\u201d badge. Not drawn while Extension offer is on Upsell.',
+    variants: [
+      { value: 'v1', label: 'V1', description: 'Text only' },
+      { value: 'v2', label: 'V2', description: 'Pill with a lock' },
+      { value: 'v3', label: 'V3', description: 'Text with a Learn More badge' },
+    ],
+    defaultVariant: 'v2',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-exam-date-step',
     /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request; Figma 466:856).
        On, the End-to-End Demo's Home drops the "Do you know your state exam

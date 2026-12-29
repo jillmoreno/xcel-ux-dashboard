@@ -110,6 +110,17 @@ describe('the four steps', () => {
     ])
   })
 
+  it.each([
+    ['v1', 'Flashcards (Optional Purchase)', 'On-demand Lecture Videos (Optional Purchase)'],
+    ['v2', 'Flashcards (Optional)', 'On-demand Lecture Videos (Optional)'],
+    ['v3', 'Flashcards Optional - Learn More', 'On-demand Lecture Videos Optional - Learn More'],
+  ])('draws the optional purchases as %s, each opening its product', (look, cards, videos) => {
+    renderHome(`atlas-affidavit-stage:not-started,atlas-optional-purchases:${look}`)
+    expect(rows('Exam Prep')).toEqual(['Prep Review (23)', cards, videos, 'State Exam Simulators (3)'])
+    fireEvent.click(screen.getByRole('button', { name: videos }))
+    expect(screen.getAllByText(/^On-demand Lecture Video - /).length).toBeGreaterThan(0)
+  })
+
   it('renumbers the state exam and the licence to 3 and 4, and changes nothing else about them', () => {
     atStage('not-started')
     const stepNumbers = screen.getAllByText(/^Step \d/).map((p) => p.textContent?.trim())

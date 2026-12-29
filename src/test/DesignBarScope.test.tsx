@@ -54,6 +54,8 @@ describe('every page carries its own controls', () => {
       'atlas-extension-band-style',
       // Eric's working copy of the band, drawn under it (erics-atlas-primary, 2026-12-10).
       'atlas-extension-band-alt',
+      // How Step 2 draws its two optional purchases (erics-atlas-primary, 2026-12-29).
+      'atlas-optional-purchases',
     ])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')
