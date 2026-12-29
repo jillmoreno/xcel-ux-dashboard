@@ -104,20 +104,15 @@ describe('the four steps', () => {
     /* The two optional purchases follow Prep Review from the course's start (2026-12-16, Eric). */
     expect(rows('Exam Prep')).toEqual([
       'Prep Review (23)',
-      'Flashcards (Optional)',
-      'On-demand Lecture Videos (Optional)',
+      'Flashcards Optional - Learn More',
+      'On-demand Lecture Videos Optional - Learn More',
       'State Exam Simulators (3)',
     ])
   })
 
-  it.each([
-    ['v1', 'Flashcards (Optional Purchase)', 'On-demand Lecture Videos (Optional Purchase)'],
-    ['v2', 'Flashcards (Optional)', 'On-demand Lecture Videos (Optional)'],
-    ['v3', 'Flashcards Optional - Learn More', 'On-demand Lecture Videos Optional - Learn More'],
-  ])('draws the optional purchases as %s, each opening its product', (look, cards, videos) => {
-    renderHome(`atlas-affidavit-stage:not-started,atlas-optional-purchases:${look}`)
-    expect(rows('Exam Prep')).toEqual(['Prep Review (23)', cards, videos, 'State Exam Simulators (3)'])
-    fireEvent.click(screen.getByRole('button', { name: videos }))
+  it('opens the product from an optional purchase', () => {
+    atStage('not-started')
+    fireEvent.click(screen.getByRole('button', { name: 'On-demand Lecture Videos Optional - Learn More' }))
     expect(screen.getAllByText(/^On-demand Lecture Video - /).length).toBeGreaterThan(0)
   })
 

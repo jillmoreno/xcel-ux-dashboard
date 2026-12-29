@@ -657,7 +657,7 @@
   font-size: 16px !important;
   line-height: 22px !important;
 }
-/* Step 2's optional purchases, Version 3: at 16 the name and its badge do not share a line, so the badge drops under it. */
+/* Step 2's optional purchases: at 16 the name and its badge do not share a line, so the badge drops under it. */
 [data-home-bp='mobile'] .cre-atlas-optional-badge-row {
   flex-wrap: wrap;
   padding-bottom: 14px !important;

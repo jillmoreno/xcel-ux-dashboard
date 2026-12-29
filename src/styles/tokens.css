@@ -5770,7 +5770,7 @@ a.cre-library-card-title::after {
   /* The Upsell band's ground: the course head's own fill (2026-12-10, Eric: "make the band color match the title card
      background color"), after trying #f2f3f1, #dee2db and #f8f0ed. A reference, so the two move together. */
   --color-atlas-upsell-ground: var(--color-primary-100);
-  /* Home Step 2's optional purchases, Version 3: the design's sage ink (Figma 879:4562, 2026-12-29, Eric). */
+  /* Home Step 2's optional purchases: the design's sage ink (Figma 879:4562, 2026-12-29, Eric). */
   --color-atlas-optional-ink: #626f59;
   /* The OCD Login pop-up's field rule (2026-12-15, Eric), in the Revised eCommerce / Keycloak style. Its brick reads
      --color-xcel-brick. (The scrim, grey panel, ink and link blue of the first, xcelsolutions.com copy went with it.) */
@@ -8403,7 +8403,8 @@ button.cre-admin-side-row {
   text-decoration: underline !important;
 }
 
-/* Home Step 2's optional-purchase pills (2026-12-29). On hover the lock and text darken, three steps up the ramp from
+/* Home Step 2's optional-purchase pills — RETIRED the same day for the badge row below; kept for
+   `AtlasOptionalPurchaseRowRetired.tsx`, which nothing imports (2026-12-29). On hover the lock and text darken, three steps up the ramp from
    the resting Primary 500 — 600 could not be seen, then 700; the fill and the weight stay (Eric). */
 .cre-atlas-optional-pill {
   background: var(--color-primary-100); /* the "When is your exam?" box's fill (Eric), was the design's sage */
@@ -8417,7 +8418,7 @@ button.cre-admin-side-row {
 .cre-atlas-optional-more::before { content: '- Learn More\00a0'; }
 .cre-atlas-optional-pill:is(:hover, :focus-visible) .cre-atlas-optional-rest { display: none; }
 .cre-atlas-optional-pill:is(:hover, :focus-visible) .cre-atlas-optional-more { display: inline; }
-/* Version 3: the design's sage on the bag, the name and the badge, darker together under the pointer. */
+/* The optional purchases: the design's sage on the bag, the name and the badge, darker together under the pointer. */
 .cre-atlas-optional-row { color: var(--color-atlas-optional-ink); transition: color 120ms ease; }
 .cre-atlas-optional-row:has(> button:is(:hover, :focus-visible)) { color: color-mix(in srgb, var(--color-atlas-optional-ink) 60%, black); }
 

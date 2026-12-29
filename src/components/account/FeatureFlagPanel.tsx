@@ -237,8 +237,6 @@ const REBRAND_FLAGS = [
   'atlas-extension-offer',
   'atlas-extension-band-style',
   'atlas-extension-band-alt',
-  // Step 2's Flashcards and On-demand Lecture Videos — text, pill or badge (2026-12-29).
-  'atlas-optional-purchases',
   'atlas-admin',
   'atlas-admin-left-nav',
   'atlas-admin-student-analysis',
