@@ -90,7 +90,7 @@
  * demo's Home can change without changing either. Its WIP branches (the
  * `onWhite` false sides) are carried over unchanged and never taken here.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ATLAS_SECTION_EYEBROW } from './atlasSectionEyebrow'
 import { Link, useSearchParams } from 'react-router-dom'
 import { isEricAtlasWhiteLike, resolveDashboardVersion } from '@/data/dashboardVersions'
@@ -113,7 +113,8 @@ import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { AtlasExamDateCard } from './AtlasExamDateCard'
 import { AtlasJourneyLinksCard, QUICK_LINKS_W, QUICK_LINKS_W_BEFORE } from './AtlasJourneyLinksCard'
 import { ATLAS_HOME_REFRESH } from '@/components/layout/atlasHomeRefresh'
-import { CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
+import { AtlasFlashcardsProductModal, FLASHCARDS_PRODUCT, LECTURE_VIDEO_PRODUCT } from './AtlasFlashcardsProductModal'
+import { BagShoppingPlusRegular, CircleCheckSolid, TriangleExclamation, CalendarExclamation } from '@/icons'
 import { AtlasCourseProgressStates, type ProgressStage } from './AtlasCourseProgressStates'
 import type { NoPaceReason } from './noPaceMessage'
 /* ⚠ THE FORKED LADDER, not `atlasProgressLadder` — see the header. Seven
@@ -275,6 +276,19 @@ const stateNameFor = (state: string) => STATES[state] ?? state
  */
 const EXAM_PREP_ROWS = ['Prep Review', 'State Exam Simulators']
 const isExamPrepRow = (title: string) => EXAM_PREP_ROWS.some((name) => title.startsWith(name))
+/* ⚠ THE OPTIONAL PURCHASES (2026-12-15, Eric; on main 2026-12-29 as Version 3 alone — Eric: "I only need the V3 version
+   of the flashcards and videos styling … It is the final for now"). Not the course's stops: they are drawn after Prep
+   Review, never current, never done, and leave the step's own counting — `examPrepCurrentIdx`, `examPrepDone` — to the
+   course's rows. Behind `atlas-optional-purchases`; the text-only and pill versions stay on erics-atlas-primary. */
+const OPTIONAL_PURCHASE_ROWS = ['Flashcards', 'On-demand Lecture Videos'] as const
+type OptionalPurchase = (typeof OPTIONAL_PURCHASE_ROWS)[number]
+/* Each row opens its product's pop-up.
+   ⚠ NO `cartKey` HERE, SO Add to Cart IS INERT. The key is what makes the pop-up's button a link to `/resource-cart`,
+   and the cart, its checkout and the route are still on erics-atlas-primary. When they ship, pass the products whole. */
+const OPTIONAL_PURCHASE_PRODUCT = {
+  Flashcards: { ...FLASHCARDS_PRODUCT, cartKey: undefined },
+  'On-demand Lecture Videos': { ...LECTURE_VIDEO_PRODUCT, cartKey: undefined },
+}
 
 /** Step 1's two rows that now HAVE a destination — the exam cover page, and
  *  the post-exam affidavit. The rest of the journey is inert, as it is on the
@@ -705,6 +719,9 @@ export function AtlasHomeAffidavitJourney({
      CERTIFICATE is hers, which affidavit is owed and where the exam is.
      Read here rather than beside the journey, because the course head row
      above needs it too. */
+  // Step 2's optional purchases, and which one's pop-up is open.
+  const optionalPurchases = useFeatureFlag('atlas-optional-purchases').enabled
+  const [purchaseOpen, setPurchaseOpen] = useState<OptionalPurchase | null>(null)
   const rung = atlasAffidavitRungFor(stagePick, affidavitState)
   /* HOW HARD THIS LEARNER STUDIES — the Demo Controls' Pacing axis
      (2026-10-20). `STYLE_FACTORS` has been a `studyPace` input since the
@@ -2213,18 +2230,37 @@ export function AtlasHomeAffidavitJourney({
                   <p style={STEP_TITLE}>Exam Prep</p>
                 </div>
                 <ol style={{ listStyle: 'none', margin: 0, padding: '3px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {examPrepStops.map((stop, i) => (
-                    <JourneyRow
-                      key={stop.id}
-                      stop={stop}
-                      current={i === examPrepCurrentIdx}
-                      done={i < examPrepDone}
-                      expired={expiryTier === 'expired'}
-                      last={i === examPrepStops.length - 1}
-                      onOpen={onOpenStop && !LINKS_OFF ? () => onOpenStop(stop.id) : undefined}
-                    />
-                  ))}
+                  {examPrepStops.map((stop, i) => {
+                    // The optional purchases follow the first row, Prep Review, at every stage (2026-12-16, Eric).
+                    const purchases: readonly OptionalPurchase[] = i === 0 && optionalPurchases ? OPTIONAL_PURCHASE_ROWS : []
+                    return (
+                      <Fragment key={stop.id}>
+                        <JourneyRow
+                          stop={stop}
+                          current={i === examPrepCurrentIdx}
+                          done={i < examPrepDone}
+                          expired={expiryTier === 'expired'}
+                          last={i === examPrepStops.length - 1 && !purchases.length}
+                          onOpen={onOpenStop && !LINKS_OFF ? () => onOpenStop(stop.id) : undefined}
+                        />
+                        {purchases.map((name, j) => (
+                          <OptionalPurchaseRow
+                            key={name}
+                            name={name}
+                            onOpen={() => setPurchaseOpen(name)}
+                            last={examPrepStops.length === 1 && j === purchases.length - 1}
+                          />
+                        ))}
+                      </Fragment>
+                    )
+                  })}
                 </ol>
+                <AtlasFlashcardsProductModal
+                  open={purchaseOpen !== null}
+                  onClose={() => setPurchaseOpen(null)}
+                  product={purchaseOpen ? OPTIONAL_PURCHASE_PRODUCT[purchaseOpen] : OPTIONAL_PURCHASE_PRODUCT.Flashcards}
+                  testId="atlas-optional-purchase-modal"
+                />
               </section>
             ) : null}
             <span aria-hidden style={RULE} />
@@ -3615,6 +3651,52 @@ const MARK_CURRENT: CSSProperties = {
    fourteen problems; the state is "closed", and the card's own line above
    is where the news is delivered once. */
 const EXPIRED_MARK: CSSProperties = { flex: 'none', color: 'var(--color-neutral-800)' }
+
+/** An optional purchase in Step 2 (Figma 879:4562; Eric's Version 3, the one on main): the bag and the name out on the
+ *  page in sage, with "Optional - Learn More" in a badge. The whole line opens the product's pop-up. */
+function OptionalPurchaseRow({ name, last, onOpen }: { name: OptionalPurchase; last: boolean; onOpen: () => void }) {
+  return (
+    <li className="cre-atlas-optional-row" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', minHeight: last ? 24 : 44 }}>
+      <span aria-hidden style={{ width: 14, flex: 'none', alignSelf: 'stretch', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, paddingTop: 5 }}>
+        <BagShoppingPlusRegular size={14} aria-hidden style={{ flex: 'none' }} />
+        {last ? null : <span style={SPINE} />}
+      </span>
+      <button type="button" className="cre-atlas-optional-badge-row" onClick={onOpen} style={OPTIONAL_BADGE_ROW}>
+        <span className="cre-atlas-journey-label" style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600 }}>{name}</span>{' '}
+        <span style={OPTIONAL_BADGE}>
+          Optional - <span style={{ fontWeight: 600 }}>Learn More</span>
+        </span>
+      </button>
+    </li>
+  )
+}
+/* The name, 4, and a 24 badge. One line, and a little wider than the column on a desktop, as designed; on the phone the
+   badge drops under the name (home-breakpoints/mobile.css). */
+const OPTIONAL_BADGE_ROW: CSSProperties = {
+  ...BODY_TEXT,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: 'inherit',
+  cursor: 'pointer',
+  textAlign: 'left',
+  whiteSpace: 'nowrap',
+}
+const OPTIONAL_BADGE: CSSProperties = {
+  display: 'inline-block',
+  flex: 'none',
+  boxSizing: 'border-box',
+  height: 24,
+  padding: '2px 8px 4px',
+  borderRadius: 'var(--radius-pill)',
+  background: 'var(--color-primary-100)', // the "When is your exam?" box's fill (Eric), was the design's sage
+  fontSize: 13,
+  lineHeight: '18px',
+  fontWeight: 400,
+}
 const LOCK_MARK: CSSProperties = {
   width: 12,
   height: 12,

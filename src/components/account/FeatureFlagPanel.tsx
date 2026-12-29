@@ -230,6 +230,8 @@ const REBRAND_FLAGS = [
   // Every container at a 16 corner, 2026-11-03 — on/off.
   'atlas-card-radius-16',
   'atlas-exam-date-step',
+  // Step 2's Flashcards and On-demand Lecture Videos, Eric's Version 3 — on/off (2026-12-29).
+  'atlas-optional-purchases',
   // The demo bar's Pace status — which status the pacing column is walked to, 2026-12-11.
   'atlas-pace-scenario',
   'atlas-admin',

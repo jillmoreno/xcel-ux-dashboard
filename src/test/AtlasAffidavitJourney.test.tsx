@@ -105,6 +105,25 @@ describe('the four steps', () => {
   it('gives Exam Prep a step of its own', () => {
     atStage('not-started')
     expect(screen.getByText('Exam Prep')).toBeTruthy()
+    /* The two optional purchases follow Prep Review from the course's start (2026-12-16, Eric). */
+    expect(rows('Exam Prep')).toEqual([
+      'Prep Review (23)',
+      'Flashcards Optional - Learn More',
+      'On-demand Lecture Videos Optional - Learn More',
+      'State Exam Simulators (3)',
+    ])
+  })
+
+  it('opens each optional purchase on its product, with an Add to Cart that goes nowhere yet', () => {
+    atStage('not-started')
+    fireEvent.click(screen.getByRole('button', { name: 'On-demand Lecture Videos Optional - Learn More' }))
+    expect(screen.getAllByText(/^On-demand Lecture Video - /).length).toBeGreaterThan(0)
+    /* The cart is not on main: the button is a button, not a link to a page that is not there. */
+    expect(screen.queryByTestId('atlas-resource-add-to-cart')).toBeNull()
+  })
+
+  it('draws Step 2 as it was with atlas-optional-purchases off', () => {
+    renderHome('atlas-affidavit-stage:not-started,atlas-optional-purchases:off')
     expect(rows('Exam Prep')).toEqual(['Prep Review (23)', 'State Exam Simulators (3)'])
   })
 

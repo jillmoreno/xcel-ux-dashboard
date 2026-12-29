@@ -198,6 +198,7 @@ import SignsPostSolidSvg from './signs-post-solid.svg?react'
 import HourglassClockSvg from './hourglass-clock.svg?react'
 import CalendarDaySvg from './calendar-day.svg?react'
 import CalendarExclamationSvg from './calendar-exclamation.svg?react'
+import BagShoppingPlusRegularSvg from './bag-shopping-plus-regular.svg?react'
 import CalendarExclamationThinSvg from './calendar-exclamation-thin.svg?react'
 import CalendarPenSvg from './calendar-pen.svg?react'
 import TrashSvg from './trash.svg?react'
@@ -585,3 +586,4 @@ export const EllipsisVerticalSolid = makeIcon(EllipsisVerticalSolidSvg) // FA: e
 export const AlarmExclamationRegular = makeIcon(AlarmExclamationRegularSvg) // FA: alarm-exclamation (regular)
 export const CircleXRegular = makeIcon(CircleXRegularSvg) // FA: circle-x (regular)
 export const PlayPauseRegular = makeIcon(PlayPauseRegularSvg) // FA: play-pause (regular)
+export const BagShoppingPlusRegular = makeIcon(BagShoppingPlusRegularSvg) // FA: bag-shopping-plus (regular) — Home's optional-purchase Exam Prep rows, 2026-12-15

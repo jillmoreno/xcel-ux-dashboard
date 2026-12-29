@@ -3882,6 +3882,24 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   /* RETIRED 2026-12-11 — `atlas-extension-offer` (Extension offer). V3, the band with the offer as a link, was decided and is drawn with no flag. Archive row: `atlas-extension-offer`. */
   /* RETIRED 2026-12-11 — `atlas-extension-band-style` (Band style). Beige was decided. Archive row: `atlas-extension-band-style`. */
   {
+    key: 'atlas-optional-purchases',
+    /* STEP 2'S TWO OPTIONAL PURCHASES (Eric, 2026-12-15; Figma 879:4562). Flashcards and On-demand Lecture Videos after
+       Prep Review on the affidavit-journey Home, each a sage line with an "Optional - Learn More" badge that opens the
+       product's pop-up. Off: Step 2 as it was, the course's two rows.
+
+       ⚠ ON/OFF ON MAIN, THREE VERSIONS ON erics-atlas-primary. There this key is a V1 / V2 / V3 control on the design
+       bar; Eric named V3 final on 2026-12-29 ("I only need the V3 version … pushed not the other 2 options"), so main
+       draws V3 alone and the other two stay on his branch. Not on the design bar: there is nothing to choose between.
+
+       ⚠ Add to Cart in the pop-up does nothing yet. The cart and its checkout are still on his branch. */
+    group: 'Widgets',
+    label: 'Optional purchases',
+    description:
+      'Home\u2019s Step 2 lists Flashcards and On-demand Lecture Videos after Prep Review, each with an \u201cOptional - Learn More\u201d badge that opens the product\u2019s pop-up. Off: Step 2 with the course\u2019s two rows only.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-exam-date-step',
     /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request; Figma 466:856).
        On, the End-to-End Demo's Home drops the "Do you know your state exam
