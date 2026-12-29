@@ -64,8 +64,8 @@ describe('the component pages', () => {
   it('the pacing card’s history is the branches that changed it', () => {
     expect(notesForComponent('pacing-card').map((n) => n.file).sort()).toEqual([
       'atlas-affidavit-stages.html',
+      'atlas-home-pace-kpi.html',
       'atlas-home-pacing.html',
-      'gallant-heisenberg-c3l0k5.html',
     ])
   })
 
