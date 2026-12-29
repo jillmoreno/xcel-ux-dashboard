@@ -54,7 +54,7 @@
  * eight ways.
  *
  * ⚠ THE THUMBNAIL IS A PICTURE, SO IT GOES STALE — `public/prototype-thumbs/
- * atlas-home.png`, captured from the running build on 2026-12-10. Nothing
+ * atlas-home.png`, captured from the running build on 2026-12-29 (first on 2026-12-10). Nothing
  * refreshes it, and nothing on the card says how old it is (the capture date
  * went with the blurb). The SHIPPED date beside it is live — it is the commit
  * the build was cut from — so the two can disagree, and when they do it is the

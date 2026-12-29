@@ -228,7 +228,7 @@ which is what keeps the page from becoming a fourth board;
 exists.
 
 ⚠ **The shot is a picture and goes stale** —
-`public/prototype-thumbs/atlas-home.png`, captured 2026-12-10. Nothing
+`public/prototype-thumbs/atlas-home.png`, captured 2026-12-29. Nothing
 refreshes it and nothing on the card says how old it is. The **Shipped** date
 beside it IS live (`__SHIPPED_AT__`, a Vite `define` reading `HEAD`'s commit
 date), so the two can disagree — and when they do, the picture is what is
