@@ -33,7 +33,7 @@ import {
   inviteProductTitle,
   useInviteChoice,
 } from '@/data/inviteMissingDetails'
-import { CART_PACKAGE_PARAM, cartPackage } from '@/data/xcelCourseFinder'
+import { CART_PACKAGE_PARAM, cartPackage, resourceCartPackage } from '@/data/xcelCourseFinder'
 import { LOADING_HANDOFF_MS } from '@/components/e2e/XcelLoadingPage'
 import { XcelLoadingStatus } from '@/components/e2e/XcelLoadingStatus'
 import { useV3DialogLayer } from '@/components/e2e/useV3DialogLayer'
@@ -124,8 +124,13 @@ export function InvitedCheckoutPageV3() {
      nothing. See `partner-code-ask`. */
   const partnerAsk = usePartnerCodeAsk()
   const partnerAnswered = usePartnerCodeAnswered()
+  /* ⚠ A STUDY RESOURCE FROM HOME'S CART IS NOT ASKED — 2026-12-16, Eric: "When adding additional resources like
+     flashcards or lecture videos to the cart, and then from in the cart, selecting checkout, do not load the do you
+     have a partner code model on the page. Go straight to the enter your email step to continue." The email check
+     below waits for the partner question, so leaving the question out is what opens it first. */
+  const resourceInCart = resourceCartPackage(params.get(CART_PACKAGE_PARAM)) != null
   const askingForPartnerCode =
-    partnerAsk === 'modal' && asksForPartnerCode(flow) && !partnerAnswered
+    partnerAsk === 'modal' && asksForPartnerCode(flow) && !partnerAnswered && !resourceInCart
   /* ⚠ ATTRIBUTION COUNTS THE ANSWER, not just the flow — a guest who says they
      have a code IS partner-attributed from that moment, which is what moves
      the price below. */
@@ -879,10 +884,16 @@ export function InvitedCheckoutPageV3() {
                   (2026-10-15, Eric's request). */}
               {/* Struck in red at the PDP's angle (2026-10-15, Eric's request) —
                   the same SVG, scaled to this 16px price. */}
-              <p style={{ ...TEXT_16, position: 'relative', alignSelf: 'flex-start' }}>
-                {listPrice}
-                <img src="/brand/e2e-price-strike.svg" alt="" aria-hidden style={PRICE_STRIKE} />
-              </p>
+              {/* No strike when nothing is discounted — a study resource from Home's cart is sold at its list price
+                  (2026-12-16, Eric), and a price struck through beside the same price reads as an error. */}
+              {listPrice === price ? (
+                <p style={{ ...TEXT_16, alignSelf: 'flex-start' }}>{price}</p>
+              ) : (
+                <p style={{ ...TEXT_16, position: 'relative', alignSelf: 'flex-start' }}>
+                  {listPrice}
+                  <img src="/brand/e2e-price-strike.svg" alt="" aria-hidden style={PRICE_STRIKE} />
+                </p>
+              )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {lineItems.map((d) => (

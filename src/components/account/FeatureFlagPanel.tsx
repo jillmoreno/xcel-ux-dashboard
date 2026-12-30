@@ -232,6 +232,7 @@ const REBRAND_FLAGS = [
   'atlas-exam-date-step',
   // Step 2's Flashcards and On-demand Lecture Videos, Eric's Version 3 — on/off (2026-12-29).
   'atlas-optional-purchases',
+  'atlas-resources-cart', // 2026-12-30 — Add to Cart in those pop-ups opens the cart
   // The demo bar's Pace status — which status the pacing column is walked to, 2026-12-11.
   'atlas-pace-scenario',
   'atlas-home-pacing-kpis',

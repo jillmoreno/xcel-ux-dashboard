@@ -55,8 +55,9 @@ describe('every page carries its own controls', () => {
        above — the next live question on Home goes in here by name.
        ⚠ ONE, since 2026-12-29: `atlas-home-pacing-kpis`, the pace column as
        the Study planner's V4 KPI card. It is Home's own question and names
-       `atlas:home`, so it is here and on no other page's bar. */
-    expect([...home].sort()).toEqual(['atlas-home-pacing-kpis'])
+       `atlas:home`, so it is here and on no other page's bar.
+       TWO, since 2026-12-30: `atlas-resources-cart`, whether the resource pop-ups' Add to Cart opens the cart. */
+    expect([...home].sort()).toEqual(['atlas-home-pacing-kpis', 'atlas-resources-cart'])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')
   })

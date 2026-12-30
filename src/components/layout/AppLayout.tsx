@@ -148,7 +148,10 @@ export function AppLayout({ bare = false }: { bare?: boolean } = {}) {
                             // The End-to-End Demo's own pages — its Home's
                             // logo goes back to Invited Product Detail
                             // (2026-10-15).
-                            path.startsWith('/end-to-end-demo')
+                            path.startsWith('/end-to-end-demo') ||
+                            // The study-resource cart Home's product pop-ups
+                            // open in a new tab (2026-12-16, Eric).
+                            path === '/resource-cart'
                           )
                             return
                           e.preventDefault()

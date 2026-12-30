@@ -286,12 +286,14 @@ const isExamPrepRow = (title: string) => EXAM_PREP_ROWS.some((name) => title.sta
 const OPTIONAL_PURCHASE_ROWS = ['Flashcards', 'On-demand Lecture Videos'] as const
 type OptionalPurchase = (typeof OPTIONAL_PURCHASE_ROWS)[number]
 /* Each row opens its product's pop-up.
-   ⚠ NO `cartKey` HERE, SO Add to Cart IS INERT. The key is what makes the pop-up's button a link to `/resource-cart`,
-   and the cart, its checkout and the route are still on erics-atlas-primary. When they ship, pass the products whole. */
+   ⚠ `cartKey` IS WHAT MAKES Add to Cart A LINK to `/resource-cart`. Behind `atlas-resources-cart` (2026-12-30, Eric):
+   on, the product is passed whole; off, `optionalPurchaseProduct` drops the key and the button is inert. */
 const OPTIONAL_PURCHASE_PRODUCT = {
-  Flashcards: { ...FLASHCARDS_PRODUCT, cartKey: undefined },
-  'On-demand Lecture Videos': { ...LECTURE_VIDEO_PRODUCT, cartKey: undefined },
+  Flashcards: FLASHCARDS_PRODUCT,
+  'On-demand Lecture Videos': LECTURE_VIDEO_PRODUCT,
 }
+const optionalPurchaseProduct = (name: OptionalPurchase, cartOn: boolean) =>
+  cartOn ? OPTIONAL_PURCHASE_PRODUCT[name] : { ...OPTIONAL_PURCHASE_PRODUCT[name], cartKey: undefined }
 
 /** Step 1's two rows that now HAVE a destination — the exam cover page, and
  *  the post-exam affidavit. The rest of the journey is inert, as it is on the
@@ -726,6 +728,7 @@ export function AtlasHomeAffidavitJourney({
      above needs it too. */
   // Step 2's optional purchases, and which one's pop-up is open.
   const optionalPurchases = useFeatureFlag('atlas-optional-purchases').enabled
+  const resourcesCart = useFeatureFlag('atlas-resources-cart').enabled
   const [purchaseOpen, setPurchaseOpen] = useState<OptionalPurchase | null>(null)
   const rung = atlasAffidavitRungFor(stagePick, affidavitState)
   /* HOW HARD THIS LEARNER STUDIES — the Demo Controls' Pacing axis
@@ -2299,7 +2302,7 @@ export function AtlasHomeAffidavitJourney({
                 <AtlasFlashcardsProductModal
                   open={purchaseOpen !== null}
                   onClose={() => setPurchaseOpen(null)}
-                  product={purchaseOpen ? OPTIONAL_PURCHASE_PRODUCT[purchaseOpen] : OPTIONAL_PURCHASE_PRODUCT.Flashcards}
+                  product={optionalPurchaseProduct(purchaseOpen ?? 'Flashcards', resourcesCart)}
                   testId="atlas-optional-purchase-modal"
                 />
               </section>

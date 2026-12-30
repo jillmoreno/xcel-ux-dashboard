@@ -33,6 +33,7 @@ import { TwoPackageProductDetailPage } from '@/pages/TwoPackageProductDetailPage
 import { XcelFindCoursePage } from '@/pages/XcelFindCoursePage'
 import { XcelPackagesPage } from '@/pages/XcelPackagesPage'
 import { XcelCartPage } from '@/pages/XcelCartPage'
+import { AtlasResourceCartPage } from '@/pages/AtlasResourceCartPage'
 import { XcelPartnerCodePage } from '@/pages/XcelPartnerCodePage'
 import { XcelOrderConfirmationPage } from '@/pages/XcelOrderConfirmationPage'
 import { XcelActivationEmailPage } from '@/pages/XcelActivationEmailPage'
@@ -258,6 +259,9 @@ export default function App() {
         {/* …and the cart, which is where the guest journey leaves the
             marketing site for the flow's own checkout. */}
         <Route path="/end-to-end-demo/cart" element={<TestingGate><XcelCartPage /></TestingGate>} />
+        {/* A study resource in the cart — Add to Cart in Home's product pop-ups opens it in a new tab (2026-12-16,
+            Eric). See `AtlasResourceCartPage`. */}
+        <Route path="/resource-cart" element={<TestingGate><AtlasResourceCartPage /></TestingGate>} />
         {/* "Do you have a Partner Code?" as its own step — the `page` arm of
             the `partner-code-ask` toggle. The `modal` arm draws the same
             question over the checkout instead. */}

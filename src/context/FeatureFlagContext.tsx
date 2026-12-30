@@ -3891,11 +3891,30 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        bar; Eric named V3 final on 2026-12-29 ("I only need the V3 version … pushed not the other 2 options"), so main
        draws V3 alone and the other two stay on his branch. Not on the design bar: there is nothing to choose between.
 
-       ⚠ Add to Cart in the pop-up does nothing yet. The cart and its checkout are still on his branch. */
+       Add to Cart in the pop-up is `atlas-resources-cart`, below. */
     group: 'Widgets',
     label: 'Optional purchases',
     description:
       'Home\u2019s Step 2 lists Flashcards and On-demand Lecture Videos after Prep Review, each with an \u201cOptional - Learn More\u201d badge that opens the product\u2019s pop-up. Off: Step 2 with the course\u2019s two rows only.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-resources-cart',
+    /* THE STUDY RESOURCES' CART (2026-12-30, Eric: "when they click add to cart, the cart experience with the product
+       added to it is shown. Put it behind a flag"). On: Add to Cart in the Flashcards and On-demand Lecture Videos
+       pop-ups opens `/resource-cart` in a new tab with that product in it (`AtlasResourceCartPage`). Off: the button is
+       there and does nothing. Needs `atlas-optional-purchases`, which draws the rows the pop-ups open from.
+
+       The cart's Checkout goes on to the Invite Flow V3 guest checkout with the item: `resourceCartPackage`. */
+    surface: 'design',
+    surfaces: ['atlas:home'],
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Resources cart',
+    description:
+      'Add to Cart in Home\u2019s Flashcards and On-demand Lecture Videos pop-ups opens the cart in a new tab with that product in it. Off, the button does nothing.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
