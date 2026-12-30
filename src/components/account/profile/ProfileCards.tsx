@@ -16,6 +16,7 @@ import { supportsMembership, useAccount } from '@/context/AccountContext'
 import { useMotivation } from '@/context/MotivationContext'
 import { MotivationalStatementPanel } from '@/components/membership/MotivationalStatementPanel'
 import type { AccountProfile } from '@/data/accountProfileFixtures'
+import { countryNameOf } from '@/data/usStateCodes'
 import { ProfileCard, ProfileField } from './ProfileCard'
 /* Still used by Membership Plan and Interests below — Account Details and
    Personal Information graduated to real panels on 2026-09-30. */
@@ -51,7 +52,7 @@ export function AccountDetailsCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Avatar
             initials={user.initials}
-            imageUrl={user.avatarUrl}
+            /* Initials, not the photo (2026-12-23, Afsana) — so no `imageUrl`. */
             size={60}
             alt={`${user.firstName} ${user.lastName}`}
           />
@@ -76,7 +77,7 @@ export function AccountDetailsCard({
         <div aria-hidden style={dividerStyle} />
 
         <div style={fieldGroupStyle}>
-          <ProfileField label="Username" value={data.username} valueWeight="semibold" />
+          {/* No Username (2026-12-23, Afsana: "remove username"). */}
           <ProfileField label="Email" value={email} />
           <ProfileField label="Password" value={data.passwordMask} valueWeight="semibold" />
         </div>
@@ -115,6 +116,9 @@ function MembershipStatusPill({ isMember }: { isMember: boolean }) {
 /* ─── Personal Information ─────────────────────────────────────────────── */
 
 export function PersonalInformationCard({ data }: { data: AccountProfile['personal'] }) {
+  /* One address, Current Home Address, as the edit panel asks for (2026-12-23,
+     Afsana). Billing and Shipping went with `account-keycloak-change-password`,
+     retired 2026-12-29 — Archive row `account-pages-before-keycloak`. */
   const [editOpen, setEditOpen] = useState(false)
   /* The whole record lifts, not field by field — the panel saves them together
      and the card reads them together, so one piece of state keeps the two from
@@ -133,22 +137,14 @@ export function PersonalInformationCard({ data }: { data: AccountProfile['person
           <ProfileField label="Date of Birth" value={personal.dateOfBirth} />
           <ProfileField label="Phone Number" value={personal.phone} />
           <ProfileField
-            label="Billing Address"
+            label="Current Home Address"
             value={
               <>
                 <div>{personal.billing.line1}</div>
                 <div>{personal.billing.cityState}</div>
                 <div>{personal.billing.postal}</div>
-              </>
-            }
-          />
-          <ProfileField
-            label="Shipping Address"
-            value={
-              <>
-                <div>{personal.shipping.line1}</div>
-                <div>{personal.shipping.cityState}</div>
-                <div>{personal.shipping.postal}</div>
+                {/* The country last, as on an envelope (2026-12-28, Afsana). */}
+                <div>{countryNameOf(personal.billing.cityState)}</div>
               </>
             }
           />

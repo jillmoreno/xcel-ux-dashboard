@@ -5132,6 +5132,39 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
+  {
+    key: 'atlas-home-pacing-kpis',
+    /* THE PLANNER'S V4 KPI CARD ON ATLAS HOME — 2026-12-29. Jillienne: "update
+       the Atlas home page based on the decisions we made in the study planner
+       of compass and the updated KPI Cards". Those decisions are Compass's
+       Study planner V4 (`compass-ux-hub`, `final-mvp-planner-v4`, 2026-12-28).
+       On: `AtlasPaceDatesColumnV2`, a sibling of `AtlasPaceDatesColumn` —
+       Time to your goal date first, the pace as plain hours a week, Projected
+       finish as a date, a coloured edge, and V4's finished card. Off: the 11
+       December column. Chosen at ONE call site, `pacingColumn` in
+       `AtlasHomeAffidavitJourney`. The status rule is not forked: both read
+       `paceDateStatus`.
+
+       ⚠ AND THE GOAL DATE IS V4'S when this is on: ten days after access
+       began, with the plan that reaches it (`tenDayGoal`). Off keeps the 11
+       December goal, the day access ends. The Course Access band is the same
+       either way. NOT PORTED, and `paceKpis.ts` says why: the exam sentence
+       and the options. ON on this branch, per the flag rule.
+
+       ⚠ `surfaces: ['atlas:home']` — the column is on Home and nowhere else,
+       so the control is too. An undeclared learner bar stays empty, which
+       `InviteFlows.test.tsx` pins. */
+    surface: 'design',
+    surfaces: ['atlas:home'],
+    owner: 'jill',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Pace column: planner KPIs',
+    description:
+      'The Home\u2019s pace column drawn as the Study planner\u2019s V4 card: Time to your goal date first with the date under it, Your current pace as hours a week, Projected finish as a date \u2014 each in the 11 December column\u2019s own row, icon and hairline \u2014 and \u201cCongrats, you finished!\u201d with Time left to practice once the course is done. The goal date is the planner\u2019s too: ten days after access began, with the plan that reaches it; the Course Access band above still shows the day access ends. Off draws the 11 December column \u2014 Projected finish, the named pace, then a goal date that is the day access ends.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
   /* RETIRED 2026-12-11 — `atlas-home-pacing` (Home: pacing). On was decided; the ring arm of `atlas-pace-card` is the pacing Home. Archive row: `atlas-home-pacing`. */
   {
     key: 'atlas-pace-scenario',

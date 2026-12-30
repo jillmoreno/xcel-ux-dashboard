@@ -58,9 +58,13 @@ describe('the component pages', () => {
     for (const n of BRANCH_NOTES) for (const c of n.components) expect(ids, `${n.file} names ${c}`).toContain(c)
   })
 
-  it('the pacing card’s history is the two branches that changed it', () => {
+  /* Two at the pilot (2026-12-14). Three since 2026-12-29: the branch that
+     draws the column as the Study planner's V4 KPI card tags it too. Still an
+     exact list — a notes page naming the component by accident fails here. */
+  it('the pacing card’s history is the branches that changed it', () => {
     expect(notesForComponent('pacing-card').map((n) => n.file).sort()).toEqual([
       'atlas-affidavit-stages.html',
+      'atlas-home-pace-kpi.html',
       'atlas-home-pacing.html',
     ])
   })

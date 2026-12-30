@@ -508,7 +508,9 @@ describe('the column goes once access has ended, and the dial stays', () => {
   })
 
   it('leaves the whole plan standing while access remains', () => {
-    renderHome('?demo=1&ff=atlas-readiness-section:on')
+    /* The 11 December column's own labels, so its flag arm is pinned
+       (2026-12-29, `atlas-home-pacing-kpis`). */
+    renderHome('?demo=1&ff=atlas-readiness-section:on,atlas-home-pacing-kpis:off')
     expect(visibleSections()).toContain('Study pace')
     expect(screen.getByText('Projected finish')).toBeTruthy()
     expect(screen.getByText('Your goal date')).toBeTruthy()

@@ -21,6 +21,17 @@ import { dateFromIso, daysBetween, formatPaceDateLong, isoPlusDays } from '@/lib
  * ⚠ `CLOSE_DAYS` IS THE ONE GUESS. Everything else here is arithmetic.
  */
 export const CLOSE_DAYS = 7
+/**
+ * THE GUESS, ANSWERED FOR THE KPI COLUMN — 2026-12-29, Jillienne: "cutting it
+ * close should be closer to 3 days." Fewer than three days between the
+ * projected finish and a booked exam.
+ *
+ * ⚠ A SECOND NUMBER, NOT A NEW VALUE FOR THE FIRST. The 11 December column
+ * still reads seven, so `atlas-home-pacing-kpis` off draws it exactly as it
+ * was. The Home passes this one as `closeDays` when the flag is on. When the
+ * flag is retired on, this becomes `CLOSE_DAYS` and the parameter goes.
+ */
+export const CLOSE_DAYS_KPI = 3
 
 export type PaceDateStatusKey = 'finished' | 'none' | 'access' | 'exam' | 'close' | 'goal' | 'ahead' | 'ontrack'
 export type PaceDateTone = 'ahead' | 'ontrack' | 'amber' | 'red' | 'grey'
@@ -85,6 +96,9 @@ export type PaceDateInput = {
    *  price the options block; without them it is not drawn. */
   planMinsPerDay?: number
   planDaysPerWeek?: number
+  /** How near a booked exam counts as Cutting it close. `CLOSE_DAYS` when
+   *  not given; the KPI column passes `CLOSE_DAYS_KPI`. */
+  closeDays?: number
 }
 
 /** One way out, on the options block. `dead` is drawn greyed and dashed — a
@@ -296,7 +310,7 @@ export function paceDateStatus(input: PaceDateInput): PaceDateStatus {
         ? 'access'
         : examIso && slack(examIso, projectedIso) > 0
           ? 'exam'
-          : examIso && slack(projectedIso, examIso) < CLOSE_DAYS
+          : examIso && slack(projectedIso, examIso) < (input.closeDays ?? CLOSE_DAYS)
             ? 'close'
             : slack(goalIso, projectedIso) > 0
               ? 'goal'
@@ -437,7 +451,7 @@ export function scenarioExamDays(scenario: PaceScenario, accessDays: number): nu
 /** The weekly minutes that land the projection where the scenario needs it. */
 export function scenarioObservedMins(
   scenario: Exclude<PaceScenario, 'auto'>,
-  { planMinsPerWeek, planDays, accessDays, examDays }: { planMinsPerWeek: number; planDays: number; accessDays: number; examDays: number | null },
+  { planMinsPerWeek, planDays, accessDays, examDays, closeDays = CLOSE_DAYS }: { planMinsPerWeek: number; planDays: number; accessDays: number; examDays: number | null; closeDays?: number },
 ): number {
   if (scenario === 'ontrack') return planMinsPerWeek
   if (scenario === 'ahead') return planMinsPerWeek * 1.3
@@ -446,7 +460,9 @@ export function scenarioObservedMins(
       ? /* After the goal, still inside access — halfway, where there is room. */
         planDays + Math.max(1, Math.floor((accessDays - planDays) / 2))
       : scenario === 'close'
-        ? (examDays ?? planDays) - 3
+        ? /* Three days before the exam, or as near as the window allows: it
+             has to land inside `closeDays` to be close at all. */
+          (examDays ?? planDays) - Math.min(3, Math.max(0, closeDays - 1))
         : scenario === 'exam'
           ? (examDays ?? planDays) + 3
           : accessDays + 14

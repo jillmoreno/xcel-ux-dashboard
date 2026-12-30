@@ -1,0 +1,112 @@
+{
+  "capturedAt": "2026-12-24",
+  "components": [
+    {
+      "id": "edit-account-details",
+      "title": "Edit Account Details",
+      "kind": "panel",
+      "flows": [],
+      "states": [
+        {
+          "file": "edit-account-details/01-default.png",
+          "state": "Default",
+          "seenIn": []
+        }
+      ]
+    },
+    {
+      "id": "update-password",
+      "title": "Update Password",
+      "kind": "panel",
+      "flows": [],
+      "states": [
+        {
+          "file": "update-password/01-empty.png",
+          "state": "Empty",
+          "seenIn": []
+        },
+        {
+          "file": "update-password/02-save-password-pressed-empty.png",
+          "state": "Save Password pressed, empty",
+          "seenIn": []
+        },
+        {
+          "file": "update-password/03-weak-new-password-rules-unmet.png",
+          "state": "Weak new password — rules unmet",
+          "seenIn": []
+        },
+        {
+          "file": "update-password/04-new-password-same-as-current.png",
+          "state": "New password same as current",
+          "seenIn": []
+        },
+        {
+          "file": "update-password/05-passwords-do-not-match.png",
+          "state": "Passwords do not match",
+          "seenIn": []
+        },
+        {
+          "file": "update-password/06-all-rules-met.png",
+          "state": "All rules met",
+          "seenIn": []
+        },
+        {
+          "file": "update-password/07-new-password-shown-eye-toggled.png",
+          "state": "New password shown (eye toggled)",
+          "seenIn": []
+        }
+      ]
+    },
+    {
+      "id": "reset-your-password",
+      "title": "Reset your password",
+      "kind": "panel",
+      "flows": [],
+      "states": [
+        {
+          "file": "reset-your-password/01-over-update-password.png",
+          "state": "Over Update Password",
+          "seenIn": []
+        },
+        {
+          "file": "reset-your-password/02-email-pre-filled-read-only.png",
+          "state": "Email pre-filled, read-only",
+          "seenIn": []
+        },
+        {
+          "file": "reset-your-password/03-sending.png",
+          "state": "Sending",
+          "seenIn": []
+        }
+      ]
+    },
+    {
+      "id": "check-your-email",
+      "title": "Check your email",
+      "kind": "panel",
+      "flows": [],
+      "states": [
+        {
+          "file": "check-your-email/01-reset-link-sent-wait-counting-down.png",
+          "state": "Reset link sent, wait counting down",
+          "seenIn": []
+        },
+        {
+          "file": "check-your-email/02-resend-link-available.png",
+          "state": "Resend link available",
+          "seenIn": []
+        },
+        {
+          "file": "check-your-email/03-resending.png",
+          "state": "Resending",
+          "seenIn": []
+        },
+        {
+          "file": "check-your-email/04-link-resent.png",
+          "state": "Link resent",
+          "seenIn": []
+        }
+      ]
+    }
+  ]
+}

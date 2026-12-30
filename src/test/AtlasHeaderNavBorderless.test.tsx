@@ -6,6 +6,7 @@ import { FEATURE_FLAGS, FeatureFlagProvider } from '@/context/FeatureFlagContext
 import { NotificationsProvider } from '@/context/NotificationsContext'
 import { AtlasHeader } from '@/components/layout/AtlasHeader'
 import { AtlasHeaderConnected } from '@/components/layout/AtlasHeaderConnected'
+import { PROFILE_NAV_ROWS } from '@/components/account/profileNavRows'
 
 /**
  * THE HEADER'S NAV PILLS WITHOUT THEIR OUTLINE (2026-12-01, Jillienne: "remove
@@ -59,6 +60,53 @@ describe('the header nav without an outline', () => {
     const pill = screen.getByRole('link', { name: 'Home' })
     expect(pill.className).toContain('cre-atlas-hdr-pill--nav')
     expect(pill.className).not.toContain('borderless')
+  })
+})
+
+/* 2026-12-23, Afsana: the account menu's picture is the initials, as on the Profile card. */
+describe('the account menu’s picture', () => {
+  const openMenu = () =>
+    fireEvent.click(screen.getByRole('button', { name: /^Account menu for/ }), { detail: 1 })
+
+  it('is the learner’s initials', () => {
+    renderConnected()
+    openMenu()
+    expect(screen.getByText('JN')).toBeTruthy()
+  })
+})
+
+/* 2026-12-23, Afsana: "match the icon on the left menu". */
+describe('Certificates & Transcript and My Purchases take the left menu’s icons', () => {
+  const pathIn = (el: Element) => el.querySelector('path')!.getAttribute('d')
+  const leftMenu = (id: string) => {
+    const { container, unmount } = render(<>{PROFILE_NAV_ROWS.find((r) => r.id === id)!.icon}</>)
+    const d = pathIn(container)
+    unmount()
+    return d
+  }
+  const menuRow = (name: string) => pathIn(screen.getByRole('menuitem', { name }))
+  // Compared in JS: jsdom's selector engine finds nothing for a quoted `&`.
+  const phoneRow = (label: string) =>
+    pathIn(
+      [...document.querySelectorAll('.cre-quick-link-label')]
+        .find((l) => l.getAttribute('data-label')?.startsWith(label))!
+        .closest('[role="menuitem"], a, button')!,
+    )
+
+  it('in the account menu, under the left menu’s name', () => {
+    const [certs, purchases] = [leftMenu('transcripts'), leftMenu('purchases')]
+    renderConnected()
+    fireEvent.click(screen.getByRole('button', { name: /^Account menu for/ }), { detail: 1 })
+    expect(menuRow('Certificates & Transcript')).toBe(certs)
+    expect(menuRow('My Purchases')).toBe(purchases)
+  })
+
+  it('in the phone menu', () => {
+    const [certs, purchases] = [leftMenu('transcripts'), leftMenu('purchases')]
+    renderConnected('&version=jill-atlas-main')
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(phoneRow('Certificates & Transcript')).toBe(certs)
+    expect(phoneRow('My Purchases')).toBe(purchases)
   })
 })
 

@@ -3,13 +3,12 @@ import { useAccount } from '@/context/AccountContext'
 import { useNotifications } from '@/context/NotificationsContext'
 import { useFeatureFlag } from '@/context/FeatureFlagContext'
 import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
-import { useProfileAvatar } from '@/context/ProfileAvatarContext'
 import { WHITE_COURSES, WHITE_COURSE_PARAM, WHITE_FIRST_COURSE_ID } from '@/data/atlasWhiteCourses'
 import { AtlasHeader } from './AtlasHeader'
 import { AtlasNotificationsMenu } from '@/components/notifications/AtlasNotificationsMenu'
 import { END_TO_END_VERSION } from '@/pages/endToEndDemo'
 import { ATLAS_HOME_REFRESH } from './atlasHomeRefresh'
-import { Bell, BookRegular, CircleInfoRegular, ClipboardListCheckRegular, FileCertificateRegular, FileText, HouseBlankRegular, LogOut, PenFieldRegular, Receipt, User } from '@/icons'
+import { Bell, BookRegular, CircleInfoRegular, ClipboardListCheckRegular, ClipboardListLight, FileCertificateLight, FileCertificateRegular, HouseBlankRegular, LogOut, PenFieldRegular, User } from '@/icons'
 import { ATLAS_OPEN_PARAM } from '@/components/compass/AtlasJourneyLinksCard'
 import { useMyCoursesCount } from '@/components/compass/useMyCoursesCount'
 import { GET_LICENSED_STEPS } from '@/data/nyProducerRequirements'
@@ -46,7 +45,6 @@ export function AtlasHeaderConnected({
   onHelp?: () => void
 } = {}) {
   const { user } = useAccount()
-  const { avatarOverride } = useProfileAvatar()
   const { unread } = useNotifications()
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -129,8 +127,8 @@ export function AtlasHeaderConnected({
         myCoursesLink,
         { label: 'Profile', icon: <User size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'profile'))) },
         { label: 'Notifications', icon: <Bell size={18} />, count: unread, onSelect: () => navigate(shell((n) => n.set('section', 'notifications'))) },
-        { label: 'Certificates & Transcript', icon: <FileText size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
-        { label: 'My Purchases', icon: <Receipt size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'purchases'))) },
+        { label: 'Certificates & Transcript', icon: <FileCertificateLight size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'transcripts'))) },
+        { label: 'My Purchases', icon: <ClipboardListLight size={18} />, onSelect: () => navigate(shell((n) => n.set('section', 'purchases'))) },
         { label: 'Logout', icon: <LogOut size={18} />, onSelect: () => {} },
       ]
     : [
@@ -170,7 +168,7 @@ export function AtlasHeaderConnected({
            another's address, in the menu that identifies who is signed in.
            Still hardcoded: the account model has no email. */
         email: 'jordan.navarro@gmail.com',
-        photoUrl: avatarOverride ?? user.avatarUrl,
+        /* Initials, not the photo, as on the Profile card (2026-12-23, Afsana) — so no `photoUrl`. */
       }}
       notificationCount={unread}
       notificationsMenu={<AtlasNotificationsMenu />}

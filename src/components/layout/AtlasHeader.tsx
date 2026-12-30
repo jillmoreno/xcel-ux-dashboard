@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, FileText, HouseRegular, LogOut, Receipt, User } from '@/icons'
+import { AngleRightRegular, Bars, Bell, BookRegular, ChevronDown, CircleUser, ClipboardListLight, FileCertificateLight, HouseRegular, LogOut, User } from '@/icons'
 import { AtlasHeaderMenu, AtlasHeaderMenuDivider, AtlasHeaderMenuItem } from './AtlasHeaderMenu'
 import { ATLAS_HDR_BADGE } from './atlasHeaderBadge'
 import './atlasHeader.css'
@@ -183,10 +183,11 @@ export function AtlasHeader({
         {/* `links.logo` when given, else Home — the End-to-End Demo's goes back to
             Invited Product Detail (2026-10-15). */}
         <a {...go(links.logo ? 'logo' : 'home')} className="cre-atlas-hdr-logo" aria-label="XCEL Insurance Training by Colibri — home" style={{ display: 'flex', flex: 'none' }}>
-          {/* The lockup the header has drawn since 2026-09-09. For five days (2026-11-19, Eric) a Design-bar control,
-              `atlas-header-logo`, offered Figma 757:2138's new logo beside it; retired 2026-11-24 (Jillienne: "remove this
-              flag") with Old the winner — `public/brand/xcel-logo-new.svg` stays, with an Archive row. */}
-          <img src="/brand/xcel-logo.webp" alt="" width={110} height={40} style={{ display: 'block' }} />
+          {/* Figma 757:2138's new XCEL logo, at Eric's size: 110 wide, 1 lower than centred. It was a Design-bar control for
+              five days (`atlas-header-logo`, 2026-11-19, retired 2026-11-24 with the old lockup the winner), came back as
+              `atlas-new-xcel-logo` (2026-12-23, Afsana), and that flag was retired at the 2026-12-29 ship with the new logo
+              the winner. The lockup drawn since 2026-09-09 is `/brand/xcel-logo.webp`, Archive row `atlas-header-old-logo`. */}
+          <img src="/brand/xcel-logo-new.svg" alt="" width={110} height={49.65} style={{ display: 'block', position: 'relative', top: 1 }} />
         </a>
 
         <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 32 }}>
@@ -355,11 +356,12 @@ export function AtlasHeader({
                   <AtlasHeaderMenuItem trailing={trail} href={to('notifications')} onSelect={pick('notifications')} icon={<Bell size={18} />}>
                     Notifications
                   </AtlasHeaderMenuItem>
-                  <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={<FileText size={18} />}>
-                    {/* "Certificates & Transcript" since 2026-11-19 (Eric), the Quick Links row's name for the same table. */}
-                    Certificates &amp; Transcripts
+                  <AtlasHeaderMenuItem trailing={trail} href={to('transcripts')} onSelect={pick('transcripts')} icon={<FileCertificateLight size={18} />}>
+                    {/* "Certificates & Transcript" since 2026-11-19 (Eric), the Quick Links row's name for the same table;
+                        this menu took the name and the Profile pages' left-menu icons on 2026-12-23 (Afsana). */}
+                    Certificates & Transcript
                   </AtlasHeaderMenuItem>
-                  <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={<Receipt size={18} />}>
+                  <AtlasHeaderMenuItem trailing={trail} href={to('purchases')} onSelect={pick('purchases')} icon={<ClipboardListLight size={18} />}>
                     My Purchases
                   </AtlasHeaderMenuItem>
                 </>
@@ -414,7 +416,7 @@ export function AtlasHeader({
   )
 }
 
-/** 80px circle: the learner's photo, else their initials on the tint. */
+/** 80px circle: the learner's photo, else their initials. */
 function AtlasHeaderAvatar({ user }: { user: AtlasHeaderUser }) {
   const box = { width: 80, height: 80, marginBottom: 8, borderRadius: '50%', flex: 'none' } as const
   if (user.photoUrl) return <img src={user.photoUrl} alt="" style={{ ...box, display: 'block', objectFit: 'cover' }} />
@@ -433,11 +435,13 @@ function AtlasHeaderAvatar({ user }: { user: AtlasHeaderUser }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: 24,
+        /* The Profile card's `Avatar`, at 80 (2026-12-23, Afsana: "match it"). */
+        fontSize: 29,
         lineHeight: '32px',
-        fontWeight: 600,
-        color: 'var(--atlas-hdr-navy)',
-        background: 'var(--atlas-hdr-tint)',
+        fontWeight: 700,
+        letterSpacing: '0.02em',
+        color: 'var(--color-primary-900)',
+        background: 'var(--color-primary-200)',
       }}
     >
       {initials}

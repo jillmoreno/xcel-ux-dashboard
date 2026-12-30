@@ -55,6 +55,33 @@ export type ArchivedItem = {
 }
 
 export const ARCHIVED_ITEMS: ArchivedItem[] = [
+  /* ── 2026-12-29, the ship of feat/atlas-keycloak-change-password ── */
+  {
+    id: 'account-pages-before-keycloak',
+    name: 'Profile — the account pages before Keycloak’s Change Password',
+    what: 'The Atlas Profile pages as they stood before Afsana’s account work: the Edit Account Details sheet’s own Update Password step (a "Password Requirements" checklist, Save off until every rule was met) and a second chooser row, Update Email Address; Edit Personal Information with Billing Address and Shipping Address ("Same as billing address"), a free-text State, placeholders that repeated the labels, editable legal names and Save Changes off until something changed; the Profile card with the photo, a Username row and both addresses; the photo in the header’s account menu and in admin mode; the house and book glyphs for Profile and Notifications in the left menu; and "Certificates & Transcripts" with the file and receipt glyphs in the account menu.',
+    location:
+      'Inline arms, so they are in history, not in a file: `git show 09e65f5b:src/components/account/profile/AccountDetailsEditPanel.tsx` (`PasswordStep` and the two-row `ChooserStep`), `git show 09e65f5b:src/components/account/profile/PersonalInformationEditPanel.tsx`, `git show 09e65f5b:src/components/account/profile/ProfileCards.tsx`, `git show 09e65f5b:src/components/account/profileNavRows.tsx`, `git show 09e65f5b:src/components/layout/AtlasHeader.tsx`, `git show 09e65f5b:src/components/layout/AtlasHeaderConnected.tsx` and `git show 09e65f5b:src/pages/atlasAdmin/AtlasAdminLayout.tsx`. Still in the repo, unreferenced: `src/components/account/profile/passwordRequirements.ts`, the old step’s rules.',
+    flag: 'account-keycloak-change-password — retired; its "on" arm is the account pages.',
+    dateRemoved: '2026-12-29',
+    reason:
+      'Jillienne, at the flag review when the branch shipped: ships on, and "Retire keycloak flag". One switch had come to carry all of Afsana’s account work from 2026-11-12 to 2026-12-28, and the off arm was no longer wanted.',
+    restoreNote:
+      'Put the flag back in `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`; `git show 09e65f5b:src/context/FeatureFlagContext.tsx` has the entry) and in `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`), then restore the flag read and its off arm in each of the seven files named above from commit 09e65f5b — `AccountDetailsEditPanel.tsx` needs `PasswordStep`, its five styles and the `passwordRequirements` import back. Tests to change back: `src/test/PersonalInformationFooter.test.tsx` and `src/test/KeycloakChangePassword.test.tsx` each assert the flag is gone and had "flag off" cases; `src/test/AtlasHeaderNavBorderless.test.tsx` and `src/test/AccountNavPageTitle.test.tsx` had `ff=account-keycloak-change-password:off` cases. NOT restored by this: the Forgot password? modals (`src/components/account/profile/ForgotPasswordModal.tsx`) and `/account-panels`, which never read the flag.',
+  },
+  {
+    id: 'atlas-header-old-logo',
+    name: 'XCEL logo — the lockup the Atlas header drew from 2026-09-09',
+    what: 'The older XCEL Insurance Training lockup at the top left of every Atlas page, 110 × 40. The Feature Flag sheet’s "New XCEL logo in the Atlas header" drew it as Off.',
+    location:
+      'The file is untouched and still used elsewhere: `public/brand/xcel-logo.webp`. The call site was the logo `<a>` in `src/components/layout/AtlasHeader.tsx` — see `git show 09e65f5b:src/components/layout/AtlasHeader.tsx`.',
+    flag: 'atlas-new-xcel-logo — retired; its "on" arm (`/brand/xcel-logo-new.svg`) is the header’s logo.',
+    dateRemoved: '2026-12-29',
+    reason:
+      'Jillienne, at the flag review when the branch shipped: ships on, and "Retire logo flag". This reverses 2026-11-24, when `atlas-header-logo` was retired with the old lockup the winner (row `atlas-header-logo-new`).',
+    restoreNote:
+      'In `src/components/layout/AtlasHeader.tsx` draw `<img src="/brand/xcel-logo.webp" width={110} height={40}>` in the logo `<a>` in place of the new one. For a switch between the two, put `atlas-new-xcel-logo` back in `FEATURE_FLAGS` (`src/context/FeatureFlagContext.tsx`; `git show 09e65f5b:src/context/FeatureFlagContext.tsx` has the entry) and `REBRAND_FLAGS` (`src/components/account/FeatureFlagPanel.tsx`) and read it there. `src/test/AtlasHeader.test.tsx` expects the new logo’s `src`.',
+  },
   /* ── 2026-12-14, the review rail ported from Compass ── */
   {
     id: 'admin-tools-menu',
@@ -352,7 +379,7 @@ export const ARCHIVED_ITEMS: ArchivedItem[] = [
     name: 'XCEL logo — the New lockup (design-bar control)',
     what: 'A Design-bar control, `atlas-header-logo` (2026-11-19, Eric), offering Figma "Atlas UX Design" 757:2138\u2019s new XCEL logo in the Atlas header beside the lockup drawn since 2026-09-09. Old / New; Old by default.',
     location:
-      'The file is untouched: `public/brand/xcel-logo-new.svg`. The call site was the logo `<a>` in `src/components/layout/AtlasHeader.tsx`, which draws `/brand/xcel-logo.webp` alone now; commit a3990f69 on feat/atlas-updates-11-23 is the last with the flag and the branch.',
+      'The file is untouched: `public/brand/xcel-logo-new.svg`. The call site was the logo `<a>` in `src/components/layout/AtlasHeader.tsx`, which drew `/brand/xcel-logo.webp` alone until 2026-12-29 — the new logo has been the header’s since then, see row `atlas-header-old-logo`; commit a3990f69 on feat/atlas-updates-11-23 is the last with the flag and the branch.',
     flag: 'atlas-header-logo (removed from FEATURE_FLAGS and REBRAND_FLAGS)',
     dateRemoved: '2026-11-24',
     reason: 'Jillienne, on the design bar: "remove this flag". Old was the default and nothing had picked New; a control nobody turns over is a row of chrome.',

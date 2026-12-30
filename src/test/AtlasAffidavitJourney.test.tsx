@@ -56,7 +56,11 @@ beforeEach(() => localStorage.clear())
    each ring-card case became is noted at the case. */
 function renderHome(ff = '') {
   const statePins = ff.includes('affidavit-v2-state:') ? ff : ['affidavit-v2-state:CO', ff].filter(Boolean).join(',')
-  const pins = statePins
+  /* ⚠ AND THE 11 DECEMBER COLUMN, since 2026-12-29: `atlas-home-pacing-kpis`
+     draws the planner's V4 card in its place and is on by default on its
+     branch. These cases read the off arm; `AtlasHomePacingKpis.test.tsx`
+     reads the other. */
+  const pins = `${statePins},atlas-home-pacing-kpis:off`
   const query = `?demo=1&version=jill-atlas-main${pins ? `&ff=${pins}` : ''}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(

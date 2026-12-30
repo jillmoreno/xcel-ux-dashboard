@@ -9150,3 +9150,469 @@ button.cre-admin-side-row {
    darker together under the pointer. */
 .cre-atlas-optional-row { color: var(--color-atlas-optional-ink); transition: color 120ms ease; }
 .cre-atlas-optional-row:has(> button:is(:hover, :focus-visible)) { color: color-mix(in srgb, var(--color-atlas-optional-ink) 60%, black); }
+
+/* Edit Account Details: "Close" underlines on hover (2026-12-18, Afsana: "when a user hovers over 'x close', 'close'
+   should be underlined"; and Back, on the Update Password step, the same day). The one exception to the app-wide no-underline rule above — it has to come after it and
+   out-specify it, since both are !important. Only the word, not the ✕ or ←: the label is its own span. The modifier class is
+   set on Edit Account Details (Close, and Back on its steps) and on Edit Personal Information
+   (AccountDetailsEditPanel, PersonalInformationEditPanel). */
+.cre-sheet-close--underline:is(:hover, :focus-visible) .cre-sheet-close__label {
+  text-decoration-line: underline !important;
+  text-underline-offset: 3px;
+}
+
+/* Update Password's "Forgot password?" is underlined at rest (2026-12-18, Afsana: "unbold it and underline"). A second
+   exception to the app-wide no-underline rule; the doubled class out-ranks it, and it sits after it. Weight is inline in
+   KeycloakChangePassword's FORGOT. */
+.cre-kc-forgot.cre-kc-forgot {
+  text-decoration-line: underline !important;
+  text-underline-offset: 3px;
+}
+
+/* ── ACCOUNT PANEL FIELDS (2026-12-18, Afsana) — the field states of the Revised eCommerce Designs page's "Components &
+   states" tab (claude.ai artifact 28j6nW37yTHfV3PZ61jNhw, Fields), on Update Password and Edit Personal Information:
+   empty, hover, focus, filled, error, error with focus, warning (Caps Lock), read-only, and the password eye's hidden /
+   shown. `account-keycloak-change-password` gated them until it was retired, 2026-12-29 (Personal Information opts
+   in with `revised`). The same values as invite flow V4's `--color-inv4-*` (on feat/invite-flow-v3, not shipped) —
+   kept under their own names so the two branches cannot collide in this file. If both ship, fold one into the other. */
+:root {
+  --color-acct-field-text: #141d26;
+  --color-acct-field-label: #141d26;
+  --color-acct-field-edge: #6b7b8d;
+  --color-acct-field-edge-hover: #4a5563;
+  --color-acct-field-placeholder: #5f6b78;
+  --color-acct-field-focus: #0a5a9c;
+  --color-acct-field-error: #b42318;
+  --color-acct-field-warning: #8a4b00;
+  --color-acct-field-readonly-fill: #f4f7fa;
+  --color-acct-field-readonly-edge: #9aa7b4;
+  --color-acct-field-readonly-text: #4a5563;
+  --color-acct-field-eye: #4a5563;
+  --color-acct-field-eye-hover: #f4f7fa;
+}
+
+.cre-acct-label {
+  display: block;
+  margin: 0 0 6px;
+  font: 600 14px/19px var(--font-body);
+  color: var(--color-acct-field-label);
+}
+
+/* Empty / filled: white, 1px edge, 48px, 8px corners; text and placeholder in their own greys. */
+.cre-acct-field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--color-fixed-light);
+  border: 1px solid var(--color-acct-field-edge);
+  font: 400 15px var(--font-body);
+  color: var(--color-acct-field-text);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.cre-acct-field::placeholder {
+  color: var(--color-acct-field-placeholder);
+  opacity: 1;
+}
+/* Hover: the edge darkens. */
+.cre-acct-field:hover {
+  border-color: var(--color-acct-field-edge-hover);
+}
+/* Focus: a 2px blue edge, then a white 2px gap and a 3px blue ring outside it. The padding drops a pixel so the text
+   does not move when the edge thickens. */
+.cre-acct-field:focus {
+  border: 2px solid var(--color-acct-field-focus);
+  padding: 0 13px;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-acct-field-focus);
+}
+/* Error: a 2px red edge. Error with focus: the red edge stays, the blue ring goes outside it. */
+.cre-acct-field[aria-invalid='true'] {
+  border: 2px solid var(--color-acct-field-error);
+  padding: 0 13px;
+}
+.cre-acct-field[aria-invalid='true']:focus {
+  border-color: var(--color-acct-field-error);
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-acct-field-focus);
+}
+/* Read-only: lighter fill and edge, still readable and reachable by Tab; focus as any field. */
+.cre-acct-field[readonly] {
+  background: var(--color-acct-field-readonly-fill);
+  border: 1px solid var(--color-acct-field-readonly-edge);
+  color: var(--color-acct-field-readonly-text);
+  padding: 0 14px;
+  cursor: default;
+}
+.cre-acct-field[readonly]:focus {
+  border: 2px solid var(--color-acct-field-focus);
+  padding: 0 13px;
+  box-shadow: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--color-acct-field-focus);
+}
+/* A date field keeps the light picker in a dark theme. */
+.cre-acct-field[type='date'] {
+  color-scheme: light;
+}
+
+/* A dropdown (`ComboboxInput`): the chevron inside on the right, and a list that opens below the field, as wide as it,
+   about six options tall before it scrolls. */
+.cre-acct-select {
+  position: relative;
+}
+.cre-acct-select .cre-acct-field {
+  padding-right: 40px;
+  text-overflow: ellipsis;
+}
+.cre-acct-select > svg {
+  position: absolute;
+  right: 14px;
+  top: 24px;
+  transform: translateY(-50%);
+  color: var(--color-acct-field-eye);
+  pointer-events: none;
+}
+/* 8px under the field, clear of its 5px focus ring. */
+.cre-acct-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  overflow: hidden;
+  border: 1px solid var(--color-acct-field-edge);
+  border-radius: 8px;
+  background: var(--color-fixed-light);
+  box-shadow: var(--shadow-popover);
+}
+.cre-acct-options {
+  position: relative;
+  max-height: 250px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  color-scheme: light;
+}
+.cre-acct-options li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  font: 400 15px/20px var(--font-body);
+  color: var(--color-acct-field-text);
+  cursor: pointer;
+}
+.cre-acct-options li[aria-selected='true'] {
+  font-weight: 600;
+}
+.cre-acct-options li[data-active] {
+  background: var(--color-acct-field-eye-hover);
+  box-shadow: inset 3px 0 0 var(--color-acct-field-focus);
+}
+.cre-acct-options-empty {
+  margin: 0;
+  padding: 10px 14px;
+  font: 400 15px/20px var(--font-body);
+  color: var(--color-acct-field-placeholder);
+}
+
+/* The phone number: the country code inside on the left, a divider, then the number. */
+.cre-acct-tel {
+  position: relative;
+}
+.cre-acct-tel .cre-acct-field {
+  padding-left: 88px;
+}
+.cre-acct-tel .cre-acct-field:is(:focus, [aria-invalid='true']) {
+  padding-left: 87px;
+}
+.cre-acct-tel-code {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  box-sizing: border-box;
+  width: 76px;
+  height: 24px;
+  border-right: 1px solid var(--color-acct-field-readonly-edge);
+  font: 400 15px/24px var(--font-body);
+  text-align: center;
+  color: var(--color-acct-field-readonly-text);
+  pointer-events: none;
+}
+
+/* Password fields: room for the eye inside on the right. */
+.cre-acct-pw {
+  position: relative;
+}
+.cre-acct-pw .cre-acct-field {
+  padding-right: 52px;
+}
+.cre-acct-pw .cre-acct-field:is(:focus, [aria-invalid='true']) {
+  padding-right: 51px;
+}
+/* The eye — hidden (open) / shown (slashed): a 36px square inside the field, the icon in grey; hover fills it, focus
+   rings it. */
+.cre-acct-eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-acct-field-eye);
+  cursor: pointer;
+}
+.cre-acct-eye:hover {
+  background: var(--color-acct-field-eye-hover);
+}
+.cre-acct-eye:focus-visible {
+  outline: 3px solid var(--color-acct-field-focus);
+  outline-offset: 0;
+}
+
+/* Inline error: text only, red, 13px, under the field. With no margin an empty one takes no room, so it can stay
+   mounted as a live region (hiding it would stop it announcing). */
+.cre-acct-err {
+  margin: 0;
+  font: 500 13px/18px var(--font-body);
+  color: var(--color-acct-field-error);
+}
+/* Warning (Caps Lock is on): a triangle and the words in amber; the edge does not change — the field is still valid. */
+.cre-acct-warn {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font: 500 13px/18px var(--font-body);
+  color: var(--color-acct-field-warning);
+}
+.cre-acct-warn svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* ── FORGOT PASSWORD? MODAL (2026-12-23, Afsana). `ForgotPasswordModal`: Reset
+   03 and 04 of the Revised eCommerce and Identity Designs page. Light in both
+   themes, as the design is, so its colours are its own and do not follow the
+   app's. ── */
+.cre-reset-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--color-e2e-scrim);
+}
+.cre-reset {
+  --reset-red: #9a1b1e;
+  --reset-red-hover: #7d1619;
+  --reset-focus: #0a5a9c;
+  --reset-text: #141d26;
+  --reset-body: #3a3a3a;
+  --reset-muted: #4a5563;
+  --reset-edge: #6b7b8d;
+  --reset-ring: 0 0 0 2px var(--color-fixed-light), 0 0 0 5px var(--reset-focus);
+  color-scheme: light;
+  position: relative;
+  box-sizing: border-box;
+  width: 460px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 32px;
+  border-radius: 5px;
+  background: var(--color-fixed-light);
+  box-shadow: 0 0 12px 2px rgb(0 0 0 / 0.35);
+  font-family: var(--font-body);
+  color: var(--reset-body);
+}
+.cre-reset p {
+  margin: 0;
+}
+/* 2026-12-29, Afsana: larger and darker, as the design page now draws it. */
+.cre-reset-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--reset-muted);
+  cursor: pointer;
+}
+.cre-reset-close:hover {
+  color: var(--reset-text);
+}
+.cre-reset-close:focus-visible {
+  outline: 3px solid var(--reset-focus);
+  outline-offset: 2px;
+}
+.cre-reset-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+}
+.cre-reset-logo {
+  display: block;
+  align-self: center;
+  width: auto;
+  height: 56px;
+}
+.cre-reset-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cre-reset-head h2 {
+  margin: 0;
+  outline: none;
+  font: 700 24px/28px var(--font-body);
+}
+.cre-reset-lead {
+  font-size: 14px;
+  line-height: 21px;
+}
+.cre-reset-lead strong {
+  font-weight: 700;
+  color: var(--reset-text);
+  overflow-wrap: anywhere;
+}
+.cre-reset-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #99cfaf;
+  border-radius: 6px;
+  background: #cce7d7;
+  font-size: 14px;
+  line-height: 20px;
+  color: #005221;
+}
+.cre-reset .cre-reset-banner {
+  margin: 4px 0;
+  padding: 10px 12px;
+}
+.cre-reset-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cre-reset-group label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  color: var(--reset-text);
+}
+.cre-reset-field {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--reset-edge);
+  border-radius: 8px;
+  outline: none;
+  background: var(--color-fixed-light);
+  font: 400 15px var(--font-body);
+  color: var(--reset-text);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.cre-reset-field:hover {
+  border-color: var(--reset-muted);
+}
+.cre-reset-field[readonly] {
+  border-color: #9aa7b4;
+  background: #f4f7fa;
+  color: var(--reset-muted);
+  cursor: default;
+}
+.cre-reset-field:focus {
+  padding: 0 13px;
+  border: 2px solid var(--reset-focus);
+  box-shadow: var(--reset-ring);
+}
+.cre-reset-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cre-reset-wait {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--reset-muted);
+}
+.cre-reset-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--reset-red);
+  font: 600 16px/24px var(--font-body);
+  color: var(--color-fixed-light);
+  cursor: pointer;
+}
+.cre-reset-cta:hover:not(:disabled) {
+  background: var(--reset-red-hover);
+}
+.cre-reset-cta:focus-visible {
+  outline: none;
+  box-shadow: var(--reset-ring);
+}
+.cre-reset-cta[aria-busy='true'] {
+  cursor: progress;
+}
+.cre-reset-cta:disabled:not([aria-busy='true']) {
+  background: #e4e7eb;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+.cre-reset-spin {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: var(--color-fixed-light);
+  border-radius: 50%;
+  animation: cre-reset-spin 0.8s linear infinite;
+}
+@keyframes cre-reset-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cre-reset-spin {
+    animation-duration: 2.4s;
+  }
+}
+@media (max-width: 480px) {
+  .cre-reset {
+    padding: 24px;
+  }
+  .cre-reset-field {
+    height: 52px;
+    font-size: 16px;
+  }
+}

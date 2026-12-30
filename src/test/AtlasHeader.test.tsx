@@ -30,6 +30,13 @@ describe('AtlasHeader', () => {
     expect(screen.getByRole('button', { name: 'Notifications, 3 unread' })).toBeTruthy()
   })
 
+  /* 2026-12-23, Afsana. `atlas-new-xcel-logo` chose it until the flag was retired, 2026-12-29. */
+  it('draws the new XCEL logo', () => {
+    renderHeader()
+    const home = screen.getByRole('link', { name: 'XCEL Insurance Training by Colibri — home' })
+    expect(home.querySelector('img')?.getAttribute('src')).toBe('/brand/xcel-logo-new.svg')
+  })
+
   it('opens My Courses on click, closes on a second click and on an outside click', () => {
     renderHeader()
     const trigger = screen.getByRole('button', { name: 'My Courses' })
