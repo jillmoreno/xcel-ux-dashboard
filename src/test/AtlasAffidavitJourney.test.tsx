@@ -60,7 +60,8 @@ function renderHome(ff = '') {
      draws the planner's V4 card in its place and is on by default on its
      branch. These cases read the off arm; `AtlasHomePacingKpis.test.tsx`
      reads the other. */
-  const pins = `${statePins},atlas-home-pacing-kpis:off`
+  /* `atlas-upsell-band` off (2026-12-30): these cases read the Course Access band it stands in for; `AtlasUpsellBand.test.tsx` reads it on. */
+  const pins = `${statePins},atlas-home-pacing-kpis:off,atlas-upsell-band:off`
   const query = `?demo=1&version=jill-atlas-main${pins ? `&ff=${pins}` : ''}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(

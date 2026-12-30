@@ -93,6 +93,7 @@ import { clearExamDate, writeExamDate } from '@/data/examDateStore'
 import { courseExpiryTier, daysUntilIso, usableDaysLeft } from '@/data/courseExpiry'
 import { AtlasCourseHeadRow, WhiteCourseMeta } from './AtlasHomeEricE2E'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
+import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
 import { AtlasExamCalendar } from './AtlasExamCalendar'
 import { EXAM_DETAILS_STEP_ID } from '@/data/examDetails'
 import './atlasJourneyLink.css'
@@ -736,8 +737,13 @@ export function AtlasHomeJillMain({
 
      ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
      configured differently in the two places. */
+  /* THE UPSELL BAND IN THE ACCESS BAND'S PLACE — `atlas-upsell-band` (Eric, 2026-12-10; its own flag 2026-12-30).
+     ⚠ NOT ONCE ACCESS HAS ENDED: there the access band holds the only Purchase Extension on the page. */
+  const upsellBandShown = useFeatureFlag('atlas-upsell-band').enabled && showExtensionBand && expiryTier !== 'expired'
   const extensionBandEl =
-    showExtensionBand && expiresOn ? (
+    upsellBandShown ? (
+      <AtlasAdditionalResourcesBand />
+    ) : showExtensionBand && expiresOn ? (
       <AtlasExtensionBand
         endsOn={expiresOn}
         days={accessDays ?? 0}

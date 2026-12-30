@@ -41,7 +41,8 @@ afterEach(cleanup)
        not on this Home, and its four cases are gone. They are named at the
        describe they left, and in the `atlas-home-pacing` Archive row. */
 function renderHome(rawSearch: string) {
-  const search = rawSearch
+  /* `atlas-upsell-band` off (2026-12-30): these cases read the Course Access band it stands in for; `AtlasUpsellBand.test.tsx` reads it on. */
+  const search = rawSearch.includes('ff=') ? rawSearch.replace('ff=', 'ff=atlas-upsell-band:off,') : `${rawSearch}&ff=atlas-upsell-band:off`
   /* ⚠ THE SEARCH HAS TO BE ON `window.location`, NOT ONLY ON THE ROUTER
      ENTRY. The demo controls read the real address, so a `replaceState` that
      drops the query renders the 30-day default and every pinned case quietly

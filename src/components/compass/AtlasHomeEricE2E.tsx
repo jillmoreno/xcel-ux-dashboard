@@ -21,6 +21,7 @@ import { COMPASS_BUTTON, HEADER_BUTTON } from './compassButton'
 import { courseExpiryTier, usableDaysLeft } from '@/data/courseExpiry'
 import type { CourseExpiryTier } from '@/data/courseExpiry'
 import { AtlasExtensionBand } from './AtlasExtensionBand'
+import { AtlasAdditionalResourcesBand } from './AtlasAdditionalResourcesBand'
 /* The access row and its styles live in their own module since 2026-12-08 —
    the extension band draws the row too, and the band is imported here. */
 import { META_DIVIDER, META_LABEL, META_PAIR, META_ROW, META_VALUE } from './courseMetaStyles'
@@ -463,8 +464,13 @@ export function AtlasHomeEricE2E({
 
      ONE ELEMENT, TWO SLOTS, so the band cannot end up drawn twice or
      configured differently in the two places. */
+  /* THE UPSELL BAND IN THE ACCESS BAND'S PLACE — `atlas-upsell-band` (Eric, 2026-12-10; its own flag 2026-12-30).
+     ⚠ NOT ONCE ACCESS HAS ENDED: there the access band holds the only Purchase Extension on the page. */
+  const upsellBandShown = useFeatureFlag('atlas-upsell-band').enabled && showExtensionBand && expiryTier !== 'expired'
   const extensionBandEl =
-    showExtensionBand && expiresOn ? (
+    upsellBandShown ? (
+      <AtlasAdditionalResourcesBand />
+    ) : showExtensionBand && expiresOn ? (
       <AtlasExtensionBand
         endsOn={expiresOn}
         days={accessDays ?? 0}

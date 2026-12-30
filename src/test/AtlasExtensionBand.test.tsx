@@ -42,7 +42,9 @@ import { RETIRED_BAND_GROUNDS } from '@/components/compass/atlasExtensionBandRet
  */
 afterEach(cleanup)
 
-function renderHome(search: string) {
+function renderHome(rawSearch: string) {
+  /* `atlas-upsell-band` off (2026-12-30): these cases read the Course Access band it stands in for; `AtlasUpsellBand.test.tsx` reads it on. */
+  const search = rawSearch.includes('ff=') ? rawSearch.replace('ff=', 'ff=atlas-upsell-band:off,') : `${rawSearch}&ff=atlas-upsell-band:off`
   /* The demo controls read the real address, not the router entry — see the
      same note in `AtlasCourseExpiry.test.tsx`. */
   window.history.replaceState({}, '', `/dashboard-rebrand${search}`)

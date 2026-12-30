@@ -3900,6 +3900,27 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     page: 'dashboard-rebrand',
   },
   {
+    key: 'atlas-upsell-band',
+    /* THE UPSELL BAND (Eric, 2026-12-10; its own flag 2026-12-30). On: Home's Course Access band is the Additional
+       Resources band — Flashcards and On-demand Lecture Videos, each opening its product's pop-up — and Step 2 does not
+       list the same two again. Off: the Course Access band and Step 2's rows, as on main.
+
+       ⚠ IT WAS AN ARM, NOT A FLAG, on erics-atlas-primary: `atlas-extension-offer:upsell`. That flag was retired on main
+       on 2026-12-11 with the access band decided, so this asks its one question alone.
+
+       ⚠ THE ACCESS BAND COMES BACK WHEN ACCESS HAS ENDED — its Purchase Extension is the only one on the page then. */
+    surface: 'design',
+    surfaces: ['atlas:home'],
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'Upsell band',
+    description:
+      'Shows the Additional Resources band (Flashcards and On-demand Lecture Videos) under Home\u2019s course card in place of the Course Access band, and drops the same two products from Step 2. Off: the Course Access band. Once access has ended, the Course Access band shows either way.',
+    defaultEnabled: true,
+    page: 'dashboard-rebrand',
+  },
+  {
     key: 'atlas-exam-date-step',
     /* SET EXAM DATE IN STEP 2 (2026-10-19, Eric's request; Figma 466:856).
        On, the End-to-End Demo's Home drops the "Do you know your state exam

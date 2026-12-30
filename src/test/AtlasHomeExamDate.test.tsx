@@ -34,7 +34,8 @@ afterEach(() => {
 beforeEach(clearExamDate)
 
 function renderHome() {
-  window.history.replaceState({}, '', '/dashboard-rebrand')
+  /* `atlas-upsell-band` off (2026-12-30): these cases read the Course Access band it stands in for; `AtlasUpsellBand.test.tsx` reads it on. */
+  window.history.replaceState({}, '', '/dashboard-rebrand?ff=atlas-upsell-band:off')
   return render(
     <MemoryRouter initialEntries={['/dashboard-rebrand?demo=1&version=eric-atlas-e2e']}>
       <AccountProvider>

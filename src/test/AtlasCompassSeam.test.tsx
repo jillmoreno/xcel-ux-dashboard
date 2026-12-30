@@ -56,7 +56,9 @@ const withSeam = (search: string) =>
    the same day. The ring card is not on this Home, which is what took the
    seam's third door with it; see the “here” describe below. */
 function renderDashboard(rawSearch: string) {
-  const search = withV1(rawSearch)
+  /* `atlas-upsell-band` off (2026-12-30): these cases read the Course Access band it stands in for; `AtlasUpsellBand.test.tsx` reads it on. */
+  const seen = withV1(rawSearch)
+  const search = seen.includes('ff=') ? seen.replace('ff=', 'ff=atlas-upsell-band:off,') : `${seen}&ff=atlas-upsell-band:off`
   window.history.replaceState({}, '', `${DASH}${search}`)
   return render(
     <MemoryRouter initialEntries={[`${DASH}${search}`]}>

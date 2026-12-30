@@ -56,7 +56,8 @@ describe('every page carries its own controls', () => {
        ⚠ ONE, since 2026-12-29: `atlas-home-pacing-kpis`, the pace column as
        the Study planner's V4 KPI card. It is Home's own question and names
        `atlas:home`, so it is here and on no other page's bar. */
-    expect([...home].sort()).toEqual(['atlas-home-pacing-kpis'])
+    // …and `atlas-upsell-band` (2026-12-30, Eric): the Additional Resources band in the Course Access band's place.
+    expect([...home].sort()).toEqual(['atlas-home-pacing-kpis', 'atlas-upsell-band'])
     expect(home).not.toContain('atlas-courses-card-prd-fields')
     expect(home).not.toContain('transcripts-row-sheet')
   })

@@ -209,7 +209,8 @@ beforeEach(() => {
 afterEach(cleanup)
 
 function renderHome(ff = '') {
-  const query = `${HOME}${ff ? `&ff=${ff}` : ''}`
+  /* `atlas-upsell-band` off (2026-12-30): these cases read the Course Access band it stands in for; `AtlasUpsellBand.test.tsx` reads it on. */
+  const query = `${HOME}&ff=atlas-upsell-band:off${ff ? `,${ff}` : ''}`
   window.history.replaceState({}, '', `/dashboard-rebrand${query}`)
   return render(
     <MemoryRouter initialEntries={[`/dashboard-rebrand${query}`]}>

@@ -232,6 +232,8 @@ const REBRAND_FLAGS = [
   'atlas-exam-date-step',
   // Step 2's Flashcards and On-demand Lecture Videos, Eric's Version 3 — on/off (2026-12-29).
   'atlas-optional-purchases',
+  // The Additional Resources band in the Course Access band's place, 2026-12-30 — on/off.
+  'atlas-upsell-band',
   // The demo bar's Pace status — which status the pacing column is walked to, 2026-12-11.
   'atlas-pace-scenario',
   'atlas-home-pacing-kpis',
