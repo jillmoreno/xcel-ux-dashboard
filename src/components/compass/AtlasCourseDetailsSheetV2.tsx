@@ -29,6 +29,7 @@ export function AtlasCourseDetailsSheetV2({
   notice,
   progress,
   outline,
+  afterActions,
 }: {
   data: AtlasCourseCardData
   open: boolean
@@ -46,6 +47,9 @@ export function AtlasCourseDetailsSheetV2({
   /** Step 1's rows as Home draws them, after the Description (2026-11-24, Jillienne: "add an Outline section") — the card
    *  builds it (`SheetOutline`). */
   outline?: ReactNode
+  /** Under the rule, above the Description — the Additional resources box when the card's "Additional Resources" opened
+   *  the sheet (2026-12-17, Eric: "below the horizontal rule above description"). */
+  afterActions?: ReactNode
 }) {
   const titleSerif = useSheetTitleSerif()
   const sheetInset = useSheetInset()
@@ -83,6 +87,14 @@ export function AtlasCourseDetailsSheetV2({
         <div aria-hidden style={DIVIDER} />
       </div>
       <div style={{ ...BODY, ...sheetInset }}>
+        {afterActions ? (
+          <>
+            <div style={AFTER_ACTIONS}>{afterActions}</div>
+            {/* A second rule, over the Description (2026-12-17, Eric): 20 under the box, 18 over the heading — the
+                first rule's own spacing. */}
+            <div aria-hidden style={RULE_OVER_DESCRIPTION} />
+          </>
+        ) : null}
         {/* The three facts as rows stood here until 2026-11-24 (Jillienne: "remove these") — the ruled row under the title
             says them now, once. */}
         {data.packageSummary ? (
@@ -154,6 +166,9 @@ const ACTIONS: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 8, marg
 const PROGRESS: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }
 /* The deadline box's slot: 24 below the labels, like the buttons; the buttons then follow it at 16. */
 const NOTICE: CSSProperties = { marginTop: 24 }
+/* The box at the top of the body, 20 over the Description. */
+const AFTER_ACTIONS: CSSProperties = { marginBottom: 20 }
+const RULE_OVER_DESCRIPTION: CSSProperties = { height: 1, marginBottom: 18, background: 'var(--color-primary-100)' }
 /* The rule under the buttons, Primary 100 — the card's own edge — 20 below them; the body's 18 follows. */
 const DIVIDER: CSSProperties = { height: 1, marginTop: 20, background: 'var(--color-primary-100)' }
 const BODY: CSSProperties = { flex: 1, overflowY: 'auto', padding: '18px 22px 24px' }

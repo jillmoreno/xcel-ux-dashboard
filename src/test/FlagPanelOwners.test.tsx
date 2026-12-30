@@ -148,6 +148,8 @@ describe('the owner axis', () => {
       'atlas-header-mode-switch',
       // Joined 2026-11-03 — the side sheets' titles in Playfair.
       'atlas-sheet-title-serif',
+      // Joined 2026-12-30 — Additional Resources on My Courses' Florida Life and Health card and its sheet.
+      'atlas-courses-resource-upsell',
       // Joined 2026-10-13 — the two-row Atlas header, on or off.
       'atlas-header-v2',
       // Joined 2026-10-12 — Eric/Atlas White's Static / Dropdown Top Nav.

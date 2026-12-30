@@ -18,6 +18,7 @@ import { FIXTURE_TODAY } from '@/data/myCoursesFixtures'
 import { AtlasStatusPill, statusStrongFill, type AtlasCourseStatus } from './AtlasStatusPill'
 import type { AtlasCourseCardData } from './AtlasCourseCard'
 import { AtlasCourseDetailsSheetV2 } from './AtlasCourseDetailsSheetV2'
+import { AtlasResourceCards, AtlasResourcesLink } from './AtlasResourceUpsell'
 
 /**
  * ⚠ V4 — THE EXTENSION IS ALWAYS ON OFFER (2026-12-18, Jillienne: "i need to add the option to these too" — a course with
@@ -101,6 +102,7 @@ export function AtlasCourseCardFigmaV4({
   onAction,
   onOpen,
   certificateTo,
+  resources = false,
 }: {
   data: AtlasCourseCardData
   onAction?: () => void
@@ -110,6 +112,8 @@ export function AtlasCourseCardFigmaV4({
    *  own certificates page (`?section=certificates`), because `AppLayout` blocks `/my-learning/*` from inside the rebrand
    *  with a toast, and a blocked link is a dead end. Absent → `data.certificateHref`, the product route. */
   certificateTo?: string
+  /** Additional Resources: the link at the foot and the products in the sheet (`atlas-courses-resource-upsell`). */
+  resources?: boolean
 }) {
   const progress = data.progress ?? (data.completed ? 100 : 0)
   // An EXPIRED card steps back like a completed one — the same Secondary 100 fill and Primary 100 rule (2026-11-12, Eric).
@@ -523,6 +527,8 @@ export function AtlasCourseCardFigmaV4({
             <Award size={12} aria-hidden />
             Certificate
           </Link>
+        ) : resources ? (
+          <AtlasResourcesLink onOpen={() => setDetailsOpen(true)} style={REVIEW_LINK} />
         ) : (
           <span aria-hidden />
         )}
@@ -552,6 +558,7 @@ export function AtlasCourseCardFigmaV4({
       onClose={() => setDetailsOpen(false)}
       progress={<ProgressBlock title={data.title} status={status} progress={progress} pillStatus={pillStatus} finished={expired || failed} />}
       outline={<SheetOutline progress={progress} />}
+      afterActions={resources ? <AtlasResourceCards /> : null}
       notice={
         certificateBox ? (
           <SheetCertificateBox data={data} to={certificateTo ?? data.certificateHref ?? '/my-learning/certificates'} />

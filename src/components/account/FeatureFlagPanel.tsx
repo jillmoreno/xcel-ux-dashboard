@@ -282,6 +282,7 @@ const REBRAND_FLAGS = [
   'atlas-courses-from-library',
   'atlas-courses-card-affidavit', // 2026-12-02 — the Home course's card follows the demo bar's Affidavit stage
   'atlas-courses-access-ended', // 2026-12-14 — Access Ended states on My Courses, from Chi's review
+  'atlas-courses-resource-upsell', // 2026-12-30 — Additional Resources on the Florida Life and Health card and its sheet
   'atlas-courses-open-course',
   'atlas-certificates-card-style',
   'atlas-certificates-open-detail',

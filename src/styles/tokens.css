@@ -6409,6 +6409,8 @@ a.cre-library-card-title::after {
   --color-atlas-tan-700: var(--color-tertiary-700);
   --color-atlas-tan-800: var(--color-tertiary-800);
   --color-atlas-tan-900: var(--color-tertiary-900);
+  /* The upsell band's ground: the course head's own fill (2026-12-10, Eric). A reference, so the two move together. */
+  --color-atlas-upsell-ground: var(--color-primary-100);
   /* Home Step 2's optional purchases, Version 3: the design's sage ink (Figma 879:4562, 2026-12-29, Eric). */
   --color-atlas-optional-ink: #626f59;
   --color-atlas-slate-50: var(--color-secondary-50);

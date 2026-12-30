@@ -3906,15 +3906,17 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
        pop-ups opens `/resource-cart` in a new tab with that product in it (`AtlasResourceCartPage`). Off: the button is
        there and does nothing. Needs `atlas-optional-purchases`, which draws the rows the pop-ups open from.
 
+       And the same button on My Courses' side sheet (`atlas-courses-resource-upsell`), so it is on that page's bar too.
+
        The cart's Checkout goes on to the Invite Flow V3 guest checkout with the item: `resourceCartPackage`. */
     surface: 'design',
-    surfaces: ['atlas:home'],
+    surfaces: ['atlas:home', 'atlas:courses'],
     owner: 'eric',
     versions: ['eric-atlas-e2e'],
     group: 'Widgets',
     label: 'Resources cart',
     description:
-      'Add to Cart in Home\u2019s Flashcards and On-demand Lecture Videos pop-ups opens the cart in a new tab with that product in it. Off, the button does nothing.',
+      'Add to Cart on Flashcards and On-demand Lecture Videos, in Home\u2019s pop-ups and My Courses\u2019 side sheet, opens the cart in a new tab with that product in it. Off, the button does nothing.',
     defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
@@ -5419,6 +5421,23 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       'On: an unfinished course whose access has ended is amber "Access Ended" with Purchase extension; a completed one is amber "Completed - Access Ended" with Certificate and Purchase extension; a completed course whose certificate has expired is grey "Certificate Expired" with Purchase course. Off: the Expired and Expired - Purchase Extension cards as they were.',
     defaultEnabled: true,
     surface: 'design',
+    page: 'dashboard-rebrand',
+  },
+  {
+    key: 'atlas-courses-resource-upsell',
+    /* MY COURSES' RESOURCE UPSELL (Eric, 2026-12-17; its own flag 2026-12-30). On, the Florida Life and Health card has
+       "Additional Resources" at its foot, opening its Course Details sheet, and the sheet — from there or from Details —
+       lists Flashcards and On-demand Lecture Videos over the Description, each opening in place. Off: the card and its
+       sheet as on main. The sheet's Add to Cart is `atlas-resources-cart`'s. */
+    surface: 'design',
+    surfaces: ['atlas:courses'],
+    owner: 'eric',
+    versions: ['eric-atlas-e2e'],
+    group: 'Widgets',
+    label: 'My Courses: resource upsell',
+    description:
+      'On: the Florida Life and Health card on My Courses has an \u201cAdditional Resources\u201d link, and its Course Details sheet lists Flashcards and On-demand Lecture Videos with their prices, each opening in place. Off: neither.',
+    defaultEnabled: true,
     page: 'dashboard-rebrand',
   },
   {

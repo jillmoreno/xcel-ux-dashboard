@@ -23,6 +23,7 @@ import { AtlasAccountLinksCard, AtlasJourneyLinksCard, QUICK_LINKS_W } from '@/c
 import { useAtlasAccountPages } from '@/components/account/useAtlasAccountPages'
 import { AtlasCourseCardFigmaV2 } from '@/components/compass/AtlasCourseCardFigmaV2'
 import { AtlasCourseCardFigmaV4 } from '@/components/compass/AtlasCourseCardFigmaV4'
+import { RESOURCE_UPSELL_COURSE } from '@/components/compass/AtlasResourceUpsell'
 import {
   ATLAS_COURSE_CARD_W,
   ATLAS_MY_COURSES,
@@ -2855,6 +2856,8 @@ function MyCoursesSection() {
      course and gives a finished course's certificate a green box. Its flag, `atlas-courses-extension-always`, was
      retired the day it shipped (Jillienne, at the flag review: "Retire it"); `AtlasCourseCardFigmaV3` is kept
      unreferenced — Archive row `atlas-courses-card-v3`. */
+  /* THE RESOURCE UPSELL (2026-12-30, Eric) — see AtlasResourceUpsell. One card only. */
+  const resourceUpsellOn = useFeatureFlag('atlas-courses-resource-upsell').enabled
   const designCards = accessEndedOn ? withAccessEndedCards(ATLAS_MY_COURSES) : ATLAS_MY_COURSES
   const baseCards = fromLibrary ? atlasCoursesFor(brand) : designCards
   const cards = followAffidavit ? baseCards.map((c) => (c.id === journeyCourseId ? affidavitCourseCardFor(c, affidavitStage) : c)) : baseCards
@@ -2973,6 +2976,7 @@ function MyCoursesSection() {
                     onAction={actionFor(i)}
                     onOpen={() => openHomeFor(c)}
                     certificateTo={c.completed ? certificateTo(c) : undefined}
+                    resources={resourceUpsellOn && c.id === RESOURCE_UPSELL_COURSE}
                   />
                 ) : (
                 <AtlasCourseCardFigmaV2
@@ -2982,6 +2986,7 @@ function MyCoursesSection() {
                   onAction={actionFor(i)}
                   onOpen={() => openHomeFor(c)}
                   certificateTo={c.completed ? certificateTo(c) : undefined}
+                  resources={resourceUpsellOn && c.id === RESOURCE_UPSELL_COURSE}
                 />
                 )
               ),
