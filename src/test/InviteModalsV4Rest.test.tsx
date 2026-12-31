@@ -424,4 +424,27 @@ describe('the new logo on the shared header', () => {
     expect(src('invite-flow-version:v2')).toBe('/brand/xcel-logo.webp')
     expect(src('invite-flow-version:v3,invite-v4-modals:off')).toBe('/brand/xcel-logo.webp')
   })
+
+  /* 2026-12-30, Afsana: no "Sunrise Bank | Official Partner of", the logo on the left. */
+  it('is alone and on the left in V4; the others keep the partner lockup on the right', () => {
+    const header = (ff: string) => {
+      window.history.replaceState({}, '', `/?ff=${ff}`)
+      const { unmount } = render(
+        <AccountProvider>
+          <FeatureFlagProvider>
+            <PartnerHeader />
+          </FeatureFlagProvider>
+        </AccountProvider>,
+      )
+      const el = screen.getByRole('banner')
+      const at = { text: el.textContent, side: el.style.justifyContent }
+      unmount()
+      return at
+    }
+    expect(header('invite-flow-version:v3,invite-v4-modals:on')).toEqual({ text: '', side: 'flex-start' })
+    for (const ff of ['invite-flow-version:v2', 'invite-flow-version:v3,invite-v4-modals:off']) {
+      expect(header(ff).text).toContain('Official Partner of')
+      expect(header(ff).side).toBe('flex-end')
+    }
+  })
 })

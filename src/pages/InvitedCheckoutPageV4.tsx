@@ -350,12 +350,15 @@ export function InvitedCheckoutPageV4() {
       <StandaloneBrowserChrome />
 
       <header style={HEADER}>
-        <span aria-hidden style={{ width: 115, flex: 'none' }} />
+        {/* The logo on the left, 32 in, as on V4's other pages (2026-12-30,
+            Afsana). The empty span is the logo's width, so Secure Checkout
+            stays in the middle of the page. */}
+        <InviteXcelLogo style={HEADER_LOGO} newHeight={48} />
         <p style={SECURE_CHECKOUT}>
           <LockSolid size={12} aria-hidden />
           Secure Checkout
         </p>
-        <InviteXcelLogo style={HEADER_LOGO} newHeight={48} />
+        <span aria-hidden style={{ width: HEADER_LOGO_WIDTH, flex: 'none' }} />
       </header>
 
       <main style={MAIN}>
@@ -914,6 +917,8 @@ const HEADER: CSSProperties = {
   background: 'var(--color-fixed-light)',
   boxShadow: 'inset 0 0 0 1px var(--color-e2e-partner-outline)',
 }
+/* The new logo at 48 tall, as `InviteXcelLogo` works it out. */
+const HEADER_LOGO_WIDTH = 106
 const HEADER_LOGO: CSSProperties = { display: 'block', width: 115, height: 48, flex: 'none', objectFit: 'contain' }
 const SECURE_CHECKOUT: CSSProperties = {
   flex: '1 0 0',
