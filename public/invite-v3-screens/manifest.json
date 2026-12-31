@@ -740,7 +740,8 @@
             "Signed into XCEL (OCD) · Mixed · No Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-31"
     },
     {
       "id": "page-start-learning",
@@ -765,7 +766,8 @@
             "Signed into XCEL (OCD) · Mixed · Has Atlas account"
           ]
         }
-      ]
+      ],
+      "capturedAt": "2026-12-31"
     },
     {
       "id": "modal-select-your-state-and-line-of-authority",
