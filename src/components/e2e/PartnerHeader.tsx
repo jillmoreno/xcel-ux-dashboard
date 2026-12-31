@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import { E2E_PARTNER_NAME } from '@/pages/endToEndDemo'
+import { InviteXcelLogo } from '@/components/e2e/InviteXcelLogo'
+import { useInviteV4 } from '@/data/inviteV4Modals'
 
 /**
  * THE END-TO-END DEMO'S PARTNER HEADER — Figma "Atlas UX Design" 420:2023,
@@ -22,6 +24,10 @@ export function PartnerHeader({
   bare = false,
   partner = true,
 }: { bare?: boolean; partner?: boolean } = {}) {
+  /* V4 (2026-12-30, Afsana): XCEL's logo alone, 32 from the left edge, on
+     "You've been invited" and both last steps — no partner lockup whoever
+     invited them. V1, V2 and V3's own look keep the lockup on the right. */
+  const v4 = useInviteV4()
   if (bare) return <header aria-hidden style={HEADER} />
   /* ⚠ `partner={false}` IS XCEL'S OWN HEADER — 2026-10-22, with the four invite
      flows. B2C Guest Checkout has no partner anywhere in it, and this header
@@ -33,15 +39,15 @@ export function PartnerHeader({
      for the loading state. The bar keeps its height either way, so nothing
      below it moves when a reviewer switches flow on the design bar. */
   return (
-    <header style={HEADER}>
-      {partner ? (
+    <header style={v4 ? { ...HEADER, justifyContent: 'flex-start' } : HEADER}>
+      {partner && !v4 ? (
         <>
           <p style={TEXT}>{E2E_PARTNER_NAME}</p>
           <span aria-hidden style={DIVIDER} />
           <p style={TEXT}>Official Partner of</p>
         </>
       ) : null}
-      <img src="/brand/xcel-logo.webp" alt="XCEL Insurance Training by Colibri" style={LOGO} />
+      <InviteXcelLogo style={LOGO} newHeight={48} />
     </header>
   )
 }

@@ -29,6 +29,7 @@ import {
 vi.mock('@/pages/InviteEmailPage', () => ({ InviteEmailPage: () => <p>V1 email</p> }))
 vi.mock('@/pages/InviteEmailPageV2', () => ({ InviteEmailPageV2: () => <p>V2 email</p> }))
 vi.mock('@/pages/InviteEmailPageV3', () => ({ InviteEmailPageV3: () => <p>V3 email</p> }))
+vi.mock('@/pages/InviteEmailPageV4', () => ({ InviteEmailPageV4: () => <p>V4 email</p> }))
 vi.mock('@/pages/InvitedProductDetailPage', () => ({
   InvitedProductDetailPage: () => <p>V1 product detail</p>,
 }))
@@ -48,6 +49,9 @@ vi.mock('@/pages/InvitedCheckoutPageV2', () => ({
 }))
 vi.mock('@/pages/InvitedCheckoutPageV3', () => ({
   InvitedCheckoutPageV3: () => <p>V3 checkout</p>,
+}))
+vi.mock('@/pages/InvitedCheckoutPageV4', () => ({
+  InvitedCheckoutPageV4: () => <p>V4 checkout</p>,
 }))
 vi.mock('@/pages/InvitedConfirmationPage', () => ({
   InvitedConfirmationPage: () => <p>V1 confirmation</p>,
@@ -104,7 +108,7 @@ describe('the invite flow version switch', () => {
     })
 
     it(`renders V3's ${name} on v3`, () => {
-      const { unmount } = renderRoute(Route, 'v3', path)
+      const { unmount } = renderRoute(Route, 'v3,invite-v4-modals:off', path)
       expect(screen.getByText(`V3 ${name}`)).toBeInTheDocument()
       expect(screen.queryByText(`V2 ${name}`)).not.toBeInTheDocument()
       expect(screen.queryByText(`V1 ${name}`)).not.toBeInTheDocument()
@@ -115,8 +119,21 @@ describe('the invite flow version switch', () => {
        page — the same guard `resolvePaceStyle` gives the demo bar. */
     it(`falls back to a real page for ${name} on an unknown version`, () => {
       const { unmount } = renderRoute(Route, 'v9', path)
-      expect(screen.getByText(/^V[123] /)).toBeInTheDocument()
+      expect(screen.getByText(/^V[1234] /)).toBeInTheDocument()
       unmount()
     })
   }
+
+  it('renders V4’s email on v3 while invite-v4-modals is on', () => {
+    renderRoute(InviteEmailRoute, 'v3,invite-v4-modals:on', '/end-to-end-demo/email')
+    expect(screen.getByText('V4 email')).toBeInTheDocument()
+  })
+
+  it('renders V4’s checkout on v3 while invite-v4-modals is on, and never on v2', () => {
+    const { unmount } = renderRoute(InvitedCheckoutRoute, 'v3,invite-v4-modals:on', '/end-to-end-demo/checkout')
+    expect(screen.getByText('V4 checkout')).toBeInTheDocument()
+    unmount()
+    renderRoute(InvitedCheckoutRoute, 'v2,invite-v4-modals:on', '/end-to-end-demo/checkout')
+    expect(screen.getByText('V2 checkout')).toBeInTheDocument()
+  })
 })
